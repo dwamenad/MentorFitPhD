@@ -1,23 +1,27 @@
-import { startTransition, useMemo, useState, type ReactNode } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Badge } from '@/components/ui/badge';
+import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Activity, Bookmark, GraduationCap, GitCompareArrows, Loader2, LogOut, Menu, RefreshCw, Settings, Sparkles, UserRound, Users, X } from 'lucide-react';
+import { toast } from 'sonner';
+
+import type { AuthUser, DiscoveryMeta, MatchResult, Professor, StudentProfile } from '@/types';
+import { mergeProfessorPool, recomputeMatches } from '@/lib/recommendations';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ComparisonView } from './ComparisonView';
 import { ProfessorCard } from './ProfessorCard';
-import { RadarChartComponent } from './RadarChart';
 import { ThemeToggle } from './ThemeToggle';
-import { getCountryLabel } from '@/lib/countries';
-import type { AuthConfig, AuthUser, DiscoveryMeta, DiscoverySourceMeta, MatchResult, Professor, StudentProfile } from '@/types';
-import { toast } from 'sonner';
-import { Bookmark, GraduationCap, LayoutDashboard, Link as LinkIcon, Loader2, LogOut, Plus, RefreshCw, RotateCcw, Search, Settings, Sparkles, UserRound, Users } from 'lucide-react';
+import { ManualProfessorDialog } from './dashboard/ManualProfessorDialog';
+import { ProfileSummaryHeader } from './dashboard/ProfileSummaryHeader';
+import { ResearcherDetailPanel } from './dashboard/ResearcherDetailPanel';
+import { ResultsToolbar, type ConfidenceFilter, type SortMode, type SourceFilter } from './dashboard/ResultsToolbar';
 
-type IngestResponse = {
-  professor: Professor;
-  match: MatchResult;
-};
+function getShortlistLimit(user: AuthUser | null): number {
+  return user?.plan === 'pro' ? 40 : 5;
+}
 
-const SHORTLIST_LIMIT = 40;
+function getComparisonLimit(user: AuthUser | null): number {
+  return user?.plan === 'pro' ? 4 : 2;
+}
 
 export function Dashboard({
   studentProfile,
@@ -29,7 +33,6 @@ export function Dashboard({
   shortlistIds,
   comparisonIds,
   authUser,
-  authConfig,
   isDiscoveringRecommendations,
   isSyncingWorkspace,
   onSetShortlistIds,
@@ -41,436 +44,462 @@ export function Dashboard({
   onResetWorkspace,
   onOpenAuth,
   onOpenPricing,
+  onOpenBuildStatus,
   onSignOut,
   onDownloadReport,
 }: {
   studentProfile: StudentProfile;
   professors: Professor[];
-  setProfessors: (p: Professor[]) => void;
+  setProfessors: (value: Professor[]) => void;
   matches: MatchResult[];
-  setMatches: (m: MatchResult[]) => void;
+  setMatches: (value: MatchResult[]) => void;
   discoveryMeta: DiscoveryMeta | null;
   shortlistIds: string[];
   comparisonIds: string[];
   authUser: AuthUser | null;
-  authConfig: AuthConfig;
   isDiscoveringRecommendations: boolean;
   isSyncingWorkspace: boolean;
-  onSetShortlistIds: (ids: string[]) => void;
-  onSetComparisonIds: (ids: string[]) => void;
-  onToggleShortlist: (id: string) => void;
-  onToggleComparison: (id: string) => void;
+  onSetShortlistIds: (value: string[]) => void;
+  onSetComparisonIds: (value: string[]) => void;
+  onToggleShortlist: (professorId: string) => void;
+  onToggleComparison: (professorId: string) => void;
   onRefreshRecommendations: () => void;
   onEditProfile: () => void;
   onResetWorkspace: () => void;
   onOpenAuth: () => void;
   onOpenPricing: () => void;
+  onOpenBuildStatus: () => void;
   onSignOut: () => void;
   onDownloadReport: (professor: Professor, match: MatchResult) => void;
 }) {
+  const headerButtonClassName = 'border-white/10 bg-white/10 text-white hover:bg-white/15';
   const [activeTab, setActiveTab] = useState<'ranked' | 'shortlist' | 'compare'>('ranked');
-  const [url, setUrl] = useState('');
-  const [isIngesting, setIsIngesting] = useState(false);
+  const [search, setSearch] = useState('');
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const [confidenceFilter, setConfidenceFilter] = useState<ConfidenceFilter>('all');
+  const [sortMode, setSortMode] = useState<SortMode>('overall');
+  const [manualDialogOpen, setManualDialogOpen] = useState(false);
+  const [activeProfessorId, setActiveProfessorId] = useState<string | null>(null);
+  const [detailDialogOpen, setDetailDialogOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [isWideLayout, setIsWideLayout] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches);
 
-  const sortedMatches = useMemo(() => [...matches].sort((a, b) => b.overallScore - a.overallScore), [matches]);
-  const shortlistedMatches = useMemo(
-    () => sortedMatches.filter((match) => shortlistIds.includes(match.professorId)),
-    [shortlistIds, sortedMatches],
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1280px)');
+    const updateLayout = () => setIsWideLayout(query.matches);
+    updateLayout();
+    query.addEventListener('change', updateLayout);
+    return () => query.removeEventListener('change', updateLayout);
+  }, []);
+
+  const deferredSearch = useDeferredValue(search.trim().toLowerCase());
+  const shortlistedIds = new Set(shortlistIds);
+  const comparisonIdSet = new Set(comparisonIds);
+  const professorMap = useMemo(
+    () => new Map(professors.map((professor) => [professor.id, professor])),
+    [professors],
   );
-  const visibleMatches = activeTab === 'shortlist' ? shortlistedMatches : sortedMatches;
-  const selectedCount = comparisonIds.length;
 
-  const handleIngest = async () => {
-    if (!url) {
-      return;
-    }
+  const rankedMatches = useMemo(() => {
+    const baseMatches = activeTab === 'shortlist'
+      ? matches.filter((match) => shortlistedIds.has(match.professorId))
+      : matches;
 
-    setIsIngesting(true);
-    try {
-      const response = await fetch('/api/ingest-profile', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ url, studentProfile }),
-      });
-
-      const payload = (await response.json()) as Partial<IngestResponse> & { error?: string };
-      if (!response.ok || !payload.professor || !payload.match) {
-        throw new Error(payload.error ?? 'Failed to ingest link.');
+    const filtered = baseMatches.filter((match) => {
+      const professor = professorMap.get(match.professorId);
+      if (!professor) {
+        return false;
       }
 
-      const duplicate = professors.find((entry) =>
-        entry.fullName === payload.professor.fullName && entry.institution === payload.professor.institution,
-      );
-      const normalizedProfessor = duplicate ? { ...payload.professor, id: duplicate.id } : payload.professor;
-      const normalizedMatch = { ...payload.match, professorId: normalizedProfessor.id };
+      if (sourceFilter === 'discovery' && professor.profileOrigin !== 'discovery') {
+        return false;
+      }
 
-      startTransition(() => {
-        const nextProfessors = upsertProfessor(professors, normalizedProfessor);
-        const nextMatches = upsertMatch(matches, normalizedMatch);
-        setProfessors(nextProfessors);
-        setMatches(nextMatches);
-        onSetComparisonIds(uniqueLast([...comparisonIds, normalizedProfessor.id], 4));
-      });
+      if (sourceFilter === 'manual' && professor.profileOrigin !== 'user') {
+        return false;
+      }
 
-      setUrl('');
-      toast.success(`Added ${normalizedProfessor.fullName}`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to ingest profile. Please try another public link.');
-    } finally {
-      setIsIngesting(false);
+      if (confidenceFilter === 'high' && match.confidence < 0.82) {
+        return false;
+      }
+
+      if (confidenceFilter === 'moderate' && (match.confidence < 0.62 || match.confidence >= 0.82)) {
+        return false;
+      }
+
+      if (confidenceFilter === 'review' && match.confidence >= 0.62) {
+        return false;
+      }
+
+      if (!deferredSearch) {
+        return true;
+      }
+
+      const searchPool = [
+        professor.fullName,
+        professor.institution,
+        professor.department,
+        professor.country,
+        professor.bio,
+        professor.publications.flatMap((publication) => publication.keywords).join(' '),
+        professor.publications.flatMap((publication) => publication.methods).join(' '),
+        match.evidence.join(' '),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+      return searchPool.includes(deferredSearch);
+    });
+
+    return [...filtered].sort((left, right) => {
+      const leftProfessor = professorMap.get(left.professorId);
+      const rightProfessor = professorMap.get(right.professorId);
+
+      if (!leftProfessor || !rightProfessor) {
+        return 0;
+      }
+
+      switch (sortMode) {
+        case 'confidence':
+          return right.evidenceConfidenceScore - left.evidenceConfidenceScore;
+        case 'topic':
+          return right.subscores.topic - left.subscores.topic;
+        case 'methods':
+          return right.subscores.methods - left.subscores.methods;
+        case 'activity':
+          return right.subscores.activity - left.subscores.activity;
+        case 'name':
+          return leftProfessor.fullName.localeCompare(rightProfessor.fullName);
+        case 'overall':
+        default:
+          return right.overallScore - left.overallScore;
+      }
+    });
+  }, [activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
+
+  const detailProfessorId = rankedMatches.some((match) => match.professorId === activeProfessorId)
+    ? activeProfessorId
+    : rankedMatches[0]?.professorId;
+  const detailMatch = detailProfessorId ? rankedMatches.find((match) => match.professorId === detailProfessorId) ?? null : null;
+  const detailProfessor = detailMatch ? professorMap.get(detailMatch.professorId) ?? null : null;
+  const averageEvidenceConfidence = matches.length > 0
+    ? Math.round(matches.reduce((total, match) => total + match.evidenceConfidenceScore, 0) / matches.length)
+    : 0;
+  const highConfidenceCount = matches.filter((match) => match.evidenceConfidenceScore >= 82).length;
+  const comparedProfessors = comparisonIds
+    .map((professorId) => professorMap.get(professorId))
+    .filter((professor): professor is Professor => Boolean(professor));
+
+  const handleDeleteProfessor = (professorId: string) => {
+    setProfessors(professors.filter((professor) => professor.id !== professorId));
+    setMatches(matches.filter((match) => match.professorId !== professorId));
+    onSetShortlistIds(shortlistIds.filter((id) => id !== professorId));
+    onSetComparisonIds(comparisonIds.filter((id) => id !== professorId));
+    if (activeProfessorId === professorId) {
+      setActiveProfessorId(null);
     }
-  };
-
-  const handleDeleteProfessor = (id: string) => {
-    setProfessors(professors.filter((professor) => professor.id !== id));
-    setMatches(matches.filter((match) => match.professorId !== id));
-    onSetShortlistIds(shortlistIds.filter((entry) => entry !== id));
-    onSetComparisonIds(comparisonIds.filter((entry) => entry !== id));
     toast.success('Professor removed from your workspace.');
   };
 
-  const detailProfessorId =
-    [...comparisonIds].reverse().find((id) => visibleMatches.some((match) => match.professorId === id))
-    ?? visibleMatches[0]?.professorId;
-  const detailMatch = detailProfessorId
-    ? visibleMatches.find((match) => match.professorId === detailProfessorId) ?? visibleMatches[0]
-    : undefined;
-  const detailProfessor = detailMatch
-    ? professors.find((professor) => professor.id === detailMatch.professorId) ?? null
-    : null;
+  const handleManualProfessorAdd = (professor: Professor, match: MatchResult) => {
+    const nextProfessors = mergeProfessorPool(professors, professor);
+    const nextMatches = recomputeMatches(studentProfile, nextProfessors);
+    const addedProfessor = nextProfessors.find((entry) => entry.id === professor.id)
+      ?? nextProfessors.find((entry) => entry.fullName === professor.fullName)
+      ?? professor;
+
+    setProfessors(nextProfessors);
+    setMatches(nextMatches.length > 0 ? nextMatches : upsertMatch(matches, { ...match, professorId: addedProfessor.id }));
+    onSetComparisonIds(uniqueLast([...comparisonIds, addedProfessor.id], getComparisonLimit(authUser)));
+    setActiveProfessorId(addedProfessor.id);
+    toast.success(`Added ${addedProfessor.fullName} to your ranking pool.`);
+  };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
-      <header className="h-[60px] flex-shrink-0 bg-primary px-6 text-primary-foreground">
-        <div className="flex h-full items-center justify-between gap-4">
-          <div className="flex items-center gap-3 font-bold tracking-tight">
-            <GraduationCap className="size-6" />
-            <span className="text-lg">MentorFit</span>
+    <div className="mf-shell flex h-screen flex-col overflow-hidden bg-background">
+      <header className="mf-topbar flex min-h-[64px] flex-shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-3 text-white lg:h-[64px] lg:flex-nowrap lg:px-6 lg:py-0">
+        <div className="flex min-w-0 items-center gap-3 font-bold tracking-tight">
+          <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-accent">
+            <GraduationCap className="size-5" />
           </div>
+          <div className="min-w-0">
+            <span className="hidden text-lg leading-tight sm:block">MentorFit</span>
+            <span className="hidden truncate text-xs font-medium text-white/55 md:block">{studentProfile.name} / {studentProfile.field}</span>
+          </div>
+        </div>
 
-          <div className="flex items-center gap-2">
-            <div className="hidden rounded-full bg-primary-foreground/10 px-4 py-1.5 text-sm md:flex md:items-center md:gap-2">
-              <span className="size-2 rounded-full bg-success" />
-              {studentProfile.name} • {studentProfile.field}
+        <div className="hidden flex-1 items-center justify-center xl:flex">
+          <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium tracking-wide text-white/55">Evidence-based advisor search</span>
+        </div>
+
+        <div className="flex min-w-0 max-w-full items-center gap-2 overflow-x-auto">
+          {authUser ? (
+            <div className="hidden rounded-full border border-white/10 bg-white/10 px-4 py-1.5 text-sm lg:flex lg:items-center lg:gap-2">
+              <UserRound className="size-4" />
+              {authUser.name} • {authUser.plan.toUpperCase()}
             </div>
+          ) : null}
 
-            {authUser ? (
-              <div className="hidden rounded-full bg-primary-foreground/10 px-4 py-1.5 text-sm lg:flex lg:items-center lg:gap-2">
-                <UserRound className="size-4" />
-                {authUser.name} • {authUser.plan.toUpperCase()}
-              </div>
-            ) : null}
+          <ThemeToggle className={headerButtonClassName} />
 
-            <ThemeToggle className="border-primary-foreground/15 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15" />
+          <Button onClick={() => setMobileMenuOpen(true)} size="icon" variant="outline" className={`${headerButtonClassName} sm:hidden`} title="Workspace menu" aria-label="Workspace menu">
+            <Menu className="size-4" />
+          </Button>
 
-            {!authUser ? (
-              <Button
-                onClick={onOpenAuth}
-                size="sm"
-                variant="outline"
-                className="border-primary-foreground/15 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15"
-              >
-                Create Account
-              </Button>
-            ) : (
-              <Button
-                onClick={onSignOut}
-                size="sm"
-                variant="outline"
-                className="border-primary-foreground/15 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15"
-              >
-                <LogOut className="mr-2 size-4" />
-                Sign Out
-              </Button>
-            )}
-
-            <Button
-              onClick={onOpenPricing}
-              size="sm"
-              variant="outline"
-              className="border-primary-foreground/15 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15"
-            >
-              <Sparkles className="mr-2 size-4" />
-              {authUser?.plan === 'pro' ? 'Plan' : 'Pricing'}
+          {!authUser ? (
+            <Button onClick={onOpenAuth} size="sm" variant="outline" className={`${headerButtonClassName} hidden sm:inline-flex`}>
+              Create Account
             </Button>
-
-            <Button
-              onClick={onEditProfile}
-              disabled={isDiscoveringRecommendations || isIngesting}
-              size="sm"
-              variant="outline"
-              className="border-primary-foreground/15 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15"
-            >
-              <Settings className="mr-2 size-4" />
-              Edit Profile
+          ) : (
+            <Button onClick={onSignOut} size="sm" variant="outline" className={`${headerButtonClassName} hidden sm:inline-flex`}>
+              <LogOut className="mr-2 size-4" />
+              Sign Out
             </Button>
+          )}
 
-            <Button
-              onClick={onRefreshRecommendations}
-              disabled={isDiscoveringRecommendations || isIngesting}
-              size="sm"
-              variant="outline"
-              className="border-primary-foreground/15 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15"
-            >
-              {isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="mr-2 size-4" />}
-              Refresh Pool
-            </Button>
+          <Button onClick={onOpenPricing} size="sm" variant="outline" className={`${headerButtonClassName} hidden sm:inline-flex`}>
+            <Sparkles className="mr-2 size-4" />
+            {authUser?.plan === 'pro' ? 'Plan' : 'Pricing'}
+          </Button>
 
-            <Button
-              onClick={handleIngest}
-              disabled={isIngesting || isDiscoveringRecommendations || !url}
-              size="sm"
-              className="bg-accent text-accent-foreground hover:bg-accent/90"
-            >
-              {isIngesting ? <Loader2 className="size-4 animate-spin" /> : <Plus className="mr-2 size-4" />}
-              Add URL
-            </Button>
-          </div>
+          <Button onClick={onOpenBuildStatus} size="icon" variant="outline" className={`${headerButtonClassName} hidden md:inline-flex`} title="Service status">
+            <Activity className="size-4" />
+          </Button>
+
+          <Button onClick={onEditProfile} size="icon" variant="outline" className={`${headerButtonClassName} hidden md:inline-flex`} disabled={isDiscoveringRecommendations} title="Edit profile">
+            <Settings className="size-4" />
+          </Button>
+
+          <Button onClick={onRefreshRecommendations} size="icon" variant="outline" className={`${headerButtonClassName} hidden lg:inline-flex`} disabled={isDiscoveringRecommendations} title="Refresh pool">
+            {isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+          </Button>
+
+          <Button onClick={() => setManualDialogOpen(true)} size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90">
+            Evaluate Professor
+          </Button>
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        <aside className="w-[290px] flex-shrink-0 overflow-y-auto border-r border-border bg-card p-5">
-          <div className="space-y-6">
-            <section>
-              <h2 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Account</h2>
-              <div className="rounded-xl border border-border bg-background p-4 text-sm">
-                {authUser ? (
-                  <div className="space-y-3">
-                    <div>
-                      <p className="font-semibold">{authUser.name}</p>
-                      <p className="text-xs text-muted-foreground">{authUser.email}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-tight">
-                        {authUser.plan}
-                      </Badge>
-                      <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-tight">
-                        {shortlistIds.length}/{SHORTLIST_LIMIT} shortlisted
-                      </Badge>
-                    </div>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {isSyncingWorkspace ? 'Syncing your workspace to this account.' : 'Your shortlist, comparisons, and profile are synced to this account.'}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      You can keep working locally, or create an account to sync your shortlist and comparison workspace.
-                    </p>
-                    <Button size="sm" className="w-full" onClick={onOpenAuth}>
-                      Create Account
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </section>
+      <nav className="flex flex-shrink-0 items-center gap-1 overflow-x-auto border-b border-border bg-card/80 px-4 py-2 backdrop-blur lg:px-6">
+        <WorkspaceTab label="Results" count={matches.length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
+        <WorkspaceTab label="Shortlist" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => setActiveTab('shortlist')} />
+        <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
+        <span className="mx-2 hidden h-4 w-px bg-border sm:block" />
+        <button type="button" onClick={onEditProfile} className="hidden rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground sm:block">Edit profile</button>
+        <button type="button" onClick={() => setResetDialogOpen(true)} className="hidden rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground sm:block">Reset workspace</button>
+        <span className="ml-auto hidden text-xs text-muted-foreground lg:block">{isSyncingWorkspace ? 'Syncing workspace' : `${shortlistIds.length}/${getShortlistLimit(authUser)} shortlisted`}</span>
+      </nav>
 
-            <section>
-              <h2 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Current Focus</h2>
-              <div className="space-y-3 rounded-xl border border-border bg-background p-4 text-sm leading-relaxed">
-                <div>
-                  <span className="font-semibold">Interests:</span> {studentProfile.researchInterests.slice(0, 140)}
-                </div>
-                <div>
-                  <p className="mb-2 font-semibold">Countries</p>
-                  {studentProfile.preferredCountries.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                      {studentProfile.preferredCountries.map((country) => (
-                        <Badge key={country} variant="outline" className="text-[10px] font-bold uppercase tracking-tight">
-                          {getCountryLabel(country)}
-                        </Badge>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">No country filter applied.</p>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            <section>
-              <h2 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Scoring Weights</h2>
-              <div className="space-y-4">
-                <WeightRow label="Topic Overlap" value={studentProfile.preferences.topicOverlap} />
-                <WeightRow label="Methods Fit" value={studentProfile.preferences.methodsOverlap} />
-                <WeightRow label="Trajectory" value={studentProfile.preferences.trajectory} />
-                <WeightRow label="Mentorship" value={studentProfile.preferences.mentorship} />
-              </div>
-            </section>
-
-            <section>
-              <h2 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">How Ranking Works</h2>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                MentorFit builds its main dataset from OpenAlex, ORCID, Semantic Scholar, and public faculty or lab pages, then ranks those researchers with the same rubric used for pasted URLs.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Discovery Sources</h2>
-              {discoveryMeta ? (
-                <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    Built {discoveryMeta.resultCount} ranked profiles from {discoveryMeta.candidateCount} OpenAlex candidates.
-                  </p>
-                  <div className="space-y-2">
-                    {discoveryMeta.sources.map((source) => (
-                      <div key={source.source}>
-                        <SourceStatusRow source={source} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Discovery metadata will appear after MentorFit finishes building the first academic-source pool.
-                </p>
-              )}
-            </section>
-          </div>
-
-          <nav className="mt-6 space-y-1">
-            <SidebarItem icon={<LayoutDashboard className="size-4" />} label={`Ranked Results (${professors.length})`} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
-            <SidebarItem icon={<Bookmark className="size-4" />} label={`Shortlist (${shortlistIds.length}/${SHORTLIST_LIMIT})`} active={activeTab === 'shortlist'} onClick={() => setActiveTab('shortlist')} />
-            <SidebarItem icon={<Users className="size-4" />} label={`Compare View (${comparisonIds.length})`} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
-            <SidebarItem icon={<Settings className="size-4" />} label="Edit Profile" onClick={onEditProfile} />
-            <SidebarItem icon={<RotateCcw className="size-4" />} label="Reset Workspace" onClick={onResetWorkspace} />
-          </nav>
-        </aside>
-
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="mx-auto max-w-6xl">
-            <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-              <div>
-                <h2 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                  {activeTab === 'ranked'
-                    ? `Ranked Matches (${professors.length})`
-                    : activeTab === 'shortlist'
-                      ? `Shortlist (${shortlistIds.length}/${SHORTLIST_LIMIT})`
-                      : 'Side-by-Side Comparison'}
-                </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {activeTab === 'ranked'
-                    ? 'Your ranked pool comes from live academic sources matched to your profile. Use Compare to build the side-by-side set, and Shortlist to save the people you actually want to keep.'
-                    : activeTab === 'shortlist'
-                      ? 'Your shortlist is capped at 40. This is the working set you can come back to later inside the same account.'
-                      : 'Review your selected professors side-by-side, then return to ranked or shortlist views to adjust the comparison set.'}
-                </p>
-              </div>
-              <div className="relative">
-                <LinkIcon className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Paste Scholar, ORCID, or faculty URL..."
-                  className="h-9 w-full rounded-md bg-background pl-9 text-sm md:w-80"
-                  value={url}
-                  onChange={(event) => setUrl(event.target.value)}
-                  onKeyDown={(event) => event.key === 'Enter' && handleIngest()}
-                />
-              </div>
-            </div>
-
+      <main className="mf-scrollbar flex-1 overflow-y-auto p-4 lg:p-6">
+          <div className="mx-auto max-w-[1520px] space-y-6">
             <AnimatePresence mode="wait">
               {activeTab === 'compare' ? (
                 <motion.div key="compare" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   <ComparisonView
-                    professors={professors.filter((professor) => comparisonIds.includes(professor.id))}
-                    matches={matches.filter((match) => comparisonIds.includes(match.professorId))}
+                    professors={professors.filter((professor) => comparisonIdSet.has(professor.id))}
+                    matches={matches.filter((match) => comparisonIdSet.has(match.professorId))}
                   />
                 </motion.div>
               ) : (
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]"
-                >
-                  <div className="space-y-4">
-                    <div className="rounded-xl border border-border bg-card p-4">
-                      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                        <div>
-                          <p className="text-sm font-semibold">Compare up to 4 professors</p>
-                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                            The detail panel follows your latest comparison selection. Shortlist is separate from compare, so you can keep a wider longlist without crowding the side-by-side view.
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-tight">
-                            {selectedCount} Selected
-                          </Badge>
-                          <Button variant="outline" size="sm" disabled={selectedCount === 0} onClick={() => onSetComparisonIds([])}>
-                            Clear Selection
-                          </Button>
-                          <Button size="sm" disabled={selectedCount < 2} onClick={() => setActiveTab('compare')}>
-                            Compare Selected
-                          </Button>
-                        </div>
+                <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
+                  <ProfileSummaryHeader
+                    studentProfile={studentProfile}
+                    professors={professors}
+                    shortlistCount={shortlistIds.length}
+                    shortlistLimit={getShortlistLimit(authUser)}
+                    discoveryMeta={discoveryMeta}
+                  />
+
+                  <ResultsToolbar
+                    search={search}
+                    sourceFilter={sourceFilter}
+                    confidenceFilter={confidenceFilter}
+                    sortMode={sortMode}
+                    onSearchChange={setSearch}
+                    onSourceFilterChange={setSourceFilter}
+                    onConfidenceFilterChange={setConfidenceFilter}
+                    onSortModeChange={setSortMode}
+                  />
+
+                  <section className="border-y border-white/10 py-5">
+                    <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+                      <div>
+                        <p className="text-xl font-semibold">
+                          {activeTab === 'shortlist' ? 'Shortlisted researchers' : 'Ranked researchers'}
+                        </p>
+                        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+                          <span className="sm:hidden">{activeTab === 'shortlist' ? 'Your saved longlist with confidence and caveats.' : 'Fit, evidence confidence, and caveats stay separate.'}</span>
+                          <span className="hidden sm:inline">{activeTab === 'shortlist'
+                            ? 'This is the longlist you deliberately saved. Confidence and caveats stay visible so you can review the trust level before outreach.'
+                            : 'Use ranking, trust signals, and compare selection together. A strong score does not remove the need for manual judgment.'}</span>
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 text-sm">
+                        <span className="text-muted-foreground"><strong className="text-foreground">{rankedMatches.length}</strong> shown</span>
+                        <span className="text-muted-foreground"><strong className="text-foreground">{highConfidenceCount}</strong> high evidence</span>
                       </div>
                     </div>
+                  </section>
 
-                    {visibleMatches.length === 0 ? (
-                      <EmptyState
-                        isDiscoveringRecommendations={isDiscoveringRecommendations}
-                        isShortlistView={activeTab === 'shortlist'}
-                      />
-                    ) : (
-                      visibleMatches.map((match, index) => {
-                        const professor = professors.find((entry) => entry.id === match.professorId);
-                        if (!professor) {
-                          return null;
-                        }
+                  <ComparisonTray
+                    professors={comparedProfessors}
+                    limit={getComparisonLimit(authUser)}
+                    onRemove={onToggleComparison}
+                    onCompare={() => setActiveTab('compare')}
+                    onClear={() => onSetComparisonIds([])}
+                  />
 
-                        return (
-                          <div key={professor.id}>
-                            <ProfessorCard
-                              professor={professor}
-                              match={match}
-                              rank={index + 1}
-                              isSelected={comparisonIds.includes(professor.id)}
-                              isShortlisted={shortlistIds.includes(professor.id)}
-                              onSelect={() => onToggleComparison(professor.id)}
-                              onToggleShortlist={() => onToggleShortlist(professor.id)}
-                              onDelete={(event) => {
-                                event.stopPropagation();
-                                handleDeleteProfessor(professor.id);
-                              }}
-                            />
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-
-                  <div className="hidden lg:block">
-                    {detailMatch && detailProfessor ? (
-                      <div className="sticky top-0 space-y-6">
-                        <DetailPanel
-                          match={detailMatch}
-                          professor={detailProfessor}
-                          isShortlisted={shortlistIds.includes(detailProfessor.id)}
-                          canAddToShortlist={shortlistIds.length < SHORTLIST_LIMIT || shortlistIds.includes(detailProfessor.id)}
-                          onToggleShortlist={() => onToggleShortlist(detailProfessor.id)}
-                          onDownloadReport={() => onDownloadReport(detailProfessor, detailMatch)}
+                  <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+                    <div className="space-y-4">
+                      {rankedMatches.length === 0 ? (
+                        <EmptyState
+                          isDiscoveringRecommendations={isDiscoveringRecommendations}
+                          isShortlistView={activeTab === 'shortlist'}
+                          hasFilters={Boolean(search || sourceFilter !== 'all' || confidenceFilter !== 'all')}
                         />
-                      </div>
-                    ) : (
-                      <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-border bg-card text-sm text-muted-foreground">
-                        Select a mentor to see analysis
-                      </div>
-                    )}
+                      ) : (
+                        rankedMatches.map((match, index) => {
+                          const professor = professorMap.get(match.professorId);
+                          if (!professor) {
+                            return null;
+                          }
+
+                          return (
+                            <div key={professor.id}>
+                              <ProfessorCard
+                                professor={professor}
+                                match={match}
+                                rank={index + 1}
+                                isCompared={comparisonIdSet.has(professor.id)}
+                                isShortlisted={shortlistedIds.has(professor.id)}
+                                onOpenDetails={() => {
+                                  setActiveProfessorId(professor.id);
+                                  setDetailDialogOpen(true);
+                                }}
+                                onToggleComparison={() => onToggleComparison(professor.id)}
+                                onToggleShortlist={() => onToggleShortlist(professor.id)}
+                                onDelete={(event) => {
+                                  event.stopPropagation();
+                                  handleDeleteProfessor(professor.id);
+                                }}
+                              />
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {isWideLayout ? <div>
+                      {detailMatch && detailProfessor ? (
+                        <div className="sticky top-4">
+                          <ResearcherDetailPanel
+                            professor={detailProfessor}
+                            match={detailMatch}
+                            isShortlisted={shortlistedIds.has(detailProfessor.id)}
+                            isCompared={comparisonIdSet.has(detailProfessor.id)}
+                            canToggleShortlist={shortlistIds.length < getShortlistLimit(authUser) || shortlistedIds.has(detailProfessor.id)}
+                            canToggleComparison={comparisonIds.length < getComparisonLimit(authUser) || comparisonIdSet.has(detailProfessor.id)}
+                            onToggleShortlist={() => onToggleShortlist(detailProfessor.id)}
+                            onToggleComparison={() => onToggleComparison(detailProfessor.id)}
+                            onDownloadReport={() => onDownloadReport(detailProfessor, detailMatch)}
+                          />
+                        </div>
+                      ) : (
+                        <div className="mf-panel rounded-2xl border-dashed p-8 text-sm text-muted-foreground">
+                          Select a researcher to see why they fit, what the public evidence says, and which caveats still need manual review.
+                        </div>
+                      )}
+                    </div> : null}
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-        </main>
-      </div>
+      </main>
+
+      <ManualProfessorDialog
+        open={manualDialogOpen}
+        studentProfile={studentProfile}
+        onClose={() => setManualDialogOpen(false)}
+        onAddProfessor={handleManualProfessorAdd}
+      />
+
+      <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
+        <DialogContent className="max-h-[92svh] overflow-y-auto p-4 sm:max-w-2xl xl:hidden">
+          <DialogHeader className="pr-10">
+            <DialogTitle>{detailProfessor ? `${detailProfessor.fullName} evidence dossier` : 'Researcher evidence dossier'}</DialogTitle>
+            <DialogDescription>Review fit, source confidence, public evidence, and the checks still needed before outreach.</DialogDescription>
+          </DialogHeader>
+          {detailMatch && detailProfessor ? (
+            <ResearcherDetailPanel
+              professor={detailProfessor}
+              match={detailMatch}
+              isShortlisted={shortlistedIds.has(detailProfessor.id)}
+              isCompared={comparisonIdSet.has(detailProfessor.id)}
+              canToggleShortlist={shortlistIds.length < getShortlistLimit(authUser) || shortlistedIds.has(detailProfessor.id)}
+              canToggleComparison={comparisonIds.length < getComparisonLimit(authUser) || comparisonIdSet.has(detailProfessor.id)}
+              onToggleShortlist={() => onToggleShortlist(detailProfessor.id)}
+              onToggleComparison={() => onToggleComparison(detailProfessor.id)}
+              onDownloadReport={() => onDownloadReport(detailProfessor, detailMatch)}
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <DialogContent className="sm:hidden">
+          <DialogHeader>
+            <DialogTitle>Workspace menu</DialogTitle>
+            <DialogDescription>Manage your profile, discovery pool, account, and service settings.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <MobileMenuAction label="Edit profile" icon={<Settings className="size-4" />} onClick={() => { setMobileMenuOpen(false); onEditProfile(); }} disabled={isDiscoveringRecommendations} />
+            <MobileMenuAction label="Refresh researcher pool" icon={isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} onClick={() => { setMobileMenuOpen(false); onRefreshRecommendations(); }} disabled={isDiscoveringRecommendations} />
+            <MobileMenuAction label="Service status" icon={<Activity className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenBuildStatus(); }} />
+            <MobileMenuAction label={authUser?.plan === 'pro' ? 'Current plan' : 'Plans and pricing'} icon={<Sparkles className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenPricing(); }} />
+            {authUser ? (
+              <MobileMenuAction label="Sign out" icon={<LogOut className="size-4" />} onClick={() => { setMobileMenuOpen(false); onSignOut(); }} />
+            ) : (
+              <MobileMenuAction label="Create account" icon={<UserRound className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenAuth(); }} />
+            )}
+            <MobileMenuAction label="Reset workspace" destructive icon={<X className="size-4" />} onClick={() => { setMobileMenuOpen(false); setResetDialogOpen(true); }} />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reset this workspace?</DialogTitle>
+            <DialogDescription>This removes your research profile, researcher pool, shortlist, and comparison selection from this browser{authUser ? ' and your synced account' : ''}. This action cannot be undone.</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={() => setResetDialogOpen(false)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setResetDialogOpen(false);
+                onResetWorkspace();
+              }}
+            >
+              Reset workspace
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function uniqueLast(values: string[], limit: number) {
-  return [...new Set(values)].slice(-limit);
+function MobileMenuAction({ label, icon, onClick, disabled, destructive = false }: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean; destructive?: boolean }) {
+  return (
+    <Button variant={destructive ? 'destructive' : 'outline'} className="h-11 justify-start px-3" onClick={onClick} disabled={disabled}>
+      {icon}
+      {label}
+    </Button>
+  );
 }
 
 function upsertProfessor(existing: Professor[], incoming: Professor) {
@@ -491,121 +520,110 @@ function upsertMatch(existing: MatchResult[], incoming: MatchResult) {
   return existing.map((match) => (match.professorId === incoming.professorId ? incoming : match));
 }
 
-function WeightRow({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex justify-between text-[11px] font-medium">
-        <span>{label}</span>
-        <span className="text-accent">{value}%</span>
-      </div>
-      <div className="h-1 overflow-hidden rounded-full bg-border">
-        <div className="h-full bg-accent" style={{ width: `${value}%` }} />
-      </div>
-    </div>
-  );
+function uniqueLast(values: string[], limit: number) {
+  return [...new Set(values)].slice(-limit);
 }
 
-function SourceStatusRow({ source }: { source: DiscoverySourceMeta }) {
-  return (
-    <div className="rounded-lg border border-border bg-background p-3">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-semibold">{formatSourceLabel(source.source)}</span>
-        <Badge className={sourceStatusClassName(source.status)}>{source.status}</Badge>
-      </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{source.detail}</p>
-    </div>
-  );
-}
-
-function DetailPanel({
-  match,
-  professor,
-  isShortlisted,
-  canAddToShortlist,
-  onToggleShortlist,
-  onDownloadReport,
+function ComparisonTray({
+  professors,
+  limit,
+  onRemove,
+  onCompare,
+  onClear,
 }: {
-  match: MatchResult;
-  professor: Professor;
-  isShortlisted: boolean;
-  canAddToShortlist: boolean;
-  onToggleShortlist: () => void;
-  onDownloadReport: () => void;
+  professors: Professor[];
+  limit: number;
+  onRemove: (professorId: string) => void;
+  onCompare: () => void;
+  onClear: () => void;
 }) {
-  const confidenceLabel = match.confidence >= 0.8 ? 'High confidence' : match.confidence >= 0.6 ? 'Moderate confidence' : 'Low confidence';
+  const selectedCount = professors.length;
+  const ready = selectedCount >= 2;
+
+  if (selectedCount === 0) {
+    return (
+      <section className="flex items-center gap-3 border-y border-border py-3 text-sm" aria-label="Comparison selection">
+        <GitCompareArrows className="size-4 shrink-0 text-muted-foreground" />
+        <p className="text-muted-foreground"><span className="font-semibold text-foreground">Build a comparison:</span> select Compare on any two researcher cards.</p>
+      </section>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-5 rounded-lg border border-border bg-card p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-bold">Analysis: {professor.fullName}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">{[professor.institution, professor.department, professor.country].filter(Boolean).join(' • ')}</p>
-        </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          {professor.profileOrigin === 'discovery' ? (
-            <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-tight">
-              Academic Dataset
-            </Badge>
-          ) : null}
-          {professor.sourceType ? (
-            <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-tight">
-              {professor.sourceType}
-            </Badge>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="flex aspect-square items-center justify-center rounded-lg border border-border/50 bg-muted/40">
-        <RadarChartComponent match={match} size={220} />
-      </div>
-
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <div className="size-2 rounded-full bg-success" />
-        <span>{confidenceLabel} ({Math.round(match.confidence * 100)}%)</span>
-      </div>
-
-      <p className="border-t border-border pt-4 text-sm leading-relaxed text-foreground">{match.explanation}</p>
-
-      {match.limitation ? (
-        <div className="rounded-lg border border-border bg-muted/40 p-3">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Limitation</p>
-          <p className="text-xs leading-relaxed text-muted-foreground">{match.limitation}</p>
-        </div>
-      ) : null}
-
-      {professor.highlights?.length ? (
-        <div className="space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Profile Signals</p>
-          <div className="space-y-2">
-            {professor.highlights.map((highlight) => (
-              <div key={highlight} className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="break-words text-xs leading-relaxed text-foreground">{highlight}</p>
-              </div>
-            ))}
+    <section className={`rounded-2xl border p-4 ${ready ? 'border-accent/35 bg-accent/[0.07]' : 'border-border bg-card/45'}`} aria-label="Comparison selection">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-start gap-3">
+          <div className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${ready ? 'bg-accent text-accent-foreground' : 'bg-white/[0.07] text-muted-foreground'}`}>
+            <GitCompareArrows className="size-4" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold">{ready ? 'Comparison ready' : 'Build a comparison'}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {ready
+                ? `${selectedCount} researchers are ready for side-by-side review.`
+                : `Choose ${2 - selectedCount} more researcher${2 - selectedCount === 1 ? '' : 's'} to compare fit, evidence, and caveats.`}
+            </p>
           </div>
         </div>
-      ) : null}
 
-      <div className="mt-2 space-y-2">
-        <Button className="h-10 w-full font-semibold" onClick={onToggleShortlist} disabled={!canAddToShortlist}>
-          {isShortlisted ? 'Remove from Shortlist' : 'Add to Shortlist'}
-        </Button>
-        <Button variant="outline" className="h-10 w-full text-sm font-semibold" onClick={onDownloadReport}>
-          Download Report
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {selectedCount > 0 ? (
+            <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground hover:text-foreground">
+              Clear
+            </Button>
+          ) : null}
+          <Button size="sm" onClick={onCompare} disabled={!ready}>
+            <GitCompareArrows className="mr-2 size-4" />
+            {ready ? `Compare ${selectedCount} researchers` : 'Compare selected'}
+          </Button>
+        </div>
       </div>
-    </div>
+
+      {selectedCount > 0 ? (
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 pt-3">
+          {professors.map((professor) => (
+            <span key={professor.id} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/20 py-1 pl-3 pr-1 text-xs font-medium text-foreground">
+              {professor.fullName}
+              <button
+                type="button"
+                onClick={() => onRemove(professor.id)}
+                className="rounded-full p-1 text-muted-foreground transition hover:bg-white/10 hover:text-foreground"
+                aria-label={`Remove ${professor.fullName} from comparison`}
+              >
+                <X className="size-3" />
+              </button>
+            </span>
+          ))}
+          {selectedCount < limit ? (
+            <span className="self-center text-xs text-muted-foreground">Up to {limit} researchers can be compared.</span>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
-function SidebarItem({ icon, label, active, onClick }: { icon: ReactNode; label: string; active?: boolean; onClick?: () => void }) {
+function WorkspaceTab({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+}) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold transition-colors ${active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
+      className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+        active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-white/[0.06] hover:text-foreground'
+      }`}
     >
-      {icon}
       {label}
+      <span className={`rounded-md px-1.5 py-0.5 text-[11px] ${active ? 'bg-black/15' : 'bg-white/[0.07]'}`}>{count}</span>
     </button>
   );
 }
@@ -613,52 +631,35 @@ function SidebarItem({ icon, label, active, onClick }: { icon: ReactNode; label:
 function EmptyState({
   isDiscoveringRecommendations,
   isShortlistView,
+  hasFilters,
 }: {
   isDiscoveringRecommendations: boolean;
   isShortlistView: boolean;
+  hasFilters: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-border bg-card py-24 text-center">
-      <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-secondary">
-        {isDiscoveringRecommendations ? <Loader2 className="size-6 animate-spin text-muted-foreground" /> : <Search className="size-6 text-muted-foreground" />}
+    <div className="rounded-2xl border border-dashed border-border bg-card/40 py-20 text-center">
+      <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.04]">
+        {isDiscoveringRecommendations ? <Loader2 className="size-6 animate-spin text-muted-foreground" /> : <Users className="size-6 text-muted-foreground" />}
       </div>
       <h3 className="mb-1 text-lg font-bold">
-        {isDiscoveringRecommendations ? 'Building researcher pool' : isShortlistView ? 'No shortlisted profiles yet' : 'No profiles available'}
-      </h3>
-      <p className="mx-auto max-w-xs text-sm text-muted-foreground">
         {isDiscoveringRecommendations
-          ? 'MentorFit is fetching candidates from OpenAlex, ORCID, Semantic Scholar, and public faculty or lab pages.'
+          ? 'Building the researcher pool'
           : isShortlistView
-            ? 'Use Add to Shortlist on any ranked result to build the longlist you want to keep.'
-            : 'No academic-source candidates are loaded in this session yet. Refresh the pool or paste a public profile URL above.'}
+            ? 'No one is in your shortlist yet'
+            : hasFilters
+              ? 'No researchers match the current filters'
+              : 'No researchers available'}
+      </h3>
+      <p className="mx-auto max-w-sm text-sm text-muted-foreground">
+        {isDiscoveringRecommendations
+          ? 'Checking OpenAlex, ORCID, public profile pages, and available funding evidence. You can still edit your profile or evaluate a known professor while this runs.'
+          : isShortlistView
+            ? 'Use Add to shortlist from the ranked results or the researcher detail panel to build your saved longlist.'
+            : hasFilters
+              ? 'Clear the search or filters to widen the visible pool.'
+              : 'Refresh the pool or manually evaluate a professor URL to populate the results.'}
       </p>
     </div>
   );
-}
-
-function formatSourceLabel(source: DiscoverySourceMeta['source']) {
-  switch (source) {
-    case 'openAlex':
-      return 'OpenAlex';
-    case 'orcid':
-      return 'ORCID';
-    case 'semanticScholar':
-      return 'Semantic Scholar';
-    case 'facultyPages':
-      return 'Faculty Pages';
-    default:
-      return source;
-  }
-}
-
-function sourceStatusClassName(status: DiscoverySourceMeta['status']) {
-  if (status === 'success') {
-    return 'border-transparent bg-success/15 text-success hover:bg-success/15';
-  }
-
-  if (status === 'degraded') {
-    return 'border-transparent bg-amber-500/15 text-amber-700 hover:bg-amber-500/15 dark:text-amber-300';
-  }
-
-  return 'border-transparent bg-secondary text-muted-foreground hover:bg-secondary';
 }

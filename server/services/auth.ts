@@ -5,6 +5,7 @@ import type { Request, Response } from 'express';
 
 import type { AuthConfig, AuthUser, WorkspaceState } from '../../src/types';
 import { createSession, deleteSession, findUserBySessionToken, type StoredUser } from './store';
+import { getCookieSecureSetting, getPublicAppUrl } from './env';
 
 const scrypt = promisify(nodeScrypt);
 
@@ -13,11 +14,25 @@ const GOOGLE_STATE_COOKIE_NAME = 'mentorfit_google_state';
 const COOKIE_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 function isSecureCookie() {
-  return process.env.NODE_ENV === 'production' || process.env.APP_URL?.startsWith('https://');
+  return getCookieSecureSetting();
+}
+
+export function getSessionCookieConfig() {
+  const sameSite = process.env.COOKIE_SAMESITE === 'Strict' || process.env.COOKIE_SAMESITE === 'None'
+    ? process.env.COOKIE_SAMESITE
+    : 'Lax';
+
+  return {
+    httpOnly: true,
+    secure: isSecureCookie(),
+    sameSite,
+    ttlSeconds: COOKIE_TTL_SECONDS,
+  };
 }
 
 function serializeCookie(name: string, value: string, options?: { maxAge?: number; httpOnly?: boolean }) {
-  const parts = [`${name}=${encodeURIComponent(value)}`, 'Path=/', 'SameSite=Lax'];
+  const sameSite = getSessionCookieConfig().sameSite;
+  const parts = [`${name}=${encodeURIComponent(value)}`, 'Path=/', `SameSite=${sameSite}`];
 
   if (options?.httpOnly ?? true) {
     parts.push('HttpOnly');
@@ -52,7 +67,11 @@ function parseCookieHeader(header: string | undefined) {
 
         const key = segment.slice(0, separatorIndex).trim();
         const value = segment.slice(separatorIndex + 1).trim();
-        return [key, decodeURIComponent(value)] as const;
+        try {
+          return [key, decodeURIComponent(value)] as const;
+        } catch {
+          return [key, ''] as const;
+        }
       }),
   );
 }
@@ -66,7 +85,7 @@ function inferProvider(user: StoredUser): AuthUser['provider'] {
 }
 
 export function getAppUrl() {
-  return process.env.APP_URL?.trim() || 'http://localhost:3000';
+  return getPublicAppUrl();
 }
 
 export function getAuthConfig(): AuthConfig {

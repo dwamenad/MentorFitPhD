@@ -4,8 +4,7 @@ import {
   Radar, 
   RadarChart, 
   PolarGrid, 
-  PolarAngleAxis, 
-  ResponsiveContainer 
+  PolarAngleAxis,
 } from 'recharts';
 
 export function RadarChartComponent({ match, size = 200 }: { match: MatchResult, size?: number }) {
@@ -15,28 +14,24 @@ export function RadarChartComponent({ match, size = 200 }: { match: MatchResult,
     { subject: 'Trajectory', A: match.subscores.trajectory },
     { subject: 'Activity', A: match.subscores.activity },
     { subject: 'Network', A: match.subscores.network },
-    { subject: 'Mentorship', A: match.subscores.mentorship },
+    { subject: 'Advising', A: match.subscores.mentorship },
     { subject: 'Career', A: match.subscores.careerAlignment },
   ];
 
   return (
-    <div style={{ width: size, height: size }}>
-      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-        <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
-          <PolarGrid stroke="var(--border)" />
-          <PolarAngleAxis 
-            dataKey="subject" 
-            tick={{ fill: 'var(--muted-foreground)', fontSize: 8, fontWeight: 500 }}
-          />
-          <Radar
-            name="Match"
-            dataKey="A"
-            stroke="var(--accent)"
-            fill="var(--accent)"
-            fillOpacity={0.5}
-          />
-        </RadarChart>
-      </ResponsiveContainer>
-    </div>
+    <RadarChart width={size} height={size} cx="50%" cy="50%" outerRadius="70%" data={data}>
+      <PolarGrid stroke="var(--border)" />
+      <PolarAngleAxis
+        dataKey="subject"
+        tick={{ fill: 'var(--muted-foreground)', fontSize: 8, fontWeight: 500 }}
+      />
+      <Radar
+        name="Match"
+        dataKey="A"
+        stroke="var(--accent)"
+        fill="var(--accent)"
+        fillOpacity={0.5}
+      />
+    </RadarChart>
   );
 }

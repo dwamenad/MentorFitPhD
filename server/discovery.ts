@@ -1,14 +1,17 @@
 import { getCountryLabel, normalizePreferredCountries } from '../src/lib/countries';
+import { buildIdentityResolution } from '../src/lib/identity-resolution';
 import type { DiscoveryMeta, DiscoverySourceMeta, Professor, Publication, StudentProfile } from '../src/types';
 import { readThroughCache } from './services/cache';
 import { fetchSourcePreview, inferSourceTypeFromUrl } from './services/faculty-page';
 import { type CandidateAuthor, type OpenAlexAuthor, type OpenAlexWork, fetchOpenAlexAuthor, fetchOpenAlexAuthorWorks, searchCandidateAuthors } from './services/openalex';
 import { fetchOrcidRecord, getCurrentEmployment, getResearcherUrls, normalizeOrcid, type OrcidEmploymentSummary, type OrcidRecord } from './services/orcid';
 import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './services/semantic-scholar';
+import { fetchNihFundingEvidence } from './services/nih-reporter';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const DISCOVERY_CACHE_NAMESPACE = 'discovery-profile-v3';
+const DISCOVERY_CACHE_NAMESPACE = 'discovery-profile-v4-trust';
+const DISCOVERY_ENRICHMENT_CONCURRENCY = 4;
 
 type DiscoveryBuildResult = {
   professor: Professor;
@@ -17,6 +20,7 @@ type DiscoveryBuildResult = {
     semanticScholar: boolean;
     facultyPageUrl: boolean;
     facultyPageFetched: boolean;
+    nihFunding: boolean;
   };
 };
 
@@ -46,6 +50,26 @@ function clamp(value: number, min: number, max: number) {
 
 function compact<T>(values: Array<T | null | undefined | false>) {
   return values.filter(Boolean) as T[];
+}
+
+async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>) {
+  const results: PromiseSettledResult<R>[] = new Array(items.length);
+  let nextIndex = 0;
+
+  async function runWorker() {
+    while (nextIndex < items.length) {
+      const index = nextIndex;
+      nextIndex += 1;
+      try {
+        results[index] = { status: 'fulfilled', value: await worker(items[index]) };
+      } catch (reason) {
+        results[index] = { status: 'rejected', reason };
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => runWorker()));
+  return results;
 }
 
 function normalizeWhitespace(value: string) {
@@ -79,6 +103,7 @@ function buildDiscoveryCacheKey(profile: StudentProfile) {
   return JSON.stringify({
     field: profile.field.trim().toLowerCase(),
     interests: profile.researchInterests.trim().toLowerCase(),
+    interestTags: [...(profile.interestTags ?? [])].sort(),
     methods: [...profile.methods].sort(),
     preferredCountries: normalizePreferredCountries((profile as Partial<StudentProfile>).preferredCountries).sort(),
     careerGoal: profile.careerGoal,
@@ -276,8 +301,7 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
     ])
   ).slice(0, 3);
 
-  return {
-    professor: {
+  const professor: Professor = {
       id: `openalex-${candidate.authorId.toLowerCase()}`,
       fullName: author.display_name ?? candidate.displayName,
       institution,
@@ -301,12 +325,38 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
       urls,
       bio: buildBio(author.display_name ?? candidate.displayName, institution, department, author, orcidRecord, preview?.description),
       publications: works.map((work) => mapOpenAlexWorkToPublication(work, author.display_name ?? candidate.displayName)),
+    };
+
+  return {
+    professor: {
+      ...professor,
+      identityResolution: buildIdentityResolution(professor, {
+        matchedSources: compact([
+          'openalex',
+          orcidRecord ? 'orcid' : null,
+          semanticScholarAuthor ? 'semantic_scholar' : null,
+          previewUrl ? 'faculty_page' : null,
+        ]),
+        identifiers: {
+          openAlexId: candidate.authorId,
+          orcidId,
+          semanticScholarId: semanticScholarAuthor?.authorId,
+        },
+        evidence: compact([
+          `OpenAlex author id ${candidate.authorId} is the canonical record anchor.`,
+          orcidRecord ? 'ORCID public record was fetched for identity enrichment.' : null,
+          semanticScholarAuthor ? 'Semantic Scholar author record was fetched for identity enrichment.' : null,
+          preview?.fetched ? 'Faculty, lab, or personal page metadata was readable.' : null,
+          `Resolved current institution as ${institution} using OpenAlex last-known institution before enrichment fallbacks.`,
+        ]),
+      }),
     },
     sourceSignals: {
       orcid: Boolean(orcidRecord),
       semanticScholar: Boolean(semanticScholarAuthor),
       facultyPageUrl: Boolean(previewUrl),
       facultyPageFetched: Boolean(preview?.fetched),
+      nihFunding: false,
     },
   };
 }
@@ -325,6 +375,7 @@ function buildSourceMeta({
   const semanticScholarCount = builtResults.filter((result) => result.sourceSignals.semanticScholar).length;
   const facultyUrlCount = builtResults.filter((result) => result.sourceSignals.facultyPageUrl).length;
   const facultyFetchedCount = builtResults.filter((result) => result.sourceSignals.facultyPageFetched).length;
+  const nihFundingCount = builtResults.filter((result) => result.sourceSignals.nihFunding).length;
 
   const sources: DiscoverySourceMeta[] = [
     {
@@ -359,6 +410,13 @@ function buildSourceMeta({
           ? 'Public faculty or lab URLs were found, but metadata fetches degraded during this run.'
           : 'No public faculty or lab pages were available from ORCID or Semantic Scholar links.',
     },
+    {
+      source: 'nihFunding',
+      status: nihFundingCount === 0 ? 'skipped' : 'success',
+      detail: nihFundingCount > 0
+        ? `NIH funding evidence was matched for ${nihFundingCount}/${totalResults} researchers through the NIH RePORTER data model used by ScienceDex.`
+        : 'No active NIH funding evidence was matched in this US-focused enrichment pass.',
+    },
   ];
 
   return {
@@ -378,13 +436,56 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile)
     ttlMs: DISCOVERY_CACHE_TTL_MS,
     loader: async () => {
       const candidates = await searchCandidateAuthors(studentProfile);
-      const results = await Promise.allSettled(candidates.map((candidate) => buildDiscoveredProfessor(candidate, preferredCountries)));
+      const results = await mapWithConcurrency(
+        candidates,
+        DISCOVERY_ENRICHMENT_CONCURRENCY,
+        (candidate) => buildDiscoveredProfessor(candidate, preferredCountries),
+      );
       const builtResults = results.flatMap((result) => (result.status === 'fulfilled' && result.value ? [result.value] : []));
-      const professors = builtResults.map((result) => result.professor);
+      const fundingEvidence = await fetchNihFundingEvidence(
+        builtResults.map((result) => ({ id: result.professor.id, fullName: result.professor.fullName })),
+      ).catch(() => new Map());
+      const enrichedResults = builtResults.map((result) => {
+        const evidence = fundingEvidence.get(result.professor.id);
+        if (!evidence) {
+          return result;
+        }
+
+        const professor: Professor = {
+          ...result.professor,
+          fundingEvidence: {
+            source: 'nihReporter',
+            attribution: 'ScienceDex methodology',
+            ...evidence,
+            caveat: 'Active NIH funding is a public research-capacity signal. It does not establish advising availability or mentorship quality.',
+          },
+          highlights: unique([
+            ...(result.professor.highlights ?? []),
+            `${evidence.activeProjectCount} active NIH project${evidence.activeProjectCount === 1 ? '' : 's'} (FY${evidence.mostRecentFiscalYear}).`,
+          ]).slice(0, 3),
+          sourceSummary: `${result.professor.sourceSummary} NIH funding evidence is based on the NIH RePORTER data model documented by ScienceDex.`,
+        };
+
+        return {
+          ...result,
+          professor: {
+            ...professor,
+            identityResolution: buildIdentityResolution(professor, {
+              matchedSources: [...(result.professor.identityResolution?.matchedSources ?? []), 'nih_reporter'],
+              evidence: [
+                ...(result.professor.identityResolution?.evidence ?? []),
+                `${evidence.activeProjectCount} active NIH project${evidence.activeProjectCount === 1 ? '' : 's'} matched through NIH RePORTER.`,
+              ],
+            }),
+          },
+          sourceSignals: { ...result.sourceSignals, nihFunding: true },
+        };
+      });
+      const professors = enrichedResults.map((result) => result.professor);
       const discoveryMeta = buildSourceMeta({
         totalResults: professors.length,
         totalCandidates: candidates.length,
-        builtResults,
+        builtResults: enrichedResults,
       });
 
       return { professors, discoveryMeta };

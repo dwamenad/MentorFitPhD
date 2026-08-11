@@ -1,11 +1,28 @@
 import { computeMatch } from './mentor-engine';
+import { buildIdentityResolution, normalizeComparableText, normalizePublicationTitle } from './identity-resolution';
 import type { MatchResult, Professor, StudentProfile } from '../types';
 
+type DuplicateStrength = 'high' | 'medium' | 'low' | 'none';
+
+function unique<T>(values: T[]) {
+  return [...new Set(values)];
+}
+
 function cloneProfessor(professor: Professor): Professor {
+  const identityResolution = buildIdentityResolution(professor);
+
   return {
     ...professor,
     urls: { ...professor.urls },
     highlights: professor.highlights ? [...professor.highlights] : undefined,
+    identityResolution: {
+      ...identityResolution,
+      identifiers: { ...identityResolution.identifiers },
+      matchedSources: [...identityResolution.matchedSources],
+      evidence: [...identityResolution.evidence],
+      warnings: [...identityResolution.warnings],
+      possibleDuplicateIds: [...identityResolution.possibleDuplicateIds],
+    },
     publications: professor.publications.map((publication) => ({
       ...publication,
       keywords: [...publication.keywords],
@@ -15,13 +32,171 @@ function cloneProfessor(professor: Professor): Professor {
   };
 }
 
+function identifierValues(professor: Professor) {
+  return [
+    professor.identityResolution?.identifiers.openAlexId ? `openalex:${professor.identityResolution.identifiers.openAlexId.toLowerCase()}` : '',
+    professor.identityResolution?.identifiers.orcidId ? `orcid:${professor.identityResolution.identifiers.orcidId.toLowerCase()}` : '',
+    professor.identityResolution?.identifiers.semanticScholarId ? `semantic:${professor.identityResolution.identifiers.semanticScholarId.toLowerCase()}` : '',
+  ].filter(Boolean);
+}
+
+function publicationTitleSet(professor: Professor) {
+  return new Set(
+    professor.publications
+      .map((publication) => normalizePublicationTitle(publication.title))
+      .filter((title) => title.length > 8),
+  );
+}
+
+function publicationTitleOverlap(left: Professor, right: Professor) {
+  const leftTitles = publicationTitleSet(left);
+  const rightTitles = publicationTitleSet(right);
+  if (leftTitles.size === 0 || rightTitles.size === 0) {
+    return 0;
+  }
+
+  const shared = [...leftTitles].filter((title) => rightTitles.has(title)).length;
+  return shared / Math.min(leftTitles.size, rightTitles.size);
+}
+
+function detectDuplicateStrength(left: Professor, right: Professor): DuplicateStrength {
+  const leftIdentifiers = new Set(identifierValues(left));
+  const rightIdentifiers = identifierValues(right);
+
+  if (rightIdentifiers.some((identifier) => leftIdentifiers.has(identifier))) {
+    return 'high';
+  }
+
+  const sameName = normalizeComparableText(left.fullName) === normalizeComparableText(right.fullName);
+  const sameInstitution = normalizeComparableText(left.institution) === normalizeComparableText(right.institution);
+  const titleOverlap = publicationTitleOverlap(left, right);
+
+  if (sameName && sameInstitution && titleOverlap > 0) {
+    return 'high';
+  }
+
+  if ((sameName && sameInstitution) || (sameName && titleOverlap >= 0.34)) {
+    return 'medium';
+  }
+
+  if (sameName || titleOverlap >= 0.5) {
+    return 'low';
+  }
+
+  return 'none';
+}
+
+function mergeUrls(left: Professor['urls'], right: Professor['urls']) {
+  return {
+    scholar: left.scholar ?? right.scholar,
+    orcid: left.orcid ?? right.orcid,
+    faculty: left.faculty ?? right.faculty,
+    lab: left.lab ?? right.lab,
+  };
+}
+
+function mergePublications(left: Professor['publications'], right: Professor['publications']) {
+  const byKey = new Map<string, Professor['publications'][number]>();
+
+  [...left, ...right].forEach((publication) => {
+    const key = normalizePublicationTitle(publication.title) || publication.id;
+    if (!byKey.has(key)) {
+      byKey.set(key, publication);
+    }
+  });
+
+  return [...byKey.values()];
+}
+
+function mergeHighConfidenceDuplicate(existing: Professor, incoming: Professor): Professor {
+  const merged: Professor = {
+    ...existing,
+    profileOrigin: existing.profileOrigin === 'discovery' || incoming.profileOrigin === 'discovery' ? 'discovery' : existing.profileOrigin,
+    sourceType: existing.sourceType ?? incoming.sourceType,
+    sourceConfidence: Math.max(existing.sourceConfidence ?? 0, incoming.sourceConfidence ?? 0),
+    sourceFetched: Boolean(existing.sourceFetched || incoming.sourceFetched),
+    sourceSummary: unique([existing.sourceSummary, incoming.sourceSummary].filter(Boolean) as string[]).join(' + '),
+    highlights: unique([...(existing.highlights ?? []), ...(incoming.highlights ?? [])]).slice(0, 6),
+    urls: mergeUrls(existing.urls, incoming.urls),
+    publications: mergePublications(existing.publications, incoming.publications),
+  };
+
+  return {
+    ...merged,
+    identityResolution: buildIdentityResolution(merged, {
+      matchedSources: unique([
+        ...(existing.identityResolution?.matchedSources ?? []),
+        ...(incoming.identityResolution?.matchedSources ?? []),
+      ]),
+      identifiers: {
+        openAlexId: existing.identityResolution?.identifiers.openAlexId ?? incoming.identityResolution?.identifiers.openAlexId,
+        orcidId: existing.identityResolution?.identifiers.orcidId ?? incoming.identityResolution?.identifiers.orcidId,
+        semanticScholarId: existing.identityResolution?.identifiers.semanticScholarId ?? incoming.identityResolution?.identifiers.semanticScholarId,
+      },
+      evidence: unique([
+        ...(existing.identityResolution?.evidence ?? []),
+        ...(incoming.identityResolution?.evidence ?? []),
+        `Merged duplicate profile ${incoming.id} into ${existing.id} using deterministic identifier/name/publication evidence.`,
+      ]),
+      warnings: unique([
+        ...(existing.identityResolution?.warnings ?? []),
+        ...(incoming.identityResolution?.warnings ?? []),
+      ]),
+    }),
+  };
+}
+
+function attachDuplicateWarning(professor: Professor, duplicateId: string, strength: Exclude<DuplicateStrength, 'high' | 'none'>) {
+  return cloneProfessor({
+    ...professor,
+    identityResolution: buildIdentityResolution(professor, {
+      possibleDuplicateIds: unique([...(professor.identityResolution?.possibleDuplicateIds ?? []), duplicateId]),
+      warnings: unique([
+        ...(professor.identityResolution?.warnings ?? []),
+        `${strength === 'medium' ? 'Possible' : 'Weak possible'} duplicate with ${duplicateId}; not merged automatically because confidence is insufficient.`,
+      ]),
+    }),
+  });
+}
+
+function resolveDuplicates(professors: Professor[]) {
+  const resolved: Professor[] = [];
+
+  professors.map(cloneProfessor).forEach((incoming) => {
+    const duplicateIndex = resolved.findIndex((existing) => detectDuplicateStrength(existing, incoming) !== 'none');
+
+    if (duplicateIndex === -1) {
+      resolved.push(incoming);
+      return;
+    }
+
+    const existing = resolved[duplicateIndex];
+    const strength = detectDuplicateStrength(existing, incoming);
+
+    if (strength === 'high') {
+      resolved[duplicateIndex] = mergeHighConfidenceDuplicate(existing, incoming);
+      return;
+    }
+
+    if (strength === 'medium' || strength === 'low') {
+      resolved[duplicateIndex] = attachDuplicateWarning(existing, incoming.id, strength);
+      resolved.push(attachDuplicateWarning(incoming, existing.id, strength));
+      return;
+    }
+
+    resolved.push(incoming);
+  });
+
+  return resolved;
+}
+
 export function sanitizePersistedProfessors(professors: Professor[]) {
-  return professors
+  return resolveDuplicates(professors
     .filter((professor) => {
       const profileOrigin = (professor as { profileOrigin?: string }).profileOrigin;
       return profileOrigin === 'discovery' || profileOrigin === 'user' || profileOrigin === undefined;
     })
-    .map(cloneProfessor);
+    .map(cloneProfessor));
 }
 
 export function hasDiscoveryPool(professors: Professor[]) {
@@ -35,7 +210,11 @@ export function getUserProfessors(professors: Professor[]) {
 }
 
 export function mergeDiscoveredProfessors(existing: Professor[], discovered: Professor[]) {
-  return [...discovered.map(cloneProfessor), ...getUserProfessors(existing)];
+  return resolveDuplicates([...discovered.map(cloneProfessor), ...getUserProfessors(existing)]);
+}
+
+export function mergeProfessorPool(existing: Professor[], incoming: Professor) {
+  return resolveDuplicates([...existing.map(cloneProfessor), cloneProfessor(incoming)]);
 }
 
 export function recomputeMatches(studentProfile: StudentProfile | null, professors: Professor[]): MatchResult[] {
@@ -43,5 +222,5 @@ export function recomputeMatches(studentProfile: StudentProfile | null, professo
     return [];
   }
 
-  return professors.map((professor) => computeMatch(studentProfile, professor));
+  return resolveDuplicates(professors).map((professor) => computeMatch(studentProfile, professor));
 }

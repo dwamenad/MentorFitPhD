@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
+import { readApiCache, writeApiCache } from './store';
 
 type CacheEntry<T> = {
   expiresAt: number;
@@ -15,44 +14,52 @@ type ReadThroughCacheOptions<T> = {
   shouldCache?: (value: T) => boolean;
 };
 
-const CACHE_ROOT = path.join(process.cwd(), '.cache', 'mentorfit');
 const memoryCache = new Map<string, CacheEntry<unknown>>();
 const inflightLoads = new Map<string, Promise<unknown>>();
+
+export const cacheStats = {
+  hits: 0,
+  misses: 0,
+};
+
+export function clearCacheStats() {
+  cacheStats.hits = 0;
+  cacheStats.misses = 0;
+}
 
 function buildCompoundKey(namespace: string, key: string) {
   return `${namespace}:${key}`;
 }
 
-function buildCachePath(namespace: string, key: string) {
-  const digest = createHash('sha1').update(buildCompoundKey(namespace, key)).digest('hex');
-  return path.join(CACHE_ROOT, namespace, `${digest}.json`);
+function buildInputHash(namespace: string, key: string) {
+  return createHash('sha256').update(buildCompoundKey(namespace, key)).digest('hex');
 }
 
-async function ensureCacheDirectory(filePath: string) {
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
-}
-
-async function readDiskCache<T>(namespace: string, key: string) {
-  const filePath = buildCachePath(namespace, key);
-
+async function readPersistentCache<T>(namespace: string, key: string) {
   try {
-    const raw = await fs.readFile(filePath, 'utf8');
-    const parsed = JSON.parse(raw) as CacheEntry<T>;
-    if (parsed.expiresAt <= Date.now()) {
-      await fs.unlink(filePath).catch(() => undefined);
+    const record = await readApiCache<T>(namespace, buildInputHash(namespace, key));
+    if (!record || record.status !== 'success') {
       return null;
     }
 
-    return parsed;
+    return {
+      expiresAt: new Date(record.expiresAt).getTime(),
+      value: record.payload,
+    };
   } catch {
     return null;
   }
 }
 
-async function writeDiskCache<T>(namespace: string, key: string, entry: CacheEntry<T>) {
-  const filePath = buildCachePath(namespace, key);
-  await ensureCacheDirectory(filePath);
-  await fs.writeFile(filePath, JSON.stringify(entry), 'utf8');
+async function writePersistentCache<T>(namespace: string, key: string, entry: CacheEntry<T>) {
+  await writeApiCache<T>({
+    source: namespace,
+    inputHash: buildInputHash(namespace, key),
+    payload: entry.value,
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(entry.expiresAt).toISOString(),
+    status: 'success',
+  });
 }
 
 export async function readThroughCache<T>({
@@ -67,19 +74,24 @@ export async function readThroughCache<T>({
   const memoryEntry = memoryCache.get(compoundKey) as CacheEntry<T> | undefined;
 
   if (memoryEntry && memoryEntry.expiresAt > now) {
+    cacheStats.hits++;
     return memoryEntry.value;
   }
 
-  const diskEntry = await readDiskCache<T>(namespace, key);
-  if (diskEntry) {
-    memoryCache.set(compoundKey, diskEntry);
-    return diskEntry.value;
+  const persistentEntry = await readPersistentCache<T>(namespace, key);
+  if (persistentEntry) {
+    cacheStats.hits++;
+    memoryCache.set(compoundKey, persistentEntry);
+    return persistentEntry.value;
   }
 
   const inflight = inflightLoads.get(compoundKey) as Promise<T> | undefined;
   if (inflight) {
+    cacheStats.hits++;
     return inflight;
   }
+
+  cacheStats.misses++;
 
   const loadPromise = (async () => {
     const value = await loader();
@@ -91,7 +103,7 @@ export async function readThroughCache<T>({
       };
 
       memoryCache.set(compoundKey, entry);
-      await writeDiskCache(namespace, key, entry);
+      await writePersistentCache(namespace, key, entry);
     }
 
     return value;
