@@ -1,284 +1,129 @@
-import { randomBytes, randomUUID } from 'node:crypto';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-
 import type { SubscriptionStatus, WorkspaceState } from '../../src/types';
+import { createFilePersistenceDriver } from './persistence/file-driver';
+import { createPostgresPersistenceDriver } from './persistence/postgres-driver';
+import { createEmptyWorkspace } from './persistence/shared';
+import type { ApiCacheRecord, PersistenceDriver, PersistenceDriverName, StoredUser } from './persistence/types';
+import { isProductionLikeEnv } from './env';
 
-export type StoredUser = {
-  id: string;
-  email: string;
-  name: string;
-  passwordHash?: string;
-  googleSubject?: string;
-  createdAt: string;
-  updatedAt: string;
-  plan: 'free' | 'pro';
-  subscriptionStatus: SubscriptionStatus;
-  stripeCustomerId?: string;
-  stripeSubscriptionId?: string;
-  workspace: WorkspaceState | null;
-};
+let activeDriver: PersistenceDriver | null = null;
 
-type StoredSession = {
-  token: string;
-  userId: string;
-  createdAt: string;
-  expiresAt: string;
-};
+function normalizeDriverName(value: string | undefined): PersistenceDriverName {
+  if (value === 'postgres') {
+    return 'postgres';
+  }
 
-type Database = {
-  users: StoredUser[];
-  sessions: StoredSession[];
-};
+  if (value === 'file') {
+    return 'file';
+  }
 
-const DATA_ROOT = path.join(process.cwd(), '.data', 'mentorfit');
-const STORE_PATH = path.join(DATA_ROOT, 'store.json');
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+  if (value?.trim()) {
+    throw new Error(`Unsupported PERSISTENCE_DRIVER "${value}". Use "file" or "postgres".`);
+  }
 
-let writeQueue = Promise.resolve();
-
-function defaultDatabase(): Database {
-  return {
-    users: [],
-    sessions: [],
-  };
+  return process.env.DATABASE_URL && isProductionLikeEnv() ? 'postgres' : 'file';
 }
 
-function clone<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
+export function getPersistenceDriverName(): PersistenceDriverName {
+  return normalizeDriverName(process.env.PERSISTENCE_DRIVER);
 }
 
-function normalizeEmail(email: string) {
-  return email.trim().toLowerCase();
+export function getPersistenceDriverLabel() {
+  const driverName = getPersistenceDriverName();
+  return driverName === 'postgres' ? 'Postgres persistence driver' : 'local JSON file persistence driver';
 }
 
-function pruneExpiredSessions(database: Database) {
-  const now = Date.now();
-  database.sessions = database.sessions.filter((session) => new Date(session.expiresAt).getTime() > now);
-}
-
-async function ensureStoreFile() {
-  await fs.mkdir(DATA_ROOT, { recursive: true });
-
+export function getPersistenceStartupIssue() {
   try {
-    await fs.access(STORE_PATH);
-  } catch {
-    await fs.writeFile(STORE_PATH, JSON.stringify(defaultDatabase(), null, 2), 'utf8');
+    const driverName = getPersistenceDriverName();
+    if (driverName === 'postgres' && !process.env.DATABASE_URL?.trim()) {
+      return 'PERSISTENCE_DRIVER=postgres requires DATABASE_URL.';
+    }
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : 'Invalid persistence driver configuration.';
   }
 }
 
-async function readDatabaseFile() {
-  await ensureStoreFile();
-  const raw = await fs.readFile(STORE_PATH, 'utf8');
-  const parsed = JSON.parse(raw || '{}') as Partial<Database>;
-  const database: Database = {
-    users: Array.isArray(parsed.users) ? parsed.users : [],
-    sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-  };
-  pruneExpiredSessions(database);
-  return database;
+function createDriver() {
+  const issue = getPersistenceStartupIssue();
+  if (issue) {
+    throw new Error(issue);
+  }
+
+  return getPersistenceDriverName() === 'postgres'
+    ? createPostgresPersistenceDriver()
+    : createFilePersistenceDriver();
 }
 
-async function writeDatabaseFile(database: Database) {
-  const tempPath = `${STORE_PATH}.tmp`;
-  await fs.writeFile(tempPath, JSON.stringify(database, null, 2), 'utf8');
-  await fs.rename(tempPath, STORE_PATH);
+export function getPersistenceDriver() {
+  if (!activeDriver) {
+    activeDriver = createDriver();
+  }
+
+  return activeDriver;
 }
 
-async function withDatabase<T>(mutator: (database: Database) => Promise<T> | T): Promise<T> {
-  const operation = writeQueue.then(async () => {
-    const database = await readDatabaseFile();
-    const result = await mutator(database);
-    await writeDatabaseFile(database);
-    return result;
-  });
-
-  writeQueue = operation.then(() => undefined, () => undefined);
-  return operation;
+export async function initializePersistence() {
+  await getPersistenceDriver().initialize();
 }
 
-async function readDatabase<T>(selector: (database: Database) => Promise<T> | T): Promise<T> {
-  await writeQueue;
-  const database = await readDatabaseFile();
-  return selector(database);
-}
-
-export function createEmptyWorkspace(): WorkspaceState {
-  return {
-    studentProfile: null,
-    professors: [],
-    matches: [],
-    discoveryMeta: null,
-    shortlistIds: [],
-    comparisonIds: [],
-    updatedAt: new Date(0).toISOString(),
-  };
-}
+export { createEmptyWorkspace };
+export type { ApiCacheRecord, StoredUser, SubscriptionStatus, WorkspaceState };
 
 export async function findUserByEmail(email: string) {
-  const normalizedEmail = normalizeEmail(email);
-
-  return readDatabase((database) => clone(database.users.find((user) => user.email === normalizedEmail) ?? null));
+  return getPersistenceDriver().findUserByEmail(email);
 }
 
 export async function findUserById(userId: string) {
-  return readDatabase((database) => clone(database.users.find((user) => user.id === userId) ?? null));
+  return getPersistenceDriver().findUserById(userId);
 }
 
 export async function findUserByGoogleSubject(googleSubject: string) {
-  return readDatabase((database) => clone(database.users.find((user) => user.googleSubject === googleSubject) ?? null));
+  return getPersistenceDriver().findUserByGoogleSubject(googleSubject);
 }
 
 export async function findUserByStripeCustomerId(stripeCustomerId: string) {
-  return readDatabase((database) => clone(database.users.find((user) => user.stripeCustomerId === stripeCustomerId) ?? null));
+  return getPersistenceDriver().findUserByStripeCustomerId(stripeCustomerId);
 }
 
-export async function createPasswordUser({
-  email,
-  name,
-  passwordHash,
-}: {
-  email: string;
-  name: string;
-  passwordHash: string;
-}) {
-  const normalizedEmail = normalizeEmail(email);
-
-  return withDatabase((database) => {
-    if (database.users.some((user) => user.email === normalizedEmail)) {
-      throw new Error('An account with that email already exists.');
-    }
-
-    const now = new Date().toISOString();
-    const user: StoredUser = {
-      id: randomUUID(),
-      email: normalizedEmail,
-      name: name.trim(),
-      passwordHash,
-      createdAt: now,
-      updatedAt: now,
-      plan: 'free',
-      subscriptionStatus: 'inactive',
-      workspace: createEmptyWorkspace(),
-    };
-
-    database.users.push(user);
-    return clone(user);
-  });
+export async function createPasswordUser(input: { email: string; name: string; passwordHash: string }) {
+  return getPersistenceDriver().createPasswordUser(input);
 }
 
-export async function upsertGoogleUser({
-  email,
-  name,
-  googleSubject,
-}: {
-  email: string;
-  name: string;
-  googleSubject: string;
-}) {
-  const normalizedEmail = normalizeEmail(email);
-
-  return withDatabase((database) => {
-    const existingBySubject = database.users.find((user) => user.googleSubject === googleSubject);
-    if (existingBySubject) {
-      existingBySubject.email = normalizedEmail;
-      existingBySubject.name = name.trim() || existingBySubject.name;
-      existingBySubject.updatedAt = new Date().toISOString();
-      return clone(existingBySubject);
-    }
-
-    const existingByEmail = database.users.find((user) => user.email === normalizedEmail);
-    if (existingByEmail) {
-      existingByEmail.googleSubject = googleSubject;
-      existingByEmail.name = name.trim() || existingByEmail.name;
-      existingByEmail.updatedAt = new Date().toISOString();
-      return clone(existingByEmail);
-    }
-
-    const now = new Date().toISOString();
-    const user: StoredUser = {
-      id: randomUUID(),
-      email: normalizedEmail,
-      name: name.trim() || normalizedEmail.split('@')[0],
-      googleSubject,
-      createdAt: now,
-      updatedAt: now,
-      plan: 'free',
-      subscriptionStatus: 'inactive',
-      workspace: createEmptyWorkspace(),
-    };
-
-    database.users.push(user);
-    return clone(user);
-  });
+export async function upsertGoogleUser(input: { email: string; name: string; googleSubject: string }) {
+  return getPersistenceDriver().upsertGoogleUser(input);
 }
 
 export async function updateUser(userId: string, mutator: (user: StoredUser) => void) {
-  return withDatabase((database) => {
-    const user = database.users.find((entry) => entry.id === userId);
-    if (!user) {
-      return null;
-    }
-
-    mutator(user);
-    user.updatedAt = new Date().toISOString();
-    return clone(user);
-  });
+  return getPersistenceDriver().updateUser(userId, mutator);
 }
 
 export async function createSession(userId: string) {
-  const token = randomBytes(32).toString('hex');
-  const createdAt = new Date();
-  const expiresAt = new Date(createdAt.getTime() + SESSION_TTL_MS);
-
-  await withDatabase((database) => {
-    database.sessions.push({
-      token,
-      userId,
-      createdAt: createdAt.toISOString(),
-      expiresAt: expiresAt.toISOString(),
-    });
-  });
-
-  return token;
+  return getPersistenceDriver().createSession(userId);
 }
 
 export async function deleteSession(token: string) {
-  return withDatabase((database) => {
-    database.sessions = database.sessions.filter((session) => session.token !== token);
-  });
+  return getPersistenceDriver().deleteSession(token);
 }
 
 export async function findUserBySessionToken(token: string) {
-  return readDatabase((database) => {
-    const session = database.sessions.find((entry) => entry.token === token);
-    if (!session) {
-      return null;
-    }
-
-    const user = database.users.find((entry) => entry.id === session.userId);
-    return clone(user ?? null);
-  });
+  return getPersistenceDriver().findUserBySessionToken(token);
 }
 
 export async function getWorkspace(userId: string) {
-  return readDatabase((database) => {
-    const user = database.users.find((entry) => entry.id === userId);
-    return clone(user?.workspace ?? createEmptyWorkspace());
-  });
+  return getPersistenceDriver().getWorkspace(userId);
 }
 
 export async function saveWorkspace(userId: string, workspace: WorkspaceState) {
-  return withDatabase((database) => {
-    const user = database.users.find((entry) => entry.id === userId);
-    if (!user) {
-      return null;
-    }
+  return getPersistenceDriver().saveWorkspace(userId, workspace);
+}
 
-    user.workspace = clone(workspace);
-    user.updatedAt = new Date().toISOString();
-    return clone(user.workspace);
-  });
+export async function readApiCache<T>(source: string, inputHash: string) {
+  return getPersistenceDriver().readApiCache<T>(source, inputHash);
+}
+
+export async function writeApiCache<T>(record: ApiCacheRecord<T>) {
+  return getPersistenceDriver().writeApiCache(record);
 }
 
 export async function updateUserBilling(userId: string, billing: {
@@ -313,14 +158,10 @@ export async function updateUserByStripeCustomerId(
   stripeCustomerId: string,
   mutator: (user: StoredUser) => void,
 ) {
-  return withDatabase((database) => {
-    const user = database.users.find((entry) => entry.stripeCustomerId === stripeCustomerId);
-    if (!user) {
-      return null;
-    }
+  const user = await findUserByStripeCustomerId(stripeCustomerId);
+  if (!user) {
+    return null;
+  }
 
-    mutator(user);
-    user.updatedAt = new Date().toISOString();
-    return clone(user);
-  });
+  return updateUser(user.id, mutator);
 }

@@ -21,7 +21,16 @@ export function isGoogleOAuthConfigured() {
 }
 
 export function getGoogleCallbackUrl() {
-  return new URL('/auth/google/callback', getAppUrl()).toString();
+  return process.env.GOOGLE_CALLBACK_URL?.trim() || new URL('/auth/google/callback', getAppUrl()).toString();
+}
+
+export function validateGoogleCallbackUrl() {
+  try {
+    const callback = new URL(getGoogleCallbackUrl());
+    return callback.pathname === '/auth/google/callback';
+  } catch {
+    return false;
+  }
 }
 
 export function buildGoogleAuthUrl(state: string) {

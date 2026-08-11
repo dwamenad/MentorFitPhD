@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { readStored, STORAGE_KEYS, writeStored } from '@/lib/persistence';
 
 const INITIAL_STORIES: SuccessStory[] = [
@@ -61,14 +60,11 @@ export function SuccessStories() {
   };
 
   return (
-    <section className="py-24 bg-muted/50 border-y border-border mt-24 rounded-[2rem]">
+    <section className="mt-24 py-20">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
           <div className="max-w-2xl">
-            <Badge variant="outline" className="mb-4 bg-accent/5 text-accent border-accent/20 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
-              Community Impact
-            </Badge>
-            <h2 className="text-4xl font-bold tracking-tight mb-4">Student Success Stories</h2>
+            <h2 className="text-4xl/[1.35] font-bold tracking-normal mb-4">Student Success Stories</h2>
             <p className="text-muted-foreground text-lg">
               See how MentorFit helps students pressure-test potential advisor choices before they commit to outreach and applications.
             </p>
@@ -84,17 +80,15 @@ export function SuccessStories() {
         <AnimatePresence>
           {isFormOpen && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mb-10 overflow-hidden"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="mb-10"
             >
-              <Card className="border-border shadow-lg">
+              <Card className="border-border bg-card shadow-sm">
                 <CardContent className="p-8">
-                  <div className="flex items-center gap-3 mb-8">
-                    <div className="w-10 h-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center">
-                      <MessageSquare className="w-5 h-5" />
-                    </div>
+                  <div className="flex items-start gap-3 mb-8">
+                    <MessageSquare className="mt-1 h-5 w-5 shrink-0 text-accent" />
                     <div>
                       <h3 className="text-2xl font-bold">Share your outcome</h3>
                       <p className="text-muted-foreground text-sm">Stories stay local to this browser in the no-login build.</p>
@@ -152,23 +146,14 @@ export function SuccessStories() {
         </AnimatePresence>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {stories.map((story, index) => (
-            <motion.div
+          {stories.map((story) => (
+            <div
               key={story.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.08 }}
             >
-              <Card className="h-full border-border hover:border-accent/30 transition-all hover:shadow-lg group">
-                <CardContent className="p-8 flex flex-col h-full">
-                  <div className="mb-6 flex justify-between items-start">
-                    <div className="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-                      <Quote className="w-5 h-5" />
-                    </div>
-                    <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-tight">
-                      {story.field}
-                    </Badge>
+              <div className="group flex h-full flex-col rounded-xl border border-border bg-card p-8 text-sm shadow-sm transition-[border-color,box-shadow] hover:border-accent/30 hover:shadow-lg">
+                  <div className="mb-6 flex items-center gap-2 text-accent">
+                    <Quote className="h-5 w-5 shrink-0" />
+                    <p className="text-sm font-semibold text-foreground">{story.field}</p>
                   </div>
 
                   <p className="text-foreground leading-relaxed italic mb-8 flex-1">
@@ -187,17 +172,16 @@ export function SuccessStories() {
                         </p>
                       </div>
                     </div>
-                    <div className="bg-success/10 border border-success/20 rounded-md p-3 mt-4 flex items-start gap-3">
+                    <div className="mt-4 flex items-start gap-3 border-l-2 border-success/40 pl-3">
                       <Sparkles className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-widest text-success mb-1">Outcome</p>
-                        <p className="text-xs font-medium text-foreground leading-tight">{story.outcome}</p>
+                        <p className="text-xs font-medium leading-relaxed text-foreground">{story.outcome}</p>
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+              </div>
+            </div>
           ))}
         </div>
       </div>

@@ -5,6 +5,7 @@ import { getAppUrl } from './auth';
 import { attachStripeCustomerToUser, updateUserByStripeCustomerId, updateUserBilling, type StoredUser } from './store';
 
 let stripeClient: Stripe | null = null;
+const processedWebhookEventIds = new Set<string>();
 
 function getStripeClient() {
   if (!process.env.STRIPE_SECRET_KEY) {
@@ -102,6 +103,10 @@ export function constructWebhookEvent(payload: Buffer, signature: string | undef
 }
 
 export async function handleWebhookEvent(event: Stripe.Event) {
+  if (processedWebhookEventIds.has(event.id)) {
+    return { duplicate: true };
+  }
+
   switch (event.type) {
     case 'checkout.session.completed': {
       const session = event.data.object as Stripe.Checkout.Session;
@@ -154,6 +159,9 @@ export async function handleWebhookEvent(event: Stripe.Event) {
     default:
       break;
   }
+
+  processedWebhookEventIds.add(event.id);
+  return { duplicate: false };
 }
 
 export async function readCheckoutSession(sessionId: string) {

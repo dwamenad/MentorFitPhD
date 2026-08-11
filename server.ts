@@ -2,6 +2,7 @@ import 'dotenv/config';
 
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
+import { cacheStats, clearCacheStats } from './server/services/cache';
 
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
@@ -10,8 +11,15 @@ import { discoverAcademicProfessors } from './server/discovery';
 import { buildAuthUser, createLoginSession, destroyLoginSession, getAppUrl, getAuthConfig, getCurrentUser, getGoogleState, hashPassword, isStrongEnoughPassword, setGoogleState, clearGoogleState, verifyPassword } from './server/services/auth';
 import { createCheckoutSession, constructWebhookEvent, handleWebhookEvent, readCheckoutSession } from './server/services/billing';
 import { fetchSourcePreview } from './server/services/faculty-page';
+import { assertSafeExternalUrl } from './server/services/http';
 import { buildGoogleAuthUrl, exchangeGoogleCode, isGoogleOAuthConfigured } from './server/services/google-oauth';
-import { createPasswordUser, getWorkspace, saveWorkspace, type StoredUser, upsertGoogleUser, findUserByEmail } from './server/services/store';
+import { buildReadinessReport } from './server/services/readiness';
+import { runEvaluationSuite } from './server/services/evaluation';
+import { runPrecomputeIndex, startPrecomputeScheduler } from './server/services/precompute';
+import { createPasswordUser, getWorkspace, initializePersistence, saveWorkspace, type StoredUser, upsertGoogleUser, findUserByEmail } from './server/services/store';
+import { assertLaunchEnvironment, isProductionLikeEnv } from './server/services/env';
+import { corsAndOriginGuard, jsonErrorHandler, rateLimit } from './server/services/middleware';
+import { logEvent } from './server/services/logger';
 import { buildProfessorProfile, computeMatch } from './src/lib/mentor-engine';
 import { normalizeWorkspaceState } from './src/lib/workspace';
 import type { AuthConfig, AuthUser, Professor, StudentProfile, WorkspaceState } from './src/types';
@@ -33,7 +41,27 @@ function isStudentProfile(value: unknown): value is StudentProfile {
 }
 
 function isProfessorArray(value: unknown): value is Professor[] {
-  return Array.isArray(value);
+  return Array.isArray(value) && value.every((entry) => {
+    if (!entry || typeof entry !== 'object') {
+      return false;
+    }
+
+    const candidate = entry as Partial<Professor>;
+    return typeof candidate.id === 'string'
+      && typeof candidate.fullName === 'string'
+      && typeof candidate.institution === 'string'
+      && typeof candidate.department === 'string'
+      && Boolean(candidate.urls && typeof candidate.urls === 'object')
+      && Array.isArray(candidate.publications)
+      && candidate.publications.every((publication) => Boolean(
+        publication
+        && typeof publication.id === 'string'
+        && typeof publication.title === 'string'
+        && typeof publication.year === 'number'
+        && Array.isArray(publication.keywords)
+        && Array.isArray(publication.methods),
+      ));
+  });
 }
 
 function normalizeWorkspaceInput(value: unknown) {
@@ -43,9 +71,17 @@ function normalizeWorkspaceInput(value: unknown) {
 
   const candidate = value as Partial<WorkspaceState>;
 
+  if (candidate.studentProfile != null && !isStudentProfile(candidate.studentProfile)) {
+    return null;
+  }
+
+  if (!isProfessorArray(candidate.professors)) {
+    return null;
+  }
+
   return normalizeWorkspaceState({
     studentProfile: isStudentProfile(candidate.studentProfile) ? candidate.studentProfile : null,
-    professors: isProfessorArray(candidate.professors) ? candidate.professors : [],
+    professors: candidate.professors,
     matches: Array.isArray(candidate.matches) ? candidate.matches : [],
     discoveryMeta: candidate.discoveryMeta ?? null,
     shortlistIds: Array.isArray(candidate.shortlistIds) ? candidate.shortlistIds.filter((id): id is string => typeof id === 'string') : [],
@@ -94,33 +130,115 @@ async function requireUser(req: express.Request, res: express.Response) {
   return user;
 }
 
-async function startServer() {
-  const app = express();
-  const PORT = 3000;
+function asyncRoute(handler: (req: express.Request, res: express.Response, next: express.NextFunction) => Promise<unknown>): express.RequestHandler {
+  return (req, res, next) => {
+    void Promise.resolve(handler(req, res, next)).catch(next);
+  };
+}
 
-  app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+async function startServer() {
+  assertLaunchEnvironment();
+  await initializePersistence();
+
+  const app = express();
+  const PORT = Number(process.env.PORT ?? 3000);
+
+  app.use(corsAndOriginGuard);
+  app.use(rateLimit);
+
+  app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), asyncRoute(async (req, res) => {
     try {
       const signature = req.headers['stripe-signature'];
       const event = constructWebhookEvent(req.body as Buffer, typeof signature === 'string' ? signature : undefined);
-      await handleWebhookEvent(event);
+      const result = await handleWebhookEvent(event);
+      await logEvent('stripe.webhook.processed', { eventId: event.id, eventType: event.type, duplicate: result.duplicate });
       res.json({ received: true });
     } catch (error) {
+      await logEvent('stripe.webhook.rejected', { reason: error instanceof Error ? error.message : 'Invalid webhook payload.' }, 'warn');
       res.status(400).send(error instanceof Error ? error.message : 'Invalid webhook payload.');
     }
-  });
+  }));
 
   app.use(express.json({ limit: '1mb' }));
+  app.use(jsonErrorHandler);
+
+  app.use((req, res, next) => {
+    const start = process.hrtime();
+
+    if (req.path === '/api/discover-researchers') {
+      clearCacheStats();
+    }
+
+    res.on('finish', async () => {
+      try {
+        const diff = process.hrtime(start);
+        const latencyMs = Math.round((diff[0] * 1e9 + diff[1]) / 1e6);
+
+        const user = await getCurrentUser(req).catch(() => null);
+
+        const logEntry: Record<string, any> = {
+          timestamp: new Date().toISOString(),
+          method: req.method,
+          url: req.originalUrl || req.url,
+          statusCode: res.statusCode,
+          latencyMs,
+          userId: user?.id || null,
+          plan: user?.plan || 'free',
+          ip: req.ip || req.socket.remoteAddress || null,
+        };
+
+        if (req.path === '/api/discover-researchers') {
+          logEntry.discovery = {
+            studentProfileId: req.body?.studentProfile?.id || null,
+            studentProfileField: req.body?.studentProfile?.field || null,
+            cacheHits: cacheStats.hits,
+            cacheMisses: cacheStats.misses,
+          };
+        }
+
+        await logEvent('http.request', logEntry);
+      } catch (error) {
+        console.error('Error in request logging finish handler:', error);
+      }
+    });
+
+    next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
 
-  app.get('/api/auth/me', async (req, res) => {
-    const user = await getCurrentUser(req);
-    res.json(await buildSessionResponse(user));
+  app.get('/api/readiness', (_req, res) => {
+    void buildReadinessReport()
+      .then((report) => res.json(report))
+      .catch((error) => {
+        void logEvent('readiness.failed', { reason: error instanceof Error ? error.message : 'Readiness failed.' }, 'error');
+        res.status(500).json({ error: 'Readiness check failed.' });
+      });
   });
 
-  app.post('/api/auth/signup', async (req, res) => {
+  app.get('/api/evaluation/run', (_req, res) => {
+    try {
+      res.json(runEvaluationSuite());
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Evaluation failed.' });
+    }
+  });
+
+  if (!isProductionLikeEnv()) {
+    app.post('/api/precompute/run', asyncRoute(async (_req, res) => {
+      const results = await runPrecomputeIndex();
+      res.json({ status: 'success', results });
+    }));
+  }
+
+  app.get('/api/auth/me', asyncRoute(async (req, res) => {
+    const user = await getCurrentUser(req);
+    res.json(await buildSessionResponse(user));
+  }));
+
+  app.post('/api/auth/signup', asyncRoute(async (req, res) => {
     const { name, email, password } = req.body ?? {};
 
     if (typeof name !== 'string' || !name.trim()) {
@@ -144,14 +262,16 @@ async function startServer() {
       });
 
       await createLoginSession(res, user.id);
+      await logEvent('auth.signup.success', { userId: user.id, provider: 'password' });
       res.status(201).json(await buildSessionResponse(user));
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to create that account.';
+      await logEvent('auth.signup.failed', { emailDomain: typeof email === 'string' ? email.split('@')[1] : undefined, reason: message }, 'warn');
       res.status(400).json({ error: message });
     }
-  });
+  }));
 
-  app.post('/api/auth/login', async (req, res) => {
+  app.post('/api/auth/login', asyncRoute(async (req, res) => {
     const { email, password } = req.body ?? {};
 
     if (typeof email !== 'string' || typeof password !== 'string') {
@@ -160,29 +280,36 @@ async function startServer() {
 
     const user = await findUserByEmail(email);
     if (!user) {
+      await logEvent('auth.login.failed', { reason: 'email_not_found' }, 'warn');
       return res.status(401).json({ error: 'No account matched that email.' });
     }
 
     if (!user.passwordHash) {
+      await logEvent('auth.login.failed', { userId: user.id, reason: 'google_account' }, 'warn');
       return res.status(400).json({ error: 'This account uses Google sign-in. Continue with Google instead.' });
     }
 
     const isValidPassword = await verifyPassword(password, user.passwordHash);
     if (!isValidPassword) {
+      await logEvent('auth.login.failed', { userId: user.id, reason: 'invalid_password' }, 'warn');
       return res.status(401).json({ error: 'Incorrect password.' });
     }
 
     await createLoginSession(res, user.id);
+    await logEvent('auth.login.success', { userId: user.id, provider: 'password' });
     res.json(await buildSessionResponse(user));
-  });
+  }));
 
-  app.post('/api/auth/logout', async (req, res) => {
+  app.post('/api/auth/logout', asyncRoute(async (req, res) => {
+    const user = await getCurrentUser(req);
     await destroyLoginSession(req, res);
+    await logEvent('auth.logout', { userId: user?.id ?? null });
     res.json({ ok: true, authConfig: getAuthConfig() });
-  });
+  }));
 
   app.get('/auth/google/start', (_req, res) => {
     if (!isGoogleOAuthConfigured()) {
+      void logEvent('auth.google.unavailable', { reason: 'missing_credentials' }, 'warn');
       return res.redirect(buildRedirectUrl({ auth: 'google-unavailable' }));
     }
 
@@ -191,13 +318,20 @@ async function startServer() {
     res.redirect(buildGoogleAuthUrl(state));
   });
 
-  app.get('/auth/google/callback', async (req, res) => {
+  app.get('/auth/google/callback', asyncRoute(async (req, res) => {
+    if (typeof req.query.error === 'string') {
+      clearGoogleState(res);
+      await logEvent('auth.google.failed', { reason: req.query.error }, 'warn');
+      return res.redirect(buildRedirectUrl({ auth: 'google-failed' }));
+    }
+
     const state = typeof req.query.state === 'string' ? req.query.state : '';
     const code = typeof req.query.code === 'string' ? req.query.code : '';
     const expectedState = getGoogleState(req);
 
     if (!state || !code || !expectedState || state !== expectedState) {
       clearGoogleState(res);
+      await logEvent('auth.google.failed', { reason: 'state_mismatch' }, 'warn');
       return res.redirect(buildRedirectUrl({ auth: 'google-failed' }));
     }
 
@@ -206,24 +340,32 @@ async function startServer() {
       const user = await upsertGoogleUser(profile);
       clearGoogleState(res);
       await createLoginSession(res, user.id);
+      await logEvent('auth.google.success', { userId: user.id });
       res.redirect(buildRedirectUrl({ auth: 'google-success' }));
-    } catch {
+    } catch (error) {
       clearGoogleState(res);
+      await logEvent('auth.google.failed', { reason: error instanceof Error ? error.message : 'google_exchange_failed' }, 'warn');
       res.redirect(buildRedirectUrl({ auth: 'google-failed' }));
     }
-  });
+  }));
 
-  app.get('/api/workspace', async (req, res) => {
+  app.get('/api/workspace', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) {
       return;
     }
 
-    const workspace = await getWorkspace(user.id);
-    res.json({ workspace });
-  });
+    try {
+      const workspace = await getWorkspace(user.id);
+      await logEvent('workspace.load.success', { userId: user.id });
+      res.json({ workspace });
+    } catch (error) {
+      await logEvent('workspace.load.failed', { userId: user.id, reason: error instanceof Error ? error.message : 'load_failed' }, 'error');
+      res.status(500).json({ error: 'Unable to load workspace.' });
+    }
+  }));
 
-  app.put('/api/workspace', async (req, res) => {
+  app.put('/api/workspace', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) {
       return;
@@ -236,16 +378,23 @@ async function startServer() {
 
     const savedWorkspace = await saveWorkspace(user.id, workspace);
     if (!savedWorkspace) {
+      await logEvent('workspace.save.failed', { userId: user.id, reason: 'workspace_not_found' }, 'warn');
       return res.status(404).json({ error: 'Account workspace could not be found.' });
     }
 
+    await logEvent('workspace.save.success', {
+      userId: user.id,
+      professorCount: savedWorkspace.professors.length,
+      shortlistCount: savedWorkspace.shortlistIds.length,
+      comparisonCount: savedWorkspace.comparisonIds.length,
+    });
     res.json({
       workspace: savedWorkspace,
       user: buildAuthUser(user, savedWorkspace),
     });
-  });
+  }));
 
-  app.post('/api/billing/create-checkout-session', async (req, res) => {
+  app.post('/api/billing/create-checkout-session', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) {
       return;
@@ -253,14 +402,16 @@ async function startServer() {
 
     try {
       const session = await createCheckoutSession(user);
+      await logEvent('stripe.checkout.created', { userId: user.id });
       res.json({ url: session.url });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to start Stripe checkout.';
+      await logEvent('stripe.checkout.failed', { userId: user.id, reason: message }, 'warn');
       res.status(400).json({ error: message });
     }
-  });
+  }));
 
-  app.get('/api/billing/checkout-status', async (req, res) => {
+  app.get('/api/billing/checkout-status', asyncRoute(async (req, res) => {
     const user = await requireUser(req, res);
     if (!user) {
       return;
@@ -278,9 +429,9 @@ async function startServer() {
       const message = error instanceof Error ? error.message : 'Unable to read the checkout session.';
       res.status(400).json({ error: message });
     }
-  });
+  }));
 
-  app.post('/api/discover-researchers', async (req, res) => {
+  app.post('/api/discover-researchers', asyncRoute(async (req, res) => {
     const { studentProfile } = req.body ?? {};
 
     if (!isStudentProfile(studentProfile)) {
@@ -288,15 +439,43 @@ async function startServer() {
     }
 
     try {
-      const { professors, discoveryMeta } = await discoverAcademicProfessors(studentProfile);
+      const user = await getCurrentUser(req);
+      const isPro = user?.plan === 'pro';
+
+      await logEvent('discovery.run.started', {
+        userId: user?.id ?? null,
+        studentProfileId: studentProfile.id,
+        field: studentProfile.field,
+      });
+      let { professors, discoveryMeta } = process.env.MENTORFIT_API_TEST_MODE === 'true'
+        ? (await import('./server/services/api-test-fixtures')).buildApiTestDiscovery(studentProfile)
+        : await discoverAcademicProfessors(studentProfile);
+
+      if (!isPro) {
+        professors = professors.slice(0, 10);
+        if (discoveryMeta) {
+          discoveryMeta = {
+            ...discoveryMeta,
+            resultCount: professors.length,
+          };
+        }
+      }
+
+      await logEvent('discovery.run.completed', {
+        userId: user?.id ?? null,
+        resultCount: professors.length,
+        candidateCount: discoveryMeta?.candidateCount ?? null,
+        degradedSources: discoveryMeta?.sources.filter((source) => source.status !== 'success').map((source) => source.source) ?? [],
+      });
       res.json({ professors, discoveryMeta });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to build the academic discovery dataset.';
+      await logEvent('discovery.run.failed', { reason: message }, 'error');
       res.status(500).json({ error: message });
     }
-  });
+  }));
 
-  app.post('/api/ingest-profile', async (req, res) => {
+  app.post('/api/ingest-profile', asyncRoute(async (req, res) => {
     const { url, studentProfile } = req.body ?? {};
 
     if (typeof url !== 'string' || !url.trim()) {
@@ -308,23 +487,65 @@ async function startServer() {
     }
 
     try {
-      const parsedUrl = new URL(url);
-      if (!/^https?:$/.test(parsedUrl.protocol)) {
-        return res.status(400).json({ error: 'Only http and https URLs are supported.' });
+      const user = await getCurrentUser(req);
+      const isPro = user?.plan === 'pro';
+
+      if (!isPro && user) {
+        const workspace = await getWorkspace(user.id);
+        const manualProfessors = workspace.professors.filter((p) => p.profileOrigin === 'user');
+        if (manualProfessors.length >= 3) {
+          await logEvent('manual_ingest.failed', { userId: user.id, reason: 'plan_limit_reached' }, 'warn');
+          return res.status(403).json({
+            error: 'You have reached the limit of 3 manual professor ingestions on the Free plan. Upgrade to Pro for unlimited ingestions.',
+            code: 'PLAN_LIMIT_REACHED'
+          });
+        }
       }
 
-      const preview = await fetchSourcePreview(parsedUrl.toString());
+      const parsedUrl = await assertSafeExternalUrl(url);
+
+      const preview = process.env.MENTORFIT_API_TEST_MODE === 'true'
+        ? {
+            title: 'API Fixture Professor | Example University',
+            description: 'Isolated page-level metadata for API verification.',
+            headings: ['Research', 'Publications'],
+            fetched: true,
+            sourceType: 'Faculty Page' as const,
+            sourceReliability: 0.78,
+          }
+        : await fetchSourcePreview(parsedUrl.toString());
       const professor = buildProfessorProfile(parsedUrl.toString(), preview, studentProfile);
       const match = computeMatch(studentProfile, professor, preview);
 
+      await logEvent('manual_ingest.completed', {
+        userId: user?.id ?? null,
+        sourceType: preview.sourceType,
+        fetched: preview.fetched,
+      });
       res.json({ professor, match, preview });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to process this URL.';
+      await logEvent('manual_ingest.failed', { reason: message }, 'warn');
       res.status(400).json({ error: message });
     }
+  }));
+
+  app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (res.headersSent) {
+      return next(error);
+    }
+
+    void logEvent('http.unhandled_error', {
+      method: req.method,
+      path: req.path,
+      reason: error instanceof Error ? error.message : 'Unknown request error.',
+    }, 'error');
+    return res.status(500).json({ error: 'The request could not be completed.' });
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  if (process.env.MENTORFIT_API_ONLY === 'true') {
+    // API integration tests do not need Vite middleware or static assets.
+  } else if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -341,6 +562,9 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
+    if (process.env.PRECOMPUTE_ON_STARTUP !== 'false') {
+      startPrecomputeScheduler();
+    }
   });
 }
 

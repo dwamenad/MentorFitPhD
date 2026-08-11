@@ -37,20 +37,20 @@ export function downloadProfessorReport({
     <style>
       :root {
         color-scheme: light;
-        --bg: #f4f7fb;
+        --bg: #eef3f1;
         --card: #ffffff;
-        --ink: #0f172a;
-        --muted: #5b6475;
-        --accent: #2563eb;
-        --line: #dbe4f0;
-        --success: #0f9f6f;
+        --ink: #18211f;
+        --muted: #5f706b;
+        --accent: #755d24;
+        --line: #d8e0dc;
+        --success: #33724e;
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
         padding: 40px;
-        font-family: "Geist Variable", Arial, sans-serif;
-        background: linear-gradient(180deg, #f7fbff 0%, var(--bg) 100%);
+        font-family: "IBM Plex Sans", Arial, sans-serif;
+        background: linear-gradient(180deg, #f7faf8 0%, var(--bg) 100%);
         color: var(--ink);
       }
       .report {
@@ -64,7 +64,7 @@ export function downloadProfessorReport({
       }
       .hero {
         padding: 36px 40px 28px;
-        background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 35%), #0f172a;
+        background: linear-gradient(135deg, rgba(117, 93, 36, 0.28), transparent 36%), #0b1514;
         color: white;
       }
       .hero h1 { margin: 12px 0 8px; font-size: 36px; line-height: 1.1; }
@@ -128,7 +128,7 @@ export function downloadProfessorReport({
       .score {
         border-radius: 18px;
         padding: 16px;
-        background: #f8fbff;
+        background: #f8fbf8;
         border: 1px solid var(--line);
       }
       .score strong {
@@ -152,7 +152,7 @@ export function downloadProfessorReport({
       .meta span {
         padding: 8px 12px;
         border-radius: 999px;
-        background: #f8fbff;
+        background: #f8fbf8;
         border: 1px solid var(--line);
         font-size: 12px;
       }
@@ -181,7 +181,9 @@ export function downloadProfessorReport({
           <span>${escapeHtml([professor.institution, professor.department, professor.country].filter(Boolean).join(' • ') || 'Affiliation pending')}</span>
           <span>${escapeHtml(professor.profileOrigin === 'discovery' ? 'Academic discovery profile' : 'User-added profile')}</span>
           <span>${escapeHtml(professor.sourceType || 'Mixed sources')}</span>
-          <span>Confidence ${Math.round(match.confidence * 100)}%</span>
+          <span>Fit ${match.fitScore}</span>
+          <span>Evidence confidence ${match.evidenceConfidenceScore}</span>
+          <span>Identity ${escapeHtml(professor.identityResolution?.confidence ?? 'low')}</span>
         </div>
       </section>
 
@@ -204,9 +206,11 @@ export function downloadProfessorReport({
           <h2>Score Breakdown</h2>
           <div class="scores">
             <div class="score"><strong>${match.overallScore}</strong><span>Overall Fit</span></div>
+            <div class="score"><strong>${match.fitScore}</strong><span>Fit Score</span></div>
+            <div class="score"><strong>${match.evidenceConfidenceScore}</strong><span>Evidence Confidence</span></div>
             <div class="score"><strong>${match.subscores.topic}</strong><span>Topic</span></div>
             <div class="score"><strong>${match.subscores.methods}</strong><span>Methods</span></div>
-            <div class="score"><strong>${match.subscores.mentorship}</strong><span>Mentorship Signal</span></div>
+            <div class="score"><strong>${match.subscores.mentorship}</strong><span>Advising Evidence</span></div>
             <div class="score"><strong>${match.subscores.trajectory}</strong><span>Trajectory</span></div>
             <div class="score"><strong>${match.subscores.activity}</strong><span>Activity</span></div>
             <div class="score"><strong>${match.subscores.network}</strong><span>Network</span></div>
@@ -237,15 +241,21 @@ export function downloadProfessorReport({
         </div>
 
         <div class="card">
+          <h2>Score Audit</h2>
+          <p>${escapeHtml(match.scoreAudit.finalReason)}</p>
+          <ul>${formatList(match.scoreAudit.manualVerificationSuggestions)}</ul>
+        </div>
+
+        <div class="card">
           <h2>Recent Publications</h2>
-          <ul>
+          ${professor.publications.length > 0 ? `<ul>
             ${professor.publications.slice(0, 8).map((publication) => `
               <li>
                 <strong>${escapeHtml(publication.title)}</strong>
                 (${publication.year})${publication.venue ? ` • ${escapeHtml(publication.venue)}` : ''}
               </li>
             `).join('')}
-          </ul>
+          </ul>` : '<p>No verified publication records are attached to this profile. Review the linked public sources before outreach.</p>'}
         </div>
 
         <div class="footer">

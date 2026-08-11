@@ -11,7 +11,6 @@ const FREE_FEATURES = [
 ];
 
 const PRO_FEATURES = [
-  'Stripe-backed account billing infrastructure',
   'Plan-aware workspace ready for premium features',
   'Prepared for premium exports and expanded discovery capacity',
 ];
@@ -46,9 +45,6 @@ export function PricingDialog({
               Pricing
             </p>
             <h2 className="mt-2 text-3xl font-bold">MentorFit plans</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Accounts stay usable on the free tier. Stripe powers the upgrade path for synced workspaces, exports, and future premium discovery features.
-            </p>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Close
@@ -73,7 +69,7 @@ export function PricingDialog({
             accent="border-accent/40 shadow-[0_18px_60px_rgba(37,99,235,0.12)]"
             label="Pro"
             price={authConfig.proPriceLabel}
-            description="The upgrade path is wired through Stripe so MentorFit can support paid premium features cleanly as the product expands."
+            description="Unlock account-based features as MentorFit expands."
             features={PRO_FEATURES}
             action={
               authUser ? (

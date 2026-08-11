@@ -34,7 +34,7 @@ MentorFit is not a static faculty directory and it is not a generic chatbot wrap
 ### Current workflow
 
 1. Build a student profile with field, interests, methods, career goal, weights, and optional country filters.
-2. Discover researchers from OpenAlex, ORCID, Semantic Scholar enrichment, and public faculty or lab pages.
+2. Discover researchers from OpenAlex, ORCID, Semantic Scholar enrichment, public faculty or lab pages, and optional NIH funding evidence.
 3. Rank that pool with a deterministic scoring rubric.
 4. Paste your own professor URL to score a manual candidate with the same engine.
 5. Compare up to four professors side-by-side.
@@ -45,9 +45,19 @@ MentorFit is not a static faculty directory and it is not a generic chatbot wrap
 - Country filtering for `US`, `UK`, `France`, and `Canada`
 - Discovery status reporting in the UI with per-source success or degraded states
 - A visible compare workflow with shortlist selection and side-by-side analysis
+- Account workspace sync with local file-backed storage
+- Production-ready persistence driver selection: local file mode for development and Postgres mode for deployment
+- Google OAuth and Stripe checkout infrastructure with readiness diagnostics
+- A Build Status panel that shows configured integrations and remaining launch work
+- Split scoring: `fitScore` stays separate from `evidenceConfidenceScore`
+- Structured `scoreAudit` output for weighted inputs, evidence, caveats, missing evidence, and verification suggestions
+- Identity confidence metadata for OpenAlex/ORCID/Semantic Scholar/faculty/manual URL resolution
+- Duplicate detection that merges high-confidence duplicates and warns on ambiguous ones
 - Server-side caching and source-specific discovery services
+- Persistence-backed API cache records with source, input hash, payload, status, and expiration metadata
 - OpenAlex-first institution resolution with ORCID as fallback enrichment
 - A larger discovery pool cap of `50` candidate authors per run
+- Browser-level Playwright coverage for onboarding, ranking, manual evaluation, shortlist, comparison, report download, and refresh persistence
 
 ## See The App
 
@@ -85,7 +95,8 @@ flowchart LR
 | `Ranked Results` | Shows the live discovery pool scored against the student profile |
 | `Discovery Sources` | Explains which upstream sources succeeded, degraded, or were skipped |
 | `Add URL` | Ingests a professor page, ORCID page, lab page, or Scholar URL manually |
-| `Compare View` | Puts up to four professors side-by-side across all score dimensions |
+| `Compare View` | Puts up to four professors side-by-side across fit, evidence confidence, identity confidence, source confidence, and verification needs |
+| `Build Status` | Shows what is ready, what needs env setup, and what remains before launch |
 
 <details>
 <summary><strong>Discovery Stack</strong></summary>
@@ -93,6 +104,7 @@ flowchart LR
 - **OpenAlex**: primary source for author identity, recent works, topics, and institution context
 - **ORCID**: public identity enrichment, biography, employment metadata, and external URLs
 - **Semantic Scholar**: optional enrichment when `SEMANTIC_SCHOLAR_API_KEY` is configured
+- **NIH funding / ScienceDex methodology**: optional US-focused evidence of active NIH projects. MentorFit queries the official NIH RePORTER API, whose public funding model is documented by ScienceDex; this signal is shown separately and never treated as proof of advising availability or mentorship quality.
 - **Faculty / lab pages**: metadata previews and public-facing context
 
 Google Scholar remains optional. It is used as a manual input or supporting URL, not as the main dataset backbone.
@@ -103,6 +115,13 @@ Google Scholar remains optional. It is used as a manual input or supporting URL,
 
 MentorFit uses a deterministic heuristic scorer. It is transparent and adjustable, not an opaque learned ranking model.
 
+The app now separates two trust concepts:
+
+- **Fit score**: topic, methods, trajectory, activity, network, public advising/activity evidence, and career alignment weighted by the student profile.
+- **Evidence confidence score**: source confidence, OpenAlex presence, ORCID confirmation, Semantic Scholar confirmation, faculty/lab/manual URL evidence, NIH funding corroboration where available, publication recency, affiliation confidence, and identity ambiguity.
+
+`overallScore` remains for compatibility and currently tracks the deterministic fit score. Evidence confidence is shown separately so a researcher can be a strong topical fit while still requiring manual source verification.
+
 Current subscores:
 
 - Topic overlap
@@ -110,10 +129,44 @@ Current subscores:
 - Trajectory
 - Activity
 - Network
-- Mentorship proxy
+- Advising evidence
 - Career alignment
 
 The overall score is a weighted average using the student's own preference sliders.
+
+Advising evidence is not a mentorship quality score. It reflects public evidence related to advising activity, lab visibility, and academic activity. It does not measure mentorship quality directly.
+</details>
+
+<details>
+<summary><strong>Identity Resolution</strong></summary>
+
+Every professor profile can carry `identityResolution` metadata:
+
+- Confidence: `high`, `medium`, or `low`
+- Matched sources: OpenAlex, ORCID, Semantic Scholar, faculty page, or manual URL
+- Identifiers: OpenAlex ID, ORCID ID, Semantic Scholar ID where available
+- Evidence and warnings
+- Possible duplicate IDs
+
+High-confidence duplicates are merged when identifiers or strong publication/name/institution evidence agree. Medium/low-confidence duplicates are not silently merged; they stay visible with warnings.
+</details>
+
+<details>
+<summary><strong>Ranking Evaluation Fixtures</strong></summary>
+
+The repository includes deterministic fixture tests under `tests/fixtures/ranking-evaluation/`.
+
+Covered profiles:
+
+- Cognitive neuroscience
+- Behavioral economics
+- Public health / health policy
+- Education policy
+- Political psychology
+- Computational social science
+- Sociology / social work
+
+The tests verify strong-vs-weak ranking separation, topic/method weight sensitivity, stale activity penalties, lower confidence for manual URL-only profiles, duplicate detection, advising evidence limits, score-audit consistency, and predictable reranking when weights change.
 </details>
 
 <details>
@@ -122,7 +175,7 @@ The overall score is a weighted average using the student's own preference slide
 - Discovery is cached server-side for speed and rate-limit safety
 - Institution resolution prefers OpenAlex `last_known_institutions`
 - Some source signals are intentionally marked as degraded or skipped when enrichment is partial
-- Mentorship and lab-culture signals are still heuristic and should be validated manually before outreach
+- Public advising/activity evidence is heuristic and should be validated manually before outreach
 </details>
 
 ## Project Structure
@@ -130,13 +183,21 @@ The overall score is a weighted average using the student's own preference slide
 ```text
 MentorFit/
 ├── server/
+│   ├── db/
+│   │   ├── migrations/
+│   │   ├── migrate.ts
+│   │   └── schema.ts
 │   ├── discovery.ts
 │   └── services/
 │       ├── cache.ts
 │       ├── faculty-page.ts
+│       ├── google-oauth.ts
 │       ├── http.ts
 │       ├── openalex.ts
 │       ├── orcid.ts
+│       ├── persistence/
+│       ├── readiness.ts
+│       ├── store.ts
 │       └── semantic-scholar.ts
 ├── src/
 │   ├── components/
@@ -154,28 +215,137 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+If port `3000` is already in use:
+
+```bash
+PORT=3002 APP_URL=http://localhost:3002 npm run dev
+```
+
 ### Useful commands
 
 ```bash
 npm run dev
+npm test
+npm run test:api
+npm run test:e2e
 npm run lint
 npm run build
+npm run eval
+npm run db:migrate
+npm run db:check
+npm run smoke:postgres
+npm run verify
+npm run verify:local
+npm run verify:e2e
+npm run verify:postgres
 ```
+
+`npm run test:api` is self-contained: it starts an isolated local server on an available port, waits for the health check, runs the API integration suite, and shuts the server down.
 
 ### Environment
 
-Create a `.env` file if you want richer source coverage.
+Create a `.env` file if you want richer source coverage or production persistence.
 
 ```bash
+PORT=3000
 APP_URL=http://localhost:3000
+PUBLIC_APP_URL=http://localhost:3000
+APP_ENV=development
+SESSION_SECRET=
+COOKIE_SECURE=false
+COOKIE_SAMESITE=Lax
+CORS_ORIGINS=
+PERSISTENCE_DRIVER=file
+DATABASE_URL=
+DATABASE_SSL=false
+PRECOMPUTE_ON_STARTUP=true
 OPENALEX_EMAIL=you@example.com
+OPENALEX_API_KEY=
 SEMANTIC_SCHOLAR_API_KEY=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
+GOOGLE_OAUTH_REQUIRED=false
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+STRIPE_PRICE_ID=
+STRIPE_PRO_PRICE_LABEL="$19 / month"
+STRIPE_REQUIRED=false
 ```
 
 Notes:
 
+- `PERSISTENCE_DRIVER=file` is the default local mode and stores users, sessions, workspaces, and API cache records in `.data/mentorfit/store.json`.
+- `PERSISTENCE_DRIVER=postgres` requires `DATABASE_URL`; startup fails clearly if it is missing.
+- `npm run db:migrate` applies the Postgres schema for users, sessions, workspaces, profiles, professors, sources, publications, matches, audits, shortlists, comparisons, discovery runs, manual ingests, and API cache.
+- `npm run db:check` verifies database connectivity and required tables.
+- `npm run smoke:postgres` creates namespaced `mentorfit_smoke_...` records, verifies workspace/identity/score-audit JSON preservation, and cleans them up.
+- `PRECOMPUTE_ON_STARTUP=false` disables the background discovery warmup job for tests or constrained environments.
+- `APP_ENV=production` enables launch-blocking validation. `NODE_ENV=production` still controls static asset serving, so local production-like API tests can use `NODE_ENV=production APP_ENV=development`.
+- `PUBLIC_APP_URL` is the canonical hosted URL for redirects, CORS, and cookie safety. Use HTTPS in production.
+- `SESSION_SECRET` should be a 32+ character secret in production.
+- `COOKIE_SECURE=true` and `COOKIE_SAMESITE=Lax` are the default production-safe deployment posture for the current same-site Express/Vite topology.
+- `CORS_ORIGINS` can add comma-separated hosted frontend origins when frontend/backend are split.
 - `OPENALEX_EMAIL` is recommended so OpenAlex requests identify your client cleanly.
+- `OPENALEX_API_KEY` is optional and only needed if your OpenAlex setup requires one.
 - `SEMANTIC_SCHOLAR_API_KEY` is optional. Without it, Semantic Scholar is skipped gracefully.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_CALLBACK_URL` enable Google sign-in. Missing credentials produce readiness warnings without crashing local development. Set `GOOGLE_OAUTH_REQUIRED=true` only when Google sign-in is a launch requirement.
+- `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, and `STRIPE_WEBHOOK_SECRET` enable paid checkout and plan updates. Set `STRIPE_REQUIRED=true` only when billing is a launch requirement.
+- `/api/readiness` and the in-app Build Status panel show which integrations are configured.
+- Google Scholar is intentionally not a primary dataset source. It remains optional/manual input because OpenAlex, ORCID, Semantic Scholar, and faculty/lab pages provide a more auditable data backbone.
+
+### Persistence modes
+
+Local development:
+
+```bash
+PERSISTENCE_DRIVER=file npm run dev
+```
+
+Production or staging:
+
+```bash
+PERSISTENCE_DRIVER=postgres DATABASE_URL=postgres://... npm run db:migrate
+PERSISTENCE_DRIVER=postgres DATABASE_URL=postgres://... npm run db:check
+PERSISTENCE_DRIVER=postgres DATABASE_URL=postgres://... npm run smoke:postgres
+PERSISTENCE_DRIVER=postgres DATABASE_URL=postgres://... npm run dev
+```
+
+Workspace state preserves `studentProfile`, `professors`, `matches`, `discoveryMeta`, `shortlistIds`, `comparisonIds`, and `updatedAt`. The file driver remains a local fallback; the Postgres driver is the production path.
+
+### Deployment checklist
+
+> **Hosting boundary:** the checked-in `vercel.json` builds the Vite frontend only. It does not deploy the Express API in `server.ts`, so a static Vercel deployment will leave same-origin `/api/*` routes unavailable. Deploy the current app to a Node-capable host as one service, or add a supported serverless adapter before treating the Vercel configuration as production-ready.
+
+- Set `PERSISTENCE_DRIVER=postgres` and `DATABASE_URL`.
+- Run `npm run db:migrate` against the production database.
+- Run `npm run db:check` and `npm run smoke:postgres` against the same database.
+- Set `APP_ENV=production`, `PUBLIC_APP_URL`, and `APP_URL` to the HTTPS production URL.
+- Set `SESSION_SECRET` to a 32+ character value and `COOKIE_SECURE=true`.
+- Set `CORS_ORIGINS` if the frontend and backend are on different origins.
+- Configure Google OAuth values if account sign-in should support Google. The Google Cloud callback URL must exactly match `GOOGLE_CALLBACK_URL`, ending in `/auth/google/callback`.
+- Configure Stripe values if paid plans should be available. Stripe webhook endpoint should point to `/api/billing/webhook`, with the signing secret in `STRIPE_WEBHOOK_SECRET`.
+- Add `OPENALEX_EMAIL` and optional enrichment keys.
+- Run `npm run verify` before launch; it includes typechecking, ranking/security regression tests, evaluation, production build, isolated API integration tests, and Playwright.
+- Run `npm run verify:postgres` before claiming live Postgres readiness.
+
+### CI command groups
+
+```bash
+npm run verify:local     # lint + ranking tests + eval + build + isolated API suite
+npm run verify:e2e       # Playwright browser flow
+npm run verify           # local verification plus Playwright
+npm run verify:postgres  # db check + migrate + smoke + API tests with postgres driver
+```
+
+`verify:postgres` requires a real `DATABASE_URL` and should run against a disposable staging database or a production-safe migration window.
+
+### Rollback notes
+
+- Keep `PERSISTENCE_DRIVER=file` available for local recovery only; do not switch production traffic back to file mode except for emergency read-only inspection.
+- Before rolling back a deployed release, keep the database snapshot and activity logs for the failed build.
+- SQL migrations are additive in this pass. If rollback is needed, deploy the previous app version against the same schema rather than dropping tables.
+- Disable `PRECOMPUTE_ON_STARTUP` if warmup traffic is causing external API pressure during an incident.
 
 ## What This Build Optimizes For
 
@@ -189,8 +359,12 @@ Notes:
 
 - This is still an MVP and not a definitive advisor recommender
 - Rankings are heuristic, not predictive or benchmarked
+- Advising evidence is a public activity signal, not a measurement of mentorship quality
 - Some faculty and lab pages are sparse or inconsistent
 - Discovery depth and latency increase with larger candidate pools
+- Local file-backed account storage is for development only; real multi-user production traffic should run with the Postgres driver
+- Postgres stores the MVP workspace as JSONB intentionally; the normalized tables exist for production spine expansion without forcing early over-normalization
+- Live Postgres production readiness cannot be claimed until `npm run db:migrate`, `npm run db:check`, `npm run smoke:postgres`, and API tests run with a real hosted `DATABASE_URL`
 
 ## Related Notes
 
