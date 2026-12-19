@@ -7,6 +7,7 @@ import { cacheStats, clearCacheStats } from './server/services/cache';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 
+import { findAwardRecords, validAwardTarget } from './server/services/award-records';
 import { discoverAcademicProfessors } from './server/discovery';
 import { buildAuthUser, createLoginSession, destroyLoginSession, getAppUrl, getAuthConfig, getCurrentUser, getGoogleState, hashPassword, isStrongEnoughPassword, setGoogleState, clearGoogleState, verifyPassword } from './server/services/auth';
 import { createCheckoutSession, constructWebhookEvent, handleWebhookEvent, readCheckoutSession } from './server/services/billing';
@@ -429,6 +430,15 @@ async function startServer() {
       const message = error instanceof Error ? error.message : 'Unable to read the checkout session.';
       res.status(400).json({ error: message });
     }
+  }));
+
+  app.post('/api/advisor-awards', asyncRoute(async (req, res) => {
+    res.set('cache-control', 'no-store');
+    if (Buffer.byteLength(JSON.stringify(req.body ?? {})) > 2_048)
+      return res.status(413).json({ error: 'Request too large.' });
+    const target = validAwardTarget(req.body);
+    if (!target) return res.status(400).json({ error: 'A public advisor name and institution are required.' });
+    res.json({ sources: await findAwardRecords(target) });
   }));
 
   app.post('/api/discover-researchers', asyncRoute(async (req, res) => {

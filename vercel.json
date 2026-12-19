@@ -2,7 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "functions": { "api/discover-researchers.ts": { "maxDuration": 60 } },
+  "functions": {
+    "api/discover-researchers.ts": {
+      "maxDuration": 60
+    },
+    "api/advisor-awards.ts": {
+      "maxDuration": 15
+    }
+  },
   "rewrites": [
     {
       "source": "/((?!api/.*).*)",

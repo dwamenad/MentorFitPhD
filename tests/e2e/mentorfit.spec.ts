@@ -385,3 +385,30 @@ test('one-tap example searches without form input, even on a phone', async ({ pa
   expect(requests).toHaveLength(1);
   expect(requests[0]).toMatchObject({ name: 'Example search', field: 'Psychology', preferencePreset: 'balanced' });
 });
+
+test('award lookup is on demand and keeps source outages separate', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let calls = 0;
+  await page.route('**/api/advisor-awards', async route => {
+    calls++;
+    expect(route.request().postDataJSON()).toEqual({ fullName: 'Dr. Ada Memory', institution: 'Fixture University' });
+    await route.fulfill({ json: { sources: [
+      { source: 'nih', status: 'matched', awards: [{ id: 'R01MH000001', title: 'A public NIH research award',
+        url: 'https://reporter.nih.gov/project-details/123', role: 'Contact PI', institution: 'Fixture University',
+        startDate: '2024-02-01', endDate: '2028-01-31' }] },
+      { source: 'nsf', status: 'unavailable', awards: [] },
+    ] } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /try an example/i }).click();
+  const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Dr. Ada Memory' }) });
+  await card.getByRole('button', { name: /view evidence/i }).click();
+  const section = page.getByRole('region', { name: 'Public research awards' });
+  await expect(section.getByText(/do not confirm student funding or recruiting/i)).toBeVisible();
+  expect(calls).toBe(0);
+  await section.getByRole('button', { name: 'Check public awards' }).click();
+  await expect(section.getByRole('link', { name: 'A public NIH research award' })).toHaveAttribute('href', 'https://reporter.nih.gov/project-details/123');
+  await expect(section.getByText('Source temporarily unavailable.')).toBeVisible();
+  await expect(section.getByRole('button', { name: 'Retry award lookup' })).toBeVisible();
+  expect(calls).toBe(1);
+});
