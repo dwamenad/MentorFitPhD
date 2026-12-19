@@ -284,12 +284,12 @@ export function Onboarding({
                 <div>
                   <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Describe what you want to work on.</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    Give MentorFit both a structured research signature and a free-text description. The structured inputs improve matching; the free text adds nuance.
+                    Describe your research interests to get started. Focus tags and preferred methods are optional.
                   </p>
                 </div>
 
                 <section>
-                  <Field label="Research focus tags" description="Pick the research areas that should be visible in your fit profile.">
+                  <Field label="Research focus tags (optional)" description="Add tags if you want to highlight specific research areas.">
                     <div className="flex flex-wrap gap-2">
                       {INTEREST_TAGS.map((tag) => (
                         <Badge
@@ -310,7 +310,7 @@ export function Onboarding({
                 <section>
                   <Field
                     label="Research interests"
-                    description="Write 2-4 sentences about the questions, populations, or systems you want to study."
+                    description="Required. Tell us about the questions, populations, or systems you want to study."
                   >
                     <Textarea
                       value={profile.researchInterests}
@@ -324,10 +324,19 @@ export function Onboarding({
 
                 <section>
                   <Field
-                    label="Preferred methods"
-                    description="Choose the methods you actively want to use, not just methods you find interesting in the abstract."
+                    label="Preferred methods (optional)"
+                    description="Select any methods you want to use, or continue without a preference."
                   >
                     <div className="space-y-4">
+                      <Badge
+                        render={<button type="button" />}
+                        aria-pressed={profile.methods.length === 0}
+                        variant={profile.methods.length === 0 ? 'default' : 'outline'}
+                        className="min-h-11 cursor-pointer rounded-full px-4 py-2 text-xs"
+                        onClick={() => setProfile(current => ({ ...current, methods: [] }))}
+                      >
+                        No method preference
+                      </Badge>
                       {METHOD_GROUPS.map((group) => (
                         <div key={group.label} className="mf-subpanel rounded-2xl p-4">
                           <div className="mb-3">
@@ -354,6 +363,11 @@ export function Onboarding({
                   </Field>
                 </section>
 
+                {!profile.researchInterests.trim() && (
+                  <p id="research-step-requirement" className="text-sm text-muted-foreground">
+                    Enter your research interests above to continue. No tags or methods are required.
+                  </p>
+                )}
                 <div className="flex items-center justify-between">
                   <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-6">
                     <ChevronLeft className="mr-2 size-4" />
@@ -362,6 +376,7 @@ export function Onboarding({
                   <Button
                     onClick={next}
                     disabled={!profile.researchInterests.trim()}
+                    aria-describedby={!profile.researchInterests.trim() ? 'research-step-requirement' : undefined}
                     className="h-11 rounded-xl px-6 font-semibold"
                   >
                     Continue
@@ -474,7 +489,7 @@ export function Onboarding({
           <SummaryBlock label="Field" value={profile.field || 'Not set yet'} />
           <SummaryBlock label="Career goal" value={CAREER_GOAL_OPTIONS.find((option) => option.id === profile.careerGoal)?.title ?? profile.careerGoal} />
           <SummaryList label="Focus tags" values={profile.interestTags ?? []} emptyLabel="No focus tags yet" />
-          <SummaryList label="Methods" values={profile.methods} emptyLabel="No methods selected yet" />
+          <SummaryList label="Methods" values={profile.methods} emptyLabel="No method preference" />
           <SummaryList
             label="Countries"
             values={profile.preferredCountries.map((country) => getCountryLabel(country))}

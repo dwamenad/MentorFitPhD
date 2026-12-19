@@ -464,3 +464,31 @@ for (const width of [1440, 760, 320]) {
     if (width === 320) expect(compare!.y).toBeGreaterThanOrEqual(shortlist!.y + shortlist!.height);
   });
 }
+
+test('advanced setup continues without a focus tag or method choice', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
+  await page.getByRole('combobox').click();
+  await page.getByRole('option', { name: studentProfile.field }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  const next = page.getByRole('button', { name: 'Continue' });
+  await expect(page.getByText(/no tags or methods are required/i)).toBeVisible();
+  await expect(next).toBeDisabled();
+  await page.getByRole('textbox', { name: 'Research interests' }).fill(studentProfile.researchInterests);
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect(page.getByRole('button', { name: 'Build Profile' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  const noPreference = page.getByRole('button', { name: 'No method preference' });
+  await expect(noPreference).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Survey Methods' }).click();
+  await expect(noPreference).toHaveAttribute('aria-pressed', 'false');
+  await noPreference.click();
+  await expect(page.getByRole('button', { name: 'Survey Methods' })).toHaveAttribute('aria-pressed', 'false');
+  await next.click();
+  const request = page.waitForRequest(r => r.url().endsWith('/api/discover-researchers'));
+  await page.getByRole('button', { name: 'Build Profile' }).click();
+  expect((await request).postDataJSON().studentProfile.methods).toEqual([]);
+  await expect(page.getByText('Ranked researchers')).toBeVisible();
+});
