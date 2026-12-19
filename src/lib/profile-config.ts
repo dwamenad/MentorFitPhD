@@ -19,7 +19,10 @@ export const INTEREST_TAGS = [
   'Inequality',
 ] as const;
 
+export const ANY_DISCIPLINE = 'Any discipline';
+
 export const TARGET_DISCIPLINES = [
+  ANY_DISCIPLINE,
   'Psychology',
   'Economics',
   'Political Science',

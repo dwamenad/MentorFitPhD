@@ -61,6 +61,7 @@ export default function App() {
             <motion.div key="landing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <Landing
                 onStart={app.actions.handleStart}
+                onQuickSearch={app.actions.handleOnboardingComplete}
                 hasSavedProfile={Boolean(app.studentProfile)}
                 authUser={app.authUser}
                 authConfig={app.authConfig}

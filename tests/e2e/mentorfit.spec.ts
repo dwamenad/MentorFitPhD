@@ -55,7 +55,7 @@ test.beforeEach(async ({ page }) => {
 test('core product flow persists through refresh', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('button', { name: /build your profile/i }).click();
+  await page.getByRole('button', { name: /advanced setup/i }).click();
   await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
   await page.getByRole('combobox').click();
   await page.getByRole('option', { name: studentProfile.field }).click();
@@ -138,7 +138,7 @@ test('discovery failure keeps the profile and retry can show a true no-match res
     }
   });
   await page.goto('/');
-  await page.getByRole('button', { name: /build your profile/i }).click();
+  await page.getByRole('button', { name: /advanced setup/i }).click();
   await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
   await page.getByRole('combobox').click();
   await page.getByRole('option', { name: studentProfile.field }).click();
@@ -318,7 +318,7 @@ function matchFixture(professorId: string, fitScore: number, evidenceConfidenceS
 test('advisor briefs and comparison fit a phone layout', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByRole('button', { name: /build your profile/i }).click();
+  await page.getByRole('button', { name: /advanced setup/i }).click();
   await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
   await page.getByRole('combobox').click();
   await page.getByRole('option', { name: studentProfile.field }).click();
@@ -343,4 +343,45 @@ test('advisor briefs and comparison fit a phone layout', async ({ page }) => {
   expect(second).not.toBeNull();
   expect(second!.y).toBeGreaterThan(first!.y);
   expect(first!.x + first!.width).toBeLessThanOrEqual(391);
+});
+
+test('quick guest search needs only a topic and passes an optional country', async ({ page }) => {
+  const requests: (typeof studentProfile)[] = [];
+  await page.route('**/api/discover-researchers', async route => {
+    requests.push((route.request().postDataJSON() as { studentProfile: typeof studentProfile }).studentProfile);
+    await route.fulfill({ json: { professors: discoveredProfessors } });
+  });
+  await page.goto('/');
+  const form = page.getByRole('form', { name: 'Quick advisor search' });
+  await expect(form.getByRole('textbox')).toHaveCount(1);
+  await form.getByRole('button', { name: 'Find advisors' }).click();
+  await expect(form.getByRole('alert')).toBeVisible();
+  await expect(form.getByRole('textbox')).toBeFocused();
+  expect(requests).toHaveLength(0);
+  await form.getByRole('textbox').fill('attention and social decision-making');
+  await form.getByLabel('Country').selectOption('CA');
+  await form.getByRole('button', { name: 'Find advisors' }).click();
+  await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({
+    field: 'Any discipline', researchInterests: 'attention and social decision-making',
+    preferredCountries: ['CA'], methods: [], preferencePreset: 'balanced',
+  });
+  await expect(page.getByRole('button', { name: 'Edit profile' }).first()).toBeVisible();
+});
+
+test('one-tap example searches without form input, even on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const requests: (typeof studentProfile)[] = [];
+  await page.route('**/api/discover-researchers', async route => {
+    requests.push((route.request().postDataJSON() as { studentProfile: typeof studentProfile }).studentProfile);
+    await route.fulfill({ json: { professors: discoveredProfessors } });
+  });
+  await page.goto('/');
+  const form = page.getByRole('form', { name: 'Quick advisor search' });
+  await expect(form.getByRole('textbox')).toHaveValue('');
+  await form.getByRole('button', { name: 'Try an example' }).click();
+  await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({ name: 'Example search', field: 'Psychology', preferencePreset: 'balanced' });
 });
