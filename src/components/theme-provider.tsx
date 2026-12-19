@@ -14,7 +14,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function getInitialTheme(): Theme {
   if (typeof window === 'undefined') {
-    return 'dark';
+    return 'light';
   }
 
   const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -22,7 +22,7 @@ function getInitialTheme(): Theme {
     return stored;
   }
 
-  return 'dark';
+  return 'light';
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

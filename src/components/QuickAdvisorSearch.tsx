@@ -47,14 +47,14 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced }: {
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Quick advisor search" className="rounded-2xl border border-border bg-card p-4 text-left text-card-foreground shadow-xl sm:p-6">
+    <form onSubmit={submit} noValidate aria-label="Quick advisor search" className="max-w-xl text-left">
       <label htmlFor="quick-search-topic" className="block text-sm font-semibold">What do you want to study?</label>
       <p id="quick-search-hint" className="mt-1 text-xs leading-relaxed text-muted-foreground">A sentence or a few keywords are enough. Keep personal details out of the search.</p>
       <textarea id="quick-search-topic" name="topic" ref={topicRef} value={topic} rows={2} maxLength={800} required
         placeholder="e.g. How people learn to trust others, using fMRI"
         aria-invalid={!!error} aria-describedby={`quick-search-hint${error ? ' quick-search-error' : ''}`}
         onChange={event => { setTopic(event.target.value); if (error) setError(''); }}
-        className="mt-2 block min-h-20 w-full resize-y rounded-xl border border-input bg-background p-3 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-accent"
+        className="mt-2 block min-h-20 w-full resize-y rounded-xl border border-input bg-card p-3 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-accent"
       />
       {error ? <p id="quick-search-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{error}</p> : null}
       <div className="mt-3 flex flex-col items-stretch gap-3 sm:flex-row sm:items-end">
@@ -63,7 +63,7 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced }: {
           <select id="quick-search-country" name="country" value={country} onChange={event => {
             const value = event.target.value;
             setCountry(isSupportedCountryCode(value) ? value : '');
-          }} className="mt-1 min-h-11 w-full rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          }} className="mt-1 min-h-11 w-full rounded-lg border border-input bg-card px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <option value="">Any available country</option>
             {SUPPORTED_COUNTRIES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
           </select>
@@ -79,7 +79,7 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced }: {
         </button>
         <button type="button" onClick={onAdvanced} className="min-h-11 rounded px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent">Advanced setup</button>
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">No account required. Fine-tune your field, methods and weights after you see results.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">No account required. You can refine your profile after searching.</p>
     </form>
   );
 }
