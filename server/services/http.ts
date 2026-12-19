@@ -75,7 +75,7 @@ async function resolvePublicUrl(rawUrl: string) {
   return { url, address: addresses[0].address };
 }
 
-async function fetchWithValidatedRedirects(rawUrl: string, init: RequestInit, controller: AbortController) {
+async function fetchWithValidatedRedirects(rawUrl: string, init: RequestInit, signal: AbortSignal) {
   let currentUrl = rawUrl;
 
   for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
@@ -83,7 +83,7 @@ async function fetchWithValidatedRedirects(rawUrl: string, init: RequestInit, co
     const response = await fetch(currentUrl, {
       ...init,
       redirect: 'manual',
-      signal: controller.signal,
+      signal,
     });
 
     if (response.status < 300 || response.status >= 400) {
@@ -141,7 +141,7 @@ function classifyError(error: unknown) {
   if (status && status >= 400) {
     return 'client_error';
   }
-  if (error instanceof Error && error.name === 'AbortError') {
+  if (error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name)) {
     return 'timeout';
   }
 
@@ -173,8 +173,8 @@ export async function fetchWithPolicy(rawUrl: string, init?: RequestInit, option
   let lastError: unknown;
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
 
     try {
       const response = await fetchWithValidatedRedirects(rawUrl, {
@@ -184,28 +184,24 @@ export async function fetchWithPolicy(rawUrl: string, init?: RequestInit, option
           ...options?.headers,
           ...init?.headers,
         },
-      }, controller);
+      }, signal);
 
       if (response.ok) {
-        clearTimeout(timeout);
         return response;
       }
 
       if (attempt >= retries || !shouldRetryStatus(response.status)) {
         await response.body?.cancel();
-        clearTimeout(timeout);
         throw buildError(response.status);
       }
 
       await response.body?.cancel();
       const retryDelay = computeRetryDelay(attempt, response.headers.get('retry-after'));
-      clearTimeout(timeout);
       await delay(retryDelay);
     } catch (error) {
-      clearTimeout(timeout);
       lastError = error;
 
-      if (attempt >= retries || classifyError(error) === 'client_error') {
+      if (init?.signal?.aborted || attempt >= retries || classifyError(error) === 'client_error') {
         break;
       }
 
@@ -241,6 +237,10 @@ export async function fetchJsonWithPolicy<T>(rawUrl: string, init?: RequestInit,
     },
   });
 
+  if (!/^application\/(?:[\w.+-]+\+)?json(?:;|$)/i.test(response.headers.get('content-type') ?? '')) {
+    await response.body?.cancel();
+    throw new Error('Source returned an unexpected response format.');
+  }
   return (await response.json()) as T;
 }
 

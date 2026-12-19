@@ -69,10 +69,18 @@ async function run() {
   const port = Number(process.env.TEST_APP_PORT) || await findAvailablePort();
   const baseUrl = `http://127.0.0.1:${port}`;
   const testDataRoot = await mkdtemp(path.join(tmpdir(), 'mentorfit-api-test-'));
+  // Never exercise a configured payment provider or OAuth account in the fixture suite.
+  const testEnv = {
+    ...process.env,
+    APP_ENV: 'test',
+    COOKIE_SECURE: process.env.TEST_EXPECT_SECURE_COOKIE === 'true' ? 'true' : 'false',
+    GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', GOOGLE_CALLBACK_URL: '',
+    STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '', STRIPE_PRICE_ID: '',
+  };
   const serverProcess = spawn(process.execPath, ['--import', 'tsx', 'server.ts'], {
     cwd: process.cwd(),
     env: {
-      ...process.env,
+      ...testEnv,
       PORT: String(port),
       APP_URL: baseUrl,
       PUBLIC_APP_URL: baseUrl,
@@ -101,7 +109,7 @@ async function run() {
     const testProcess = spawn(process.execPath, ['--import', 'tsx', 'server/test-runner.ts'], {
       cwd: process.cwd(),
       env: {
-        ...process.env,
+        ...testEnv,
         TEST_APP_URL: baseUrl,
       },
       stdio: 'inherit',
