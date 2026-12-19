@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { ThemeToggle } from './ThemeToggle';
-import { CAREER_GOAL_OPTIONS, getPreferencePreset, INTEREST_TAGS, METHOD_GROUPS, PREFERENCE_PRESETS, TARGET_DISCIPLINES } from '@/lib/profile-config';
+import { CAREER_GOAL_OPTIONS, getPreferencePreset, normalizeWeights, INTEREST_TAGS, METHOD_GROUPS, PREFERENCE_PRESETS, TARGET_DISCIPLINES } from '@/lib/profile-config';
 import { getCountryLabel, normalizePreferredCountries, SUPPORTED_COUNTRIES, type SupportedCountryCode } from '@/lib/countries';
 import type { MatchDimensionKey, PreferencePresetId, StudentProfile } from '@/types';
 
@@ -55,10 +55,19 @@ export function Onboarding({
   onComplete: (profile: StudentProfile) => void;
   initialData: StudentProfile | null;
 }) {
-  const [step, setStep] = useState(1);
+  const draftKey = 'mentorfit.profile-draft.' + (initialData?.id ?? 'new');
+  const [draft] = useState<{ step: number; profile: StudentProfile } | null>(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null');
+      return saved?.profile?.preferences && [1,2,3].includes(saved.step) ? saved : null;
+    } catch { return null; }
+  });
+  const [step, setStep] = useState(draft?.step ?? 1);
+  const [tag, setTag] = useState('');
+  const [draftError, setDraftError] = useState(false);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const [profile, setProfile] = useState<StudentProfile>(
-    initialData
+    draft?.profile ?? (initialData
       ? {
           ...initialData,
           interestTags: initialData.interestTags ?? [],
@@ -74,10 +83,28 @@ export function Onboarding({
           interestTags: [],
           preferencePreset: 'balanced',
           preferredCountries: [],
-          careerGoal: 'Academic',
+          careerGoal: 'Other',
           preferences: getPreferencePreset('balanced').weights,
-        },
+        }),
   );
+
+  useEffect(() => {
+    try { sessionStorage.setItem(draftKey, JSON.stringify({ step, profile })); }
+    catch { setDraftError(true); }
+  }, [draftKey, step, profile]);
+
+  function finish(save: boolean) {
+    try { sessionStorage.removeItem(draftKey); } catch { /* Storage may be disabled. */ }
+    if (!save) return onCancel();
+    onComplete({ ...profile, degree: 'PhD', name: profile.name.trim() || 'Guest researcher',
+      preferences: normalizeWeights(profile.preferences) });
+  }
+
+  function addTag() {
+    const value = tag.trim();
+    if (value && !profile.interestTags?.some(t => t.toLowerCase() === value.toLowerCase())) toggleInterestTag(value);
+    setTag('');
+  }
 
   const totalWeight = useMemo(
     () => (Object.values(profile.preferences) as number[]).reduce((total, weight) => total + weight, 0),
@@ -142,29 +169,32 @@ export function Onboarding({
   return (
     <div className="mf-shell min-h-screen px-4 py-8 lg:px-6 lg:py-10">
       <div className="mx-auto max-w-6xl">
-      <div className="mb-10 flex items-center justify-between">
+      <div className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-3 text-xl font-bold">
           <div className="flex size-10 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-accent">
             <GraduationCap className="size-5" />
           </div>
           <div>
             <SectionLabel>Profile Setup</SectionLabel>
-            {initialData && <Button variant="outline" onClick={onCancel}>Cancel editing</Button>}
             <span>MentorFit</span>
           </div>
         </div>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => finish(false)}>{initialData ? 'Cancel editing' : 'Cancel'}</Button>
+          <ThemeToggle />
+        </div>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
-        <div className="mf-panel-strong rounded-[30px] p-5 lg:p-7">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="mf-panel-strong min-w-0 rounded-2xl p-4 lg:p-7">
           <div className="mb-8">
             <div className="mb-4 flex gap-2">
               {[1, 2, 3].map((index) => (
                 <div key={index} className={`h-1 flex-1 rounded-full transition-colors ${index <= step ? 'bg-accent' : 'bg-border'}`} />
               ))}
             </div>
-            <SectionLabel muted>Step 0{step} of 03</SectionLabel>
+            <p role="status" className="text-sm text-muted-foreground">PhD · Step {step} of 3 · {['Academic goal', 'Research interests', 'Priorities'][step - 1]}</p>
+            {draftError && <p role="alert">Draft storage unavailable. Keep this page open while editing.</p>}
           </div>
 
           <AnimatePresence mode="wait">
@@ -177,14 +207,14 @@ export function Onboarding({
                 className="space-y-8"
               >
                 <div>
-                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Frame your search.</h1>
+                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Plan your PhD search</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    Start with the broad context MentorFit should optimize for: your discipline, career direction, and any country constraints on the search space.
+                    Choose your discipline. You can leave your name, entry date and location blank.
                   </p>
                 </div>
 
                 <section className="grid gap-5 md:grid-cols-2">
-                  <Field label="Name">
+                  <Field label="Name (optional)">
                     <Input
                       value={profile.name}
                       aria-label="Name"
@@ -209,6 +239,12 @@ export function Onboarding({
                         ))}
                       </SelectContent>
                     </Select>
+                  </Field>
+                  <Field label="Entry term (optional)">
+                    <Input aria-label="Entry term" placeholder="Fall" maxLength={30} value={profile.entryTerm ?? ''} onChange={e => setProfile({ ...profile, entryTerm: e.target.value || undefined })} />
+                  </Field>
+                  <Field label="Entry year (optional)">
+                    <Input aria-label="Entry year" placeholder="2028" type="number" min={2000} max={2200} value={profile.entryYear ?? ''} onChange={e => setProfile({ ...profile, entryYear: e.target.value ? Number(e.target.value) : undefined })} />
                   </Field>
                 </section>
 
@@ -248,7 +284,7 @@ export function Onboarding({
                           aria-pressed={profile.preferredCountries.includes(country.code)}
                           aria-label={`${country.label} country filter`}
                           variant={profile.preferredCountries.includes(country.code) ? 'default' : 'outline'}
-                          className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-xs transition-colors ${profile.preferredCountries.includes(country.code) ? 'bg-accent hover:bg-accent/90' : 'bg-background/35 hover:border-accent/40'}`}
+                          className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-xs transition-colors ${profile.preferredCountries.includes(country.code) ? 'bg-accent text-accent-foreground hover:bg-accent/90' : 'bg-background/35 hover:border-accent/40'}`}
                           onClick={() => toggleCountry(country.code)}
                         >
                           {country.shortLabel}
@@ -263,10 +299,10 @@ export function Onboarding({
                   </Field>
                 </section>
 
-                <div className="flex justify-end">
+                <div className="mf-step-footer flex justify-end">
                   <Button
                     onClick={next}
-                    disabled={!profile.name.trim() || !profile.field.trim()}
+                    disabled={!profile.field.trim() || (profile.entryYear != null && (!Number.isInteger(profile.entryYear) || profile.entryYear < 2000 || profile.entryYear > 2200))}
                     className="h-11 rounded-xl px-6 font-semibold"
                   >
                     Continue
@@ -287,33 +323,14 @@ export function Onboarding({
                 <div>
                   <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Describe what you want to work on.</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    Give MentorFit both a structured research signature and a free-text description. The structured inputs improve matching; the free text adds nuance.
+                    Describe a question in your own words. Tags and methods are optional. Leave out identifying details.
                   </p>
                 </div>
 
                 <section>
-                  <Field label="Research focus tags" description="Pick the research areas that should be visible in your fit profile.">
-                    <div className="flex flex-wrap gap-2">
-                      {INTEREST_TAGS.map((tag) => (
-                        <Badge
-                          key={tag}
-                          render={<button type="button" />}
-                          aria-pressed={profile.interestTags?.includes(tag) ?? false}
-                          variant={profile.interestTags?.includes(tag) ? 'default' : 'outline'}
-                          className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-xs transition-colors ${profile.interestTags?.includes(tag) ? 'bg-accent hover:bg-accent/90' : 'bg-background/35 hover:border-accent/40'}`}
-                          onClick={() => toggleInterestTag(tag)}
-                        >
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  </Field>
-                </section>
-
-                <section>
                   <Field
                     label="Research interests"
-                    description="Write 2-4 sentences about the questions, populations, or systems you want to study."
+                    description="A short sentence about a question, population or method is enough."
                   >
                     <Textarea
                       value={profile.researchInterests}
@@ -322,13 +339,38 @@ export function Onboarding({
                       className="min-h-[180px] rounded-2xl bg-background/55"
                       placeholder="I am interested in how people update value and risk beliefs during uncertain decision-making, especially when attention and affect shape the choice process..."
                     />
+                    {!profile.researchInterests && <Button variant="link" onClick={() => setProfile({ ...profile, researchInterests: 'How does sleep affect memory consolidation in young adults?' })}>Use an example</Button>}
+                  </Field>
+                </section>
+
+                <section>
+                  <Field label="Research focus tags" description="Pick the research areas that should be visible in your fit profile.">
+                    <div className="flex flex-wrap gap-2">
+                      {[...new Set([...INTEREST_TAGS, ...(profile.interestTags ?? [])])].map((tag) => (
+                        <Badge
+                          key={tag}
+                          render={<button type="button" />}
+                          aria-pressed={profile.interestTags?.includes(tag) ?? false}
+                          variant={profile.interestTags?.includes(tag) ? 'default' : 'outline'}
+                          className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-xs transition-colors ${profile.interestTags?.includes(tag) ? 'bg-accent text-accent-foreground hover:bg-accent/90' : 'bg-background/35 hover:border-accent/40'}`}
+                          onClick={() => toggleInterestTag(tag)}
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <Input aria-label="Custom topic" maxLength={60} placeholder="Add your own topic" value={tag} onChange={e => setTag(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }} />
+                      <Button variant="outline" disabled={!tag.trim()} onClick={addTag}>Add tag</Button>
+                    </div>
                   </Field>
                 </section>
 
                 <section>
                   <Field
                     label="Preferred methods"
-                    description="Choose the methods you actively want to use, not just methods you find interesting in the abstract."
+                    description="Skip this if you are open to different approaches."
                   >
                     <div className="space-y-4">
                       {METHOD_GROUPS.map((group) => (
@@ -344,7 +386,7 @@ export function Onboarding({
                                 render={<button type="button" />}
                                 aria-pressed={profile.methods.includes(method)}
                                 variant={profile.methods.includes(method) ? 'default' : 'outline'}
-                                className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-xs transition-colors ${profile.methods.includes(method) ? 'bg-accent hover:bg-accent/90' : 'bg-background/35 hover:border-accent/40'}`}
+                                className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-xs transition-colors ${profile.methods.includes(method) ? 'bg-accent text-accent-foreground hover:bg-accent/90' : 'bg-background/35 hover:border-accent/40'}`}
                                 onClick={() => toggleMethod(method)}
                               >
                                 {method}
@@ -357,7 +399,7 @@ export function Onboarding({
                   </Field>
                 </section>
 
-                <div className="flex items-center justify-between">
+                <div className="mf-step-footer flex items-center justify-between">
                   <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-6">
                     <ChevronLeft className="mr-2 size-4" />
                     Back
@@ -383,14 +425,14 @@ export function Onboarding({
                 className="space-y-8"
               >
                 <div>
-                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Set your ranking logic.</h1>
+                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">What matters most?</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    Start with a sane preset, then fine-tune the weight sliders if you want a more opinionated profile. The total should stay at 100%.
+                    Not sure yet? Keep Balanced and adjust your priorities after exploring your results.
                   </p>
                 </div>
 
                 <section>
-                  <Field label="Preference preset" description="A preset gives you a clean starting point before manual adjustment.">
+                  <Field label="Preference preset" description="Select one starting point. You can change it later.">
                     <div className="grid gap-3 md:grid-cols-2">
                       {PREFERENCE_PRESETS.map((preset) => (
                         <button
@@ -412,7 +454,8 @@ export function Onboarding({
                   </Field>
                 </section>
 
-                <section className="space-y-5">
+                <details open={profile.preferencePreset === 'custom'} className="space-y-5">
+                  <summary className="cursor-pointer font-semibold text-accent">Advanced weights</summary>
                   {(
                     [
                       ['topicOverlap', WEIGHT_COPY.topic],
@@ -433,8 +476,6 @@ export function Onboarding({
                       />
                     </div>
                   ))}
-                </section>
-
                 <section className="mf-subpanel rounded-2xl p-5">
                   <Progress value={Math.min(totalWeight, 100)}>
                     <ProgressLabel>Total allocation</ProgressLabel>
@@ -443,18 +484,18 @@ export function Onboarding({
                   <p className={`mt-3 text-xs ${totalWeight === 100 ? 'text-success' : 'text-destructive'}`}>
                     {totalWeight === 100
                       ? 'Your ranking profile is ready.'
-                      : 'Adjust the sliders until the total reaches exactly 100%.'}
+                      : 'Weights will scale to 100%. All zeroes restore Balanced.'}
                   </p>
                 </section>
 
-                <div className="flex items-center justify-between">
+                </details>
+                <div className="mf-step-footer flex items-center justify-between">
                   <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-6">
                     <ChevronLeft className="mr-2 size-4" />
                     Back
                   </Button>
                   <Button
-                    onClick={() => onComplete(profile)}
-                    disabled={totalWeight !== 100}
+                    onClick={() => finish(true)}
                     className="h-11 rounded-xl px-6 font-semibold"
                   >
                     Build Profile
@@ -465,7 +506,7 @@ export function Onboarding({
           </AnimatePresence>
         </div>
 
-        <aside className="mf-panel-strong space-y-5 rounded-[28px] p-6 lg:sticky lg:top-10 lg:h-fit">
+        <aside className="mf-panel-strong hidden min-w-0 space-y-5 rounded-2xl lg:block [overflow-wrap:anywhere] p-6 lg:sticky lg:top-10 lg:h-fit">
           <div>
             <SectionLabel>Current Profile</SectionLabel>
             <h2 className="mt-3 text-2xl font-bold">{profile.name || 'Your research profile'}</h2>

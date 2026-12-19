@@ -74,7 +74,7 @@ export default function App() {
 
           {app.view === 'onboarding' ? (
             <motion.div key="onboarding" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
-              <Onboarding onCancel={() => app.actions.setView('dashboard')} onComplete={app.actions.handleOnboardingComplete} initialData={app.studentProfile} />
+              <Onboarding onCancel={() => app.actions.setView(app.studentProfile ? 'dashboard' : 'landing')} onComplete={app.actions.handleOnboardingComplete} initialData={app.studentProfile} />
             </motion.div>
           ) : null}
 

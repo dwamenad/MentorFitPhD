@@ -5,7 +5,7 @@ export type ProfessorSourceType = 'Google Scholar' | 'ORCID' | 'Faculty Page' | 
 export type DiscoverySourceStatus = 'success' | 'degraded' | 'skipped';
 export type UserPlan = 'free' | 'pro';
 export type SubscriptionStatus = 'inactive' | 'checkout_pending' | 'active' | 'trialing' | 'past_due' | 'canceled';
-export type PreferencePresetId = 'balanced' | 'methods-first' | 'advisor-fit' | 'career-focused' | 'custom';
+export type PreferencePresetId = 'balanced' | 'topic-first' | 'methods-first' | 'advisor-fit' | 'career-focused' | 'custom';
 export type MatchDimensionKey = 'topic' | 'methods' | 'trajectory' | 'activity' | 'network' | 'mentorship' | 'careerAlignment';
 export type ReadinessItemStatus = 'ready' | 'attention' | 'todo';
 export type IdentitySource = 'openalex' | 'orcid' | 'semantic_scholar' | 'faculty_page' | 'nih_reporter' | 'manual_url';
@@ -29,6 +29,9 @@ export type ScoreAuditDimension =
   | 'identityConfidence';
 
 export interface StudentProfile {
+  entryTerm?: string;
+  entryYear?: number;
+  degree?: 'PhD';
   id: string;
   name: string;
   field: string;

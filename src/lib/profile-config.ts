@@ -81,7 +81,7 @@ export const CAREER_GOAL_OPTIONS: Array<{
   {
     id: 'Other',
     label: 'Other',
-    title: 'Flexible path',
+    title: 'Not sure yet',
     description: 'Best when you want a balanced fit signal without over-optimizing for one career outcome yet.',
   },
 ] as const;
@@ -105,6 +105,12 @@ export const PREFERENCE_PRESETS: Array<{
       mentorship: 10,
       careerAlignment: 10,
     },
+  },
+  {
+    id: 'topic-first',
+    label: 'Topic first',
+    description: 'Give the most weight to overlap with your research question.',
+    weights: { topicOverlap: 45, methodsOverlap: 15, trajectory: 10, activity: 10, network: 5, mentorship: 5, careerAlignment: 10 },
   },
   {
     id: 'methods-first',
@@ -166,4 +172,20 @@ export const PREFERENCE_PRESETS: Array<{
 
 export function getPreferencePreset(id: PreferencePresetId | undefined) {
   return PREFERENCE_PRESETS.find((preset) => preset.id === id) ?? PREFERENCE_PRESETS[0];
+}
+
+
+// Largest remainders preserve the chosen proportions and break ties in preset order.
+export function normalizeWeights(input: StudentProfile['preferences']) {
+  const defaults = getPreferencePreset('balanced').weights;
+  const keys = Object.keys(defaults) as (keyof typeof defaults)[];
+  const total = keys.reduce((sum, key) => sum + input[key], 0);
+  if (!total) return { ...defaults };
+  const shares = keys.map(key => ({ key, exact: 100 * input[key] / total }));
+  const weights = { ...input };
+  for (const { key, exact } of shares) weights[key] = Math.floor(exact);
+  const remaining = 100 - keys.reduce((sum, key) => sum + weights[key], 0);
+  shares.sort((a, b) => (b.exact % 1) - (a.exact % 1));
+  for (const { key } of shares.slice(0, remaining)) weights[key]++;
+  return weights;
 }

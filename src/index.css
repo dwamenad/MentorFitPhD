@@ -377,3 +377,5 @@ button:not(:disabled), summary { cursor:pointer; }
   button:not([role="slider"]), summary, select { min-height: 44px; min-width: 44px; }
   input, textarea, select { font-size: 16px; }
 }
+.mf-step-footer { position:sticky; bottom:0; z-index:2; background:var(--card); border-top:1px solid var(--border); padding: .75rem 0; }
+.mf-step-footer ~ * { scroll-margin-bottom: 5rem; }
