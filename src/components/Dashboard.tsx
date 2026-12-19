@@ -1,5 +1,5 @@
 import { MAX_COMPARISON_SIZE } from '@/lib/workspace';
-import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Activity, Bookmark, GraduationCap, GitCompareArrows, Loader2, LogOut, Menu, RefreshCw, Settings, Sparkles, UserRound, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -79,6 +79,7 @@ export function Dashboard({
   const [sortMode, setSortMode] = useState<SortMode>('overall');
   const [manualDialogOpen, setManualDialogOpen] = useState(false);
   const [activeProfessorId, setActiveProfessorId] = useState<string | null>(null);
+  const dossierHeading = useRef<HTMLHeadingElement>(null);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
@@ -409,7 +410,6 @@ export function Dashboard({
                         })
                       )}
                     </div>
-
                   </div>
                 </motion.div>
               )}
@@ -426,9 +426,9 @@ export function Dashboard({
       />
 
       <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
-        <DialogContent className="max-h-[92svh] overflow-y-auto p-4 sm:max-w-3xl">
+        <DialogContent initialFocus={dossierHeading} className="max-h-[92svh] grid-cols-1 overflow-y-auto p-4 [overflow-wrap:anywhere] sm:max-w-3xl">
           <DialogHeader className="pr-10">
-            <DialogTitle>{detailProfessor ? `${detailProfessor.fullName} evidence dossier` : 'Researcher evidence dossier'}</DialogTitle>
+            <DialogTitle ref={dossierHeading} tabIndex={-1}>{detailProfessor ? `${detailProfessor.fullName} evidence dossier` : 'Researcher evidence dossier'}</DialogTitle>
             <DialogDescription>Review fit, source confidence, public evidence, and the checks still needed before outreach.</DialogDescription>
           </DialogHeader>
           {detailMatch && detailProfessor ? (

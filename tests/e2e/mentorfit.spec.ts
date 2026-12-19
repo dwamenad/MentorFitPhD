@@ -344,6 +344,10 @@ for (const width of [375, 1440]) {
         await page.screenshot({ path: `docs/screenshots/v2-${process.env.CAPTURE}-${width}.jpg` });
       }
       await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole('heading', { name: /evidence dossier/i }).first()).toBeInViewport();
+      expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+      await page.keyboard.press('Shift+Tab');
+      await expect(dialog.locator(':focus')).toHaveCount(1);
       await expect(dialog).toHaveAccessibleName(i ? /Ben Attention/ : /Ada Memory/);
       await expect(page.locator('button').filter({ hasText: /download report/i })).toHaveCount(1);
       await page.keyboard.press('Escape');
@@ -497,4 +501,30 @@ test('award lookup is on demand and keeps source outages separate', async ({ pag
   await expect(section.getByText('Source temporarily unavailable.')).toBeVisible();
   await expect(section.getByRole('button', { name: 'Retry award lookup' })).toBeVisible();
   expect(calls).toBe(1);
+});
+
+test('preview validates input, blocks duplicates and handles proxy and source failures', async ({ page }) => {
+  await openWorkspace(page);
+  await page.getByRole('button', { name: /evaluate professor/i }).click();
+  const input = page.getByLabel('Public profile URL');
+  const submit = page.getByRole('button', { name: /preview evaluation|retry preview/i });
+  const alert = page.getByRole('alert');
+  await input.fill('file:///private');
+  await submit.click();
+  await expect(alert).toContainText('HTTP or HTTPS');
+  await input.fill(discoveredProfessors[0].urls.faculty + '#bio');
+  await submit.click();
+  await expect(alert).toContainText('already in your results');
+  await input.fill('https://example.edu/people/faculty');
+  for (const [status, contentType, body, message] of [
+    [200, 'text/html', '<html>SPA</html>', 'Service unavailable'],
+    [200, 'application/json', '{invalid', 'Service unavailable'],
+    [429, 'application/json', '{"error":"Rate limit reached."}', 'Rate limit'],
+    [504, 'text/plain', 'Gateway', 'timed out'],
+  ] as const) {
+    await page.route('**/api/ingest-profile', route => route.fulfill({ status, contentType, body }), { times: 1 });
+    await submit.click();
+    await expect(alert).toContainText(message);
+    await expect(page.getByRole('button', { name: /add evaluated/i })).toHaveCount(0);
+  }
 });

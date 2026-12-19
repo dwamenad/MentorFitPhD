@@ -39,14 +39,14 @@ export function ResearcherDetailPanel({
   const provenanceBadges = getProvenanceBadges(professor);
 
   return (
-    <div className="mf-panel-strong flex flex-col gap-5 rounded-[28px] p-5">
+    <div className="mf-panel-strong flex min-w-0 flex-col gap-5 rounded-[28px] p-3 sm:p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <SectionLabel>Evidence dossier</SectionLabel>
           <h3 className="mt-2 text-2xl font-bold">{professor.fullName}</h3>
           <p className="mt-2 text-sm text-muted-foreground">{[professor.institution, professor.department, professor.country].filter(Boolean).join(' • ')}</p>
         </div>
-        <div className="text-right">
+        <div className="shrink-0 text-right">
           <p className="text-4xl font-bold text-accent">{match.overallScore}</p>
           <p className="text-xs font-semibold text-muted-foreground">Overall</p>
         </div>
@@ -87,7 +87,7 @@ export function ResearcherDetailPanel({
         />
       </div>
 
-      <div className="flex aspect-square items-center justify-center rounded-2xl border border-border/60 bg-muted/20">
+      <div className="flex min-h-60 items-center justify-center rounded-2xl border border-border/60 bg-muted/20">
         <RadarChartComponent match={match} size={220} />
       </div>
 

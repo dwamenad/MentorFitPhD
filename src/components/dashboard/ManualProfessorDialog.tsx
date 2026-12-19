@@ -57,13 +57,17 @@ export function ManualProfessorDialog({
       return;
     }
     parsed.hash = '';
+    if (professors.some(p => Object.values(p.urls).includes(parsed.href))) {
+      setFailure('This profile is already in your results.');
+      return;
+    }
     const controller = new AbortController();
     pending.current = controller;
     setIsLoading(true);
     try {
       const payload = await ingestProfessorUrl(parsed.href, studentProfile, controller.signal);
       if (controller.signal.aborted) return;
-      if (professors.some(p => p.id === payload.professor.id || Object.values(p.urls).includes(parsed.href))) {
+      if (professors.some(p => p.id === payload.professor.id)) {
         setFailure('This profile is already in your results.');
         return;
       }
@@ -86,7 +90,7 @@ export function ManualProfessorDialog({
 
   return (
     <Dialog open={open} onOpenChange={next => { if (!next) handleClose(); }}>
-      <DialogContent showCloseButton={false} className="max-h-[92svh] overflow-y-auto sm:max-w-4xl">
+      <DialogContent showCloseButton={false} className="max-h-[92svh] grid-cols-1 overflow-y-auto [overflow-wrap:anywhere] sm:max-w-4xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <SectionLabel>Manual Evaluation</SectionLabel>
