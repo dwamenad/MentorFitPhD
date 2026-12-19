@@ -4,10 +4,12 @@ import { CheckCircle2, Loader2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { AuthConfig, AuthUser } from '@/types';
 
+import { MAX_COMPARISON_SIZE } from '@/lib/workspace';
+
 const FREE_FEATURES = [
   'Build a local research fit profile',
   'Discover and rank advisors from academic sources',
-  'Compare up to 4 researchers side-by-side',
+  `Compare up to ${MAX_COMPARISON_SIZE} researchers side-by-side`,
 ];
 
 const PRO_FEATURES = [

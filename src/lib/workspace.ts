@@ -2,7 +2,7 @@ import type { DiscoveryMeta, Professor, StudentProfile, WorkspaceState } from '.
 import { recomputeMatches, sanitizePersistedProfessors } from './recommendations';
 
 const MAX_SHORTLIST_SIZE = 40;
-const MAX_COMPARISON_SIZE = 4;
+export const MAX_COMPARISON_SIZE = 4;
 
 function unique(values: string[]) {
   return [...new Set(values)];

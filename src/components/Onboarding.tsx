@@ -47,9 +47,11 @@ const WEIGHT_COPY: Record<MatchDimensionKey, { label: string; description: strin
 };
 
 export function Onboarding({
+  onCancel,
   onComplete,
   initialData,
 }: {
+  onCancel: () => void;
   onComplete: (profile: StudentProfile) => void;
   initialData: StudentProfile | null;
 }) {
@@ -147,6 +149,7 @@ export function Onboarding({
           </div>
           <div>
             <SectionLabel>Profile Setup</SectionLabel>
+            {initialData && <Button variant="outline" onClick={onCancel}>Cancel editing</Button>}
             <span>MentorFit</span>
           </div>
         </div>

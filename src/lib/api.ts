@@ -37,44 +37,73 @@ export type IngestResponse = {
   error?: string;
 };
 
-async function parseJson<T>(response: Response) {
-  return (await response.json()) as T;
+const failures: Record<number, string> = {
+  400: 'Check the information you entered.',
+  401: 'Sign in to continue.',
+  403: 'Access denied.',
+  404: 'No matching record was found.',
+  408: 'Request timed out. Try again.',
+  429: 'Rate limit reached. Wait before trying again.',
+  504: 'Request timed out. Try again.',
+};
+const unavailable = 'Service unavailable. Try again later.';
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const timeout = AbortSignal.timeout(path.endsWith('discover-researchers') ? 120_000 : 30_000);
+  const signal = init.signal ? AbortSignal.any([timeout, init.signal]) : timeout;
+  for (let attempt = 0; ; attempt++) {
+    let response: Response;
+    try {
+      response = await fetch(path, { ...init, signal });
+    } catch {
+      if (init.signal?.aborted) throw init.signal.reason;
+      throw new Error(timeout.aborted ? failures[408] : unavailable);
+    }
+    if (!init.method && !attempt && [502, 503, 504].includes(response.status)) {
+      await response.body?.cancel();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      continue;
+    }
+    const json = /^application\/json(?:;|$)/i.test(response.headers.get('content-type') ?? '');
+    if (!json) throw new Error(response.status === 404 ? unavailable : failures[response.status] ?? unavailable);
+    const payload = await response.json().catch(() => null);
+    if (timeout.aborted) throw new Error(failures[408]);
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error(unavailable);
+    if (!response.ok || payload.error) {
+      const message = response.status < 500 && typeof payload.error === 'string' ? payload.error : undefined;
+      throw new Error(message || failures[response.status] || unavailable);
+    }
+    return payload as T;
+  }
 }
 
 export async function fetchSession() {
-  const response = await fetch('/api/auth/me');
-  return parseJson<SessionResponse>(response);
+  return request<SessionResponse>('/api/auth/me');
 }
 
 export async function fetchReadinessReport() {
-  const response = await fetch('/api/readiness');
-  return parseJson<ReadinessReport>(response);
+  return request<ReadinessReport>('/api/readiness');
 }
 
-export async function discoverResearchers(studentProfile: StudentProfile) {
-  const response = await fetch('/api/discover-researchers', {
+export async function discoverResearchers(studentProfile: StudentProfile, signal?: AbortSignal) {
+  const payload = await request<DiscoverResponse>('/api/discover-researchers', {
+    signal,
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ studentProfile }),
   });
 
-  const payload = await parseJson<DiscoverResponse>(response);
-  if (!response.ok) {
-    throw new Error(payload.error ?? 'Unable to discover researchers.');
-  }
-
   return payload;
 }
 
-export async function ingestProfessorUrl(url: string, studentProfile: StudentProfile) {
-  const response = await fetch('/api/ingest-profile', {
+export async function ingestProfessorUrl(url: string, studentProfile: StudentProfile, signal?: AbortSignal) {
+  const payload = await request<IngestResponse>('/api/ingest-profile', {
+    signal,
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ url, studentProfile }),
   });
-
-  const payload = await parseJson<IngestResponse>(response);
-  if (!response.ok || !payload.professor || !payload.match) {
+  if (!payload.professor || !payload.match) {
     throw new Error(payload.error ?? 'Unable to evaluate that professor URL.');
   }
 
@@ -82,58 +111,42 @@ export async function ingestProfessorUrl(url: string, studentProfile: StudentPro
 }
 
 export async function signup(name: string, email: string, password: string) {
-  const response = await fetch('/api/auth/signup', {
+  const payload = await request<SessionResponse>('/api/auth/signup', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ name, email, password }),
   });
 
-  const payload = await parseJson<SessionResponse>(response);
-  if (!response.ok) {
-    throw new Error(payload.error ?? 'Unable to create account.');
-  }
-
   return payload;
 }
 
 export async function login(email: string, password: string) {
-  const response = await fetch('/api/auth/login', {
+  const payload = await request<SessionResponse>('/api/auth/login', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
 
-  const payload = await parseJson<SessionResponse>(response);
-  if (!response.ok) {
-    throw new Error(payload.error ?? 'Unable to sign in.');
-  }
-
   return payload;
 }
 
 export async function logout() {
-  await fetch('/api/auth/logout', { method: 'POST' });
+  await request('/api/auth/logout', { method: 'POST' });
 }
 
 export async function saveWorkspace(workspace: WorkspaceState) {
-  const response = await fetch('/api/workspace', {
+  const payload = await request<{ workspace?: WorkspaceState; user?: AuthUser; error?: string }>('/api/workspace', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ workspace }),
   });
 
-  const payload = await parseJson<{ workspace?: WorkspaceState; user?: AuthUser; error?: string }>(response);
-  if (!response.ok) {
-    throw new Error(payload.error ?? 'Unable to sync workspace.');
-  }
-
   return payload;
 }
 
 export async function createCheckoutSession() {
-  const response = await fetch('/api/billing/create-checkout-session', { method: 'POST' });
-  const payload = await parseJson<{ url?: string; error?: string }>(response);
-  if (!response.ok || !payload.url) {
+  const payload = await request<{ url?: string; error?: string }>('/api/billing/create-checkout-session', { method: 'POST' });
+  if (!payload.url) {
     throw new Error(payload.error ?? 'Unable to start Stripe checkout.');
   }
 
@@ -141,6 +154,5 @@ export async function createCheckoutSession() {
 }
 
 export async function readCheckoutStatus(sessionId: string) {
-  const response = await fetch(`/api/billing/checkout-status?sessionId=${encodeURIComponent(sessionId)}`);
-  return parseJson<CheckoutStatusResponse>(response);
+  return request<CheckoutStatusResponse>(`/api/billing/checkout-status?sessionId=${encodeURIComponent(sessionId)}`);
 }

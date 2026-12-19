@@ -74,7 +74,7 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByText('Ranked researchers')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
   await expect(page.getByText('Fit', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Evidence', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/^Evidence \d+$/).first()).toBeVisible();
   await expect(page.getByTestId('provenance-badge-openalex-backed').first()).toBeVisible();
 
   await page.getByRole('button', { name: /why this score/i }).first().click();
@@ -85,7 +85,7 @@ test('core product flow persists through refresh', async ({ page }) => {
   await page.getByRole('button', { name: /preview evaluation/i }).click();
   await expect(page.getByRole('heading', { name: 'Dr. Carmen Faculty' })).toBeVisible();
   await expect(page.getByText(/Manual URL profiles can still be strong/i)).toBeVisible();
-  await page.getByRole('button', { name: /add evaluated professor/i }).click({ force: true });
+  await page.getByRole('button', { name: /add evaluated professor/i }).click();
   await expect(page.getByRole('heading', { name: 'Dr. Carmen Faculty' }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /^Shortlist$/ }).first().click();
@@ -108,6 +108,7 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'Verify before outreach' })).toBeVisible();
 
   await page.getByRole('button', { name: /^Results/ }).click();
+  await page.getByRole('button', { name: /view dossier/i }).first().click();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /download report/i }).click();
   const download = await downloadPromise;

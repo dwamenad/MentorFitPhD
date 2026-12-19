@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef, useEffect } from 'react';
 import { AlertTriangle, Loader2, Link as LinkIcon, SearchCheck } from 'lucide-react';
-import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,11 +14,13 @@ import { SourceBadgeRow } from './SourceBadgeRow';
 type PreviewState = Required<Pick<IngestResponse, 'professor' | 'match'>> & IngestResponse;
 
 export function ManualProfessorDialog({
+  professors,
   open,
   studentProfile,
   onClose,
   onAddProfessor,
 }: {
+  professors: Professor[];
   open: boolean;
   studentProfile: StudentProfile;
   onClose: () => void;
@@ -28,6 +30,16 @@ export function ManualProfessorDialog({
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<PreviewState | null>(null);
 
+  const [failure, setFailure] = useState('');
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  const resetPreview = () => {
+    pending.current?.abort();
+    setIsLoading(false);
+    setFailure('');
+    setPreview(null);
+  };
+
   const detectedSource = useMemo(() => inferSourceTypeLabel(url), [url]);
 
   if (!open) {
@@ -35,25 +47,37 @@ export function ManualProfessorDialog({
   }
 
   const handleEvaluate = async () => {
-    if (!url.trim()) {
-      toast.error('Paste a public professor or lab URL first.');
+    resetPreview();
+    let parsed: URL;
+    try {
+      parsed = new URL(url.trim());
+      if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error();
+    } catch {
+      setFailure('Enter a public HTTP or HTTPS profile URL.');
       return;
     }
-
+    parsed.hash = '';
+    const controller = new AbortController();
+    pending.current = controller;
     setIsLoading(true);
     try {
-      const payload = await ingestProfessorUrl(url, studentProfile);
+      const payload = await ingestProfessorUrl(parsed.href, studentProfile, controller.signal);
+      if (controller.signal.aborted) return;
+      if (professors.some(p => p.id === payload.professor.id || Object.values(p.urls).includes(parsed.href))) {
+        setFailure('This profile is already in your results.');
+        return;
+      }
       setPreview(payload);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to evaluate that URL.');
+      if (!controller.signal.aborted) setFailure(error instanceof Error ? error.message : 'Unable to evaluate that URL.');
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) setIsLoading(false);
     }
   };
 
   const handleClose = () => {
     setUrl('');
-    setPreview(null);
+    resetPreview();
     onClose();
   };
 
@@ -61,12 +85,12 @@ export function ManualProfessorDialog({
   const badges = preview ? getProvenanceBadges(preview.professor) : [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/75 p-4 py-6 backdrop-blur-md">
-      <div className="mf-panel-strong w-full max-w-4xl rounded-[30px] p-6">
+    <Dialog open={open} onOpenChange={next => { if (!next) handleClose(); }}>
+      <DialogContent showCloseButton={false} className="max-h-[92svh] overflow-y-auto sm:max-w-4xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <SectionLabel>Manual Evaluation</SectionLabel>
-            <h2 className="mt-2 text-3xl font-bold">Evaluate a professor before adding them</h2>
+            <DialogTitle className="mt-2 text-3xl font-bold">Evaluate a professor before adding them</DialogTitle>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               Paste a public faculty, lab, ORCID, Google Scholar, or personal site URL. MentorFit will show the extracted profile, expected confidence, and visible limitations before it joins your ranking pool.
             </p>
@@ -84,7 +108,8 @@ export function ManualProfessorDialog({
                 <LinkIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={url}
-                  onChange={(event) => setUrl(event.target.value)}
+                  aria-label="Public profile URL"
+                  onChange={(event) => { resetPreview(); setUrl(event.target.value); }}
                   className="h-11 rounded-xl bg-background/55 pl-9"
                   placeholder="Paste a Google Scholar, ORCID, faculty, lab, or personal website URL"
                 />
@@ -92,10 +117,11 @@ export function ManualProfessorDialog({
               <p className="mt-3 text-sm text-muted-foreground">
                 Detected source type: <span className="font-medium text-foreground">{detectedSource}</span>
               </p>
-              <div className="mt-4 flex gap-3">
+              {failure && <p role="alert" className="mt-3">{failure} Try a different faculty or lab page.</p>}
+              <div className="mt-4 flex flex-wrap gap-3">
                 <Button className="h-11 rounded-xl font-semibold" onClick={handleEvaluate} disabled={isLoading}>
                   {isLoading ? <Loader2 className="mr-2 size-4 animate-spin" /> : <SearchCheck className="mr-2 size-4" />}
-                  Preview evaluation
+                  {failure ? 'Retry preview' : 'Preview evaluation'}
                 </Button>
                 <Button variant="outline" className="h-11 rounded-xl" onClick={handleClose}>
                   Cancel
@@ -113,6 +139,7 @@ export function ManualProfessorDialog({
                   </p>
                 </div>
 
+                <p>Unverified public metadata. Check the source before relying on these claims.</p>
                 <SourceBadgeRow badges={badges} />
 
                 <div className="grid gap-3 md:grid-cols-3">
@@ -186,8 +213,8 @@ export function ManualProfessorDialog({
             </div>
           </aside>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

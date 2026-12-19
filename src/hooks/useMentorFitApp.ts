@@ -5,7 +5,7 @@ import type { AuthConfig, AuthUser, DiscoveryMeta, MatchResult, Professor, Stude
 import { clearStored, readStored, STORAGE_KEYS, writeStored } from '@/lib/persistence';
 import { downloadProfessorReport } from '@/lib/report';
 import { hasDiscoveryPool, mergeDiscoveredProfessors, recomputeMatches, sanitizePersistedProfessors } from '@/lib/recommendations';
-import { buildWorkspaceState, createEmptyWorkspaceState, isWorkspaceEmpty, normalizeWorkspaceState } from '@/lib/workspace';
+import { MAX_COMPARISON_SIZE, buildWorkspaceState, createEmptyWorkspaceState, isWorkspaceEmpty, normalizeWorkspaceState } from '@/lib/workspace';
 import { createCheckoutSession, discoverResearchers, fetchSession, login, logout, readCheckoutStatus, saveWorkspace, signup, type SessionResponse } from '@/lib/api';
 import { normalizePreferredCountries } from '@/lib/countries';
 
@@ -17,10 +17,6 @@ const DEFAULT_AUTH_CONFIG: AuthConfig = {
 
 function getShortlistLimit(user: AuthUser | null): number {
   return user?.plan === 'pro' ? 40 : 5;
-}
-
-function getComparisonLimit(user: AuthUser | null): number {
-  return user?.plan === 'pro' ? 4 : 2;
 }
 
 function normalizeStudentProfile(profile: StudentProfile | null) {
@@ -56,7 +52,7 @@ export function useMentorFitApp() {
       professors: storedProfessors,
       discoveryMeta: storedDiscoveryMeta,
       shortlistIds: normalizeIdSelection(storedShortlistIds, storedProfessors, getShortlistLimit(storedAuthUser)),
-      comparisonIds: normalizeIdSelection(storedComparisonIds, storedProfessors, getComparisonLimit(storedAuthUser), true),
+      comparisonIds: normalizeIdSelection(storedComparisonIds, storedProfessors, MAX_COMPARISON_SIZE, true),
       authUser: storedAuthUser,
     };
   });
@@ -73,7 +69,7 @@ export function useMentorFitApp() {
   const [isSyncingWorkspace, setIsSyncingWorkspace] = useState(false);
   const [isDiscoveringRecommendations, setIsDiscoveringRecommendations] = useState(false);
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
-  const [hasBootstrappedDiscovery, setHasBootstrappedDiscovery] = useState(() => hasDiscoveryPool(initialState.professors));
+  const [bootstrapProfile, setBootstrapProfile] = useState(hasDiscoveryPool(initialState.professors) ? null : initialState.studentProfile);
   const [hasHydratedSession, setHasHydratedSession] = useState(false);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [pricingDialogOpen, setPricingDialogOpen] = useState(false);
@@ -95,7 +91,7 @@ export function useMentorFitApp() {
     const nextStudentProfile = normalizeStudentProfile(normalizedWorkspace.studentProfile);
     const nextProfessors = sanitizePersistedProfessors(normalizedWorkspace.professors);
     const nextShortlistIds = normalizeIdSelection(normalizedWorkspace.shortlistIds, nextProfessors, getShortlistLimit(authUser));
-    const nextComparisonIds = normalizeIdSelection(normalizedWorkspace.comparisonIds, nextProfessors, getComparisonLimit(authUser), true);
+    const nextComparisonIds = normalizeIdSelection(normalizedWorkspace.comparisonIds, nextProfessors, MAX_COMPARISON_SIZE, true);
 
     setStudentProfile(nextStudentProfile);
     setProfessors(nextProfessors);
@@ -103,7 +99,8 @@ export function useMentorFitApp() {
     setDiscoveryMeta(normalizedWorkspace.discoveryMeta ?? null);
     setShortlistIds(nextShortlistIds);
     setComparisonIds(nextComparisonIds);
-    setHasBootstrappedDiscovery(hasDiscoveryPool(nextProfessors));
+    setIsDiscoveringRecommendations(false);
+    setBootstrapProfile(hasDiscoveryPool(nextProfessors) ? null : nextStudentProfile);
     setView(nextStudentProfile ? 'dashboard' : 'landing');
   };
 
@@ -193,7 +190,7 @@ export function useMentorFitApp() {
     });
 
     setComparisonIds((current) => {
-      const next = normalizeIdSelection(current, professors, getComparisonLimit(authUser), true);
+      const next = normalizeIdSelection(current, professors, MAX_COMPARISON_SIZE, true);
       return JSON.stringify(next) === JSON.stringify(current) ? current : next;
     });
   }, [professors, authUser]);
@@ -289,47 +286,23 @@ export function useMentorFitApp() {
   }, [hasHydratedSession, authUser?.id, studentProfile, professors, discoveryMeta, shortlistIds, comparisonIds]);
 
   useEffect(() => {
-    if (!studentProfile || hasDiscoveryPool(professors) || isDiscoveringRecommendations || hasBootstrappedDiscovery) {
-      return;
-    }
-
-    let cancelled = false;
-    setHasBootstrappedDiscovery(true);
-
-    const bootstrapDiscovery = async () => {
-      setIsDiscoveringRecommendations(true);
-
-      try {
-        const payload = await discoverResearchers(studentProfile);
-        const discovered = payload.professors ?? [];
-        if (discovered.length === 0) {
-          throw new Error('No researcher candidates were returned from the academic discovery sources.');
-        }
-
-        if (cancelled) {
-          return;
-        }
-
-        setProfessors((current) => mergeDiscoveredProfessors(current, discovered));
-        setDiscoveryMeta(payload.discoveryMeta ?? null);
-        toast.success(`Loaded ${discovered.length} researchers from academic sources.`);
-      } catch (error) {
-        if (!cancelled) {
-          toast.error(error instanceof Error ? error.message : 'Unable to load the academic discovery dataset.');
-        }
-      } finally {
-        if (!cancelled) {
-          setIsDiscoveringRecommendations(false);
-        }
-      }
-    };
-
-    void bootstrapDiscovery();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [studentProfile, professors, isDiscoveringRecommendations, hasBootstrappedDiscovery]);
+    if (!bootstrapProfile) return;
+    const controller = new AbortController();
+    setIsDiscoveringRecommendations(true);
+    void discoverResearchers(bootstrapProfile, controller.signal).then(payload => {
+      if (controller.signal.aborted) return;
+      const discovered = payload.professors ?? [];
+      if (!discovered.length) throw new Error('No matching researchers. Revise your profile or try again.');
+      setProfessors(current => mergeDiscoveredProfessors(current, discovered));
+      setDiscoveryMeta(payload.discoveryMeta ?? null);
+      toast.success(`Loaded ${discovered.length} researchers from academic sources.`);
+    }).catch(error => {
+      if (!controller.signal.aborted) toast.error(error.message);
+    }).finally(() => {
+      if (!controller.signal.aborted) setIsDiscoveringRecommendations(false);
+    });
+    return () => controller.abort();
+  }, [bootstrapProfile]);
 
   useEffect(() => {
     if (!hasHydratedSession || isAuthLoading) {
@@ -388,7 +361,7 @@ export function useMentorFitApp() {
     setStudentProfile(normalizedProfile);
     setView('dashboard');
     setIsDiscoveringRecommendations(true);
-    setHasBootstrappedDiscovery(true);
+    setBootstrapProfile(null);
 
     void (async () => {
       try {
@@ -411,7 +384,7 @@ export function useMentorFitApp() {
     }
 
     setIsDiscoveringRecommendations(true);
-    setHasBootstrappedDiscovery(true);
+    setBootstrapProfile(null);
 
     void (async () => {
       try {
@@ -497,23 +470,15 @@ export function useMentorFitApp() {
   };
 
   const handleToggleComparison = (professorId: string) => {
-    const limit = getComparisonLimit(authUser);
+    const limit = MAX_COMPARISON_SIZE;
     setComparisonIds((current) => {
       if (current.includes(professorId)) {
         return current.filter((id) => id !== professorId);
       }
 
       if (current.length >= limit) {
-        if (authUser?.plan !== 'pro') {
-          toast.error('Free plan comparison is limited to 2 professors. Upgrade to Pro for more!', {
-            action: {
-              label: 'Upgrade',
-              onClick: () => setPricingDialogOpen(true),
-            },
-          });
-          return current;
-        }
-        toast.message('Comparison keeps only the 4 most recent selections.');
+        toast.message(`Remove a selection before comparing more than ${limit} researchers.`);
+        return current;
       }
 
       return [...new Set([...current, professorId])].slice(-limit);

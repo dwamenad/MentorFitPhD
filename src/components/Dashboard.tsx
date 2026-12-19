@@ -1,4 +1,5 @@
-import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { MAX_COMPARISON_SIZE } from '@/lib/workspace';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Activity, Bookmark, GraduationCap, GitCompareArrows, Loader2, LogOut, Menu, RefreshCw, Settings, Sparkles, UserRound, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,10 +18,6 @@ import { ResultsToolbar, type ConfidenceFilter, type SortMode, type SourceFilter
 
 function getShortlistLimit(user: AuthUser | null): number {
   return user?.plan === 'pro' ? 40 : 5;
-}
-
-function getComparisonLimit(user: AuthUser | null): number {
-  return user?.plan === 'pro' ? 4 : 2;
 }
 
 export function Dashboard({
@@ -83,15 +80,16 @@ export function Dashboard({
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
-  const [isWideLayout, setIsWideLayout] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches);
-
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 1280px)');
-    const updateLayout = () => setIsWideLayout(query.matches);
-    updateLayout();
-    query.addEventListener('change', updateLayout);
-    return () => query.removeEventListener('change', updateLayout);
-  }, []);
+  const hasFilters = Boolean(search || sourceFilter !== 'all' || confidenceFilter !== 'all');
+  const clearFilters = () => {
+    setSearch('');
+    setSourceFilter('all');
+    setConfidenceFilter('all');
+  };
+  const returnToDiscovery = () => {
+    clearFilters();
+    setActiveTab('ranked');
+  };
 
   const deferredSearch = useDeferredValue(search.trim().toLowerCase());
   const shortlistedIds = new Set(shortlistIds);
@@ -179,10 +177,7 @@ export function Dashboard({
     });
   }, [activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
 
-  const detailProfessorId = rankedMatches.some((match) => match.professorId === activeProfessorId)
-    ? activeProfessorId
-    : rankedMatches[0]?.professorId;
-  const detailMatch = detailProfessorId ? rankedMatches.find((match) => match.professorId === detailProfessorId) ?? null : null;
+  const detailMatch = matches.find(match => match.professorId === activeProfessorId);
   const detailProfessor = detailMatch ? professorMap.get(detailMatch.professorId) ?? null : null;
   const averageEvidenceConfidence = matches.length > 0
     ? Math.round(matches.reduce((total, match) => total + match.evidenceConfidenceScore, 0) / matches.length)
@@ -212,7 +207,10 @@ export function Dashboard({
 
     setProfessors(nextProfessors);
     setMatches(nextMatches.length > 0 ? nextMatches : upsertMatch(matches, { ...match, professorId: addedProfessor.id }));
-    onSetComparisonIds(uniqueLast([...comparisonIds, addedProfessor.id], getComparisonLimit(authUser)));
+    if (comparisonIds.length < MAX_COMPARISON_SIZE && !comparisonIdSet.has(addedProfessor.id)) {
+      onSetComparisonIds([...comparisonIds, addedProfessor.id]);
+    }
+    returnToDiscovery();
     setActiveProfessorId(addedProfessor.id);
     toast.success(`Added ${addedProfessor.fullName} to your ranking pool.`);
   };
@@ -297,6 +295,7 @@ export function Dashboard({
             <AnimatePresence mode="wait">
               {activeTab === 'compare' ? (
                 <motion.div key="compare" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <Button variant="outline" className="mb-4" onClick={returnToDiscovery}>Return to discovery</Button>
                   <ComparisonView
                     professors={professors.filter((professor) => comparisonIdSet.has(professor.id))}
                     matches={matches.filter((match) => comparisonIdSet.has(match.professorId))}
@@ -343,21 +342,25 @@ export function Dashboard({
                     </div>
                   </section>
 
+                  {hasFilters && <Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
+                  {activeTab === 'shortlist' && !rankedMatches.length && (
+                    <Button variant="outline" onClick={returnToDiscovery}>Return to discovery</Button>
+                  )}
                   <ComparisonTray
                     professors={comparedProfessors}
-                    limit={getComparisonLimit(authUser)}
+                    limit={MAX_COMPARISON_SIZE}
                     onRemove={onToggleComparison}
                     onCompare={() => setActiveTab('compare')}
                     onClear={() => onSetComparisonIds([])}
                   />
 
-                  <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+                  <div className="grid min-w-0 gap-6">
                     <div className="space-y-4">
                       {rankedMatches.length === 0 ? (
                         <EmptyState
                           isDiscoveringRecommendations={isDiscoveringRecommendations}
                           isShortlistView={activeTab === 'shortlist'}
-                          hasFilters={Boolean(search || sourceFilter !== 'all' || confidenceFilter !== 'all')}
+                          hasFilters={hasFilters}
                         />
                       ) : (
                         rankedMatches.map((match, index) => {
@@ -391,27 +394,6 @@ export function Dashboard({
                       )}
                     </div>
 
-                    {isWideLayout ? <div>
-                      {detailMatch && detailProfessor ? (
-                        <div className="sticky top-4">
-                          <ResearcherDetailPanel
-                            professor={detailProfessor}
-                            match={detailMatch}
-                            isShortlisted={shortlistedIds.has(detailProfessor.id)}
-                            isCompared={comparisonIdSet.has(detailProfessor.id)}
-                            canToggleShortlist={shortlistIds.length < getShortlistLimit(authUser) || shortlistedIds.has(detailProfessor.id)}
-                            canToggleComparison={comparisonIds.length < getComparisonLimit(authUser) || comparisonIdSet.has(detailProfessor.id)}
-                            onToggleShortlist={() => onToggleShortlist(detailProfessor.id)}
-                            onToggleComparison={() => onToggleComparison(detailProfessor.id)}
-                            onDownloadReport={() => onDownloadReport(detailProfessor, detailMatch)}
-                          />
-                        </div>
-                      ) : (
-                        <div className="mf-panel rounded-2xl border-dashed p-8 text-sm text-muted-foreground">
-                          Select a researcher to see why they fit, what the public evidence says, and which caveats still need manual review.
-                        </div>
-                      )}
-                    </div> : null}
                   </div>
                 </motion.div>
               )}
@@ -420,6 +402,7 @@ export function Dashboard({
       </main>
 
       <ManualProfessorDialog
+        professors={professors}
         open={manualDialogOpen}
         studentProfile={studentProfile}
         onClose={() => setManualDialogOpen(false)}
@@ -427,7 +410,7 @@ export function Dashboard({
       />
 
       <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
-        <DialogContent className="max-h-[92svh] overflow-y-auto p-4 sm:max-w-2xl xl:hidden">
+        <DialogContent className="max-h-[92svh] overflow-y-auto p-4 sm:max-w-3xl">
           <DialogHeader className="pr-10">
             <DialogTitle>{detailProfessor ? `${detailProfessor.fullName} evidence dossier` : 'Researcher evidence dossier'}</DialogTitle>
             <DialogDescription>Review fit, source confidence, public evidence, and the checks still needed before outreach.</DialogDescription>
@@ -439,7 +422,7 @@ export function Dashboard({
               isShortlisted={shortlistedIds.has(detailProfessor.id)}
               isCompared={comparisonIdSet.has(detailProfessor.id)}
               canToggleShortlist={shortlistIds.length < getShortlistLimit(authUser) || shortlistedIds.has(detailProfessor.id)}
-              canToggleComparison={comparisonIds.length < getComparisonLimit(authUser) || comparisonIdSet.has(detailProfessor.id)}
+              canToggleComparison={comparisonIds.length < MAX_COMPARISON_SIZE || comparisonIdSet.has(detailProfessor.id)}
               onToggleShortlist={() => onToggleShortlist(detailProfessor.id)}
               onToggleComparison={() => onToggleComparison(detailProfessor.id)}
               onDownloadReport={() => onDownloadReport(detailProfessor, detailMatch)}
@@ -520,9 +503,6 @@ function upsertMatch(existing: MatchResult[], incoming: MatchResult) {
   return existing.map((match) => (match.professorId === incoming.professorId ? incoming : match));
 }
 
-function uniqueLast(values: string[], limit: number) {
-  return [...new Set(values)].slice(-limit);
-}
 
 function ComparisonTray({
   professors,
@@ -557,7 +537,7 @@ function ComparisonTray({
             <GitCompareArrows className="size-4" />
           </div>
           <div>
-            <p className="text-sm font-semibold">{ready ? 'Comparison ready' : 'Build a comparison'}</p>
+            <p className="text-sm font-semibold">{selectedCount}/{limit} selected</p>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {ready
                 ? `${selectedCount} researchers are ready for side-by-side review.`
