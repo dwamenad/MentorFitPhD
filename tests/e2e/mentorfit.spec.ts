@@ -118,6 +118,36 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByText('1/5', { exact: true }).first()).toBeVisible();
 });
 
+test('discovery failure keeps the profile and retry can show a true no-match result', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/api/discover-researchers', async (route) => {
+    attempts++;
+    if (attempts === 1) {
+      await route.fulfill({ status: 404, contentType: 'text/html', body: '<p>Not found</p>' });
+    } else {
+      await route.fulfill({ json: { professors: [] } });
+    }
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /build your profile/i }).click();
+  await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
+  await page.getByRole('combobox').click();
+  await page.getByRole('option', { name: studentProfile.field }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByPlaceholder(/I am interested/i).fill(studentProfile.researchInterests);
+  await page.getByText('Memory', { exact: true }).click();
+  await page.getByText('EEG', { exact: true }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByRole('button', { name: /build profile/i }).click();
+  await expect(page.getByRole('heading', { name: /researcher search is unavailable/i })).toBeVisible();
+  await expect(page.getByText(/Your profile and saved researchers are still here/i)).toBeVisible();
+  await expect(page.getByText(/Unexpected token/i)).toHaveCount(0);
+  await page.getByRole('button', { name: /try search again/i }).click();
+  await expect(page.getByRole('heading', { name: /no researchers matched this search/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /edit search/i })).toBeVisible();
+  expect(attempts).toBe(2);
+});
+
 async function mockApi(page: Page) {
   await page.route('**/api/auth/me', async (route) => {
     await route.fulfill({

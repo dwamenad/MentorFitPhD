@@ -315,7 +315,7 @@ Workspace state preserves `studentProfile`, `professors`, `matches`, `discoveryM
 
 ### Deployment checklist
 
-> **Hosting boundary:** the checked-in `vercel.json` builds the Vite frontend only. It does not deploy the Express API in `server.ts`, so a static Vercel deployment will leave same-origin `/api/*` routes unavailable. Deploy the current app to a Node-capable host as one service, or add a supported serverless adapter before treating the Vercel configuration as production-ready.
+> **Hosting boundary:** Vercel serves the Vite frontend plus a bounded, OpenAlex-only guest discovery function. It does not publish Express account, billing, or manual import endpoints. For the full workspace deploy the Node/Express service. Configure `OPENALEX_API_KEY` server-side if required for sustained usage, and configure shared request limits before broader public rollout.
 
 - Set `PERSISTENCE_DRIVER=postgres` and `DATABASE_URL`.
 - Run `npm run db:migrate` against the production database.

@@ -86,6 +86,7 @@ export default function App() {
                 matches={app.matches}
                 setMatches={app.setMatches}
                 discoveryMeta={app.discoveryMeta}
+                discoveryState={app.discoveryState}
                 shortlistIds={app.shortlistIds}
                 comparisonIds={app.comparisonIds}
                 authUser={app.authUser}

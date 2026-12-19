@@ -40,6 +40,8 @@ export async function logEvent(event: string, data: Record<string, unknown> = {}
     console.log(line);
   }
 
+  if (process.env.VERCEL) return;
+
   try {
     await fs.mkdir(path.dirname(LOG_FILE_PATH), { recursive: true });
     await fs.appendFile(LOG_FILE_PATH, `${line}\n`, 'utf8');

@@ -120,9 +120,9 @@ function computeRetryDelay(attempt: number, retryAfterHeader: string | null) {
   return Math.min(baseDelay + jitter, 4_000);
 }
 
-function buildError(status: number, url: string, body: string) {
-  const message = body.trim().slice(0, 180);
-  const error = new Error(`${url} responded with ${status}${message ? `: ${message}` : ''}`);
+function buildError(status: number, url: string) {
+  const host = new URL(url).hostname;
+  const error = new Error(`${host} responded with ${status}`);
   (error as Error & { status?: number }).status = status;
   return error;
 }
@@ -192,9 +192,9 @@ export async function fetchWithPolicy(rawUrl: string, init?: RequestInit, option
       }
 
       if (attempt >= retries || !shouldRetryStatus(response.status)) {
-        const body = await response.text();
+        await response.body?.cancel();
         clearTimeout(timeout);
-        throw buildError(response.status, rawUrl, body);
+        throw buildError(response.status, rawUrl);
       }
 
       const retryDelay = computeRetryDelay(attempt, response.headers.get('retry-after'));
@@ -228,7 +228,7 @@ export async function fetchWithPolicy(rawUrl: string, init?: RequestInit, option
     throw lastError;
   }
 
-  throw new Error(`Request failed for ${rawUrl}`);
+  throw new Error(`Request failed for ${new URL(rawUrl).hostname}`);
 }
 
 export async function fetchJsonWithPolicy<T>(rawUrl: string, init?: RequestInit, options?: FetchWithPolicyOptions) {

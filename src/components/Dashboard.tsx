@@ -30,6 +30,7 @@ export function Dashboard({
   matches,
   setMatches,
   discoveryMeta,
+  discoveryState,
   shortlistIds,
   comparisonIds,
   authUser,
@@ -57,6 +58,7 @@ export function Dashboard({
   shortlistIds: string[];
   comparisonIds: string[];
   authUser: AuthUser | null;
+  discoveryState: 'idle' | 'ready' | 'empty' | 'partial' | 'error';
   isDiscoveringRecommendations: boolean;
   isSyncingWorkspace: boolean;
   onSetShortlistIds: (value: string[]) => void;
@@ -353,12 +355,24 @@ export function Dashboard({
 
                   <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
                     <div className="space-y-4">
+                      {activeTab !== 'shortlist' && !isDiscoveringRecommendations && (discoveryState === 'error' || discoveryState === 'partial') && (
+                        <section role="status" className="rounded-2xl border border-border bg-card p-5">
+                          <h3 className="font-semibold">{discoveryState === 'error' ? 'Researcher search is unavailable' : 'Some research sources didn’t load'}</h3>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {discoveryState === 'error' ? 'Your profile and saved researchers are still here. Try again in a moment.' : 'Any available results are shown below. Try again to check for more.'}
+                          </p>
+                          <Button className="mt-3" onClick={onRefreshRecommendations}>Try search again</Button>
+                        </section>
+                      )}
                       {rankedMatches.length === 0 ? (
+                        (activeTab === 'shortlist' || isDiscoveringRecommendations || !['error','partial'].includes(discoveryState)) && (
                         <EmptyState
                           isDiscoveringRecommendations={isDiscoveringRecommendations}
                           isShortlistView={activeTab === 'shortlist'}
+                          hasCompletedSearch={discoveryState === 'empty'}
+                          onEditProfile={onEditProfile}
                           hasFilters={Boolean(search || sourceFilter !== 'all' || confidenceFilter !== 'all')}
-                        />
+                        />)
                       ) : (
                         rankedMatches.map((match, index) => {
                           const professor = professorMap.get(match.professorId);
@@ -631,10 +645,14 @@ function WorkspaceTab({
 function EmptyState({
   isDiscoveringRecommendations,
   isShortlistView,
+  hasCompletedSearch,
+  onEditProfile,
   hasFilters,
 }: {
   isDiscoveringRecommendations: boolean;
   isShortlistView: boolean;
+  hasCompletedSearch: boolean;
+  onEditProfile: () => void;
   hasFilters: boolean;
 }) {
   return (
@@ -649,7 +667,7 @@ function EmptyState({
             ? 'No one is in your shortlist yet'
             : hasFilters
               ? 'No researchers match the current filters'
-              : 'No researchers available'}
+              : hasCompletedSearch ? 'No researchers matched this search' : 'No researchers available'}
       </h3>
       <p className="mx-auto max-w-sm text-sm text-muted-foreground">
         {isDiscoveringRecommendations
@@ -658,8 +676,11 @@ function EmptyState({
             ? 'Use Add to shortlist from the ranked results or the researcher detail panel to build your saved longlist.'
             : hasFilters
               ? 'Clear the search or filters to widen the visible pool.'
-              : 'Refresh the pool or manually evaluate a professor URL to populate the results.'}
+              : hasCompletedSearch ? 'Try a broader research topic or remove a country restriction.' : 'Refresh the pool or manually evaluate a professor URL to populate the results.'}
       </p>
+      {!isDiscoveringRecommendations && !isShortlistView && !hasFilters && hasCompletedSearch && (
+        <Button className="mt-4" onClick={onEditProfile}>Edit search</Button>
+      )}
     </div>
   );
 }

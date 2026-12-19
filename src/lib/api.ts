@@ -3,6 +3,7 @@ import type { AuthConfig, AuthUser, DiscoveryMeta, MatchResult, Professor, Readi
 export type DiscoverResponse = {
   professors?: Professor[];
   discoveryMeta?: DiscoveryMeta;
+  partial?: boolean;
   error?: string;
 };
 
@@ -52,18 +53,19 @@ export async function fetchReadinessReport() {
 }
 
 export async function discoverResearchers(studentProfile: StudentProfile) {
-  const response = await fetch('/api/discover-researchers', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ studentProfile }),
-  });
-
-  const payload = await parseJson<DiscoverResponse>(response);
-  if (!response.ok) {
-    throw new Error(payload.error ?? 'Unable to discover researchers.');
+  try {
+    const response = await fetch('/api/discover-researchers', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ studentProfile }),
+    });
+    if (!response.ok) throw new Error();
+    const payload = await parseJson<DiscoverResponse>(response);
+    if (!Array.isArray(payload?.professors)) throw new Error();
+    return payload;
+  } catch {
+    throw new Error('Researcher search is temporarily unavailable. Your profile is saved.');
   }
-
-  return payload;
 }
 
 export async function ingestProfessorUrl(url: string, studentProfile: StudentProfile) {

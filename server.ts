@@ -447,9 +447,10 @@ async function startServer() {
         studentProfileId: studentProfile.id,
         field: studentProfile.field,
       });
-      let { professors, discoveryMeta } = process.env.MENTORFIT_API_TEST_MODE === 'true'
+      const result = process.env.MENTORFIT_API_TEST_MODE === 'true'
         ? (await import('./server/services/api-test-fixtures')).buildApiTestDiscovery(studentProfile)
         : await discoverAcademicProfessors(studentProfile);
+      let { professors, discoveryMeta } = result;
 
       if (!isPro) {
         professors = professors.slice(0, 10);
@@ -467,7 +468,7 @@ async function startServer() {
         candidateCount: discoveryMeta?.candidateCount ?? null,
         degradedSources: discoveryMeta?.sources.filter((source) => source.status !== 'success').map((source) => source.source) ?? [],
       });
-      res.json({ professors, discoveryMeta });
+      res.json({ professors, discoveryMeta, partial: 'partial' in result && result.partial });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to build the academic discovery dataset.';
       await logEvent('discovery.run.failed', { reason: message }, 'error');

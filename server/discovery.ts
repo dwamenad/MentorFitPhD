@@ -258,7 +258,7 @@ function buildBio(name: string, institution: string, department: string, author:
   ].filter(Boolean).join(' '));
 }
 
-async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[]): Promise<DiscoveryBuildResult | null> {
+async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[], publicGuest = false): Promise<DiscoveryBuildResult | null> {
   const [author, works] = await Promise.all([
     fetchOpenAlexAuthor(candidate.authorId),
     fetchOpenAlexAuthorWorks(candidate.authorId),
@@ -269,7 +269,7 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
   }
 
   const orcidId = normalizeOrcid(author.orcid ?? candidate.orcid);
-  const orcidRecord = orcidId ? await fetchOrcidRecord(orcidId) : null;
+  const orcidRecord = orcidId && !publicGuest ? await fetchOrcidRecord(orcidId) : null;
   const employment = getCurrentEmployment(orcidRecord);
   const institution = pickInstitution(author, employment, candidate);
   const countryCode = pickCountryCode(author, candidate);
@@ -278,8 +278,8 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
     return null;
   }
 
-  const semanticScholarAuthor = await fetchSemanticScholarAuthor(author.display_name ?? candidate.displayName, institution);
-  const previewUrl = pickBestProfileUrl(orcidRecord, semanticScholarAuthor);
+  const semanticScholarAuthor = publicGuest ? null : await fetchSemanticScholarAuthor(author.display_name ?? candidate.displayName, institution);
+  const previewUrl = publicGuest ? null : pickBestProfileUrl(orcidRecord, semanticScholarAuthor);
   const preview = previewUrl ? await fetchSourcePreview(previewUrl) : null;
   const sourceType = preview?.sourceType ?? (previewUrl ? inferSourceTypeFromUrl(previewUrl) : (orcidId ? 'ORCID' : undefined));
   const department = pickDepartment(author, employment);
@@ -427,22 +427,23 @@ function buildSourceMeta({
   };
 }
 
-export async function discoverAcademicProfessors(studentProfile: StudentProfile) {
+export async function discoverAcademicProfessors(studentProfile: StudentProfile, { publicGuest = false } = {}) {
   const preferredCountries = normalizePreferredCountries((studentProfile as Partial<StudentProfile>).preferredCountries);
 
   return readThroughCache({
-    namespace: DISCOVERY_CACHE_NAMESPACE,
+    namespace: publicGuest ? `${DISCOVERY_CACHE_NAMESPACE}-public` : DISCOVERY_CACHE_NAMESPACE,
     key: buildDiscoveryCacheKey(studentProfile),
     ttlMs: DISCOVERY_CACHE_TTL_MS,
     loader: async () => {
-      const candidates = await searchCandidateAuthors(studentProfile);
+      const foundCandidates = await searchCandidateAuthors(studentProfile);
+      const candidates = publicGuest ? foundCandidates.slice(0, 12) : foundCandidates;
       const results = await mapWithConcurrency(
         candidates,
         DISCOVERY_ENRICHMENT_CONCURRENCY,
-        (candidate) => buildDiscoveredProfessor(candidate, preferredCountries),
+        (candidate) => buildDiscoveredProfessor(candidate, preferredCountries, publicGuest),
       );
       const builtResults = results.flatMap((result) => (result.status === 'fulfilled' && result.value ? [result.value] : []));
-      const fundingEvidence = await fetchNihFundingEvidence(
+      const fundingEvidence = publicGuest ? new Map() : await fetchNihFundingEvidence(
         builtResults.map((result) => ({ id: result.professor.id, fullName: result.professor.fullName })),
       ).catch(() => new Map());
       const enrichedResults = builtResults.map((result) => {
@@ -488,7 +489,18 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile)
         builtResults: enrichedResults,
       });
 
-      return { professors, discoveryMeta };
+      const partial = results.some((result) => result.status === 'rejected');
+      if (partial && professors.length === 0) throw new Error('Discovery sources did not return usable researcher records.');
+      if (!partial) discoveryMeta.sources[0].status = 'success';
+      if (publicGuest) {
+        const primary = discoveryMeta.sources[0];
+        discoveryMeta.sources = [{
+          ...primary,
+          status: partial ? 'degraded' : 'success',
+          detail: partial ? 'Some OpenAlex researcher records did not load.' : 'Guest discovery uses OpenAlex; other sources are not queried.',
+        }];
+      }
+      return { professors, discoveryMeta, partial };
     },
     shouldCache: (value) => value.professors.length > 0,
   });

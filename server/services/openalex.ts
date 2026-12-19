@@ -135,6 +135,9 @@ function buildOpenAlexUrl(pathname: string, query?: Record<string, string | numb
     }
   });
 
+  const apiKey = process.env.OPENALEX_API_KEY?.trim();
+  if (apiKey) url.searchParams.set('api_key', apiKey);
+
   if (OPENALEX_EMAIL) {
     url.searchParams.set('mailto', OPENALEX_EMAIL);
   }
