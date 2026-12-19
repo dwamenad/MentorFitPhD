@@ -28,6 +28,7 @@ export async function manualPreview(url: string, profile: StudentProfile, fixtur
     return { status, body: { error: preview.fetchNote, ...(status === 404 && { code: 'SOURCE_NOT_FOUND' }) } };
   }
   const professor = buildProfessorProfile(parsed.href, preview, profile);
+  professor.retrievedAt = preview.retrievedAt;
   const match = computeMatch(profile, professor, preview);
   return { status: 200, body: { professor, match, preview } };
 }

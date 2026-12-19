@@ -73,7 +73,8 @@ export function Dashboard({
   onSignOut: () => void;
   onDownloadReport: (professor: Professor, match: MatchResult) => void;
 }) {
-  const headerButtonClassName = 'border-white/10 bg-white/10 text-white hover:bg-white/15';
+  const [filters, setFilters] = useState({ country: '', method: '', department: '', funding: '' });
+  const [briefOpen, setBriefOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'ranked' | 'shortlist' | 'compare'>('ranked');
   const [search, setSearch] = useState('');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
@@ -85,8 +86,9 @@ export function Dashboard({
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
-  const hasFilters = Boolean(search || sourceFilter !== 'all' || confidenceFilter !== 'all');
+  const hasFilters = Boolean(Object.values(filters).some(Boolean) || search || sourceFilter !== 'all' || confidenceFilter !== 'all');
   const clearFilters = () => {
+    setFilters({ country: '', method: '', department: '', funding: '' });
     setSearch('');
     setSourceFilter('all');
     setConfidenceFilter('all');
@@ -115,6 +117,11 @@ export function Dashboard({
         return false;
       }
 
+      if (filters.country && professor.country !== filters.country) return false;
+      if (filters.department && professor.department !== filters.department) return false;
+      if (filters.method && !professor.publications.some(p => p.methods.includes(filters.method))) return false;
+      if (filters.funding && !professor.fundingEvidence?.activeProjectCount) return false;
+
       if (sourceFilter === 'discovery' && professor.profileOrigin !== 'discovery') {
         return false;
       }
@@ -123,15 +130,15 @@ export function Dashboard({
         return false;
       }
 
-      if (confidenceFilter === 'high' && match.confidence < 0.82) {
+      if (confidenceFilter === 'high' && match.evidenceConfidenceScore < 75) {
         return false;
       }
 
-      if (confidenceFilter === 'moderate' && (match.confidence < 0.62 || match.confidence >= 0.82)) {
+      if (confidenceFilter === 'moderate' && (match.evidenceConfidenceScore < 55 || match.evidenceConfidenceScore >= 75)) {
         return false;
       }
 
-      if (confidenceFilter === 'review' && match.confidence >= 0.62) {
+      if (confidenceFilter === 'review' && match.evidenceConfidenceScore >= 55) {
         return false;
       }
 
@@ -177,17 +184,13 @@ export function Dashboard({
           return leftProfessor.fullName.localeCompare(rightProfessor.fullName);
         case 'overall':
         default:
-          return right.overallScore - left.overallScore;
+          return Number(!!leftProfessor.retainedFromPreviousSearch) - Number(!!rightProfessor.retainedFromPreviousSearch) || right.overallScore - left.overallScore;
       }
     });
-  }, [activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
+  }, [filters, activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
 
   const detailMatch = matches.find(match => match.professorId === activeProfessorId);
   const detailProfessor = detailMatch ? professorMap.get(detailMatch.professorId) ?? null : null;
-  const averageEvidenceConfidence = matches.length > 0
-    ? Math.round(matches.reduce((total, match) => total + match.evidenceConfidenceScore, 0) / matches.length)
-    : 0;
-  const highConfidenceCount = matches.filter((match) => match.evidenceConfidenceScore >= 82).length;
   const comparedProfessors = comparisonIds
     .map((professorId) => professorMap.get(professorId))
     .filter((professor): professor is Professor => Boolean(professor));
@@ -221,82 +224,22 @@ export function Dashboard({
   };
 
   return (
-    <div className="mf-shell flex h-screen flex-col overflow-hidden bg-background">
-      <header className="mf-topbar flex min-h-[64px] flex-shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-3 text-white lg:h-[64px] lg:flex-nowrap lg:px-6 lg:py-0">
-        <div className="flex min-w-0 items-center gap-3 font-bold tracking-tight">
-          <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-accent">
-            <GraduationCap className="size-5" />
-          </div>
-          <div className="min-w-0">
-            <span className="hidden text-lg leading-tight sm:block">MentorFit</span>
-            <span className="hidden truncate text-xs font-medium text-white/55 md:block">{studentProfile.name} / {studentProfile.field}</span>
-          </div>
-        </div>
-
-        <div className="hidden flex-1 items-center justify-center xl:flex">
-          <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium tracking-wide text-white/55">Evidence-based advisor search</span>
-        </div>
-
-        <div className="flex min-w-0 max-w-full items-center gap-2 overflow-x-auto">
-          {authUser ? (
-            <div className="hidden rounded-full border border-white/10 bg-white/10 px-4 py-1.5 text-sm lg:flex lg:items-center lg:gap-2">
-              <UserRound className="size-4" />
-              {authUser.name} • {authUser.plan.toUpperCase()}
-            </div>
-          ) : null}
-
-          <ThemeToggle className={headerButtonClassName} />
-
-          <Button onClick={() => setMobileMenuOpen(true)} size="icon" variant="outline" className={`${headerButtonClassName} sm:hidden`} title="Workspace menu" aria-label="Workspace menu">
-            <Menu className="size-4" />
-          </Button>
-
-          {!accountsEnabled ? null : !authUser ? (
-            <Button onClick={onOpenAuth} size="sm" variant="outline" className={`${headerButtonClassName} hidden sm:inline-flex`}>
-              Create Account
-            </Button>
-          ) : (
-            <Button onClick={onSignOut} size="sm" variant="outline" className={`${headerButtonClassName} hidden sm:inline-flex`}>
-              <LogOut className="mr-2 size-4" />
-              Sign Out
-            </Button>
-          )}
-
-          <Button onClick={onOpenPricing} size="sm" variant="outline" className={`${headerButtonClassName} hidden sm:inline-flex`}>
-            <Sparkles className="mr-2 size-4" />
-            {authUser?.plan === 'pro' ? 'Plan' : 'Pricing'}
-          </Button>
-
-          <Button onClick={onOpenBuildStatus} size="icon" variant="outline" className={`${headerButtonClassName} hidden md:inline-flex`} title="Service status">
-            <Activity className="size-4" />
-          </Button>
-
-          <Button onClick={onEditProfile} size="icon" variant="outline" className={`${headerButtonClassName} hidden md:inline-flex`} disabled={isDiscoveringRecommendations} title="Edit profile">
-            <Settings className="size-4" />
-          </Button>
-
-          <Button onClick={onRefreshRecommendations} size="icon" variant="outline" className={`${headerButtonClassName} hidden lg:inline-flex`} disabled={isDiscoveringRecommendations} title="Refresh pool">
-            {isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-          </Button>
-
-          <Button onClick={() => setManualDialogOpen(true)} size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90">
-            Evaluate Professor
-          </Button>
+    <div className="mf-shell flex h-dvh flex-col overflow-hidden bg-background">
+      <header className="shrink-0 border-b border-border bg-card">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:px-6">
+          <div className="mr-auto flex items-center gap-2 font-serif text-xl font-semibold md:mr-4"><GraduationCap className="text-accent" />MentorFit</div>
+          <nav aria-label="Workspace" className="order-last flex w-full justify-between gap-1 md:order-none md:mr-auto md:w-auto">
+            <WorkspaceTab label="Discover" count={matches.length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
+            <WorkspaceTab label="Saved" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => setActiveTab('shortlist')} />
+            <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
+          </nav>
+          <Button variant="ghost" onClick={() => setBriefOpen(true)} className="hidden lg:inline-flex">My research profile</Button>
+          <Button variant="outline" onClick={() => setManualDialogOpen(true)} className="text-xs">Evaluate professor</Button>
+          <Button variant="ghost" size="icon" aria-label="Workspace menu" onClick={() => setMobileMenuOpen(true)}><Menu /></Button>
         </div>
       </header>
-
-      <nav className="flex flex-shrink-0 items-center gap-1 overflow-x-auto border-b border-border bg-card/80 px-4 py-2 backdrop-blur lg:px-6">
-        <WorkspaceTab label="Results" count={matches.length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
-        <WorkspaceTab label="Shortlist" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => setActiveTab('shortlist')} />
-        <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
-        <span className="mx-2 hidden h-4 w-px bg-border sm:block" />
-        <button type="button" onClick={onEditProfile} className="hidden rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground sm:block">Edit profile</button>
-        <button type="button" onClick={() => setResetDialogOpen(true)} className="hidden rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground sm:block">Reset workspace</button>
-        <span className="ml-auto hidden text-xs text-muted-foreground lg:block">{isSyncingWorkspace ? 'Syncing workspace' : `${shortlistIds.length}/${getShortlistLimit(authUser)} shortlisted`}</span>
-      </nav>
-
-      <main className="mf-scrollbar flex-1 overflow-y-auto p-4 lg:p-6">
-          <div className="mx-auto max-w-[1520px] space-y-6">
+      <main className="mf-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+          <div className="mx-auto max-w-5xl">
             <AnimatePresence mode="wait">
               {activeTab === 'compare' ? (
                 <motion.div key="compare" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -308,16 +251,27 @@ export function Dashboard({
                   />
                 </motion.div>
               ) : (
-                <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
-                  <ProfileSummaryHeader
-                    studentProfile={studentProfile}
-                    professors={professors}
-                    shortlistCount={shortlistIds.length}
-                    shortlistLimit={getShortlistLimit(authUser)}
-                    discoveryMeta={discoveryMeta}
-                  />
-
+                <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
+                  <section className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h1 className="text-2xl tracking-tight sm:text-4xl">{activeTab === 'shortlist' ? 'Saved advisors' : 'Ranked researchers'}</h1>
+                      <div className="flex items-center gap-1 text-xs">
+                        <Button variant="ghost" onClick={onEditProfile} disabled={isDiscoveringRecommendations}>Edit profile</Button>
+                        <Button variant="outline" onClick={onRefreshRecommendations} disabled={isDiscoveringRecommendations}>
+                          <RefreshCw className={isDiscoveringRecommendations ? 'animate-spin' : ''} />
+                          {isDiscoveringRecommendations ? 'Searching' : 'Refresh search'}
+                        </Button>
+                      </div>
+                    </div>
+                    <p className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{studentProfile.researchInterests}</p>
+                    <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                      <span>{rankedMatches.length} shown · {discoveryMeta?.candidateCount ?? professors.length} candidates considered</span>
+                      <button className="font-semibold text-accent underline-offset-4 hover:underline" onClick={() => setBriefOpen(true)}>Sources &amp; limits</button>
+                      <span className="ml-auto">{isSyncingWorkspace ? 'Syncing' : <><span>{shortlistIds.length}/{getShortlistLimit(authUser)}</span> saved</>}</span>
+                    </div>
+                  </section>
                   <ResultsToolbar
+                    professors={professors} filters={filters} onFilters={setFilters} onClear={clearFilters}
                     search={search}
                     sourceFilter={sourceFilter}
                     confidenceFilter={confidenceFilter}
@@ -328,38 +282,12 @@ export function Dashboard({
                     onSortModeChange={setSortMode}
                   />
 
-                  <section className="border-y border-white/10 py-5">
-                    <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-                      <div>
-                        <p className="text-xl font-semibold">
-                          {activeTab === 'shortlist' ? 'Shortlisted researchers' : 'Ranked researchers'}
-                        </p>
-                        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                          <span className="sm:hidden">{activeTab === 'shortlist' ? 'Your saved longlist with confidence and caveats.' : 'Fit, evidence confidence, and caveats stay separate.'}</span>
-                          <span className="hidden sm:inline">{activeTab === 'shortlist'
-                            ? 'This is the longlist you deliberately saved. Confidence and caveats stay visible so you can review the trust level before outreach.'
-                            : 'Use ranking, trust signals, and compare selection together. A strong score does not remove the need for manual judgment.'}</span>
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3 text-sm">
-                        <span className="text-muted-foreground"><strong className="text-foreground">{rankedMatches.length}</strong> shown</span>
-                        <span className="text-muted-foreground"><strong className="text-foreground">{highConfidenceCount}</strong> high evidence</span>
-                      </div>
-                    </div>
-                  </section>
-
+                  {isDiscoveringRecommendations && matches.length > 0 && <p role="status">Searching public records. Previous results remain available.</p>}
+                  {discoveryState === 'empty' && matches.length > 0 && <p role="status">No new matches. Showing saved, compared or manually added profiles.</p>}
                   {hasFilters && <Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
                   {activeTab === 'shortlist' && !rankedMatches.length && (
                     <Button variant="outline" onClick={returnToDiscovery}>Return to discovery</Button>
                   )}
-                  <ComparisonTray
-                    professors={comparedProfessors}
-                    limit={MAX_COMPARISON_SIZE}
-                    onRemove={onToggleComparison}
-                    onCompare={() => setActiveTab('compare')}
-                    onClear={() => onSetComparisonIds([])}
-                  />
-
                   <div className="grid min-w-0 gap-6">
                     <div className="space-y-4">
                       {activeTab !== 'shortlist' && !isDiscoveringRecommendations && (discoveryState === 'error' || discoveryState === 'partial') && (
@@ -419,6 +347,20 @@ export function Dashboard({
           </div>
       </main>
 
+      {activeTab !== 'compare' && <ComparisonTray professors={comparedProfessors} limit={MAX_COMPARISON_SIZE}
+        onRemove={onToggleComparison} onCompare={() => setActiveTab('compare')} onClear={() => onSetComparisonIds([])} />}
+      <Dialog open={briefOpen} onOpenChange={setBriefOpen}>
+        <DialogContent className="max-h-[90dvh] grid-cols-1 overflow-auto sm:max-w-2xl">
+          <DialogTitle>My research profile</DialogTitle>
+          <p>PhD · {[studentProfile.entryTerm, studentProfile.entryYear].filter(Boolean).join(' ') || 'Entry date undecided'}</p>
+          <Button onClick={() => { setBriefOpen(false); onEditProfile(); }} disabled={isDiscoveringRecommendations}>Revise profile</Button>
+          <DialogDescription>These results cover a limited pool. Revise your profile to search a different topic or region. Filtering only changes what you see here.</DialogDescription>
+          <p>Research fit measures alignment with your priorities. Evidence confidence reflects record coverage and identity checks. Neither measures admission chances or mentoring quality.</p>
+          <p>Fit and evidence are high at 75 or above and moderate at 55–74. Below 55, fit is limited and evidence needs review. Unknown indicates insufficient data.</p>
+          <ProfileSummaryHeader studentProfile={studentProfile} professors={professors} shortlistCount={shortlistIds.length}
+            shortlistLimit={getShortlistLimit(authUser)} discoveryMeta={discoveryMeta} />
+        </DialogContent>
+      </Dialog>
       <ManualProfessorDialog
         professors={professors}
         open={manualDialogOpen}
@@ -428,7 +370,7 @@ export function Dashboard({
       />
 
       <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
-        <DialogContent initialFocus={dossierHeading} className="max-h-[92svh] grid-cols-1 overflow-y-auto p-4 [overflow-wrap:anywhere] sm:max-w-3xl">
+        <DialogContent initialFocus={dossierHeading} className="max-h-[92svh] grid-cols-1 overflow-y-auto p-4 [overflow-wrap:anywhere] max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-full max-sm:rounded-none sm:max-w-3xl">
           <DialogHeader className="pr-10">
             <DialogTitle ref={dossierHeading} tabIndex={-1}>{detailProfessor ? `${detailProfessor.fullName} evidence dossier` : 'Researcher evidence dossier'}</DialogTitle>
             <DialogDescription>Review fit, source confidence, public evidence, and the checks still needed before outreach.</DialogDescription>
@@ -450,13 +392,14 @@ export function Dashboard({
       </Dialog>
 
       <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <DialogContent className="sm:hidden">
+        <DialogContent className="max-h-[90dvh] overflow-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Workspace menu</DialogTitle>
             <DialogDescription>Manage your profile, discovery pool, account, and service settings.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            <MobileMenuAction label="Edit profile" icon={<Settings className="size-4" />} onClick={() => { setMobileMenuOpen(false); onEditProfile(); }} disabled={isDiscoveringRecommendations} />
+            <div className="flex items-center justify-between">Appearance <ThemeToggle /></div>
+            <MobileMenuAction label="My research profile" icon={<Settings className="size-4" />} onClick={() => { setMobileMenuOpen(false); onEditProfile(); }} disabled={isDiscoveringRecommendations} />
             <MobileMenuAction label="Refresh researcher pool" icon={isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} onClick={() => { setMobileMenuOpen(false); onRefreshRecommendations(); }} disabled={isDiscoveringRecommendations} />
             <MobileMenuAction label="Service status" icon={<Activity className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenBuildStatus(); }} />
             <MobileMenuAction label={authUser?.plan === 'pro' ? 'Current plan' : 'Plans and pricing'} icon={<Sparkles className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenPricing(); }} />
@@ -538,65 +481,20 @@ function ComparisonTray({
   const selectedCount = professors.length;
   const ready = selectedCount >= 2;
 
-  if (selectedCount === 0) {
-    return (
-      <section className="flex items-center gap-3 border-y border-border py-3 text-sm" aria-label="Comparison selection">
-        <GitCompareArrows className="size-4 shrink-0 text-muted-foreground" />
-        <p className="text-muted-foreground"><span className="font-semibold text-foreground">Build a comparison:</span> select Compare on any two researcher cards.</p>
-      </section>
-    );
-  }
-
+  if (!selectedCount) return null;
   return (
-    <section className={`rounded-2xl border p-4 ${ready ? 'border-accent/35 bg-accent/[0.07]' : 'border-border bg-card/45'}`} aria-label="Comparison selection">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
-          <div className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${ready ? 'bg-accent text-accent-foreground' : 'bg-white/[0.07] text-muted-foreground'}`}>
-            <GitCompareArrows className="size-4" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold">{selectedCount}/{limit} selected</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {ready
-                ? `${selectedCount} researchers are ready for side-by-side review.`
-                : `Choose ${2 - selectedCount} more researcher${2 - selectedCount === 1 ? '' : 's'} to compare fit, evidence, and caveats.`}
-            </p>
-          </div>
+    <section aria-label="Comparison selection" className="shrink-0 border-t border-border bg-card px-3 py-2 shadow-sm">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold" aria-live="polite">{selectedCount}/{limit} selected</span>
+        <div className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:min-w-0 md:flex-1">
+          {professors.map(p => <button key={p.id} onClick={() => onRemove(p.id)} aria-label={`Remove ${p.fullName} from comparison`}
+            className="flex shrink-0 items-center gap-1 rounded-lg bg-muted px-2 py-1.5 text-xs">
+            <span className="max-w-32 truncate">{p.fullName}</span><X className="size-3" />
+          </button>)}
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {selectedCount > 0 ? (
-            <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground hover:text-foreground">
-              Clear
-            </Button>
-          ) : null}
-          <Button size="sm" onClick={onCompare} disabled={!ready}>
-            <GitCompareArrows className="mr-2 size-4" />
-            {ready ? `Compare ${selectedCount} researchers` : 'Compare selected'}
-          </Button>
-        </div>
+        <Button variant="ghost" onClick={onClear}>Clear</Button>
+        <Button disabled={!ready} onClick={onCompare} className="text-xs">{ready ? `Compare ${selectedCount} researchers` : 'Select one more'}</Button>
       </div>
-
-      {selectedCount > 0 ? (
-        <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 pt-3">
-          {professors.map((professor) => (
-            <span key={professor.id} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/20 py-1 pl-3 pr-1 text-xs font-medium text-foreground">
-              {professor.fullName}
-              <button
-                type="button"
-                onClick={() => onRemove(professor.id)}
-                className="rounded-full p-1 text-muted-foreground transition hover:bg-white/10 hover:text-foreground"
-                aria-label={`Remove ${professor.fullName} from comparison`}
-              >
-                <X className="size-3" />
-              </button>
-            </span>
-          ))}
-          {selectedCount < limit ? (
-            <span className="self-center text-xs text-muted-foreground">Up to {limit} researchers can be compared.</span>
-          ) : null}
-        </div>
-      ) : null}
     </section>
   );
 }
@@ -616,7 +514,8 @@ function WorkspaceTab({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+      aria-current={active ? 'page' : undefined}
+      className={`inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs sm:px-3 sm:text-sm font-semibold transition ${
         active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-white/[0.06] hover:text-foreground'
       }`}
     >
@@ -644,7 +543,8 @@ function EmptyState({
       <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.04]">
         {isDiscoveringRecommendations ? <Loader2 className="size-6 animate-spin text-muted-foreground" /> : <Users className="size-6 text-muted-foreground" />}
       </div>
-      <h3 className="mb-1 text-lg font-bold">
+      {isDiscoveringRecommendations && <div aria-hidden="true" className="mx-auto mb-4 h-2 w-48 animate-pulse rounded bg-secondary" />}
+      <h3 role={isDiscoveringRecommendations ? 'status' : undefined} className="mb-1 text-lg font-bold">
         {isDiscoveringRecommendations
           ? 'Building the researcher pool'
           : isShortlistView
@@ -655,9 +555,9 @@ function EmptyState({
       </h3>
       <p className="mx-auto max-w-sm text-sm text-muted-foreground">
         {isDiscoveringRecommendations
-          ? 'Checking OpenAlex, ORCID, public profile pages, and available funding evidence. You can still edit your profile or evaluate a known professor while this runs.'
+          ? 'Checking public research records. You can evaluate a known professor while you wait.'
           : isShortlistView
-            ? 'Use Add to shortlist from the ranked results or the researcher detail panel to build your saved longlist.'
+            ? 'Choose Save on a researcher to return to them here.'
             : hasFilters
               ? 'Clear the search or filters to widen the visible pool.'
               : hasCompletedSearch ? 'Try a broader research topic or remove a country restriction.' : 'Refresh the pool or manually evaluate a professor URL to populate the results.'}

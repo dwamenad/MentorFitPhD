@@ -210,8 +210,14 @@ export function getUserProfessors(professors: Professor[]) {
     .map(cloneProfessor);
 }
 
-export function mergeDiscoveredProfessors(existing: Professor[], discovered: Professor[]) {
-  return resolveDuplicates([...discovered.map(cloneProfessor), ...getUserProfessors(existing)]);
+export function mergeDiscoveredProfessors(existing: Professor[], discovered: Professor[], keep: string[] = [], generatedAt?: string) {
+  const current = new Set(discovered.map(p => p.id));
+  const previous = existing.filter(p => p.profileOrigin === 'discovery' && keep.includes(p.id) && !current.has(p.id));
+  return resolveDuplicates([
+    ...discovered.map(p => cloneProfessor({ ...p, retrievedAt: p.retrievedAt ?? generatedAt })),
+    ...getUserProfessors(existing),
+    ...previous.map(p => cloneProfessor({ ...p, retainedFromPreviousSearch: true })),
+  ]);
 }
 
 export function mergeProfessorPool(existing: Professor[], incoming: Professor) {

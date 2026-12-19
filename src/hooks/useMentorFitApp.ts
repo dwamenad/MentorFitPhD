@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import type { AuthConfig, AuthUser, DiscoveryMeta, MatchResult, Professor, StudentProfile, WorkspaceState } from '@/types';
@@ -218,9 +218,11 @@ export function useMentorFitApp() {
     });
   }, [authUser, shortlistIds.length, comparisonIds.length]);
 
+  const protectedIds = useRef<string[]>([]);
+  protectedIds.current = [...shortlistIds, ...comparisonIds];
   const applyDiscovery = (payload: Awaited<ReturnType<typeof discoverResearchers>>) => {
     const discovered = payload.professors ?? [];
-    setProfessors((current) => mergeDiscoveredProfessors(current, discovered));
+    setProfessors((current) => mergeDiscoveredProfessors(current, discovered, protectedIds.current, payload.discoveryMeta?.generatedAt));
     setDiscoveryMeta(payload.discoveryMeta ?? null);
     const degraded = payload.discoveryMeta?.sources.some(source => source.source === 'openAlex' && source.status === 'degraded');
     setDiscoveryState(payload.partial || degraded ? 'partial' : discovered.length ? 'ready' : 'empty');

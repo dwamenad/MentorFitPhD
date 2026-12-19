@@ -1,3 +1,5 @@
+import { publicProfile } from '@/lib/decision-brief';
+import { SourceLine } from '../ProfessorCard';
 import type { ReactNode } from 'react';
 import { AlertTriangle, Bookmark, BookmarkCheck, FileDown, GitCompareArrows, ShieldCheck } from 'lucide-react';
 
@@ -33,6 +35,7 @@ export function ResearcherDetailPanel({
   onToggleComparison: () => void;
   onDownloadReport: () => void;
 }) {
+  const source = publicProfile(professor);
   const confidence = getConfidenceMeta(match);
   const identity = getIdentityMeta(professor);
   const completeness = getCompletenessMeta(professor);
@@ -52,6 +55,10 @@ export function ResearcherDetailPanel({
         </div>
       </div>
 
+      <div>
+        <SourceLine professor={professor} />
+        {source && <a href={source.url} target="_blank" rel="noreferrer" className="font-medium text-accent underline">{source.label}</a>}
+      </div>
       <SourceBadgeRow badges={provenanceBadges} />
 
       <div className="grid gap-3 sm:grid-cols-3">

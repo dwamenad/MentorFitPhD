@@ -53,6 +53,8 @@ export interface StudentProfile {
 }
 
 export interface Professor {
+  retrievedAt?: string;
+  retainedFromPreviousSearch?: boolean;
   id: string;
   fullName: string;
   institution: string;

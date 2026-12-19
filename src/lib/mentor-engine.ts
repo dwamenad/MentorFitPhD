@@ -2,6 +2,7 @@ import type { CareerGoal, MatchDimensionKey, MatchResult, Professor, ProfessorSo
 import { buildIdentityResolution, identityConfidenceToScore } from './identity-resolution.js';
 
 export type SourcePreview = {
+  retrievedAt?: string;
   title?: string;
   description?: string;
   headings: string[];

@@ -12,9 +12,10 @@ function paperUrl(id: string) {
   return undefined;
 }
 
-function publicProfile(professor: Professor) {
+export function publicProfile(professor: Professor) {
   for (const [label, value] of [
     ['Faculty profile', professor.urls.faculty],
+    ['Personal website', professor.urls.personal],
     ['Lab website', professor.urls.lab],
     ['ORCID profile', professor.urls.orcid],
     ['Google Scholar profile', professor.urls.scholar],

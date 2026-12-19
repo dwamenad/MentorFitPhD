@@ -116,7 +116,7 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'Weakest signal' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Verify before outreach' })).toBeVisible();
 
-  await page.getByRole('button', { name: /^Results/ }).click();
+  await page.getByRole('button', { name: /^Discover/ }).click();
   await page.getByRole('button', { name: /view evidence/i }).first().click();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /download report/i }).click();
@@ -392,7 +392,7 @@ test('cancel editing and recover from empty results', async ({ page }) => {
   await page.getByLabel('Search researchers').fill('no-match-xyz');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.getByLabel('Search researchers')).toHaveValue('');
-  for (const name of [/^Shortlist/, /^Compare/]) {
+  for (const name of [/^Saved/, /^Compare/]) {
     await page.getByRole('navigation').getByRole('button', { name }).click();
     await page.getByRole('button', { name: 'Return to discovery' }).click();
     await expect(page.getByLabel('Search researchers')).toBeVisible();

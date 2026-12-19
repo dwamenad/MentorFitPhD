@@ -13,15 +13,18 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
   const linkClass = 'inline-flex w-fit max-w-full items-baseline gap-1 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent';
 
   return (
-    <div className="min-w-0 space-y-4 text-sm">
+    <div className="min-w-0 space-y-2 text-sm [overflow-wrap:anywhere]">
       <div>
-        <p className="mb-1 text-xs font-bold text-foreground">Why it might fit</p>
-        <p className="leading-relaxed text-muted-foreground">{reasons}</p>
+        <p className="inline text-sm font-semibold text-foreground">Why it might fit</p>
+        <p className="inline text-muted-foreground"> · {reasons}</p>
+        {!compare && <p className="mt-1 text-xs text-muted-foreground">
+          Topic overlap: {reading?.sharedTerms.join(', ') || 'Unconfirmed'} · Methods: {!profile.methods.length ? 'No preference' : reading?.sharedMethods.join(', ') || 'Unconfirmed'}
+        </p>}
       </div>
       <div className="flex min-w-0 gap-2.5 rounded-xl border border-border bg-muted/25 px-3 py-2.5">
         <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
         <div className="min-w-0">
-          <p className="mb-1 text-xs font-bold text-foreground">{compare ? 'Paper to read' : 'Research evidence'}</p>
+          <p className="mb-1 text-xs font-bold text-foreground">{compare ? 'Paper to read' : 'Paper to check'}</p>
           {reading?.url ? (
             <a className={linkClass} href={reading.url} target="_blank" rel="noreferrer">
               <span className="[overflow-wrap:anywhere]">{readingLabel}</span><ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />

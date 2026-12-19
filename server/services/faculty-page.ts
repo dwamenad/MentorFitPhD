@@ -63,7 +63,7 @@ export async function fetchSourcePreview(rawUrl: string): Promise<SourcePreview>
             [name?.['given-names']?.value, name?.['family-name']?.value].filter(Boolean).join(' ');
           if (!title) throw Object.assign(new Error('No public name'), { status: 404 });
           return {
-            title, headings: [], fetched: true, sourceType, sourceReliability: 0.78,
+            title, retrievedAt: new Date().toISOString(), headings: [], fetched: true, sourceType, sourceReliability: 0.78,
             fetchNote: 'Public ORCID name only. Affiliation, publications and openings were not checked.',
           };
         }
@@ -79,7 +79,7 @@ export async function fetchSourcePreview(rawUrl: string): Promise<SourcePreview>
           matchFirst(body, /<meta[^>]+property=["']og:description["'][^>]+content=["']([\s\S]*?)["'][^>]*>/i);
 
         if (!title && !description && !headings.length) throw new Error('No readable metadata.');
-        return { title, description, headings, fetched: true, sourceType, sourceReliability: 0.78 };
+        return { title, retrievedAt: new Date().toISOString(), description, headings, fetched: true, sourceType, sourceReliability: 0.78 };
       } catch (error) {
         const status = (error as { status?: number })?.status;
         const timeout = error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name);

@@ -1,4 +1,8 @@
-import { Search } from 'lucide-react';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import type { Professor } from '@/types';
+import { Search, SlidersHorizontal } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -7,7 +11,10 @@ export type SortMode = 'overall' | 'confidence' | 'topic' | 'methods' | 'activit
 export type SourceFilter = 'all' | 'discovery' | 'manual';
 export type ConfidenceFilter = 'all' | 'high' | 'moderate' | 'review';
 
+type Filters = Record<'country' | 'method' | 'department' | 'funding', string>;
+
 export function ResultsToolbar({
+  professors, filters, onFilters, onClear,
   search,
   sourceFilter,
   confidenceFilter,
@@ -17,6 +24,10 @@ export function ResultsToolbar({
   onConfidenceFilterChange,
   onSortModeChange,
 }: {
+  professors: Professor[];
+  filters: Filters;
+  onFilters: (filters: Filters) => void;
+  onClear: () => void;
   search: string;
   sourceFilter: SourceFilter;
   confidenceFilter: ConfidenceFilter;
@@ -26,30 +37,44 @@ export function ResultsToolbar({
   onConfidenceFilterChange: (value: ConfidenceFilter) => void;
   onSortModeChange: (value: SortMode) => void;
 }) {
-  const activeControlCount = Number(sourceFilter !== 'all') + Number(confidenceFilter !== 'all') + Number(sortMode !== 'overall');
-
+  const [open, setOpen] = useState(false);
+  const count = Number(sourceFilter !== 'all') + Number(confidenceFilter !== 'all') + Object.values(filters).filter(Boolean).length;
+  const choices = (items: Array<string | undefined>) =>
+    [...new Set(items.filter((item): item is string => !!item && !/^(unknown|not established|not verified)/i.test(item)))].sort();
+  const fields: [keyof Filters, string, string[]][] = [
+    ['country', 'Country', choices(professors.map(p => p.country))],
+    ['department', 'Department', choices(professors.map(p => p.department))],
+    ['method', 'Published method', choices(professors.flatMap(p => p.publications.flatMap(paper => paper.methods)))],
+  ];
   return (
-    <div className="border-b border-border pb-5">
-      <div className="grid gap-3 lg:grid-cols-[minmax(280px,1fr)_150px_180px_160px]">
-        <SearchInput search={search} onSearchChange={onSearchChange} />
-        <div className="hidden lg:contents">
+    <div className="flex items-end gap-2">
+      <div className="min-w-0 flex-1"><SearchInput search={search} onSearchChange={onSearchChange} /></div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <Button variant="outline" className="h-10" onClick={() => setOpen(true)}><SlidersHorizontal />Filters{count ? ` (${count})` : ''}</Button>
+        <DialogContent className="left-auto right-0 h-dvh max-h-dvh translate-x-0 auto-rows-min grid-cols-1 overflow-y-auto rounded-none p-6 sm:max-w-md">
+          <DialogTitle>Filters and sort</DialogTitle>
+          <DialogDescription>Only the loaded researchers are filtered. Edit your profile to search beyond this pool.</DialogDescription>
           <SourceSelect value={sourceFilter} onValueChange={onSourceFilterChange} />
           <ConfidenceSelect value={confidenceFilter} onValueChange={onConfidenceFilterChange} />
+          {fields.map(([key, label, values]) => values.length || filters[key] ? (
+            <label key={key} className="grid gap-1 text-sm">{label}
+              <select className="h-11 w-full min-w-0 rounded-lg border bg-card px-3" value={filters[key]}
+                onChange={e => onFilters({ ...filters, [key]: e.target.value })}>
+                <option value="">Any in these results</option>
+                {values.map(value => <option key={value}>{value}</option>)}
+              </select>
+            </label>
+          ) : null)}
+          {(filters.funding || professors.some(p => p.fundingEvidence?.activeProjectCount)) && (
+            <label className="flex gap-2"><input type="checkbox" checked={!!filters.funding} onChange={e => onFilters({ ...filters, funding: e.target.checked ? 'matched' : '' })} />Matched NIH project on file</label>
+          )}
           <SortSelect value={sortMode} onValueChange={onSortModeChange} />
-        </div>
-      </div>
-
-      <details className="mt-3 rounded-xl border border-border bg-card/40 p-3 lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
-          <span>Filters and sort</span>
-          <span className="text-xs font-medium text-muted-foreground">{activeControlCount > 0 ? `${activeControlCount} active` : 'Optional'}</span>
-        </summary>
-        <div className="mt-4 grid gap-3 border-t border-border pt-4">
-          <SourceSelect value={sourceFilter} onValueChange={onSourceFilterChange} />
-          <ConfidenceSelect value={confidenceFilter} onValueChange={onConfidenceFilterChange} />
-          <SortSelect value={sortMode} onValueChange={onSortModeChange} />
-        </div>
-      </details>
+          <div className="sticky bottom-0 flex gap-2 bg-popover py-2">
+            <Button variant="outline" onClick={onClear}>Reset filters</Button>
+            <Button onClick={() => setOpen(false)}>Show results</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -63,7 +88,7 @@ function SearchInput({ search, onSearchChange }: { search: string; onSearchChang
         onChange={(event) => onSearchChange(event.target.value)}
         aria-label="Search researchers"
         className="h-10 rounded-lg border-border bg-card/70 pl-9 placeholder:text-muted-foreground"
-        placeholder="Search researcher, institution, keyword, or method"
+        placeholder="Filter these results"
       />
     </div>
   );
@@ -113,7 +138,7 @@ function ToolbarSelect({
       <p id={`toolbar-${label.toLowerCase().replace(/\s+/g, '-')}`} className="mf-muted-kicker">{label}</p>
       <Select value={value} onValueChange={onValueChange}>
         <SelectTrigger aria-labelledby={`toolbar-${label.toLowerCase().replace(/\s+/g, '-')}`} className="h-10 w-full rounded-lg border-border bg-card/70">
-          <SelectValue />
+          <SelectValue>{options.find(item => item.value === value)?.label}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
