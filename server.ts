@@ -11,8 +11,8 @@ import { findAwardRecords, validAwardTarget } from './server/services/award-reco
 import { discoverAcademicProfessors } from './server/discovery';
 import { buildAuthUser, createLoginSession, destroyLoginSession, getAppUrl, getAuthConfig, getCurrentUser, getGoogleState, hashPassword, isStrongEnoughPassword, setGoogleState, clearGoogleState, verifyPassword } from './server/services/auth';
 import { createCheckoutSession, constructWebhookEvent, handleWebhookEvent, readCheckoutSession } from './server/services/billing';
-import { fetchSourcePreview } from './server/services/faculty-page';
-import { assertSafeExternalUrl } from './server/services/http';
+import { validProfile as isStudentProfile, manualPreview } from './server/services/manual-preview';
+import { errorCodes as codes } from './server/services/guest-api';
 import { buildGoogleAuthUrl, exchangeGoogleCode, isGoogleOAuthConfigured } from './server/services/google-oauth';
 import { buildReadinessReport } from './server/services/readiness';
 import { runEvaluationSuite } from './server/services/evaluation';
@@ -21,7 +21,6 @@ import { createPasswordUser, getWorkspace, initializePersistence, saveWorkspace,
 import { assertLaunchEnvironment, isProductionLikeEnv } from './server/services/env';
 import { corsAndOriginGuard, jsonErrorHandler, rateLimit } from './server/services/middleware';
 import { logEvent } from './server/services/logger';
-import { buildProfessorProfile, computeMatch } from './src/lib/mentor-engine';
 import { MAX_COMPARISON_SIZE, normalizeWorkspaceState } from './src/lib/workspace';
 import type { AuthConfig, AuthUser, Professor, StudentProfile, WorkspaceState } from './src/types';
 
@@ -31,15 +30,6 @@ type SessionResponse = {
   authConfig: AuthConfig;
   error?: string;
 };
-
-function isStudentProfile(value: unknown): value is StudentProfile {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const candidate = value as StudentProfile;
-  return Boolean(candidate.id && candidate.name && candidate.field && candidate.researchInterests && candidate.preferences);
-}
 
 function isProfessorArray(value: unknown): value is Professor[] {
   return Array.isArray(value) && value.every((entry) => {
@@ -153,10 +143,6 @@ async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT ?? 3000);
 
-  const codes: Record<number, string> = {
-    400: 'INVALID_INPUT', 401: 'AUTH_REQUIRED', 403: 'FORBIDDEN', 404: 'NOT_FOUND',
-    413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED', 504: 'TIMEOUT',
-  };
   app.use((req, res, next) => {
     const requestId = randomBytes(16).toString('hex');
     res.setHeader('X-Request-Id', requestId);
@@ -511,35 +497,21 @@ async function startServer() {
         }
       }
 
-      const parsedUrl = await assertSafeExternalUrl(url);
-
-      const preview: import('./src/lib/mentor-engine').SourcePreview = process.env.MENTORFIT_API_TEST_MODE === 'true'
-        ? {
-            title: 'API Fixture Professor | Example University',
-            description: 'Isolated page-level metadata for API verification.',
-            headings: ['Research', 'Publications'],
-            fetched: true,
-            sourceType: 'Faculty Page' as const,
-            sourceReliability: 0.78,
-          }
-        : await fetchSourcePreview(parsedUrl.toString());
-      if (!preview.fetched) {
-        const status = preview.failureStatus ?? 503;
-        return res.status(status).json({ error: preview.fetchNote, code: status === 404 ? 'SOURCE_NOT_FOUND' : codes[status] ?? 'SERVICE_UNAVAILABLE' });
-      }
-      const professor = buildProfessorProfile(parsedUrl.toString(), preview, studentProfile);
-      const match = computeMatch(studentProfile, professor, preview);
-
-      await logEvent('manual_ingest.completed', {
-        userId: user?.id ?? null,
-        sourceType: preview.sourceType,
-        fetched: preview.fetched,
-      });
-      res.json({ professor, match, preview });
+      const fixture = process.env.MENTORFIT_API_TEST_MODE === 'true' ? {
+        title: 'API Fixture Professor | Example University',
+        description: 'Isolated page-level metadata for API verification.',
+        headings: ['Research', 'Publications'],
+        fetched: true,
+        sourceType: 'Faculty Page' as const,
+        sourceReliability: 0.78,
+      } : undefined;
+      const result = await manualPreview(url, studentProfile, fixture);
+      await logEvent('manual_ingest.completed', { status: result.status, requestId: res.getHeader('X-Request-Id') });
+      res.status(result.status).json(result.body);
     } catch (error) {
-      const message = 'Check the public profile URL or try another source.';
+      const message = 'Preview unavailable. Try again later.';
       await logEvent('manual_ingest.failed', { reason: message }, 'warn');
-      res.status(400).json({ error: message });
+      res.status(503).json({ error: message });
     }
   }));
 
@@ -577,7 +549,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, process.env.MENTORFIT_API_TEST_MODE === 'true' ? '127.0.0.1' : '0.0.0.0', () => {
+  app.listen(PORT, process.env.MENTORFIT_API_TEST_MODE === 'true' ? '127.0.0.1' : process.env.BIND_HOST ?? '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
     if (process.env.PRECOMPUTE_ON_STARTUP !== 'false') {
       startPrecomputeScheduler();

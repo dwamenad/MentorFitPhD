@@ -46,5 +46,8 @@ test('guest discovery returns real result shapes and distinguishes empty and fai
   mode = 'error';
   const unavailable = await run('social reasoning');
   assert.equal(unavailable.status, 503);
-  assert.deepEqual(await unavailable.json(), { error: 'Researcher search is temporarily unavailable.' });
+  const failure = await unavailable.json();
+  assert.equal(failure.error, 'Researcher search is temporarily unavailable.');
+  assert.equal(failure.code, 'SERVICE_UNAVAILABLE');
+  assert.equal(failure.requestId, unavailable.headers.get('x-request-id'));
 });

@@ -1,3 +1,4 @@
+import { guestReply, readGuestBody } from '../server/services/guest-api.js';
 import { discoverAcademicProfessors } from '../server/discovery.js';
 import { isSupportedCountryCode } from '../src/lib/countries.js';
 import { getPreferencePreset } from '../src/lib/profile-config.js';
@@ -29,16 +30,13 @@ function sanitizeProfile(input: unknown): StudentProfile | null {
 }
 
 export async function fetch(request: Request): Promise<Response> {
-  const reply = (data: object, status = 200, headers: Record<string, string> = {}) =>
-    Response.json(data, { status, headers: { 'cache-control': 'no-store', ...headers } });
+  const reply = guestReply();
   if (request.method !== 'POST') return reply({ error: 'Use POST to search.' }, 405, { Allow: 'POST' });
-  if (Number(request.headers.get('content-length')) > maxBody) return reply({ error: 'Search profile is too large.' }, 413);
   let profile: StudentProfile | null;
   try {
-    const body = await request.text();
-    if (new TextEncoder().encode(body).length > maxBody) return reply({ error: 'Search profile is too large.' }, 413);
-    profile = sanitizeProfile(JSON.parse(body)?.studentProfile);
-  } catch {
+    profile = sanitizeProfile((await readGuestBody(request, maxBody))?.studentProfile);
+  } catch (error) {
+    if (error instanceof RangeError) return reply({ error: 'Search profile is too large.' }, 413);
     return reply({ error: 'A valid research profile is required.' }, 400);
   }
   if (!profile) return reply({ error: 'A discipline and research interests are required.' }, 400);
