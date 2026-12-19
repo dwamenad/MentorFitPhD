@@ -8,6 +8,7 @@ import { RadarChartComponent } from '@/components/RadarChart';
 import { confidenceToTone, scoreToTone } from '@/lib/design-tokens';
 import { formatDisplayBand, getCompletenessMeta, getConfidenceMeta, getIdentityMeta, getProvenanceBadges, getSourceCoverageText } from '@/lib/provenance';
 import type { MatchResult, Professor } from '@/types';
+import { AdvisorAwards } from './AdvisorAwards';
 import { SourceBadgeRow } from './SourceBadgeRow';
 import { ScoreAuditPanel } from './ScoreAuditPanel';
 
@@ -113,6 +114,8 @@ export function ResearcherDetailPanel({
         ))}
       </div>
 
+      <div key={JSON.stringify([professor.id, professor.fullName, professor.institution])}><AdvisorAwards professor={professor} /></div>
+
       <ScoreAuditPanel match={match} />
 
       {professor.highlights?.length ? (
@@ -125,23 +128,6 @@ export function ResearcherDetailPanel({
               </div>
             ))}
           </div>
-        </div>
-      ) : null}
-
-      {professor.fundingEvidence ? (
-        <div className="space-y-3 rounded-2xl border border-success/25 bg-success/5 p-4">
-          <SectionLabel muted>NIH funding evidence</SectionLabel>
-          <p className="text-sm leading-relaxed">
-            {professor.fundingEvidence.activeProjectCount} active NIH project{professor.fundingEvidence.activeProjectCount === 1 ? '' : 's'} matched for FY{professor.fundingEvidence.mostRecentFiscalYear}
-            {professor.fundingEvidence.totalAwardAmount ? `, totaling $${professor.fundingEvidence.totalAwardAmount.toLocaleString()}` : ''}.
-          </p>
-          {professor.fundingEvidence.projectTitles.map((title) => (
-            <p key={title} className="rounded-xl border border-success/15 bg-background/35 p-3 text-sm">{title}</p>
-          ))}
-          <p className="text-xs leading-relaxed text-muted-foreground">{professor.fundingEvidence.caveat} ScienceDex is cited for its transparent NIH funding methodology; the record is queried from NIH RePORTER.</p>
-          {professor.fundingEvidence.reporterUrl ? (
-            <a className="text-sm font-semibold text-accent hover:underline" href={professor.fundingEvidence.reporterUrl} target="_blank" rel="noreferrer">View source record in NIH RePORTER</a>
-          ) : null}
         </div>
       ) : null}
 

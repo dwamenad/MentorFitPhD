@@ -4,10 +4,12 @@ import { Activity, ArrowRight, BarChart3, GraduationCap, Scale, Search, ShieldCh
 
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './ThemeToggle';
-import type { AuthConfig, AuthUser } from '@/types';
+import { QuickAdvisorSearch } from './QuickAdvisorSearch';
+import type { AuthConfig, AuthUser, StudentProfile } from '@/types';
 
 export function Landing({
   onStart,
+  onQuickSearch,
   hasSavedProfile,
   authUser,
   authConfig,
@@ -16,6 +18,7 @@ export function Landing({
   onOpenBuildStatus,
 }: {
   onStart: () => void;
+  onQuickSearch: (profile: StudentProfile) => void;
   hasSavedProfile: boolean;
   authUser: AuthUser | null;
   authConfig: AuthConfig;
@@ -89,7 +92,7 @@ export function Landing({
           </div>
         </motion.header>
 
-        <main className="relative z-10 mx-auto flex max-w-7xl flex-col items-center justify-end px-5 pb-16 pt-20 text-center md:pb-20">
+        <main className="relative z-10 mx-auto flex max-w-7xl flex-col items-center justify-end px-4 pb-12 pt-7 text-center sm:px-5 sm:pt-12 md:pb-16">
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -104,7 +107,7 @@ export function Landing({
             transition={{ delay: 0.14, duration: 0.45 }}
             className="max-w-4xl text-5xl/[1.05] font-bold text-white sm:text-6xl/[1.05] md:text-7xl/[1.05]"
           >
-            Choose a PhD advisor with the evidence in view.
+            Find PhD advisors worth a closer look.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 14 }}
@@ -112,26 +115,15 @@ export function Landing({
             transition={{ delay: 0.22, duration: 0.45 }}
             className="mt-6 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg md:text-xl"
           >
-            Rank researchers against your interests and methods, inspect the source trail behind every score, and compare caveats before outreach.
+            Start with what you want to study. Compare researchers using public evidence, not just scores.
           </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.45 }}
-            className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row"
-          >
-            <Button
-              onClick={onStart}
-              size="lg"
-              className="rounded-xl bg-accent px-8 py-6 text-lg font-bold text-accent-foreground hover:bg-accent/90"
-            >
-              {hasSavedProfile ? 'Continue workspace' : 'Build your profile'}
-              <ArrowRight className="ml-2 size-4" />
-            </Button>
-            <p className="max-w-xs text-sm leading-relaxed text-white/75">
-              Start locally, or create an account to sync shortlist, comparison, and discovery state across sessions.
-            </p>
-          </motion.div>
+          <div className="mt-6 w-full max-w-xl sm:mt-8">
+            {hasSavedProfile ? (
+              <Button onClick={onStart} size="lg" className="min-h-12 rounded-xl bg-accent px-6 font-bold text-accent-foreground hover:bg-accent/90">
+                Continue workspace <ArrowRight aria-hidden="true" className="size-4" />
+              </Button>
+            ) : <QuickAdvisorSearch onSearch={onQuickSearch} onAdvanced={onStart} />}
+          </div>
         </main>
       </section>
 
@@ -231,8 +223,8 @@ export function Landing({
             <h2 className="mt-4 text-3xl/[1.2] font-bold md:text-4xl/[1.2]">Build a shortlist you can defend.</h2>
             <p className="mt-3 text-muted-foreground">Create a profile, review the evidence trail, and keep uncertainty visible while you compare.</p>
           </div>
-          <Button onClick={onStart} size="lg" className="h-12 rounded-xl px-6 font-semibold">
-            {hasSavedProfile ? 'Open saved workspace' : 'Start your profile'}
+          <Button onClick={hasSavedProfile ? onStart : () => document.getElementById('quick-search-topic')?.focus()} size="lg" className="h-12 rounded-xl px-6 font-semibold">
+            {hasSavedProfile ? 'Open saved workspace' : 'Find advisors'}
             <ArrowRight className="ml-2 size-4" />
           </Button>
         </motion.section>

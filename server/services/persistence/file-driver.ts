@@ -2,9 +2,9 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import type { SubscriptionStatus, WorkspaceState } from '../../../src/types';
-import { clone, createEmptyWorkspace, normalizeEmail, SESSION_TTL_MS } from './shared';
-import type { ApiCacheRecord, PersistenceDriver, StoredSession, StoredUser } from './types';
+import type { SubscriptionStatus, WorkspaceState } from '../../../src/types.js';
+import { clone, createEmptyWorkspace, normalizeEmail, SESSION_TTL_MS } from './shared.js';
+import type { ApiCacheRecord, PersistenceDriver, StoredSession, StoredUser } from './types.js';
 
 type FileDatabase = {
   users: StoredUser[];

@@ -1,5 +1,5 @@
-import { readThroughCache } from './cache';
-import { fetchJsonWithPolicy } from './http';
+import { readThroughCache } from './cache.js';
+import { fetchJsonWithPolicy } from './http.js';
 
 type ReporterInvestigator = {
   first_name?: string;

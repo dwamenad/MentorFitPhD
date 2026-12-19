@@ -1,14 +1,12 @@
 import { CheckCircle2, Scale } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
-import { EvidenceMeter, MetricCard, SectionLabel, StatusPill } from '@/components/ui/metric-card';
+import { EvidenceMeter } from '@/components/ui/metric-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { scoreToTone } from '@/lib/design-tokens';
 import { identityConfidenceToScore } from '@/lib/identity-resolution';
-import { formatDisplayBand, getConfidenceMeta, getIdentityMeta, getProvenanceBadges } from '@/lib/provenance';
-import type { MatchDimensionKey, MatchResult, Professor } from '@/types';
-import { RadarChartComponent } from './RadarChart';
-import { SourceBadgeRow } from './dashboard/SourceBadgeRow';
+import type { MatchDimensionKey, MatchResult, Professor, StudentProfile } from '@/types';
+import { DecisionBrief } from './dashboard/DecisionBrief';
 
 type ComparisonMetricKey =
   | MatchDimensionKey
@@ -20,14 +18,6 @@ type ComparisonMetricKey =
   | 'strongestSignal'
   | 'weakestSignal'
   | 'verify';
-
-const SUMMARY_DIMENSIONS: Array<{ key: ComparisonMetricKey; label: string }> = [
-  { key: 'topic', label: 'Topic fit' },
-  { key: 'methods', label: 'Methods fit' },
-  { key: 'careerAlignment', label: 'Career alignment' },
-  { key: 'trajectory', label: 'Research trajectory' },
-  { key: 'activity', label: 'Activity' },
-];
 
 const DIMENSIONS: Array<{ key: ComparisonMetricKey; label: string }> = [
   { key: 'overallScore', label: 'Overall score' },
@@ -48,9 +38,11 @@ const DIMENSIONS: Array<{ key: ComparisonMetricKey; label: string }> = [
 export function ComparisonView({
   professors,
   matches,
+  profile,
 }: {
   professors: Professor[];
   matches: MatchResult[];
+  profile: StudentProfile;
 }) {
   if (professors.length === 0) {
     return (
@@ -62,116 +54,36 @@ export function ComparisonView({
     );
   }
 
-  const summaryWinners = SUMMARY_DIMENSIONS.map((dimension) => {
-    const sorted = [...professors]
-      .map((professor) => {
-        const match = matches.find((entry) => entry.professorId === professor.id);
-        const value = getNumericMetricValue(professor, match, dimension.key) ?? 0;
-        return {
-          professor,
-          value,
-        };
-      })
-      .sort((left, right) => right.value - left.value);
-
-    return {
-      label: dimension.label,
-      professor: sorted[0]?.professor,
-      value: sorted[0]?.value ?? 0,
-    };
-  });
-
   return (
-    <div className="space-y-8">
-      {professors.length === 1 ? (
-        <div className="mf-panel rounded-2xl border-dashed p-4 text-sm text-muted-foreground">
-          Comparison becomes much more meaningful with at least two researchers in the set.
-        </div>
-      ) : null}
-
-      <section className="mf-panel-strong rounded-[28px] p-6">
-        <div className="flex items-center gap-2">
-          <Scale className="size-4 text-accent" />
-          <SectionLabel>Comparison Summary</SectionLabel>
-        </div>
-        <div className="mt-5 grid gap-3 lg:grid-cols-5">
-          {summaryWinners.map((winner) => (
-            <div key={winner.label}>
-              <MetricCard
-                label={winner.label}
-                value={winner.professor?.fullName ?? 'n/a'}
-                detail={`${winner.value}% best visible signal`}
-                tone={scoreToTone(winner.value)}
-                barValue={winner.value}
-              />
-            </div>
-          ))}
-        </div>
+    <div className="space-y-5">
+      <section className="mf-panel-strong rounded-2xl border border-border p-5 sm:p-6">
+        <p className="flex items-center gap-2 text-xs font-semibold text-accent"><Scale aria-hidden="true" className="size-4" /> Comparison Summary</p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Compare your advisor options</h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">Start with why each researcher might fit and one paper to read. Check admissions and recruiting separately before committing to an application.</p>
+        {professors.length === 1 ? <p className="mt-3 text-sm text-muted-foreground">Add a second researcher to compare them.</p> : null}
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-3">
-        {professors.map((professor) => {
-          const match = matches.find((entry) => entry.professorId === professor.id);
-          if (!match) {
-            return null;
-          }
-
-          const confidence = getConfidenceMeta(match);
-          const identity = getIdentityMeta(professor);
-
+      <div className="grid min-w-0 gap-4 md:grid-cols-2">
+        {professors.map(professor => {
+          const match = matches.find(entry => entry.professorId === professor.id);
+          if (!match) return null;
           return (
-            <div key={professor.id} className="mf-panel rounded-[28px] p-5">
-              <div className="rounded-2xl border border-border/50 bg-muted/20 p-2">
-                <RadarChartComponent match={match} size={160} />
-              </div>
-
-              <div className="mt-4">
-                <h4 className="text-lg font-bold">{professor.fullName}</h4>
-                <p className="mt-1 text-sm text-muted-foreground">{[professor.institution, professor.country].filter(Boolean).join(' • ')}</p>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between">
-                <div>
-                  <p className="mf-muted-kicker">Overall score</p>
-                  <p className="mt-2 text-3xl font-bold text-accent">{match.overallScore}</p>
-                </div>
-                <div className="text-right">
-                  <StatusPill tone={scoreToTone(match.fitScore)}>{formatDisplayBand(match.displayBand)}</StatusPill>
-                  <p className="text-xs text-muted-foreground">Fit {match.fitScore} • Evidence {match.evidenceConfidenceScore}</p>
-                </div>
-              </div>
-
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <Badge variant="outline" className="justify-center rounded-full border-accent/20 bg-accent/10 text-accent">
-                  {confidence.label}
-                </Badge>
-                <Badge variant="outline" className="justify-center rounded-full border-border bg-background/40">
-                  {identity.label}
-                </Badge>
-              </div>
-
-              <div className="mt-4">
-                <SourceBadgeRow badges={getProvenanceBadges(professor)} />
-              </div>
-
-              <div className="mt-4 space-y-2">
-                {match.evidence.slice(0, 2).map((item) => (
-                  <div key={item} className="rounded-xl border border-border bg-background/45 p-3 text-sm leading-relaxed">
-                    {item}
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4 rounded-xl border border-amber-500/25 bg-amber-500/10 p-3">
-                <p className="mf-muted-kicker">Primary caution</p>
-                <p className="mt-2 text-sm leading-relaxed">{match.caveats[0] ?? 'No major caveat recorded.'}</p>
-              </div>
-            </div>
+            <article key={professor.id} className="mf-panel min-w-0 rounded-2xl border border-border p-4 sm:p-5">
+              <h2 className="text-xl font-bold [overflow-wrap:anywhere]">{professor.fullName}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{[professor.institution, professor.country].filter(Boolean).join(' · ')}</p>
+              <div className="mt-4"><DecisionBrief professor={professor} match={match} profile={profile} compare /></div>
+              <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+                Research fit <strong className="mr-3 text-foreground">{match.fitScore}/100</strong>
+                Evidence confidence <strong className="text-foreground">{match.evidenceConfidenceScore}/100</strong>
+              </p>
+            </article>
           );
         })}
       </div>
 
-      <div className="mf-panel overflow-hidden rounded-[28px]">
+      <details className="mf-panel overflow-hidden rounded-2xl border border-border">
+        <summary className="min-h-12 cursor-pointer px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent">Detailed scores and caveats</summary>
+        <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="border-border bg-muted/40 hover:bg-muted/40">
@@ -218,7 +130,8 @@ export function ComparisonView({
             ))}
           </TableBody>
         </Table>
-      </div>
+        </div>
+      </details>
     </div>
   );
 }
@@ -232,16 +145,11 @@ function getDimensionWinner(
     return undefined;
   }
 
-  return [...professors]
-    .map((professor) => {
-      const match = matches.find((entry) => entry.professorId === professor.id);
-      const value = getNumericMetricValue(professor, match, key) ?? 0;
-      return {
-        professorId: professor.id,
-        value,
-      };
-    })
-    .sort((left, right) => right.value - left.value)[0]?.professorId;
+  const ranked = professors.flatMap(professor => {
+    const value = getNumericMetricValue(professor, matches.find(entry => entry.professorId === professor.id), key);
+    return typeof value === 'number' ? [{ id: professor.id, value }] : [];
+  }).sort((a, b) => b.value - a.value);
+  return ranked.length > 1 && ranked[0].value > ranked[1].value ? ranked[0].id : undefined;
 }
 
 function getMetricKind(key: ComparisonMetricKey) {

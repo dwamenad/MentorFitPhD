@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readApiCache, writeApiCache } from './store';
+import { readApiCache, writeApiCache } from './store.js';
 
 type CacheEntry<T> = {
   expiresAt: number;
@@ -78,7 +78,7 @@ export async function readThroughCache<T>({
     return memoryEntry.value;
   }
 
-  const persistentEntry = await readPersistentCache<T>(namespace, key);
+  const persistentEntry = process.env.VERCEL ? null : await readPersistentCache<T>(namespace, key);
   if (persistentEntry) {
     cacheStats.hits++;
     memoryCache.set(compoundKey, persistentEntry);
@@ -102,8 +102,12 @@ export async function readThroughCache<T>({
         value,
       };
 
+      if (memoryCache.size >= 1000) {
+        const oldest = memoryCache.keys().next().value;
+        if (oldest !== undefined) memoryCache.delete(oldest);
+      }
       memoryCache.set(compoundKey, entry);
-      await writePersistentCache(namespace, key, entry);
+      if (!process.env.VERCEL) await writePersistentCache(namespace, key, entry);
     }
 
     return value;

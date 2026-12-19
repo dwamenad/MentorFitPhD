@@ -67,6 +67,7 @@ export function useMentorFitApp() {
   const [authConfig, setAuthConfig] = useState<AuthConfig>(DEFAULT_AUTH_CONFIG);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isSyncingWorkspace, setIsSyncingWorkspace] = useState(false);
+  const [discoveryState, setDiscoveryState] = useState<'idle' | 'ready' | 'empty' | 'partial' | 'error'>("idle");
   const [isDiscoveringRecommendations, setIsDiscoveringRecommendations] = useState(false);
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
   const [bootstrapProfile, setBootstrapProfile] = useState(hasDiscoveryPool(initialState.professors) ? null : initialState.studentProfile);
@@ -217,21 +218,18 @@ export function useMentorFitApp() {
     });
   }, [authUser, shortlistIds.length, comparisonIds.length]);
 
-  const refreshRecommendations = async (
-    profile: StudentProfile,
-    successMessage: string,
-    fallbackErrorMessage: string,
-  ) => {
-    const payload = await discoverResearchers(profile);
+  const applyDiscovery = (payload: Awaited<ReturnType<typeof discoverResearchers>>) => {
     const discovered = payload.professors ?? [];
-
-    if (discovered.length === 0) {
-      throw new Error(fallbackErrorMessage);
-    }
-
     setProfessors((current) => mergeDiscoveredProfessors(current, discovered));
     setDiscoveryMeta(payload.discoveryMeta ?? null);
-    toast.success(successMessage);
+    const degraded = payload.discoveryMeta?.sources.some(source => source.source === 'openAlex' && source.status === 'degraded');
+    setDiscoveryState(payload.partial || degraded ? 'partial' : discovered.length ? 'ready' : 'empty');
+    return discovered.length;
+  };
+
+  const refreshRecommendations = async (profile: StudentProfile, successMessage: string) => {
+    const count = applyDiscovery(await discoverResearchers(profile));
+    if (count) toast.success(successMessage);
   };
 
   useEffect(() => {
@@ -291,13 +289,10 @@ export function useMentorFitApp() {
     setIsDiscoveringRecommendations(true);
     void discoverResearchers(bootstrapProfile, controller.signal).then(payload => {
       if (controller.signal.aborted) return;
-      const discovered = payload.professors ?? [];
-      if (!discovered.length) throw new Error('No matching researchers. Revise your profile or try again.');
-      setProfessors(current => mergeDiscoveredProfessors(current, discovered));
-      setDiscoveryMeta(payload.discoveryMeta ?? null);
-      toast.success(`Loaded ${discovered.length} researchers from academic sources.`);
-    }).catch(error => {
-      if (!controller.signal.aborted) toast.error(error.message);
+      const count = applyDiscovery(payload);
+      if (count) toast.success(`Loaded ${count} researchers from academic sources.`);
+    }).catch(() => {
+      if (!controller.signal.aborted) setDiscoveryState('error');
     }).finally(() => {
       if (!controller.signal.aborted) setIsDiscoveringRecommendations(false);
     });
@@ -368,10 +363,9 @@ export function useMentorFitApp() {
         await refreshRecommendations(
           normalizedProfile,
           'Profile saved. Loaded researchers from academic sources.',
-          'No researcher candidates were returned from the academic discovery sources.',
         );
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Profile saved, but the academic dataset could not be refreshed.');
+      } catch {
+        setDiscoveryState('error');
       } finally {
         setIsDiscoveringRecommendations(false);
       }
@@ -391,10 +385,9 @@ export function useMentorFitApp() {
         await refreshRecommendations(
           studentProfile,
           'Refreshed researchers from academic sources.',
-          'No researcher candidates were returned from the academic discovery sources.',
         );
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Unable to refresh the academic discovery dataset.');
+      } catch {
+        setDiscoveryState('error');
       } finally {
         setIsDiscoveringRecommendations(false);
       }
@@ -538,6 +531,7 @@ export function useMentorFitApp() {
     authConfig,
     isAuthLoading,
     isSyncingWorkspace,
+    discoveryState,
     isDiscoveringRecommendations,
     isStartingCheckout,
     authDialogOpen,

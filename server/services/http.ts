@@ -3,7 +3,7 @@ import { request as httpRequest, type IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 
-import { logEvent } from './logger';
+import { logEvent } from './logger.js';
 
 type FetchWithPolicyOptions = {
   timeoutMs?: number;

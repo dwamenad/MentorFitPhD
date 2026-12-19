@@ -1,7 +1,8 @@
-import { isSupportedCountryCode, normalizePreferredCountries } from '../../src/lib/countries';
-import type { StudentProfile } from '../../src/types';
-import { readThroughCache } from './cache';
-import { fetchJsonWithPolicy } from './http';
+import { ANY_DISCIPLINE } from '../../src/lib/profile-config.js';
+import { isSupportedCountryCode, normalizePreferredCountries } from '../../src/lib/countries.js';
+import type { StudentProfile } from '../../src/types.js';
+import { readThroughCache } from './cache.js';
+import { fetchJsonWithPolicy } from './http.js';
 
 export type OpenAlexInstitution = {
   id?: string;
@@ -135,6 +136,9 @@ function buildOpenAlexUrl(pathname: string, query?: Record<string, string | numb
     }
   });
 
+  const apiKey = process.env.OPENALEX_API_KEY?.trim();
+  if (apiKey) url.searchParams.set('api_key', apiKey);
+
   if (OPENALEX_EMAIL) {
     url.searchParams.set('mailto', OPENALEX_EMAIL);
   }
@@ -145,12 +149,13 @@ function buildOpenAlexUrl(pathname: string, query?: Record<string, string | numb
 function buildDiscoveryQueries(profile: StudentProfile) {
   const interestTokens = tokenize(profile.researchInterests).slice(0, 7).join(' ');
   const methodTokens = profile.methods.slice(0, 3).join(' ');
+  const discipline = profile.field.trim().toLowerCase() === ANY_DISCIPLINE.toLowerCase() ? '' : profile.field;
 
   return unique(
     compact([
-      normalizeWhitespace(`${profile.field} ${profile.researchInterests}`),
+      normalizeWhitespace(`${discipline} ${profile.researchInterests}`),
       normalizeWhitespace(`${interestTokens} ${methodTokens}`),
-      normalizeWhitespace(`${profile.field} ${methodTokens}`),
+      discipline ? normalizeWhitespace(`${discipline} ${methodTokens}`) : '',
     ])
   ).slice(0, MAX_DISCOVERY_QUERIES);
 }

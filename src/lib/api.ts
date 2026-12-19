@@ -3,6 +3,7 @@ import type { AuthConfig, AuthUser, DiscoveryMeta, MatchResult, Professor, Readi
 export type DiscoverResponse = {
   professors?: Professor[];
   discoveryMeta?: DiscoveryMeta;
+  partial?: boolean;
   error?: string;
 };
 
@@ -93,6 +94,7 @@ export async function discoverResearchers(studentProfile: StudentProfile, signal
     body: JSON.stringify({ studentProfile }),
   });
 
+  if (!Array.isArray(payload.professors)) throw new Error(unavailable);
   return payload;
 }
 

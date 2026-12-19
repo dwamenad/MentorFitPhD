@@ -1,4 +1,4 @@
-import type { IdentityConfidence, IdentityResolution, IdentitySource, Professor } from '../types';
+import type { IdentityConfidence, IdentityResolution, IdentitySource, Professor } from '../types.js';
 
 function unique<T>(values: T[]) {
   return [...new Set(values)];

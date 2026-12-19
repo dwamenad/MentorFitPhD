@@ -1,4 +1,4 @@
-import type { SupportedCountryCode } from './lib/countries';
+import type { SupportedCountryCode } from './lib/countries.js';
 
 export type CareerGoal = 'Academic' | 'Industry' | 'Policy' | 'Other';
 export type ProfessorSourceType = 'Google Scholar' | 'ORCID' | 'Faculty Page' | 'Lab Page' | 'Personal Website';

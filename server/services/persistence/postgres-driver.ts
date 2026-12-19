@@ -1,9 +1,9 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 
-import type { SubscriptionStatus, WorkspaceState } from '../../../src/types';
-import { clone, createEmptyWorkspace, normalizeEmail, SESSION_TTL_MS } from './shared';
-import type { ApiCacheRecord, PersistenceDriver, StoredUser } from './types';
+import type { SubscriptionStatus, WorkspaceState } from '../../../src/types.js';
+import { clone, createEmptyWorkspace, normalizeEmail, SESSION_TTL_MS } from './shared.js';
+import type { ApiCacheRecord, PersistenceDriver, StoredUser } from './types.js';
 
 let pool: Pool | null = null;
 

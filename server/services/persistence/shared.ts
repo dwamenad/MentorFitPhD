@@ -1,4 +1,4 @@
-import type { WorkspaceState } from '../../../src/types';
+import type { WorkspaceState } from '../../../src/types.js';
 
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 

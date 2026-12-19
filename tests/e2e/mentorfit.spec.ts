@@ -55,7 +55,7 @@ test.beforeEach(async ({ page }) => {
 test('core product flow persists through refresh', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('button', { name: /build your profile/i }).click();
+  await page.getByRole('button', { name: /advanced setup/i }).click();
   await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
   await page.getByRole('combobox').click();
   await page.getByRole('option', { name: studentProfile.field }).click();
@@ -73,11 +73,15 @@ test('core product flow persists through refresh', async ({ page }) => {
   await page.getByRole('button', { name: /build profile/i }).click();
   await expect(page.getByText('Ranked researchers')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
-  await expect(page.getByText('Fit', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/^Evidence \d+$/).first()).toBeVisible();
-  await expect(page.getByTestId('provenance-badge-openalex-backed').first()).toBeVisible();
+  await expect(page.getByText('Research fit:', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Evidence confidence:', { exact: true }).first()).toBeVisible();
 
+  const firstCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Dr. Ada Memory' }) });
+  await expect(firstCard.getByText('Why it might fit')).toBeVisible();
+  await expect(firstCard.getByRole('link', { name: /\(20\d{2}\)/ })).toHaveAttribute('href', /https:\/\/openalex.org\/W/);
+  await expect(firstCard.getByText('Not verified. Check the current admissions cycle.')).toBeVisible();
   await page.getByRole('button', { name: /why this score/i }).first().click();
+  await expect(page.getByTestId('provenance-badge-openalex-backed').first()).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Contribution' }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /evaluate professor/i }).click();
@@ -88,17 +92,22 @@ test('core product flow persists through refresh', async ({ page }) => {
   await page.getByRole('button', { name: /add evaluated professor/i }).click();
   await expect(page.getByRole('heading', { name: 'Dr. Carmen Faculty' }).first()).toBeVisible();
 
-  await page.getByRole('button', { name: /^Shortlist$/ }).first().click();
+  await page.getByRole('button', { name: /^Save$/ }).first().click();
   await expect(page.getByText('1/5', { exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: /^Shortlisted$/ }).first().click();
+  await page.getByRole('button', { name: /^Saved$/ }).first().click();
   await expect(page.getByText('0/5', { exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: /^Shortlist$/ }).first().click();
+  await page.getByRole('button', { name: /^Save$/ }).first().click();
 
-  const compareButtons = page.getByRole('button', { name: /^Compare$/ });
+  const compareButtons = page.getByRole('button', { name: /^Compare$/, pressed: false });
   await expect(compareButtons).toHaveCount(2);
   await compareButtons.nth(0).click();
   await page.getByRole('button', { name: /compare 2 researchers/i }).click();
   await expect(page.getByText('Comparison Summary')).toBeVisible();
+  await expect(page.getByText('Paper to read', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('How to apply')).toHaveCount(2);
+  await expect(page.getByText('Not verified', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('Question to ask:', { exact: true })).toHaveCount(2);
+  await page.getByText('Detailed scores and caveats').click();
   await expect(page.getByRole('cell', { name: 'Fit score' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Evidence confidence' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Identity confidence' })).toBeVisible();
@@ -108,7 +117,7 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'Verify before outreach' })).toBeVisible();
 
   await page.getByRole('button', { name: /^Results/ }).click();
-  await page.getByRole('button', { name: /view dossier/i }).first().click();
+  await page.getByRole('button', { name: /view evidence/i }).first().click();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /download report/i }).click();
   const download = await downloadPromise;
@@ -117,6 +126,36 @@ test('core product flow persists through refresh', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
   await expect(page.getByText('1/5', { exact: true }).first()).toBeVisible();
+});
+
+test('discovery failure keeps the profile and retry can show a true no-match result', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/api/discover-researchers', async (route) => {
+    attempts++;
+    if (attempts === 1) {
+      await route.fulfill({ status: 404, contentType: 'text/html', body: '<p>Not found</p>' });
+    } else {
+      await route.fulfill({ json: { professors: [] } });
+    }
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
+  await page.getByRole('combobox').click();
+  await page.getByRole('option', { name: studentProfile.field }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByPlaceholder(/I am interested/i).fill(studentProfile.researchInterests);
+  await page.getByText('Memory', { exact: true }).click();
+  await page.getByText('EEG', { exact: true }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByRole('button', { name: /build profile/i }).click();
+  await expect(page.getByRole('heading', { name: /researcher search is unavailable/i })).toBeVisible();
+  await expect(page.getByText(/Your profile and saved researchers are still here/i)).toBeVisible();
+  await expect(page.getByText(/Unexpected token/i)).toHaveCount(0);
+  await page.getByRole('button', { name: /try search again/i }).click();
+  await expect(page.getByRole('heading', { name: /no researchers matched this search/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /edit search/i })).toBeVisible();
+  expect(attempts).toBe(2);
 });
 
 async function mockApi(page: Page) {
@@ -221,7 +260,7 @@ function professorFixture({
     },
     bio: `${name} studies ${keywords.join(', ')} using ${methods.join(', ')}.`,
     publications: [0, 1, 2].map((offset) => ({
-      id: `${id}-pub-${offset}`,
+      id: `https://openalex.org/W${id.includes('ada') ? 10 : id.includes('ben') ? 20 : 30}${offset}`,
       title: `${keywords[offset % keywords.length]} and advisor fit evidence`,
       year: new Date().getFullYear() - offset,
       venue: 'Fixture Journal',
@@ -288,14 +327,14 @@ async function openWorkspace(page: Page, count = 2) {
     localStorage.setItem('mentorfit.professors', JSON.stringify(pool));
   }, { profile: studentProfile, pool });
   await page.reload();
-  await expect(page.getByRole('button', { name: /view dossier/i })).toHaveCount(count);
+  await expect(page.getByRole('button', { name: /view evidence/i })).toHaveCount(count);
 }
 
 for (const width of [375, 1440]) {
   test('one visible dossier and keyboard return at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await openWorkspace(page);
-    const triggers = page.getByRole('button', { name: /view dossier/i });
+    const triggers = page.getByRole('button', { name: /view evidence/i });
     for (const i of [0, 1]) {
       const trigger = triggers.nth(i);
       await trigger.click();
@@ -315,7 +354,7 @@ for (const width of [375, 1440]) {
 
 test('four selections survive reload and can be cleared', async ({ page }) => {
   await openWorkspace(page, 5);
-  const compare = page.getByRole('button', { name: /^Compare$/ });
+  const compare = page.getByRole('button', { name: /^Compare$/, pressed: false });
   for (let i = 0; i < 4; i++) await compare.first().click();
   await expect(page.getByText('4/4 selected')).toBeVisible();
   await page.reload();
@@ -338,7 +377,7 @@ test('manual preview recovers from a missing API without a stale confirmation', 
   await url.fill('file:///private');
   await expect(add).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: /view dossier/i })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /view evidence/i })).toHaveCount(2);
 });
 
 test('cancel editing and recover from empty results', async ({ page }) => {
@@ -359,5 +398,103 @@ test('cancel editing and recover from empty results', async ({ page }) => {
 test('a saved profile without a pool finishes automatic discovery', async ({ page }) => {
   await page.addInitScript(profile => localStorage.setItem('mentorfit.student-profile', JSON.stringify(profile)), studentProfile);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /view dossier/i })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /view evidence/i })).toHaveCount(2);
+});
+
+test('advisor briefs and comparison fit a phone layout', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
+  await page.getByRole('combobox').click();
+  await page.getByRole('option', { name: studentProfile.field }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByPlaceholder(/I am interested/i).fill(studentProfile.researchInterests);
+  await page.getByText('Memory', { exact: true }).click();
+  await page.getByText('EEG', { exact: true }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByRole('button', { name: /build profile/i }).click();
+  const cards = page.locator('article').filter({ hasText: 'Why it might fit' });
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByRole('button', { name: 'View evidence' })).toBeVisible();
+  await cards.first().getByRole('button', { name: 'Compare', exact: true }).click();
+  await cards.nth(1).getByRole('button', { name: 'Compare', exact: true }).click();
+  await page.getByRole('button', { name: /compare 2 researchers/i }).click();
+  const compareHeading = page.getByRole('heading', { name: 'Compare your advisor options' });
+  await expect(compareHeading).toBeVisible();
+  const briefs = page.locator('article').filter({ hasText: 'Paper to read' });
+  await expect(briefs).toHaveCount(2);
+  const [first, second] = await Promise.all([briefs.first().boundingBox(), briefs.nth(1).boundingBox()]);
+  expect(first).not.toBeNull();
+  expect(second).not.toBeNull();
+  expect(second!.y).toBeGreaterThan(first!.y);
+  expect(first!.x + first!.width).toBeLessThanOrEqual(391);
+});
+
+test('quick guest search needs only a topic and passes an optional country', async ({ page }) => {
+  const requests: (typeof studentProfile)[] = [];
+  await page.route('**/api/discover-researchers', async route => {
+    requests.push((route.request().postDataJSON() as { studentProfile: typeof studentProfile }).studentProfile);
+    await route.fulfill({ json: { professors: discoveredProfessors } });
+  });
+  await page.goto('/');
+  const form = page.getByRole('form', { name: 'Quick advisor search' });
+  await expect(form.getByRole('textbox')).toHaveCount(1);
+  await form.getByRole('button', { name: 'Find advisors' }).click();
+  await expect(form.getByRole('alert')).toBeVisible();
+  await expect(form.getByRole('textbox')).toBeFocused();
+  expect(requests).toHaveLength(0);
+  await form.getByRole('textbox').fill('attention and social decision-making');
+  await form.getByLabel('Country').selectOption('CA');
+  await form.getByRole('button', { name: 'Find advisors' }).click();
+  await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({
+    field: 'Any discipline', researchInterests: 'attention and social decision-making',
+    preferredCountries: ['CA'], methods: [], preferencePreset: 'balanced',
+  });
+  await expect(page.getByRole('button', { name: 'Edit profile' }).first()).toBeVisible();
+});
+
+test('one-tap example searches without form input, even on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const requests: (typeof studentProfile)[] = [];
+  await page.route('**/api/discover-researchers', async route => {
+    requests.push((route.request().postDataJSON() as { studentProfile: typeof studentProfile }).studentProfile);
+    await route.fulfill({ json: { professors: discoveredProfessors } });
+  });
+  await page.goto('/');
+  const form = page.getByRole('form', { name: 'Quick advisor search' });
+  await expect(form.getByRole('textbox')).toHaveValue('');
+  await form.getByRole('button', { name: 'Try an example' }).click();
+  await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({ name: 'Example search', field: 'Psychology', preferencePreset: 'balanced' });
+});
+
+test('award lookup is on demand and keeps source outages separate', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let calls = 0;
+  await page.route('**/api/advisor-awards', async route => {
+    calls++;
+    expect(route.request().postDataJSON()).toEqual({ fullName: 'Dr. Ada Memory', institution: 'Fixture University' });
+    await route.fulfill({ json: { sources: [
+      { source: 'nih', status: 'matched', awards: [{ id: 'R01MH000001', title: 'A public NIH research award',
+        url: 'https://reporter.nih.gov/project-details/123', role: 'Contact PI', institution: 'Fixture University',
+        startDate: '2024-02-01', endDate: '2028-01-31' }] },
+      { source: 'nsf', status: 'unavailable', awards: [] },
+    ] } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /try an example/i }).click();
+  const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Dr. Ada Memory' }) });
+  await card.getByRole('button', { name: /view evidence/i }).click();
+  const section = page.getByRole('region', { name: 'Public research awards' });
+  await expect(section.getByText(/do not confirm student funding or recruiting/i)).toBeVisible();
+  expect(calls).toBe(0);
+  await section.getByRole('button', { name: 'Check public awards' }).click();
+  await expect(section.getByRole('link', { name: 'A public NIH research award' })).toHaveAttribute('href', 'https://reporter.nih.gov/project-details/123');
+  await expect(section.getByText('Source temporarily unavailable.')).toBeVisible();
+  await expect(section.getByRole('button', { name: 'Retry award lookup' })).toBeVisible();
+  expect(calls).toBe(1);
 });
