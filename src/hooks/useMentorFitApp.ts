@@ -409,11 +409,13 @@ export function useMentorFitApp() {
   const handleSignOut = async () => {
     try {
       await logout();
-    } finally {
-      setAuthUser(null);
-      clearStored([STORAGE_KEYS.authUser]);
-      toast.success('Signed out. Your current workspace stays on this browser until you reset it.');
+    } catch {
+      toast.error('Sign-out could not be confirmed. Retry before leaving this device.');
+      return;
     }
+    setAuthUser(null);
+    clearStored([STORAGE_KEYS.authUser]);
+    toast.success('Signed out. Your current workspace stays on this browser until you reset it.');
   };
 
   const handleStartCheckout = async () => {

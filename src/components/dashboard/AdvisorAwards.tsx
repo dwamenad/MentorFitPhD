@@ -1,3 +1,4 @@
+import { fetchAwards } from '@/lib/api';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -25,10 +26,7 @@ export function AdvisorAwards({ professor }: { professor: Professor }) {
     setBusy(true);
     setError(false);
     try {
-      const response = await fetch('/api/advisor-awards', { method: 'POST', signal: controller.signal,
-        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fullName, institution }) });
-      if (!response.ok) throw new Error('Award lookup failed');
-      const data = await response.json() as { sources?: AwardResult[] };
+      const data = await fetchAwards(fullName, institution, controller.signal);
       if (data.sources?.length !== 2) throw new Error('Award sources missing');
       if (!controller.signal.aborted) setResults(data.sources);
     } catch {

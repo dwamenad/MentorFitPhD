@@ -121,28 +121,6 @@ export const RESEARCH_TRACKS: ResearchTrack[] = [
   },
 ];
 
-const INSTITUTION_MAP: Record<string, string> = {
-  mit: 'Massachusetts Institute of Technology',
-  stanford: 'Stanford University',
-  harvard: 'Harvard University',
-  princeton: 'Princeton University',
-  yale: 'Yale University',
-  columbia: 'Columbia University',
-  penn: 'University of Pennsylvania',
-  berkeley: 'University of California, Berkeley',
-  ucla: 'University of California, Los Angeles',
-  nyu: 'New York University',
-  cmu: 'Carnegie Mellon University',
-  duke: 'Duke University',
-  cornell: 'Cornell University',
-  uchicago: 'University of Chicago',
-  northwestern: 'Northwestern University',
-  umich: 'University of Michigan',
-  gatech: 'Georgia Institute of Technology',
-  ox: 'University of Oxford',
-  cam: 'University of Cambridge',
-};
-
 const PREFERENCE_TO_SUBSCORE = {
   topicOverlap: 'topic',
   methodsOverlap: 'methods',
@@ -219,10 +197,10 @@ function overlapScore(left: string[], right: string[]) {
 }
 
 function inferSourceType(url: URL): ProfessorSourceType {
-  if (url.hostname.includes('scholar.google')) {
+  if (url.hostname === 'scholar.google.com') {
     return 'Google Scholar';
   }
-  if (url.hostname.includes('orcid.org')) {
+  if (/^(www\.)?orcid\.org$/.test(url.hostname)) {
     return 'ORCID';
   }
   if (/lab|labs|center|centre|group|institute/.test(url.pathname)) {
@@ -234,21 +212,6 @@ function inferSourceType(url: URL): ProfessorSourceType {
   return 'Personal Website';
 }
 
-function inferInstitution(url: URL) {
-  const hostParts = url.hostname.split('.');
-  const matchedKey = hostParts.find((part) => INSTITUTION_MAP[part]);
-  if (matchedKey) {
-    return INSTITUTION_MAP[matchedKey];
-  }
-
-  const candidate = hostParts.find((part) => part !== 'www' && part !== 'edu' && part !== 'org' && part !== 'com');
-  if (!candidate) {
-    return 'Independent Research Institute';
-  }
-
-  return url.hostname.endsWith('.edu') ? `${titleCase(candidate)} University` : titleCase(candidate);
-}
-
 function inferName(url: URL, preview?: SourcePreview) {
   const previewTitle = preview?.title
     ?.split(/\s[|•]\s|\s-\s/)
@@ -258,17 +221,7 @@ function inferName(url: URL, preview?: SourcePreview) {
     return previewTitle;
   }
 
-  const pathWords = url.pathname
-    .split('/')
-    .flatMap((part) => part.split(/[-_]+/g))
-    .map((part) => part.trim())
-    .filter((part) => part.length > 1 && !STOPWORDS.has(part.toLowerCase()) && !/^\d+$/.test(part));
-
-  if (pathWords.length >= 2) {
-    return titleCase(pathWords.slice(0, 3).join(' '));
-  }
-
-  return `${titleCase(inferInstitution(url).split(' ')[0])} Research Profile`;
+  return `Unverified profile (${url.hostname})`;
 }
 
 function seedFromString(value: string) {
@@ -852,9 +805,9 @@ function buildExplanation(professor: Professor, match: MatchResult) {
 
 export function buildProfessorProfile(urlInput: string, preview: SourcePreview | undefined, studentProfile: StudentProfile): Professor {
   const url = new URL(urlInput);
-  const institution = inferInstitution(url);
+  const institution = 'Not verified';
   const sourceType = preview?.sourceType ?? inferSourceType(url);
-  const fullName = inferName(url, preview);
+  const fullName = sourceType === 'ORCID' && preview?.fetched && preview.title ? preview.title : inferName(url, preview);
   const sourceDescription = preview?.description?.trim();
   const sourceHeadings = unique(preview?.headings.map((heading) => heading.trim()).filter(Boolean) ?? []);
   const sourceConfidence = clamp((preview?.sourceReliability ?? 0.32) * (preview?.fetched ? 0.6 : 0.45), 0.2, 0.55);
@@ -874,6 +827,7 @@ export function buildProfessorProfile(urlInput: string, preview: SourcePreview |
       ? [`Visible page sections: ${sourceHeadings.slice(0, 3).join(', ')}.`]
       : [],
     urls: {
+      personal: sourceType === 'Personal Website' ? urlInput : undefined,
       scholar: sourceType === 'Google Scholar' ? urlInput : undefined,
       orcid: sourceType === 'ORCID' ? urlInput : undefined,
       faculty: sourceType === 'Faculty Page' ? urlInput : undefined,

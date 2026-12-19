@@ -1,3 +1,4 @@
+import type { AwardResult } from './award-records';
 import type { AuthConfig, AuthUser, DiscoveryMeta, MatchResult, Professor, ReadinessReport, StudentProfile, WorkspaceState } from '../types';
 
 export type DiscoverResponse = {
@@ -157,4 +158,12 @@ export async function createCheckoutSession() {
 
 export async function readCheckoutStatus(sessionId: string) {
   return request<CheckoutStatusResponse>(`/api/billing/checkout-status?sessionId=${encodeURIComponent(sessionId)}`);
+}
+
+export function fetchAwards(fullName: string, institution: string, signal: AbortSignal) {
+  return request<{ sources?: AwardResult[] }>('/api/advisor-awards', {
+    method: 'POST', signal,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ fullName, institution }),
+  });
 }

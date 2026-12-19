@@ -63,6 +63,7 @@ export interface Professor {
   sourceFetched?: boolean;
   highlights?: string[];
   urls: {
+    personal?: string;
     scholar?: string;
     orcid?: string;
     faculty?: string;

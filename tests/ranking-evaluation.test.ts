@@ -278,3 +278,8 @@ test('manual ingestion rejects reserved networks and credentialed URLs', async (
     await assert.rejects(assertSafeExternalUrl(url));
   }
 });
+
+test('manual metadata does not invent an institution based on a domain', () => {
+  const professor = buildProfessorProfile('https://example.edu/people/123', undefined, RANKING_EVALUATION_FIXTURES[0].profile);
+  assert.equal(professor.institution, 'Not verified');
+});

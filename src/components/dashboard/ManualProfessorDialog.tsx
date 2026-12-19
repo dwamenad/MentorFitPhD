@@ -222,10 +222,10 @@ function inferSourceTypeLabel(value: string) {
   try {
     const url = new URL(value);
 
-    if (url.hostname.includes('scholar.google')) {
+    if (url.hostname === 'scholar.google.com') {
       return 'Google Scholar URL';
     }
-    if (url.hostname.includes('orcid.org')) {
+    if (/^(www\.)?orcid\.org$/.test(url.hostname)) {
       return 'ORCID URL';
     }
     if (/lab|labs|center|centre|group|institute/.test(url.pathname)) {

@@ -88,6 +88,7 @@ function detectDuplicateStrength(left: Professor, right: Professor): DuplicateSt
 
 function mergeUrls(left: Professor['urls'], right: Professor['urls']) {
   return {
+    personal: left.personal ?? right.personal,
     scholar: left.scholar ?? right.scholar,
     orcid: left.orcid ?? right.orcid,
     faculty: left.faculty ?? right.faculty,
