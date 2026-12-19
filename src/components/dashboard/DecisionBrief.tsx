@@ -17,9 +17,12 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
       <div>
         <p className="inline text-sm font-semibold text-foreground">Why it might fit</p>
         <p className="inline text-muted-foreground"> · {reasons}</p>
-        {!compare && <p className="mt-1 text-xs text-muted-foreground">
-          Topic overlap: {reading?.sharedTerms.join(', ') || 'Unconfirmed'} · Methods: {!profile.methods.length ? 'No preference' : reading?.sharedMethods.join(', ') || 'Unconfirmed'}
-        </p>}
+        {!compare && reading && (!reading.sharedTerms.length || !reading.sharedMethods.length) && (
+          <p className="mt-1 text-xs text-muted-foreground">{[
+            !reading.sharedTerms.length && 'Topic overlap unconfirmed',
+            !profile.methods.length ? 'No method preference' : !reading.sharedMethods.length && 'Method overlap unconfirmed',
+          ].filter(Boolean).join(' · ')}</p>
+        )}
       </div>
       <div className="flex min-w-0 gap-2.5 rounded-xl border border-border bg-muted/25 px-3 py-2.5">
         <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />

@@ -229,9 +229,8 @@ export function useMentorFitApp() {
     return discovered.length;
   };
 
-  const refreshRecommendations = async (profile: StudentProfile, successMessage: string) => {
-    const count = applyDiscovery(await discoverResearchers(profile));
-    if (count) toast.success(successMessage);
+  const refreshRecommendations = async (profile: StudentProfile) => {
+    applyDiscovery(await discoverResearchers(profile));
   };
 
   useEffect(() => {
@@ -291,8 +290,7 @@ export function useMentorFitApp() {
     setIsDiscoveringRecommendations(true);
     void discoverResearchers(bootstrapProfile, controller.signal).then(payload => {
       if (controller.signal.aborted) return;
-      const count = applyDiscovery(payload);
-      if (count) toast.success(`Loaded ${count} researchers from academic sources.`);
+      applyDiscovery(payload);
     }).catch(() => {
       if (!controller.signal.aborted) setDiscoveryState('error');
     }).finally(() => {
@@ -362,10 +360,7 @@ export function useMentorFitApp() {
 
     void (async () => {
       try {
-        await refreshRecommendations(
-          normalizedProfile,
-          'Profile saved. Loaded researchers from academic sources.',
-        );
+        await refreshRecommendations(normalizedProfile);
       } catch {
         setDiscoveryState('error');
       } finally {
@@ -384,10 +379,7 @@ export function useMentorFitApp() {
 
     void (async () => {
       try {
-        await refreshRecommendations(
-          studentProfile,
-          'Refreshed researchers from academic sources.',
-        );
+        await refreshRecommendations(studentProfile);
       } catch {
         setDiscoveryState('error');
       } finally {

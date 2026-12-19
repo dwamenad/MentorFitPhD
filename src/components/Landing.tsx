@@ -43,7 +43,7 @@ export function Landing({
             {hasSavedProfile && <Button onClick={onStart}>Return to workspace</Button>}
             <QuickAdvisorSearch onSearch={onQuickSearch} onAdvanced={onStart} />
           </div>
-          <div className="mx-auto max-w-md md:max-w-none"><ResearchLandscape /></div>
+          <div className="mx-auto w-full max-w-md md:max-w-none"><ResearchLandscape /></div>
         </section>
         <section className="border-y border-border bg-secondary/50">
           <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 md:grid-cols-3 md:px-10">

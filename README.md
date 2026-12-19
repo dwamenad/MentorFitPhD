@@ -208,7 +208,7 @@ MentorFit/
 
 ## Run It Locally
 
-Use standalone Node 22.23.4 as the tested baseline. Browser tests need the matching Chromium build. Run `npx playwright install chromium --only-shell` after installing packages. See the [2.0 audit](docs/mentorfit-v2-audit.md) and [implementation status](docs/mentorfit-v2-implementation-status.md).
+Use standalone Node 22.23.4 as the tested baseline. Browser tests run in light and dark themes and need the matching Chromium build. Run `npx playwright install chromium --only-shell` after installing packages. See the [2.0 audit](docs/mentorfit-v2-audit.md) and [implementation status](docs/mentorfit-v2-implementation-status.md).
 
 ```bash
 npm ci
@@ -318,7 +318,7 @@ Workspace state preserves `studentProfile`, `professors`, `matches`, `discoveryM
 ### Deployment checklist
 
 > **Hosting boundary**
-> The checked-in Vercel build serves the guest SPA, OpenAlex discovery, NIH/NSF awards and manual previews. Guest functions do not serve accounts, readiness or billing. Use a single Node service for the complete workspace. Install with `npm ci --include=dev`, build with `npm run build`, then run `npm start`. Keep tsx available at runtime. Route the whole HTTPS origin to Express, including /api and /auth/google. Configure shared rate limits before wider public access.
+> The checked-in Vercel build serves the guest SPA, OpenAlex discovery, NIH/NSF awards and manual previews. Health and readiness describe guest capabilities only. Account and billing routes return a structured guest-only response. Use a single Node service for the complete workspace. Install with `npm ci --include=dev`, build with `npm run build`, then run `npm start`. Keep tsx available at runtime. Route the whole HTTPS origin to Express, including /api and /auth/google. Configure shared rate limits before wider public access.
 
 - Set `PERSISTENCE_DRIVER=postgres` and `DATABASE_URL`.
 - Use an isolated staging database for migration and smoke verification. Keep production changes in a separately approved release.

@@ -238,7 +238,7 @@ export function Dashboard({
           <Button variant="ghost" size="icon" aria-label="Workspace menu" onClick={() => setMobileMenuOpen(true)}><Menu /></Button>
         </div>
       </header>
-      <main className="mf-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+      <main key={activeTab} className="mf-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
           <div className="mx-auto max-w-5xl">
             <AnimatePresence mode="wait">
               {activeTab === 'compare' ? (
@@ -265,7 +265,7 @@ export function Dashboard({
                     </div>
                     <p className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{studentProfile.researchInterests}</p>
                     <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-                      <span>{rankedMatches.length} shown · {discoveryMeta?.candidateCount ?? professors.length} candidates considered</span>
+                      <span aria-live="polite">{rankedMatches.length} shown · {discoveryMeta?.candidateCount ?? professors.length} considered</span>
                       <button className="font-semibold text-accent underline-offset-4 hover:underline" onClick={() => setBriefOpen(true)}>Sources &amp; limits</button>
                       <span className="ml-auto">{isSyncingWorkspace ? 'Syncing' : <><span>{shortlistIds.length}/{getShortlistLimit(authUser)}</span> saved</>}</span>
                     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
 
@@ -111,7 +111,7 @@ export function Onboarding({
     [profile.preferences],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     stepHeadingRef.current?.focus({ preventScroll: true });
   }, [step]);
