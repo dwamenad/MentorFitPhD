@@ -1,9 +1,9 @@
-import type { SubscriptionStatus, WorkspaceState } from '../../src/types';
-import { createFilePersistenceDriver } from './persistence/file-driver';
-import { createPostgresPersistenceDriver } from './persistence/postgres-driver';
-import { createEmptyWorkspace } from './persistence/shared';
-import type { ApiCacheRecord, PersistenceDriver, PersistenceDriverName, StoredUser } from './persistence/types';
-import { isProductionLikeEnv } from './env';
+import type { SubscriptionStatus, WorkspaceState } from '../../src/types.js';
+import { createFilePersistenceDriver } from './persistence/file-driver.js';
+import { createPostgresPersistenceDriver } from './persistence/postgres-driver.js';
+import { createEmptyWorkspace } from './persistence/shared.js';
+import type { ApiCacheRecord, PersistenceDriver, PersistenceDriverName, StoredUser } from './persistence/types.js';
+import { isProductionLikeEnv } from './env.js';
 
 let activeDriver: PersistenceDriver | null = null;
 

@@ -1,4 +1,4 @@
-import type { CareerGoal, PreferencePresetId, StudentProfile } from '../types';
+import type { CareerGoal, PreferencePresetId, StudentProfile } from '../types.js';
 
 export const INTEREST_TAGS = [
   'Decision-making',

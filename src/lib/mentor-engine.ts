@@ -1,5 +1,5 @@
-import type { CareerGoal, MatchDimensionKey, MatchResult, Professor, ProfessorSourceType, Publication, ScoreAudit, ScoreAuditDimension, ScoreAuditInput, StudentProfile } from '../types';
-import { buildIdentityResolution, identityConfidenceToScore } from './identity-resolution';
+import type { CareerGoal, MatchDimensionKey, MatchResult, Professor, ProfessorSourceType, Publication, ScoreAudit, ScoreAuditDimension, ScoreAuditInput, StudentProfile } from '../types.js';
+import { buildIdentityResolution, identityConfidenceToScore } from './identity-resolution.js';
 
 export type SourcePreview = {
   title?: string;

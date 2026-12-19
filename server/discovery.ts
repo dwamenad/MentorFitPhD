@@ -1,12 +1,12 @@
-import { getCountryLabel, normalizePreferredCountries } from '../src/lib/countries';
-import { buildIdentityResolution } from '../src/lib/identity-resolution';
-import type { DiscoveryMeta, DiscoverySourceMeta, Professor, Publication, StudentProfile } from '../src/types';
-import { readThroughCache } from './services/cache';
-import { fetchSourcePreview, inferSourceTypeFromUrl } from './services/faculty-page';
-import { type CandidateAuthor, type OpenAlexAuthor, type OpenAlexWork, fetchOpenAlexAuthor, fetchOpenAlexAuthorWorks, searchCandidateAuthors } from './services/openalex';
-import { fetchOrcidRecord, getCurrentEmployment, getResearcherUrls, normalizeOrcid, type OrcidEmploymentSummary, type OrcidRecord } from './services/orcid';
-import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './services/semantic-scholar';
-import { fetchNihFundingEvidence } from './services/nih-reporter';
+import { getCountryLabel, normalizePreferredCountries } from '../src/lib/countries.js';
+import { buildIdentityResolution } from '../src/lib/identity-resolution.js';
+import type { DiscoveryMeta, DiscoverySourceMeta, Professor, Publication, StudentProfile } from '../src/types.js';
+import { readThroughCache } from './services/cache.js';
+import { fetchSourcePreview, inferSourceTypeFromUrl } from './services/faculty-page.js';
+import { type CandidateAuthor, type OpenAlexAuthor, type OpenAlexWork, fetchOpenAlexAuthor, fetchOpenAlexAuthorWorks, searchCandidateAuthors } from './services/openalex.js';
+import { fetchOrcidRecord, getCurrentEmployment, getResearcherUrls, normalizeOrcid, type OrcidEmploymentSummary, type OrcidRecord } from './services/orcid.js';
+import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './services/semantic-scholar.js';
+import { fetchNihFundingEvidence } from './services/nih-reporter.js';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;

@@ -1,7 +1,7 @@
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 
-import { logEvent } from './logger';
+import { logEvent } from './logger.js';
 
 type FetchWithPolicyOptions = {
   timeoutMs?: number;

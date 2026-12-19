@@ -1,7 +1,7 @@
-import { discoverAcademicProfessors } from '../server/discovery';
-import { isSupportedCountryCode } from '../src/lib/countries';
-import { getPreferencePreset } from '../src/lib/profile-config';
-import type { StudentProfile } from '../src/types';
+import { discoverAcademicProfessors } from '../server/discovery.js';
+import { isSupportedCountryCode } from '../src/lib/countries.js';
+import { getPreferencePreset } from '../src/lib/profile-config.js';
+import type { StudentProfile } from '../src/types.js';
 
 const maxBody = 12_000;
 

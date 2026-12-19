@@ -1,6 +1,6 @@
-import type { SourcePreview } from '../../src/lib/mentor-engine';
-import { readThroughCache } from './cache';
-import { fetchTextWithPolicy } from './http';
+import type { SourcePreview } from '../../src/lib/mentor-engine.js';
+import { readThroughCache } from './cache.js';
+import { fetchTextWithPolicy } from './http.js';
 
 const FACULTY_PAGE_TTL_MS = 24 * 60 * 60 * 1000;
 

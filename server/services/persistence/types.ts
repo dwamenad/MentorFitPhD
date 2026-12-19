@@ -1,4 +1,4 @@
-import type { SubscriptionStatus, WorkspaceState } from '../../../src/types';
+import type { SubscriptionStatus, WorkspaceState } from '../../../src/types.js';
 
 export type PersistenceDriverName = 'file' | 'postgres';
 

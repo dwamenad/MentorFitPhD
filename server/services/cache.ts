@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readApiCache, writeApiCache } from './store';
+import { readApiCache, writeApiCache } from './store.js';
 
 type CacheEntry<T> = {
   expiresAt: number;

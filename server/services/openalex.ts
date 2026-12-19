@@ -1,7 +1,7 @@
-import { isSupportedCountryCode, normalizePreferredCountries } from '../../src/lib/countries';
-import type { StudentProfile } from '../../src/types';
-import { readThroughCache } from './cache';
-import { fetchJsonWithPolicy } from './http';
+import { isSupportedCountryCode, normalizePreferredCountries } from '../../src/lib/countries.js';
+import type { StudentProfile } from '../../src/types.js';
+import { readThroughCache } from './cache.js';
+import { fetchJsonWithPolicy } from './http.js';
 
 export type OpenAlexInstitution = {
   id?: string;
