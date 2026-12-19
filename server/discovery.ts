@@ -48,8 +48,8 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-function compact<T>(values: Array<T | null | undefined | false>) {
-  return values.filter(Boolean) as T[];
+function compact<T>(values: Array<T | null | undefined | false> | undefined) {
+  return (values ?? []).filter(Boolean) as T[];
 }
 
 async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>) {
