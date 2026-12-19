@@ -13,6 +13,8 @@ import { AdvisorAwards } from './AdvisorAwards';
 import { SourceBadgeRow } from './SourceBadgeRow';
 import { ScoreAuditPanel } from './ScoreAuditPanel';
 
+const detailActionClass = 'h-auto min-h-11 min-w-0 gap-2 rounded-xl px-3 py-2 text-center font-semibold leading-tight whitespace-normal';
+
 export function ResearcherDetailPanel({
   professor,
   match,
@@ -40,7 +42,7 @@ export function ResearcherDetailPanel({
   const provenanceBadges = getProvenanceBadges(professor);
 
   return (
-    <div className="mf-panel-strong flex flex-col gap-5 rounded-[28px] p-5">
+    <div className="@container/dossier mf-panel-strong flex flex-col gap-5 rounded-[28px] p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <SectionLabel>Evidence dossier</SectionLabel>
@@ -134,18 +136,18 @@ export function ResearcherDetailPanel({
         </div>
       ) : null}
 
-      <div className="grid gap-2 sm:grid-cols-3">
-        <Button className="h-11 rounded-xl font-semibold" onClick={onToggleShortlist} disabled={!canToggleShortlist}>
-          {isShortlisted ? <BookmarkCheck className="mr-2 size-4" /> : <Bookmark className="mr-2 size-4" />}
-          {isShortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
+      <div role="group" aria-label="Advisor actions" className="grid min-w-0 grid-cols-1 gap-2 @[21rem]/dossier:grid-cols-2">
+        <Button className={detailActionClass} onClick={onToggleShortlist} disabled={!canToggleShortlist}>
+          {isShortlisted ? <BookmarkCheck aria-hidden="true" className="size-4" /> : <Bookmark aria-hidden="true" className="size-4" />}
+          <span className="min-w-0 [overflow-wrap:anywhere]">{isShortlisted ? 'Remove from shortlist' : 'Add to shortlist'}</span>
         </Button>
-        <Button variant={isCompared ? 'default' : 'outline'} className="h-11 rounded-xl font-semibold" onClick={onToggleComparison} disabled={!canToggleComparison}>
-          <GitCompareArrows className="mr-2 size-4" />
-          {isCompared ? 'Remove from compare' : 'Add to compare'}
+        <Button variant={isCompared ? 'default' : 'outline'} className={detailActionClass} onClick={onToggleComparison} disabled={!canToggleComparison}>
+          <GitCompareArrows aria-hidden="true" className="size-4" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{isCompared ? 'Remove from compare' : 'Add to compare'}</span>
         </Button>
-        <Button variant="outline" className="h-11 rounded-xl font-semibold" onClick={onDownloadReport}>
-          <FileDown className="mr-2 size-4" />
-          Download report
+        <Button variant="outline" className={`${detailActionClass} col-span-full`} onClick={onDownloadReport}>
+          <FileDown aria-hidden="true" className="size-4" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">Download report</span>
         </Button>
       </div>
     </div>

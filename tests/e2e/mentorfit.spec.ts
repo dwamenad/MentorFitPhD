@@ -432,3 +432,35 @@ test('phone-sized admissions pilot keeps recruiting and application status separ
   await expect(section.getByText(/Fall 2027/)).toHaveCount(5);
   await expect(page.getByRole('button', { name: 'Check public awards' })).toBeVisible();
 });
+
+for (const width of [1440, 760, 320]) {
+  test(`advisor footer fits its own panel at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 960 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /try an example/i }).click();
+    if (width < 1280) await page.getByRole('button', { name: /view evidence/i }).first().click();
+    const actions = page.getByRole('group', { name: 'Advisor actions' });
+    await expect(actions.getByRole('button', { name: 'Download report' })).toBeVisible();
+    await actions.getByRole('button', { name: 'Add to shortlist' }).click();
+    await actions.getByRole('button', { name: 'Add to compare' }).click();
+
+    for (const label of ['Remove from shortlist', 'Remove from compare', 'Download report']) {
+      const button = actions.getByRole('button', { name: label });
+      await expect(button).toBeVisible();
+      const contained = await button.evaluate(node => {
+        const outer = node.getBoundingClientRect();
+        return outer.height >= 44 && [...node.querySelectorAll('svg, span')].every(child => {
+          const rect = child.getBoundingClientRect();
+          return rect.left >= outer.left && rect.right <= outer.right && rect.top >= outer.top && rect.bottom <= outer.bottom
+            && (!(child instanceof HTMLElement) || child.scrollWidth <= child.clientWidth + 1);
+        });
+      });
+      expect(contained, `icon and label fit inside ${label}`).toBe(true);
+    }
+    const download = await actions.getByRole('button', { name: 'Download report' }).boundingBox();
+    const shortlist = await actions.getByRole('button', { name: 'Remove from shortlist' }).boundingBox();
+    const compare = await actions.getByRole('button', { name: 'Remove from compare' }).boundingBox();
+    expect(download!.y).toBeGreaterThanOrEqual(Math.max(shortlist!.y + shortlist!.height, compare!.y + compare!.height));
+    if (width === 320) expect(compare!.y).toBeGreaterThanOrEqual(shortlist!.y + shortlist!.height);
+  });
+}
