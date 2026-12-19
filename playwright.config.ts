@@ -32,10 +32,17 @@ export default defineConfig({
     },
     timeout: 120_000,
   },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1200 } },
+  workers: 4,
+  fullyParallel: true,
+  projects: (['light', 'dark'] as const).map(theme => ({
+    name: theme,
+    use: {
+      ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1200 },
+      colorScheme: theme,
+      storageState: {
+        cookies: [],
+        origins: [{ origin: 'http://127.0.0.1:4175', localStorage: [{ name: 'mentorfit.theme', value: theme }] }],
+      },
     },
-  ],
+  })),
 });

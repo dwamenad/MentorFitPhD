@@ -283,3 +283,13 @@ test('manual metadata does not invent an institution based on a domain', () => {
   const professor = buildProfessorProfile('https://example.edu/people/123', undefined, RANKING_EVALUATION_FIXTURES[0].profile);
   assert.equal(professor.institution, 'Not verified');
 });
+
+test('priority weights normalize predictably and preserve balanced fallback', async () => {
+  const { normalizeWeights, getPreferencePreset } = await import('../src/lib/profile-config');
+  const balanced = getPreferencePreset('balanced').weights;
+  const weights = { ...balanced, topicOverlap: 44 };
+  const normalized = normalizeWeights(weights);
+  assert.equal(Object.values(normalized).reduce((a, b) => a + b, 0), 100);
+  assert.deepEqual(normalizeWeights(normalized), normalized);
+  assert.deepEqual(normalizeWeights(Object.fromEntries(Object.keys(weights).map(k => [k, 0])) as typeof weights), balanced);
+});

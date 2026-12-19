@@ -528,3 +528,74 @@ test('preview validates input, blocks duplicates and handles proxy and source fa
     await expect(page.getByRole('button', { name: /add evaluated/i })).toHaveCount(0);
   }
 });
+
+for (const width of [375, 768, 1440]) {
+  test(`responsive discovery at ${width}`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: width === 375 ? 812 : 980 });
+    const check = async (step: string) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(350);
+      expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(info.project.name === 'dark');
+      expect(await page.evaluate(() => Math.max(...[document.documentElement, ...document.querySelectorAll('main, nav, [role=dialog]')].map(el => el.scrollWidth - el.clientWidth)))).toBeLessThanOrEqual(1);
+      if (process.env.CAPTURE_PHASE2) await page.screenshot({ path: `docs/screenshots/phase2/${step}-${info.project.name}-${width}.jpg`, quality: 88 });
+    };
+    await page.goto('/');
+    await check('search');
+    await page.getByRole('button', { name: /try an example/i }).click();
+    const cards = page.getByRole('article').filter({ hasText: 'Why it might fit' });
+    await expect(cards).toHaveCount(2);
+    await check('discover');
+    await expect(cards.first().getByRole('heading').first()).toBeInViewport();
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    await drawer.getByLabel('Published method').selectOption('Survey Methods');
+    await drawer.getByRole('button', { name: 'Show results' }).click();
+    await expect(cards).toHaveCount(1);
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(cards).toHaveCount(2);
+    await cards.first().getByRole('button', { name: 'View evidence' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await check('evidence');
+    await page.keyboard.press('Escape');
+    for (let i = 0; i < 2; i++) await cards.nth(i).getByRole('button', { name: 'Compare', exact: true }).click();
+    await page.getByRole('button', { name: /compare 2 researchers/i }).click();
+    await expect(page.getByText('Comparison Summary')).toBeVisible();
+    await check('compare');
+  });
+}
+
+test('optional name and methods, draft recovery, custom tag and topic priority', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByLabel('Entry term').fill('Fall');
+  await page.getByLabel('Entry year').fill('2028');
+  await page.getByRole('combobox').click();
+  await page.getByRole('option', { name: studentProfile.field }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByLabel('Research interests').fill('Social trust and learning');
+  await page.getByLabel('Custom topic').fill('Social learning');
+  await page.getByRole('button', { name: 'Add tag' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await expect(page.getByLabel('Research interests')).toHaveValue('Social trust and learning');
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByRole('button', { name: /topic first/i }).click();
+  const request = page.waitForRequest('**/api/discover-researchers');
+  await page.getByRole('button', { name: /build profile/i }).click();
+  expect((await request).postDataJSON().studentProfile).toMatchObject({
+    entryTerm: 'Fall', entryYear: 2028, methods: [], interestTags: ['Social learning'], preferencePreset: 'topic-first',
+  });
+});
+
+test('saved profiles survive discovery refresh with a different pool', async ({ page }) => {
+  await openWorkspace(page);
+  await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+  await page.route('**/api/discover-researchers', route => route.fulfill({ json: { professors: [discoveredProfessors[1]] } }));
+  await page.getByRole('button', { name: 'Refresh search' }).click();
+  await expect(page.getByText('Previous search')).toBeVisible();
+  await page.reload();
+  await page.getByRole('navigation').getByRole('button', { name: /^Saved/ }).click();
+  await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' })).toBeVisible();
+});
