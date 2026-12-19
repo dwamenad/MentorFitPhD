@@ -73,11 +73,15 @@ test('core product flow persists through refresh', async ({ page }) => {
   await page.getByRole('button', { name: /build profile/i }).click();
   await expect(page.getByText('Ranked researchers')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
-  await expect(page.getByText('Fit', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Evidence', { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId('provenance-badge-openalex-backed').first()).toBeVisible();
+  await expect(page.getByText('Research fit:', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Evidence confidence:', { exact: true }).first()).toBeVisible();
 
+  const firstCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Dr. Ada Memory' }) });
+  await expect(firstCard.getByText('Why it might fit')).toBeVisible();
+  await expect(firstCard.getByRole('link', { name: /\(20\d{2}\)/ })).toHaveAttribute('href', /https:\/\/openalex.org\/W/);
+  await expect(firstCard.getByText('Not verified. Check the current admissions cycle.')).toBeVisible();
   await page.getByRole('button', { name: /why this score/i }).first().click();
+  await expect(page.getByTestId('provenance-badge-openalex-backed').first()).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Contribution' }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /evaluate professor/i }).click();
@@ -88,17 +92,22 @@ test('core product flow persists through refresh', async ({ page }) => {
   await page.getByRole('button', { name: /add evaluated professor/i }).click({ force: true });
   await expect(page.getByRole('heading', { name: 'Dr. Carmen Faculty' }).first()).toBeVisible();
 
-  await page.getByRole('button', { name: /^Shortlist$/ }).first().click();
+  await page.getByRole('button', { name: /^Save$/ }).first().click();
   await expect(page.getByText('1/5', { exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: /^Shortlisted$/ }).first().click();
+  await page.getByRole('button', { name: /^Saved$/ }).first().click();
   await expect(page.getByText('0/5', { exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: /^Shortlist$/ }).first().click();
+  await page.getByRole('button', { name: /^Save$/ }).first().click();
 
-  const compareButtons = page.getByRole('button', { name: /^Compare$/ });
+  const compareButtons = page.getByRole('button', { name: /^Compare$/, pressed: false });
   await expect(compareButtons).toHaveCount(2);
   await compareButtons.nth(0).click();
   await page.getByRole('button', { name: /compare 2 researchers/i }).click();
   await expect(page.getByText('Comparison Summary')).toBeVisible();
+  await expect(page.getByText('Paper to read', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('How to apply')).toHaveCount(2);
+  await expect(page.getByText('Not verified', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('Question to ask:', { exact: true })).toHaveCount(2);
+  await page.getByText('Detailed scores and caveats').click();
   await expect(page.getByRole('cell', { name: 'Fit score' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Evidence confidence' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Identity confidence' })).toBeVisible();
@@ -250,7 +259,7 @@ function professorFixture({
     },
     bio: `${name} studies ${keywords.join(', ')} using ${methods.join(', ')}.`,
     publications: [0, 1, 2].map((offset) => ({
-      id: `${id}-pub-${offset}`,
+      id: `https://openalex.org/W${id.includes('ada') ? 10 : id.includes('ben') ? 20 : 30}${offset}`,
       title: `${keywords[offset % keywords.length]} and advisor fit evidence`,
       year: new Date().getFullYear() - offset,
       venue: 'Fixture Journal',
@@ -305,3 +314,33 @@ function matchFixture(professorId: string, fitScore: number, evidenceConfidenceS
     },
   };
 }
+
+test('advisor briefs and comparison fit a phone layout', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /build your profile/i }).click();
+  await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
+  await page.getByRole('combobox').click();
+  await page.getByRole('option', { name: studentProfile.field }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByPlaceholder(/I am interested/i).fill(studentProfile.researchInterests);
+  await page.getByText('Memory', { exact: true }).click();
+  await page.getByText('EEG', { exact: true }).click();
+  await page.getByRole('button', { name: /continue/i }).click();
+  await page.getByRole('button', { name: /build profile/i }).click();
+  const cards = page.locator('article').filter({ hasText: 'Why it might fit' });
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByRole('button', { name: 'View evidence' })).toBeVisible();
+  await cards.first().getByRole('button', { name: 'Compare', exact: true }).click();
+  await cards.nth(1).getByRole('button', { name: 'Compare', exact: true }).click();
+  await page.getByRole('button', { name: /compare 2 researchers/i }).click();
+  const compareHeading = page.getByRole('heading', { name: 'Compare your advisor options' });
+  await expect(compareHeading).toBeVisible();
+  const briefs = page.locator('article').filter({ hasText: 'Paper to read' });
+  await expect(briefs).toHaveCount(2);
+  const [first, second] = await Promise.all([briefs.first().boundingBox(), briefs.nth(1).boundingBox()]);
+  expect(first).not.toBeNull();
+  expect(second).not.toBeNull();
+  expect(second!.y).toBeGreaterThan(first!.y);
+  expect(first!.x + first!.width).toBeLessThanOrEqual(391);
+});

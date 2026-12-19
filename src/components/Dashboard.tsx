@@ -300,6 +300,7 @@ export function Dashboard({
               {activeTab === 'compare' ? (
                 <motion.div key="compare" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   <ComparisonView
+                    profile={studentProfile}
                     professors={professors.filter((professor) => comparisonIdSet.has(professor.id))}
                     matches={matches.filter((match) => comparisonIdSet.has(match.professorId))}
                   />
@@ -383,6 +384,7 @@ export function Dashboard({
                           return (
                             <div key={professor.id}>
                               <ProfessorCard
+                                profile={studentProfile}
                                 professor={professor}
                                 match={match}
                                 rank={index + 1}
