@@ -49,7 +49,7 @@ export function Landing({
             <span>MentorFit</span>
           </div>
           <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
-            {authUser ? (
+            {authConfig.accountsEnabled === false ? null : authUser ? (
               <div className="hidden rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm text-white md:block">
                 {authUser.name} • {authUser.plan.toUpperCase()}
               </div>
@@ -157,8 +157,8 @@ export function Landing({
             <FeatureCard
               index={3}
               icon={<Sparkles className="size-5" />}
-              title="Account Sync"
-              desc="Persist workspace state, billing status, shortlist, comparisons, and discovery pool when signed in."
+              title={authConfig.accountsEnabled === false ? "Local workspace" : "Account Sync"}
+              desc={authConfig.accountsEnabled === false ? "Your profile and selections stay in this browser." : "Sign in to sync your profile and selections."}
             />
           </div>
         </section>

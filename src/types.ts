@@ -190,6 +190,7 @@ export interface AuthUser {
 }
 
 export interface AuthConfig {
+  accountsEnabled?: boolean;
   googleOAuthEnabled: boolean;
   stripeBillingEnabled: boolean;
   proPriceLabel: string;

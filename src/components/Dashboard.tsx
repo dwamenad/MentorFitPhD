@@ -40,6 +40,7 @@ export function Dashboard({
   onRefreshRecommendations,
   onEditProfile,
   onResetWorkspace,
+  accountsEnabled,
   onOpenAuth,
   onOpenPricing,
   onOpenBuildStatus,
@@ -65,6 +66,7 @@ export function Dashboard({
   onRefreshRecommendations: () => void;
   onEditProfile: () => void;
   onResetWorkspace: () => void;
+  accountsEnabled: boolean;
   onOpenAuth: () => void;
   onOpenPricing: () => void;
   onOpenBuildStatus: () => void;
@@ -249,7 +251,7 @@ export function Dashboard({
             <Menu className="size-4" />
           </Button>
 
-          {!authUser ? (
+          {!accountsEnabled ? null : !authUser ? (
             <Button onClick={onOpenAuth} size="sm" variant="outline" className={`${headerButtonClassName} hidden sm:inline-flex`}>
               Create Account
             </Button>
@@ -458,7 +460,7 @@ export function Dashboard({
             <MobileMenuAction label="Refresh researcher pool" icon={isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} onClick={() => { setMobileMenuOpen(false); onRefreshRecommendations(); }} disabled={isDiscoveringRecommendations} />
             <MobileMenuAction label="Service status" icon={<Activity className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenBuildStatus(); }} />
             <MobileMenuAction label={authUser?.plan === 'pro' ? 'Current plan' : 'Plans and pricing'} icon={<Sparkles className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenPricing(); }} />
-            {authUser ? (
+            {!accountsEnabled ? null : authUser ? (
               <MobileMenuAction label="Sign out" icon={<LogOut className="size-4" />} onClick={() => { setMobileMenuOpen(false); onSignOut(); }} />
             ) : (
               <MobileMenuAction label="Create account" icon={<UserRound className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenAuth(); }} />

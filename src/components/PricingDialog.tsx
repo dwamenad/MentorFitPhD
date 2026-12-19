@@ -67,7 +67,7 @@ export function PricingDialog({
             }
           />
 
-          <PlanCard
+          {authConfig.accountsEnabled === false ? <p>Guest access saves your work in this browser. Account upgrades are unavailable here.</p> : <PlanCard
             accent="border-accent/40 shadow-[0_18px_60px_rgba(37,99,235,0.12)]"
             label="Pro"
             price={authConfig.proPriceLabel}
@@ -89,7 +89,7 @@ export function PricingDialog({
                 </Button>
               )
             }
-          />
+          />}
         </div>
       </div>
     </div>

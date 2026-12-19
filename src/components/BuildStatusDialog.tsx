@@ -43,9 +43,11 @@ const capabilityItems = [
 
 export function BuildStatusDialog({
   open,
+  accountsEnabled,
   onClose,
 }: {
   open: boolean;
+  accountsEnabled: boolean;
   onClose: () => void;
 }) {
   if (!open) {
@@ -72,6 +74,7 @@ export function BuildStatusDialog({
           <div className="grid gap-4 md:grid-cols-2">
             {capabilityItems.map((item) => {
               const Icon = item.icon;
+              const local = !accountsEnabled && item.label === 'Account sync';
 
               return (
                 <section key={item.label} className="mf-subpanel rounded-2xl p-5">
@@ -80,10 +83,10 @@ export function BuildStatusDialog({
                       <Icon className="mt-0.5 size-5 text-accent" />
                       <div>
                         <h3 className="font-bold">{item.label}</h3>
-                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.detail}</p>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{local ? 'Your work stays in this browser. Sign-in and billing are unavailable here.' : item.detail}</p>
                       </div>
                     </div>
-                    <StatusPill tone={item.tone}>{item.status}</StatusPill>
+                    <StatusPill tone={local ? 'review' : item.tone}>{local ? 'Local only' : item.status}</StatusPill>
                   </div>
                 </section>
               );

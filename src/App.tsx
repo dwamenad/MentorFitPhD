@@ -81,6 +81,7 @@ export default function App() {
           {app.view === 'dashboard' && app.studentProfile ? (
             <motion.div key="dashboard" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <Dashboard
+                accountsEnabled={app.authConfig.accountsEnabled !== false}
                 studentProfile={app.studentProfile}
                 professors={app.professors}
                 setProfessors={app.setProfessors}
@@ -131,7 +132,7 @@ export default function App() {
           isLoading={app.isStartingCheckout}
         />
 
-        <BuildStatusDialog open={buildStatusOpen} onClose={() => setBuildStatusOpen(false)} />
+        <BuildStatusDialog accountsEnabled={app.authConfig.accountsEnabled !== false} open={buildStatusOpen} onClose={() => setBuildStatusOpen(false)} />
 
         <Toaster position="top-center" />
       </div>
