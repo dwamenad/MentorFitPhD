@@ -1,3 +1,4 @@
+import { AdmissionsPanel } from './AdmissionsEvidence';
 import type { ReactNode } from 'react';
 import { AlertTriangle, Bookmark, BookmarkCheck, FileDown, GitCompareArrows, ShieldCheck } from 'lucide-react';
 
@@ -113,6 +114,8 @@ export function ResearcherDetailPanel({
           </div>
         ))}
       </div>
+
+      <AdmissionsPanel professor={professor} />
 
       <div key={JSON.stringify([professor.id, professor.fullName, professor.institution])}><AdvisorAwards professor={professor} /></div>
 

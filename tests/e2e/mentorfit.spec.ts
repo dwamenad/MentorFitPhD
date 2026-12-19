@@ -412,3 +412,23 @@ test('award lookup is on demand and keeps source outages separate', async ({ pag
   await expect(section.getByRole('button', { name: 'Retry award lookup' })).toBeVisible();
   expect(calls).toBe(1);
 });
+
+test('phone-sized admissions pilot keeps recruiting and application status separate', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const published = { ...discoveredProfessors[0], fullName: 'David Victor Smith', institution: 'Temple University',
+    identityResolution: { ...discoveredProfessors[0].identityResolution, identifiers: { openAlexId: 'A5070030457' } } };
+  await page.route('**/api/discover-researchers', route => route.fulfill({ json: { professors: [published, discoveredProfessors[1]] } }));
+  await page.goto('/');
+  await page.getByRole('button', { name: /try an example/i }).click();
+  const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'David Victor Smith' }) });
+  await card.getByRole('button', { name: /view evidence/i }).click();
+  const section = page.getByRole('region', { name: 'Can I still apply?' });
+  await expect(section.getByText('Listed as recruiting', { exact: true }).first()).toBeVisible();
+  await expect(section.getByText(/standard deadline passed/i).first()).toBeVisible();
+  await expect(section.getByRole('link', { name: 'Program admissions' }).first()).toHaveAttribute('href', /temple\.edu/);
+  await section.getByText('See four sourced admissions examples').click();
+  await expect(section.getByText('Not recruiting for this cycle')).toBeVisible();
+  await expect(section.getByText('Applications closed')).toBeVisible();
+  await expect(section.getByText(/Fall 2027/)).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Check public awards' })).toBeVisible();
+});

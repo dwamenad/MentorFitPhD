@@ -1,4 +1,6 @@
+import { AdmissionsEvidence } from './AdmissionsEvidence';
 import { ArrowUpRight, BookOpen, CircleHelp } from 'lucide-react';
+import { getAdmissionRecord } from '@/lib/admissions-evidence';
 import { buildDecisionBrief } from '@/lib/decision-brief';
 import type { MatchResult, Professor, StudentProfile } from '@/types';
 
@@ -9,6 +11,7 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
   compare?: boolean;
 }) {
   const { reasons, reading, profileSource, nextQuestion } = buildDecisionBrief(professor, match, profile);
+  const admissions = getAdmissionRecord(professor);
   const readingLabel = reading ? `${reading.publication.title} (${reading.publication.year})` : '';
   const linkClass = 'inline-flex w-fit max-w-full items-baseline gap-1 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent';
 
@@ -37,16 +40,14 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
       </div>
       {compare ? (
         <div className="space-y-3 border-t border-border pt-4">
-          <dl className="grid grid-cols-2 gap-3 text-xs">
-            <div><dt className="text-muted-foreground">Recruiting for your cycle</dt><dd className="mt-1 font-semibold">Not verified</dd></div>
-            <div><dt className="text-muted-foreground">How to apply</dt><dd className="mt-1 font-semibold">Check program admissions</dd></div>
-          </dl>
+          <p className="text-xs font-bold">Can I still apply?</p>
+          <AdmissionsEvidence professor={professor} />
           <p className="flex items-start gap-2 leading-relaxed text-muted-foreground">
             <CircleHelp aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
             <span><strong className="text-foreground">Question to ask:</strong> {nextQuestion}</span>
           </p>
         </div>
-      ) : <p className="text-xs text-muted-foreground"><strong className="text-foreground">Recruiting:</strong> Not verified. Check the current admissions cycle.</p>}
+      ) : <p className="text-xs text-muted-foreground"><strong className="text-foreground">Recruiting:</strong> {admissions ? `See admissions evidence for ${admissions.cycle}.` : 'Not verified. Check the current admissions cycle.'}</p>}
     </div>
   );
 }

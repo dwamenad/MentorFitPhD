@@ -1,3 +1,4 @@
+import { AdmissionsExamples } from './dashboard/AdmissionsEvidence';
 import { CheckCircle2, Scale } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -80,6 +81,8 @@ export function ComparisonView({
           );
         })}
       </div>
+
+      <AdmissionsExamples />
 
       <details className="mf-panel overflow-hidden rounded-2xl border border-border">
         <summary className="min-h-12 cursor-pointer px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent">Detailed scores and caveats</summary>
