@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
+    "start": "NODE_ENV=production node --import tsx server.ts",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx tests/ranking-evaluation.test.ts",
+    "test": "node --experimental-test-module-mocks --import tsx --test tests/*.test.ts",
     "eval": "tsx server/eval-runner.ts",
     "precompute": "tsx server/precompute-runner.ts",
     "test:api": "tsx server/api-test-harness.ts",
