@@ -208,8 +208,10 @@ MentorFit/
 
 ## Run It Locally
 
+Use standalone Node 22.23.4 as the tested baseline. Browser tests need the matching Chromium build. Run `npx playwright install chromium --only-shell` after installing packages. See the [2.0 audit](docs/mentorfit-v2-audit.md) and [implementation status](docs/mentorfit-v2-implementation-status.md).
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -315,11 +317,11 @@ Workspace state preserves `studentProfile`, `professors`, `matches`, `discoveryM
 
 ### Deployment checklist
 
-> **Hosting boundary:** Vercel serves the Vite frontend plus a bounded, OpenAlex-only guest discovery function. It does not publish Express account, billing, or manual import endpoints. For the full workspace deploy the Node/Express service. Configure `OPENALEX_API_KEY` server-side if required for sustained usage, and configure shared request limits before broader public rollout.
+> **Hosting boundary**
+> The checked-in Vercel build serves the guest SPA, OpenAlex discovery, NIH/NSF awards and manual previews. Guest functions do not serve accounts, readiness or billing. Use a single Node service for the complete workspace. Install with `npm ci --include=dev`, build with `npm run build`, then run `npm start`. Keep tsx available at runtime. Route the whole HTTPS origin to Express, including /api and /auth/google. Configure shared rate limits before wider public access.
 
 - Set `PERSISTENCE_DRIVER=postgres` and `DATABASE_URL`.
-- Run `npm run db:migrate` against the production database.
-- Run `npm run db:check` and `npm run smoke:postgres` against the same database.
+- Use an isolated staging database for migration and smoke verification. Keep production changes in a separately approved release.
 - Set `APP_ENV=production`, `PUBLIC_APP_URL`, and `APP_URL` to the HTTPS production URL.
 - Set `SESSION_SECRET` to a 32+ character value and `COOKIE_SECURE=true`.
 - Set `CORS_ORIGINS` if the frontend and backend are on different origins.
@@ -327,7 +329,7 @@ Workspace state preserves `studentProfile`, `professors`, `matches`, `discoveryM
 - Configure Stripe values if paid plans should be available. Stripe webhook endpoint should point to `/api/billing/webhook`, with the signing secret in `STRIPE_WEBHOOK_SECRET`.
 - Add `OPENALEX_EMAIL` and optional enrichment keys.
 - Run `npm run verify` before launch; it includes typechecking, ranking/security regression tests, evaluation, production build, isolated API integration tests, and Playwright.
-- Run `npm run verify:postgres` before claiming live Postgres readiness.
+- Run `npm run verify:postgres` only with a disposable database. It runs migrations and writes test accounts.
 
 ### CI command groups
 
