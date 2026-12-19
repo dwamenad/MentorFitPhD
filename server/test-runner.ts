@@ -131,6 +131,15 @@ test('MentorFit E2E Suite', async (t) => {
     assert.strictEqual(malformedProfessor.status, 400, 'Malformed professor records should be rejected');
   });
 
+  await t.test('workspace rejects five comparison ids instead of silently evicting a selection', async () => {
+    const res = await fetch(BASE_URL + '/api/workspace', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: `mentorfit_session=${sessionToken}` },
+      body: JSON.stringify({ workspace: { ...workspace, comparisonIds: ['1', '2', '3', '4', '5'] } }),
+    });
+    assert.equal(res.status, 400);
+  });
+
   await t.test('oversized workspace payloads should fail safely', async () => {
     assert.ok(sessionToken, 'Requires active session');
 
@@ -390,4 +399,14 @@ test('MentorFit E2E Suite', async (t) => {
     assert.ok(data.diagnostics?.database, 'Readiness should include database diagnostics');
     assert.ok(Array.isArray(data.launchBlockers), 'Readiness should include launch blockers');
   });
+});
+
+test('missing API routes return correlated JSON', async () => {
+  const response = await fetch(BASE_URL + '/api/missing');
+  assert.equal(response.status, 404);
+  assert.match(response.headers.get('content-type') ?? '', /application\/json/);
+  const body = await response.json();
+  assert.ok(body.requestId);
+  assert.equal(body.requestId, response.headers.get('x-request-id'));
+  assert.equal(body.code, 'NOT_FOUND');
 });

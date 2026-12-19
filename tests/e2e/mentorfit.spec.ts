@@ -275,3 +275,88 @@ function matchFixture(professorId: string, fitScore: number, evidenceConfidenceS
     },
   };
 }
+
+async function openWorkspace(page: Page, count = 2) {
+  const pool = [...discoveredProfessors];
+  for (let i = 2; i < count; i++) {
+    pool.push(professorFixture({ id: 'fixture-' + i, name: 'Fixture ' + i, keywords: ['topic' + i], methods: ['EEG'], sourceConfidence: 0.7 }));
+  }
+  await page.goto('/');
+  await page.evaluate(({ profile, pool }) => {
+    localStorage.setItem('mentorfit.student-profile', JSON.stringify(profile));
+    localStorage.setItem('mentorfit.professors', JSON.stringify(pool));
+  }, { profile: studentProfile, pool });
+  await page.reload();
+  await expect(page.getByRole('button', { name: /view dossier/i })).toHaveCount(count);
+}
+
+for (const width of [375, 1440]) {
+  test('one visible dossier and keyboard return at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openWorkspace(page);
+    const triggers = page.getByRole('button', { name: /view dossier/i });
+    for (const i of [0, 1]) {
+      const trigger = triggers.nth(i);
+      await trigger.click();
+      const dialog = page.getByRole('dialog');
+      if (!i && process.env.CAPTURE) {
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: `docs/screenshots/v2-${process.env.CAPTURE}-${width}.jpg` });
+      }
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveAccessibleName(i ? /Ben Attention/ : /Ada Memory/);
+      await expect(page.locator('button').filter({ hasText: /download report/i })).toHaveCount(1);
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+    }
+  });
+}
+
+test('four selections survive reload and can be cleared', async ({ page }) => {
+  await openWorkspace(page, 5);
+  const compare = page.getByRole('button', { name: /^Compare$/ });
+  for (let i = 0; i < 4; i++) await compare.first().click();
+  await expect(page.getByText('4/4 selected')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('4/4 selected')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(compare).toHaveCount(5);
+});
+
+test('manual preview recovers from a missing API without a stale confirmation', async ({ page }) => {
+  await openWorkspace(page);
+  await page.route('**/api/ingest-profile', route => route.fulfill({ status: 404, contentType: 'text/plain', body: 'NOT_FOUND' }), { times: 1 });
+  await page.getByRole('button', { name: /evaluate professor/i }).click();
+  const url = page.getByPlaceholder(/Paste a Google Scholar/i);
+  await url.fill('https://orcid.org/0000-0002-7114-4621');
+  await page.getByRole('button', { name: /preview evaluation/i }).click();
+  await expect(page.getByRole('alert')).toContainText(/service unavailable/i);
+  await page.getByRole('button', { name: /retry preview/i }).click();
+  const add = page.getByRole('button', { name: /add evaluated/i });
+  await expect(add).toBeVisible();
+  await url.fill('file:///private');
+  await expect(add).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /view dossier/i })).toHaveCount(2);
+});
+
+test('cancel editing and recover from empty results', async ({ page }) => {
+  await openWorkspace(page);
+  await page.getByText('Edit profile', { exact: true }).click();
+  await page.getByPlaceholder('Alex Chen').fill('Discard me');
+  await page.getByRole('button', { name: /cancel editing/i }).click();
+  await page.getByLabel('Search researchers').fill('no-match-xyz');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByLabel('Search researchers')).toHaveValue('');
+  for (const name of [/^Shortlist/, /^Compare/]) {
+    await page.getByRole('navigation').getByRole('button', { name }).click();
+    await page.getByRole('button', { name: 'Return to discovery' }).click();
+    await expect(page.getByLabel('Search researchers')).toBeVisible();
+  }
+});
+
+test('a saved profile without a pool finishes automatic discovery', async ({ page }) => {
+  await page.addInitScript(profile => localStorage.setItem('mentorfit.student-profile', JSON.stringify(profile)), studentProfile);
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /view dossier/i })).toHaveCount(2);
+});

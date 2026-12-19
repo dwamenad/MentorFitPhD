@@ -272,3 +272,9 @@ test('manual profile ingestion rejects local and private network URLs', async ()
   await assert.rejects(() => assertSafeExternalUrl('https://localhost/profile'));
   await assert.rejects(() => assertSafeExternalUrl('https://example.com:8443/profile'));
 });
+
+test('manual ingestion rejects reserved networks and credentialed URLs', async () => {
+  for (const url of ['https://192.0.2.1', 'https://[2001:db8::1]', 'https://user:pass@8.8.8.8']) {
+    await assert.rejects(assertSafeExternalUrl(url));
+  }
+});
