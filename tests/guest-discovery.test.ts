@@ -5,7 +5,7 @@ import { mock, test } from 'node:test';
 test('guest discovery returns real result shapes and distinguishes empty and failed searches', async () => {
   process.env.VERCEL = '1';
   mock.module('node:dns/promises', {
-    exports: { lookup: async () => [{ address: '8.8.8.8', family: 4 }] },
+    namedExports: { lookup: async () => [{ address: '8.8.8.8', family: 4 }] },
   });
   const author = { id: 'https://openalex.org/A12345', display_name: 'Alex Researcher' };
   const institution = { display_name: 'Example University', country_code: 'US' };
