@@ -64,7 +64,7 @@ async function readDatabaseStatus(persistenceDriver: string) {
     return {
       connected: false,
       migrationStatus: 'connection_failed',
-      detail: error instanceof Error ? error.message : 'Database connectivity check failed.',
+      detail: 'Database connectivity check failed. Check database settings.',
       missingTables: [] as string[],
     };
   }

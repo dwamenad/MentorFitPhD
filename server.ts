@@ -21,7 +21,7 @@ import { assertLaunchEnvironment, isProductionLikeEnv } from './server/services/
 import { corsAndOriginGuard, jsonErrorHandler, rateLimit } from './server/services/middleware';
 import { logEvent } from './server/services/logger';
 import { buildProfessorProfile, computeMatch } from './src/lib/mentor-engine';
-import { normalizeWorkspaceState } from './src/lib/workspace';
+import { MAX_COMPARISON_SIZE, normalizeWorkspaceState } from './src/lib/workspace';
 import type { AuthConfig, AuthUser, Professor, StudentProfile, WorkspaceState } from './src/types';
 
 type SessionResponse = {
@@ -72,6 +72,12 @@ function normalizeWorkspaceInput(value: unknown) {
   const candidate = value as Partial<WorkspaceState>;
 
   if (candidate.studentProfile != null && !isStudentProfile(candidate.studentProfile)) {
+    return null;
+  }
+
+  if (candidate.comparisonIds != null && (!Array.isArray(candidate.comparisonIds)
+    || !candidate.comparisonIds.every(id => typeof id === 'string')
+    || new Set(candidate.comparisonIds).size > MAX_COMPARISON_SIZE)) {
     return null;
   }
 
@@ -138,10 +144,41 @@ function asyncRoute(handler: (req: express.Request, res: express.Response, next:
 
 async function startServer() {
   assertLaunchEnvironment();
+  if (isProductionLikeEnv() && process.env.MENTORFIT_API_TEST_MODE === 'true') {
+    throw new Error('API fixtures are disabled in production.');
+  }
   await initializePersistence();
 
   const app = express();
   const PORT = Number(process.env.PORT ?? 3000);
+
+  const codes: Record<number, string> = {
+    400: 'INVALID_INPUT', 401: 'AUTH_REQUIRED', 403: 'FORBIDDEN', 404: 'NOT_FOUND',
+    413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED', 504: 'TIMEOUT',
+  };
+  app.use((req, res, next) => {
+    const requestId = randomBytes(16).toString('hex');
+    res.setHeader('X-Request-Id', requestId);
+    if (!/^\/api(?:\/|$)/i.test(req.path)) return next();
+    const start = performance.now();
+    const discovery = req.path === '/api/discover-researchers';
+    if (discovery) clearCacheStats();
+    res.setHeader('Cache-Control', 'no-store');
+    const json = res.json.bind(res);
+    res.json = body => {
+      const ok = res.statusCode < 400;
+      const code = ok ? {} : { code: body.code ?? codes[res.statusCode] ?? 'SERVICE_UNAVAILABLE' };
+      return json({ ...body, ...code, ok, requestId });
+    };
+    res.on('finish', () => {
+      void logEvent('http.request', {
+        requestId, method: req.method, route: req.route?.path ?? 'unmatched',
+        statusCode: res.statusCode, latencyMs: Math.round(performance.now() - start),
+        ...(discovery && { cacheHits: cacheStats.hits, cacheMisses: cacheStats.misses }),
+      });
+    });
+    next();
+  });
 
   app.use(corsAndOriginGuard);
   app.use(rateLimit);
@@ -154,56 +191,13 @@ async function startServer() {
       await logEvent('stripe.webhook.processed', { eventId: event.id, eventType: event.type, duplicate: result.duplicate });
       res.json({ received: true });
     } catch (error) {
-      await logEvent('stripe.webhook.rejected', { reason: error instanceof Error ? error.message : 'Invalid webhook payload.' }, 'warn');
-      res.status(400).send(error instanceof Error ? error.message : 'Invalid webhook payload.');
+      await logEvent('stripe.webhook.rejected', { reason: 'Invalid webhook payload.' }, 'warn');
+      res.status(400).json({ error: 'Invalid webhook payload.' });
     }
   }));
 
   app.use(express.json({ limit: '1mb' }));
   app.use(jsonErrorHandler);
-
-  app.use((req, res, next) => {
-    const start = process.hrtime();
-
-    if (req.path === '/api/discover-researchers') {
-      clearCacheStats();
-    }
-
-    res.on('finish', async () => {
-      try {
-        const diff = process.hrtime(start);
-        const latencyMs = Math.round((diff[0] * 1e9 + diff[1]) / 1e6);
-
-        const user = await getCurrentUser(req).catch(() => null);
-
-        const logEntry: Record<string, any> = {
-          timestamp: new Date().toISOString(),
-          method: req.method,
-          url: req.originalUrl || req.url,
-          statusCode: res.statusCode,
-          latencyMs,
-          userId: user?.id || null,
-          plan: user?.plan || 'free',
-          ip: req.ip || req.socket.remoteAddress || null,
-        };
-
-        if (req.path === '/api/discover-researchers') {
-          logEntry.discovery = {
-            studentProfileId: req.body?.studentProfile?.id || null,
-            studentProfileField: req.body?.studentProfile?.field || null,
-            cacheHits: cacheStats.hits,
-            cacheMisses: cacheStats.misses,
-          };
-        }
-
-        await logEvent('http.request', logEntry);
-      } catch (error) {
-        console.error('Error in request logging finish handler:', error);
-      }
-    });
-
-    next();
-  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -213,7 +207,7 @@ async function startServer() {
     void buildReadinessReport()
       .then((report) => res.json(report))
       .catch((error) => {
-        void logEvent('readiness.failed', { reason: error instanceof Error ? error.message : 'Readiness failed.' }, 'error');
+        void logEvent('readiness.failed', { reason: 'Readiness failed.' }, 'error');
         res.status(500).json({ error: 'Readiness check failed.' });
       });
   });
@@ -222,7 +216,7 @@ async function startServer() {
     try {
       res.json(runEvaluationSuite());
     } catch (error) {
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Evaluation failed.' });
+      res.status(500).json({ error: 'Evaluation failed.' });
     }
   });
 
@@ -265,7 +259,7 @@ async function startServer() {
       await logEvent('auth.signup.success', { userId: user.id, provider: 'password' });
       res.status(201).json(await buildSessionResponse(user));
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to create that account.';
+      const message = 'Unable to create that account.';
       await logEvent('auth.signup.failed', { emailDomain: typeof email === 'string' ? email.split('@')[1] : undefined, reason: message }, 'warn');
       res.status(400).json({ error: message });
     }
@@ -344,7 +338,7 @@ async function startServer() {
       res.redirect(buildRedirectUrl({ auth: 'google-success' }));
     } catch (error) {
       clearGoogleState(res);
-      await logEvent('auth.google.failed', { reason: error instanceof Error ? error.message : 'google_exchange_failed' }, 'warn');
+      await logEvent('auth.google.failed', { reason: 'google_exchange_failed' }, 'warn');
       res.redirect(buildRedirectUrl({ auth: 'google-failed' }));
     }
   }));
@@ -360,7 +354,7 @@ async function startServer() {
       await logEvent('workspace.load.success', { userId: user.id });
       res.json({ workspace });
     } catch (error) {
-      await logEvent('workspace.load.failed', { userId: user.id, reason: error instanceof Error ? error.message : 'load_failed' }, 'error');
+      await logEvent('workspace.load.failed', { userId: user.id, reason: 'load_failed' }, 'error');
       res.status(500).json({ error: 'Unable to load workspace.' });
     }
   }));
@@ -405,7 +399,7 @@ async function startServer() {
       await logEvent('stripe.checkout.created', { userId: user.id });
       res.json({ url: session.url });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to start Stripe checkout.';
+      const message = getAuthConfig().stripeBillingEnabled ? 'Unable to start Stripe checkout.' : 'Stripe billing is not configured.';
       await logEvent('stripe.checkout.failed', { userId: user.id, reason: message }, 'warn');
       res.status(400).json({ error: message });
     }
@@ -426,7 +420,7 @@ async function startServer() {
       const status = await readCheckoutSession(sessionId);
       res.json(status);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to read the checkout session.';
+      const message = 'Unable to read the checkout session.';
       res.status(400).json({ error: message });
     }
   }));
@@ -467,11 +461,15 @@ async function startServer() {
         candidateCount: discoveryMeta?.candidateCount ?? null,
         degradedSources: discoveryMeta?.sources.filter((source) => source.status !== 'success').map((source) => source.source) ?? [],
       });
-      res.json({ professors, discoveryMeta });
+      const degraded = discoveryMeta?.sources.some(source => source.status === 'degraded');
+      res.json({ professors, discoveryMeta, degraded });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to build the academic discovery dataset.';
+      const upstream = (error as { status?: number })?.status;
+      const timedOut = error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name);
+      const status = upstream === 429 ? 429 : timedOut ? 504 : 503;
+      const message = status === 429 ? 'Source rate limit reached. Retry later.' : 'Discovery temporarily unavailable. Retry later.';
       await logEvent('discovery.run.failed', { reason: message }, 'error');
-      res.status(500).json({ error: message });
+      res.status(status).json({ error: message });
     }
   }));
 
@@ -504,7 +502,7 @@ async function startServer() {
 
       const parsedUrl = await assertSafeExternalUrl(url);
 
-      const preview = process.env.MENTORFIT_API_TEST_MODE === 'true'
+      const preview: import('./src/lib/mentor-engine').SourcePreview = process.env.MENTORFIT_API_TEST_MODE === 'true'
         ? {
             title: 'API Fixture Professor | Example University',
             description: 'Isolated page-level metadata for API verification.',
@@ -514,6 +512,10 @@ async function startServer() {
             sourceReliability: 0.78,
           }
         : await fetchSourcePreview(parsedUrl.toString());
+      if (!preview.fetched) {
+        const status = preview.failureStatus ?? 503;
+        return res.status(status).json({ error: preview.fetchNote, code: status === 404 ? 'SOURCE_NOT_FOUND' : codes[status] ?? 'SERVICE_UNAVAILABLE' });
+      }
       const professor = buildProfessorProfile(parsedUrl.toString(), preview, studentProfile);
       const match = computeMatch(studentProfile, professor, preview);
 
@@ -524,11 +526,15 @@ async function startServer() {
       });
       res.json({ professor, match, preview });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to process this URL.';
+      const message = 'Check the public profile URL or try another source.';
       await logEvent('manual_ingest.failed', { reason: message }, 'warn');
       res.status(400).json({ error: message });
     }
   }));
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API route not found.' });
+  });
 
   app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (res.headersSent) {
@@ -537,8 +543,8 @@ async function startServer() {
 
     void logEvent('http.unhandled_error', {
       method: req.method,
-      path: req.path,
-      reason: error instanceof Error ? error.message : 'Unknown request error.',
+      requestId: res.getHeader('X-Request-Id'),
+      reason: 'Unknown request error.',
     }, 'error');
     return res.status(500).json({ error: 'The request could not be completed.' });
   });
@@ -560,7 +566,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, process.env.MENTORFIT_API_TEST_MODE === 'true' ? '127.0.0.1' : '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
     if (process.env.PRECOMPUTE_ON_STARTUP !== 'false') {
       startPrecomputeScheduler();

@@ -7,6 +7,7 @@ export type SourcePreview = {
   headings: string[];
   fetched: boolean;
   fetchNote?: string;
+  failureStatus?: number;
   sourceType: ProfessorSourceType;
   sourceReliability: number;
 };

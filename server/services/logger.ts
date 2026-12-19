@@ -4,7 +4,7 @@ import path from 'node:path';
 type LogLevel = 'info' | 'warn' | 'error';
 
 const LOG_FILE_PATH = path.join(process.cwd(), '.data', 'mentorfit', 'activity.log');
-const REDACTED_KEYS = /password|secret|token|session|authorization|cookie|stripe-signature/i;
+const REDACTED_KEYS = /password|secret|token|session|authorization|cookie|stripe-signature|email|userId|profileId|field|reason|urlHost|^ip$/i;
 
 function sanitize(value: unknown): unknown {
   if (Array.isArray(value)) {

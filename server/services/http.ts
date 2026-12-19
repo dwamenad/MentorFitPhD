@@ -1,4 +1,6 @@
 import { lookup } from 'node:dns/promises';
+import { request as httpRequest, type IncomingMessage } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 
 import { logEvent } from './logger';
@@ -18,41 +20,39 @@ function isPrivateOrReservedIp(address: string) {
   const normalized = address.toLowerCase().replace(/^\[|\]$/g, '');
 
   if (isIP(normalized) === 4) {
-    const [first, second] = normalized.split('.').map(Number);
+    const [first, second, third] = normalized.split('.').map(Number);
     return first === 0
       || first === 10
       || first === 127
       || (first === 100 && second >= 64 && second <= 127)
       || (first === 169 && second === 254)
       || (first === 172 && second >= 16 && second <= 31)
-      || (first === 192 && second === 168)
+      || (first === 192 && (second === 168 || (second === 0 && [0, 2].includes(third)) || (second === 88 && third === 99)))
+      || (first === 198 && second === 51 && third === 100)
+      || (first === 203 && second === 0 && third === 113)
       || (first === 198 && (second === 18 || second === 19))
       || first >= 224;
   }
 
   if (isIP(normalized) === 6) {
-    if (normalized.startsWith('::ffff:')) {
-      return isPrivateOrReservedIp(normalized.slice('::ffff:'.length));
-    }
-
-    return normalized === '::'
-      || normalized === '::1'
-      || normalized.startsWith('fc')
-      || normalized.startsWith('fd')
-      || normalized.startsWith('fe8')
-      || normalized.startsWith('fe9')
-      || normalized.startsWith('fea')
-      || normalized.startsWith('feb');
+    // Only globally routable unicast, excluding documentation and transition ranges.
+    const canonical = new URL(`http://[${normalized}]/`).hostname.slice(1, -1);
+    return !/^2[0-9a-f]{3}:|^3[0-9a-f]{3}:/.test(canonical)
+      || /^2001:(?:[0-9a-f]{1,2}|1[0-9a-f]{2}|db8):|^2002:|^3fff:/.test(canonical);
   }
 
   return true;
 }
 
 export async function assertSafeExternalUrl(rawUrl: string) {
+  return (await resolvePublicUrl(rawUrl)).url;
+}
+
+async function resolvePublicUrl(rawUrl: string) {
   const url = new URL(rawUrl);
   const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
 
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+  if (url.username || url.password || !['http:', 'https:'].includes(url.protocol)) {
     throw new Error('Only public http or https URLs are allowed.');
   }
 
@@ -72,7 +72,7 @@ export async function assertSafeExternalUrl(rawUrl: string) {
     throw new Error('Private, reserved, and link-local network addresses are not allowed.');
   }
 
-  return url;
+  return { url, address: addresses[0].address };
 }
 
 async function fetchWithValidatedRedirects(rawUrl: string, init: RequestInit, controller: AbortController) {
@@ -95,7 +95,10 @@ async function fetchWithValidatedRedirects(rawUrl: string, init: RequestInit, co
       return response;
     }
 
-    currentUrl = new URL(location, currentUrl).toString();
+    await response.body?.cancel();
+    const next = new URL(location, currentUrl);
+    if (next.origin !== new URL(currentUrl).origin) throw new Error('Unexpected API redirect.');
+    currentUrl = next.href;
   }
 
   throw new Error(`Too many redirects while fetching ${new URL(rawUrl).hostname}.`);
@@ -120,11 +123,8 @@ function computeRetryDelay(attempt: number, retryAfterHeader: string | null) {
   return Math.min(baseDelay + jitter, 4_000);
 }
 
-function buildError(status: number, url: string, body: string) {
-  const message = body.trim().slice(0, 180);
-  const error = new Error(`${url} responded with ${status}${message ? `: ${message}` : ''}`);
-  (error as Error & { status?: number }).status = status;
-  return error;
+function buildError(status: number) {
+  return Object.assign(new Error(`Source responded with ${status}.`), { status });
 }
 
 function classifyError(error: unknown) {
@@ -192,11 +192,12 @@ export async function fetchWithPolicy(rawUrl: string, init?: RequestInit, option
       }
 
       if (attempt >= retries || !shouldRetryStatus(response.status)) {
-        const body = await response.text();
+        await response.body?.cancel();
         clearTimeout(timeout);
-        throw buildError(response.status, rawUrl, body);
+        throw buildError(response.status);
       }
 
+      await response.body?.cancel();
       const retryDelay = computeRetryDelay(attempt, response.headers.get('retry-after'));
       clearTimeout(timeout);
       await delay(retryDelay);
@@ -204,7 +205,7 @@ export async function fetchWithPolicy(rawUrl: string, init?: RequestInit, option
       clearTimeout(timeout);
       lastError = error;
 
-      if (attempt >= retries) {
+      if (attempt >= retries || classifyError(error) === 'client_error') {
         break;
       }
 
@@ -228,7 +229,7 @@ export async function fetchWithPolicy(rawUrl: string, init?: RequestInit, option
     throw lastError;
   }
 
-  throw new Error(`Request failed for ${rawUrl}`);
+  throw new Error('Source request failed.');
 }
 
 export async function fetchJsonWithPolicy<T>(rawUrl: string, init?: RequestInit, options?: FetchWithPolicyOptions) {
@@ -243,19 +244,59 @@ export async function fetchJsonWithPolicy<T>(rawUrl: string, init?: RequestInit,
   return (await response.json()) as T;
 }
 
-export async function fetchTextWithPolicy(rawUrl: string, init?: RequestInit, options?: FetchWithPolicyOptions) {
-  const response = await fetchWithPolicy(rawUrl, init, {
-    ...options,
-    headers: {
-      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-      ...options?.headers,
-    },
+// Pin the checked address for user-supplied pages. Keep the original hostname for TLS.
+function requestPage(url: URL, address: string, signal: AbortSignal) {
+  const request = url.protocol === 'https:' ? httpsRequest : httpRequest;
+  return new Promise<IncomingMessage>((resolve, reject) => {
+    request(url, {
+      agent: false,
+      signal,
+      family: isIP(address),
+      lookup: (_host, _options, done) => done(null, address, isIP(address)),
+      headers: { accept: 'text/html,application/xhtml+xml', 'user-agent': USER_AGENT },
+    }, resolve).on('error', reject).end();
   });
+}
 
-  return {
-    body: await response.text(),
-    contentType: response.headers.get('content-type') ?? '',
-    ok: response.ok,
-    status: response.status,
-  };
+export async function readPageBody(response: AsyncIterable<Buffer>, contentType: string) {
+  if (!/^(text\/html|application\/xhtml\+xml)(?:;|$)/i.test(contentType)) {
+    throw new Error('Unsupported page format.');
+  }
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of response) {
+    size += chunk.length;
+    if (size > 1_048_576) throw new Error('Page exceeds the metadata preview limit.');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+export async function fetchTextWithPolicy(rawUrl: string) {
+  const signal = AbortSignal.timeout(10_000);
+  let target = rawUrl;
+  let retries = 0;
+  for (let redirects = 0; redirects <= MAX_REDIRECTS;) {
+    const { url, address } = await resolvePublicUrl(target);
+    signal.throwIfAborted();
+    const response = await requestPage(url, address, signal);
+    const status = response.statusCode ?? 502;
+    try {
+      if (status >= 300 && status < 400 && response.headers.location) {
+        target = new URL(response.headers.location, url).href;
+        redirects++;
+        continue;
+      }
+      if (status >= 500 && retries++ === 0) {
+        response.destroy();
+        await delay(computeRetryDelay(0, null));
+        continue;
+      }
+      if (status !== 200) throw buildError(status);
+      return await readPageBody(response, response.headers['content-type'] ?? '');
+    } finally {
+      response.destroy();
+    }
+  }
+  throw new Error('Too many page redirects.');
 }
