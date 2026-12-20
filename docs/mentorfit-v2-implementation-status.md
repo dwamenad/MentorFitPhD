@@ -6,7 +6,7 @@
 
 **Phases 8A and 8B are on the feature branch only.** See [release preservation](#phase-8a--release-preservation) and [account isolation](#phase-8b--account-isolation-on-the-feature-branch) for the latest checks.
 
-**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical identities from Brazilian graduate programs. Current appointments remain unverified.
+**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical Brazilian identities and a separate [four-country PhD supervisor pilot](#supervisor-pilot). Current appointments remain unverified.
 
 ## Review map
 
@@ -315,3 +315,14 @@ Keep authentication and billing off in production. The next gate is a separate H
 1. Obtain newer institutional sources, verify current roles and measure coverage by year, discipline and country. Require distinct evidence before claiming doctoral supervision or openings.
 2. Validate the artifact delivery path on an isolated guest preview, including read-only access, privacy, traffic and cold-start budgets. Disable with `FACULTY_INDEX_ENABLED=false` and restart if necessary. Restore the previous artifact for data rollback. No workspace migration is required.
 3. Review corrections and cross-source matching before linking people to ranked profiles. Do not merge on name alone.
+
+## Supervisor pilot
+
+20 December 2026 UTC · Local feature branch only · [Source links, scope and refresh procedure](faculty-index.md)
+
+- `50c8695` adds 175 university-listed people at four institutions. The strongest evidence covers 59 named primary PhD project supervisors in Australia and 21 eligible program mentors in the US. Cambridge lists 23 UK staff willing to consider supervision. Ottawa lists 72 potential supervisors in Canada. No availability, funding or nationwide coverage claim follows from these listings.
+- `5fac0b8` adds country selection, searchable fields, role descriptions, review dates and university links. The US opens first. Brazil remains available with the CAPES file. Missing, future or expired evidence cannot produce supervisor results. The active ranking model and guest-only production configuration are unchanged.
+- Local verification passed type checking, 43 unit tests, baseline evaluation, build and 18 API checks. Phase 3 evaluation ran separately. Disposable PostgreSQL passed 14/14 table checks, smoke and 18 API checks. Dependency audit reported zero vulnerabilities.
+- After fixing the country selector in the test, all 80 Chromium cases passed across light and dark themes. The performance test and four additional cases with the directory disabled passed.
+- Guest handlers tested without the CAPES artifact returned all four country counts, 503 for Brazil, 400 for an invalid country and 503 for account workspace access. Manual Chromium checks at 375 px showed ten results per country including Brazil without horizontal overflow. Production auth status still reported accounts, Google sign-in and billing disabled.
+- The 100,000 currently verified faculty goal remains open. Expand institutions and disciplines, verify current appointments separately, review reuse permissions and corrections, and refresh the rosters before the 180-day cutoff. Prioritize named primary supervisors and explicit mentoring eligibility. Keep the original CAPES population separate until cross-source identity review.
