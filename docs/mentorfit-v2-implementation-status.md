@@ -2,7 +2,7 @@
 
 20 December 2026 UTC · Local feature branch `codex/mentorfit-reliability`
 
-**Phases 1–5 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phases 6–7 have not started.
+**Phases 1–6 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phase 6 passed guest staging and production checks. Phase 7 has not started.
 
 ## Review map
 
@@ -18,18 +18,18 @@ The [audit](mentorfit-v2-audit.md) distinguishes default branch 63a21ea and prio
 
 ## Verification
 
-Standalone Node 22.23.4, npm 8.5.1, locked dependencies. No runtime dependency or framework changes.
+Standalone Node 22.23.4, npm 8.5.1, locked dependencies. Phase 6 refreshed dependencies within the existing stack.
 
 | Command | Result |
 | --- | --- |
 | npm run verify | Passed all component checks below |
 | npm run lint | TypeScript clean |
-| npm test | 36/36 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
+| npm test | 38/38 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
 | npm run eval | Three rank and separation pairs passed. No ranking model change or human quality claim. |
-| npm run build | Passed. Entry JS 401.16 kB, 121.08 kB gzip |
+| npm run build | Passed. Entry JS 283.14 kB, 89.78 kB gzip. See Phase 6 for all initial scripts |
 | npm run test:api | 18/18 including the parent suite |
-| npm run test:e2e | 50/50 Chromium (25 journeys per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
-| npm run verify:postgres | Phase 5 passed migration, 14/14 tables, JSON smoke and 18/18 API checks on disposable loopback PostgreSQL 17.12. The cluster was stopped after testing. |
+| npm run test:e2e | 62/62 Chromium (31 cases per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
+| npm run verify:postgres | Phase 6 passed migration, 14/14 tables, JSON smoke and 18/18 API checks on disposable loopback PostgreSQL 17.12. The cluster was stopped after testing. |
 
 A separate loopback HTTPS proxy served the production-mode build with test-only TLS credentials and PostgreSQL. Readiness returned zero launch blockers and a ready database. Signup, secure HttpOnly session, workspace write, logout, login and readback passed. The reported ORCID returned 200 with a public name and unverified institution. The built-in example returned ten records from 50 candidates with partial coverage. Chromium opened evidence, saved, compared two and restored the selection on reload. A repeat used the cache. The guest handler also returned 200 locally for ORCID and a public HTML page. The proxy, server and database were stopped.
 
@@ -164,3 +164,58 @@ Next priorities are wider reviewed program and lab coverage, independent ranking
 Both preview and production passed live checks for guest health, readiness, disabled accounts, blocked remote workspace, active mentorfit-score-v2.0-trust-audit, publications, funding lookup, manual preview, saving a paper, marking it read, four-way comparison, draft generation, application editing and deletion. CSV, text and JSON downloads contained the test note, reading rationale and OpenAlex citation. Reload and expansion preserved those edits. The example returned ten results and expansion introduced six new IDs. Mobile overflow was zero. The second alias independently returned guest health.
 
 Rollback target is Phase 4 deployment dpl_3ECxy5dE6vX7xEnBQWuaPLjfwt3A (95b2053). Export first when possible. The earlier client can trim guest saves to five and discard application metadata during discovery refresh. No schema rollback is needed. Phase 6 priorities are accessibility testing, large-list performance, storage bounds and shared service limits.
+
+## Phase 6 · Guest release verification · 20 December 2026 UTC
+
+### Implementation and scope
+
+- `292f1f9` refreshes the existing stack, pins resolved packages in the lockfile and adds a Playwright performance sample. Clean `npm ci --include=dev` passed. `npm audit` fell from 27 findings (3 critical, 12 high, 10 moderate, 2 low) to zero at verification time.
+- `a215734` adds browser cross-site checks and one-minute per-instance ceilings in the Vercel functions (30 previews, 120 discovery and 120 award requests each), retry guidance, no-referrer, framing and browser permission headers, broader structured log redaction and restricted HTML report links. Exported text is escaped and reports restrict active content. Shared edge limits remain a follow-up.
+- `83bfccd` splits views and charts in App and vite.config, adds a React error boundary, and uses Base UI for account, plan and service dialogs. Dashboard and dossier changes cover focus, text alternatives and motion. The app hook cancels superseded searches on reset and workspace changes, preserves previous results on failure, clears current-tab profile drafts on reset and reports storage failures. No scoring changes.
+- The new read-only GitHub Actions workflow runs install, verification, evaluation, browser measurement, dependency audit and an isolated PostgreSQL job. Local commands passed. Hosted CI awaits a push. No new production environment variables, schema migrations or account enablement.
+
+### Acceptance matrix
+
+| Check | Result |
+| --- | --- |
+| `npm run verify` | TypeScript, 38 unit tests, ranking evaluation, production build, 18 Express API tests and 62 Chromium cases passed. |
+| `npm run eval:phase3` | Completed the comparison. The independent review gate remains in force. |
+| `npm run verify:postgres` | Disposable loopback PostgreSQL migration, schema check, persistence smoke and 18 API tests passed. Instance stopped. |
+| Accessibility | axe WCAG A/AA tags on landing, results and open dossier with score details in both themes passed. Keyboard checks cover skip link, focus containment, Escape and return. Motion preference emulated. Chart scores available as text. Main, muted and accent text against page backgrounds measure 13.44, 5.92, 5.67 to 1 in light mode and 14.87, 9.58, 10.55 to 1 in dark mode. |
+| Responsive and resilience | 375, 768 and 1440 CSS pixels in both themes, including 125% root text, long names and affiliations, 50 records and 40 saves. Reviewed wraps and controls. Empty, partial, offline after loading, 429 retry and reset during search exercised. |
+| Limits | WCAG 2.2 AA is the target. Manual screen-reader and physical touch testing, higher zoom and additional browser engines remain open. Cold offline startup requires a connection. |
+
+[Earlier saved view](screenshots/phase5/saved-light-375.jpg) · Reviewed stress captures in [light 375](screenshots/phase6/light375.jpg), [768](screenshots/phase6/light768.jpg), [1440](screenshots/phase6/light1440.jpg), [dark 375](screenshots/phase6/dark375.jpg), [768](screenshots/phase6/dark768.jpg) and [1440](screenshots/phase6/dark1440.jpg).
+
+### Performance
+
+`npm run measure` uses 15 fresh Chromium contexts against the built app and deterministic local Express fixtures. Times are p50 / p95 in milliseconds. With 15 observations p95 is the maximum. Use the byte ceiling in CI and review timing against the local baseline with allowance for run-to-run variance.
+
+| Metric | Phase 5 | Phase 6 | Budget |
+| --- | ---: | ---: | ---: |
+| Entry and preloaded JS, gzip bytes | 318389 | 206591 | ≤318389 |
+| First contentful paint | 104 / 116 | 48 / 48 | p95 ≤145 |
+| Discovery request start to response end | 2.4 / 7.4 | 3.4 / 10.3 | p95 ≤15 |
+| Example click to first visible evidence action | 840.9 / 861.1 | 92.7 / 104.6 | p95 ≤1077 |
+
+The fixture API was slower in this sample. Repeat under controlled load before drawing conclusions about provider performance. Existing provider caches and incremental expansion remain in place. No speculative provider fetches were added.
+
+### Privacy and recovery
+
+Production stays guest-only. Express loads and saves workspaces by authenticated user ID. Review covered HttpOnly and secure cookie configuration, SameSite, allowed-origin CORS and production mutation checks. Hosted OAuth, billing callbacks and cross-origin account testing remain deferred. Public lookup integrations are read-only. The public page fetcher checks redirects and pins validated DNS addresses. External providers can receive search terms or public identifiers.
+
+Reset clears local workspace data and current-tab drafts. It cannot erase downloads, other tabs’ session storage, logs, provider records, backups or a hosted account. Full account erasure and backup retention need a verified process before enabling accounts. Guest JSON export provides a local copy. No managed guest backup or tested full restore is promised.
+
+### Deployment
+
+[Protected preview](https://mentorfit-n9l1kqsd6-dwamenads-projects.vercel.app) · `dpl_7vGMrMcJ6EnfzZF672ydsTEq37EH` · app commit `83bfccd124b0a6866091e93d3dbac4429dca5852`. The clean archive was built remotely without project environment variables. Guest access controls, headers, ORCID, NIH and NSF status, baseline scoring, research profiles, publications, four-way comparison, saving and reading, draft generation, export, reload, mobile layout, expanded search and application deletion passed.
+
+[Production](https://mentorfit-phd.vercel.app) and [secondary alias](https://mentorfit-inky.vercel.app) resolved to [READY production deployment](https://vercel.com/dwamenads-projects/mentorfit/BUX9dF2LKHJ4rfxeAvHdCA5a1SdW) from the same app commit. The primary alias passed the same live checks without preview credentials. Discovery returned 10 of 50 with six different researchers after expansion. The dossier showed `mentorfit-score-v2.0-trust-audit`. Accounts remained disabled and the remote workspace returned GUEST_ONLY.
+
+Rollback by restoring Phase 5 deployment `dpl_7b6NDABpVJcAYsmLQSUyAs44Rw3n`, then confirm guest status, ranking and reload. Preserve browser data. No database reversal is needed. This would also revert dependency and privacy fixes.
+
+### Phase 7 priorities
+
+1. Define minimal, privacy-reviewed events and explicit optional feedback. Exclude identity, research text, notes and URLs.
+2. Reconcile pricing copy with actual guest features. Keep checkout and pricing changes gated on product approval.
+3. Validate homepage promises, source limitations and guest value with users before commercial experiments.
