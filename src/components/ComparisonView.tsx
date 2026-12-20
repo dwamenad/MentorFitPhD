@@ -1,6 +1,8 @@
-import { CheckCircle2, Scale } from 'lucide-react';
+import { Scale } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
+import { grants } from '@/lib/applications';
+import { directoryEntry } from '@/lib/opportunities';
+import { rankedReadings } from '@/lib/decision-brief';
 import { EvidenceMeter } from '@/components/ui/metric-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { scoreToTone } from '@/lib/design-tokens';
@@ -54,6 +56,24 @@ export function ComparisonView({
     );
   }
 
+  const rows = professors.map(p => {
+    const match = matches.find(m => m.professorId === p.id);
+    const papers = rankedReadings(p, profile);
+    const terms = [...new Set(papers.flatMap(item => item.sharedTerms))];
+    const methods = [...new Set(papers.flatMap(item => item.sharedMethods))];
+    return {
+      'Topic overlap': terms.slice(0, 6).join(', ') || (papers.length ? 'No shared terms found' : 'Unknown'),
+      'Shared methods': !profile.methods.length ? 'No preference' : methods.join(', ') ||
+        (p.publications.some(item => item.methods.length) ? 'No overlap found' : 'Unknown'),
+      'Evidence': papers.length ? papers.length + ' papers · ' + (p.retrievedAt?.slice(0, 10) || 'date unknown') : 'Unknown',
+      'Recruiting': 'Unknown · ' + ([profile.entryTerm, profile.entryYear].filter(Boolean).join(' ') || 'cycle unspecified'),
+      'Documented grants': grants(p),
+      'Program': directoryEntry(p)?.program || (p.application?.program ? 'My link · ' + p.application.program : 'Unknown'),
+      'Location': [p.institution, p.country].filter(Boolean).join(' · ') || 'Unknown',
+      'My deadline': p.application?.deadline || 'Unknown',
+      'Unresolved checks': match?.scoreAudit.manualVerificationSuggestions[0] || 'Confirm supervision and funding',
+    };
+  });
   return (
     <div className="space-y-5">
       <section className="mf-panel-strong rounded-2xl border border-border p-5 sm:p-6">
@@ -73,7 +93,7 @@ export function ComparisonView({
               <p className="mt-1 text-sm text-muted-foreground">{[professor.institution, professor.country].filter(Boolean).join(' · ')}</p>
               <div className="mt-4"><DecisionBrief professor={professor} match={match} profile={profile} compare /></div>
               <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-                Research fit <strong className="mr-3 text-foreground">{match.fitScore}/100</strong>
+                Research fit <strong className="mr-3 text-foreground">{professor.publications.length ? match.fitScore + "/100" : "Unknown"}</strong>
                 Evidence confidence <strong className="text-foreground">{match.evidenceConfidenceScore}/100</strong>
               </p>
             </article>
@@ -81,6 +101,19 @@ export function ComparisonView({
         })}
       </div>
 
+      <div className="mf-panel max-w-full overflow-x-auto rounded-2xl border" role="region" aria-label="Application comparison" tabIndex={0}>
+        <table className="w-full text-left text-sm [overflow-wrap:anywhere]">
+          <caption className="p-4 text-left">Application details · Highlighted rows differ. Grants do not confirm a funded position.</caption>
+          <thead><tr><th scope="col" className="min-w-32 p-3">Check</th>{professors.map(p =>
+            <th key={p.id} scope="col" className="min-w-52 p-3">{p.fullName}</th>)}</tr></thead>
+          <tbody>{(Object.keys(rows[0]) as (keyof typeof rows[number])[]).map(key =>
+            <tr key={key} className={new Set(rows.map(row => row[key])).size > 1 ? 'bg-accent/10' : ''}>
+              <th scope="row" className="border-t p-3">{key}</th>
+              {rows.map((row, i) => <td key={professors[i].id} className={'border-t p-3 align-top whitespace-pre-wrap ' +
+                (row[key].startsWith('Unknown') ? 'font-semibold text-muted-foreground' : '')}>{row[key]}</td>)}
+            </tr>)}</tbody>
+        </table>
+      </div>
       <details className="mf-panel overflow-hidden rounded-2xl border border-border">
         <summary className="min-h-12 cursor-pointer px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent">Detailed scores and caveats</summary>
         <div className="overflow-x-auto">
@@ -103,22 +136,14 @@ export function ComparisonView({
                   const match = matches.find((entry) => entry.professorId === professor.id);
                   const numericValue = getNumericMetricValue(professor, match, dimension.key);
                   const textValue = getTextMetricValue(professor, match, dimension.key);
-                  const winner = getDimensionWinner(professors, matches, dimension.key);
+
 
                   return (
                     <TableCell key={professor.id} className="text-center">
                       {typeof numericValue === 'number' ? (
                         <div className="flex flex-col items-center gap-2">
-                          <span className={`text-sm font-bold ${winner === professor.id ? 'text-accent' : 'text-foreground'}`}>
-                            {numericValue}%
-                          </span>
-                          <EvidenceMeter value={numericValue} tone={winner === professor.id ? scoreToTone(numericValue) : 'neutral'} className="w-24" />
-                          {winner === professor.id ? (
-                            <Badge variant="outline" className="border-success/20 bg-success/10 text-success">
-                              <CheckCircle2 className="mr-1 size-3" />
-                              Strongest
-                            </Badge>
-                          ) : null}
+                          <span className="text-sm font-bold">{numericValue}%</span>
+                          <EvidenceMeter value={numericValue} tone={scoreToTone(numericValue)} className="w-24" />
                         </div>
                       ) : (
                         <p className="mx-auto max-w-56 text-sm leading-relaxed text-muted-foreground">{textValue}</p>
@@ -136,31 +161,14 @@ export function ComparisonView({
   );
 }
 
-function getDimensionWinner(
-  professors: Professor[],
-  matches: MatchResult[],
-  key: ComparisonMetricKey,
-) {
-  if (getMetricKind(key) !== 'number') {
-    return undefined;
-  }
-
-  const ranked = professors.flatMap(professor => {
-    const value = getNumericMetricValue(professor, matches.find(entry => entry.professorId === professor.id), key);
-    return typeof value === 'number' ? [{ id: professor.id, value }] : [];
-  }).sort((a, b) => b.value - a.value);
-  return ranked.length > 1 && ranked[0].value > ranked[1].value ? ranked[0].id : undefined;
-}
-
-function getMetricKind(key: ComparisonMetricKey) {
-  return ['strongestSignal', 'weakestSignal', 'verify'].includes(key) ? 'text' : 'number';
-}
-
 function getNumericMetricValue(professor: Professor, match: MatchResult | undefined, key: ComparisonMetricKey) {
   if (!match) {
     return undefined;
   }
 
+  if (!professor.publications.length && ['overallScore','fitScore','topic','methods','careerAlignment','activity','mentorship'].includes(key)) return undefined;
+  if (key === 'methods' && match.assessment?.methods == null) return undefined;
+  if (key === 'sourceConfidence' && professor.sourceConfidence == null) return undefined;
   if (key === 'overallScore') {
     return match.overallScore;
   }
@@ -190,7 +198,7 @@ function getNumericMetricValue(professor: Professor, match: MatchResult | undefi
 
 function getTextMetricValue(_professor: Professor, match: MatchResult | undefined, key: ComparisonMetricKey) {
   if (!match) {
-    return 'n/a';
+    return 'Unknown';
   }
 
   if (key === 'strongestSignal') {
@@ -205,7 +213,7 @@ function getTextMetricValue(_professor: Professor, match: MatchResult | undefine
     return match.scoreAudit.manualVerificationSuggestions[0] ?? match.scoreAudit.missingEvidence[0] ?? 'Review current work before outreach.';
   }
 
-  return 'n/a';
+  return 'Unknown';
 }
 
 function formatSignalLabel(signal: MatchDimensionKey) {

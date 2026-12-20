@@ -2,12 +2,16 @@ import { useState } from 'react';
 import type { Professor, StudentProfile } from '@/types';
 import { publicProfile, rankedReadings } from '@/lib/decision-brief';
 import { cycleStatus, directoryEntry } from '@/lib/opportunities';
+import { addPaper } from '@/lib/applications';
 import { AdvisorAwards } from './AdvisorAwards';
 
 const box = 'space-y-3 rounded-2xl border bg-background/60 p-4 text-sm leading-relaxed';
 const link = 'font-semibold text-accent underline underline-offset-4';
 
-export function ResearchSections({ professor, profile }: { professor: Professor; profile: StudentProfile }) {
+export function ResearchSections({ professor, profile, onUpdate, saved, canSave, onSave }: {
+  professor: Professor; profile: StudentProfile; saved: boolean; canSave: boolean;
+  onSave: () => void; onUpdate: (changes: Partial<Professor>) => void;
+}) {
   const [recent, setRecent] = useState(false);
   const readings = rankedReadings(professor, profile);
   if (recent) readings.sort((a, b) => b.publication.year - a.publication.year);
@@ -34,13 +38,19 @@ export function ResearchSections({ professor, profile }: { professor: Professor;
             <p className="text-xs text-muted-foreground">{paper.year || 'Undated'} · {paper.venue || 'Venue unknown'} · {url ? new URL(url).hostname : 'No direct source link'}</p>
             <p>{sharedTerms.length ? 'Shared terms · ' + sharedTerms.join(', ') : 'No shared topic terms identified.'}</p>
             {sharedMethods.length > 0 && <p>Possible shared methods · {sharedMethods.join(', ')}</p>}
+            {professor.application?.papers.some(item => item.id === paper.id) ?
+              <p className="text-accent">In reading list · manage in Saved</p> :
+              <button className="min-h-11 font-semibold text-accent underline" disabled={!canSave} onClick={() => {
+                if (!saved) onSave();
+                onUpdate({ application: addPaper(professor, paper, [...sharedTerms, ...sharedMethods].join(', ')) });
+              }}>{!canSave ? 'Saved list full' : saved ? 'Save paper' : 'Save advisor and paper'}</button>}
             {paper.abstract && <details><summary className="cursor-pointer font-medium">Read source abstract</summary><p>{paper.abstract}</p></details>}
           </li>)}</ol>
       </> : <p>No publications verified for this record. {check}</p>}
     </section>
     <section className="space-y-3" data-section="Funding & Projects">
       <h3 className="font-serif text-2xl">Funding &amp; Projects</h3>
-      <AdvisorAwards professor={professor} />
+      <AdvisorAwards professor={professor} onUpdate={onUpdate} />
     </section>
     <section className={box} data-section="Lab & Students">
       <h3 className="font-serif text-2xl">Lab &amp; Students</h3>

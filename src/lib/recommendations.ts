@@ -219,7 +219,10 @@ export function mergeDiscoveredProfessors(existing: Professor[], discovered: Pro
   const stored = new Map(existing.map(p => [p.id, p]));
   const current = new Set(discovered.map(p => p.id));
   const previous = existing.filter(p => p.profileOrigin === 'discovery' && (keep.includes(p.id) || p.application) && !current.has(p.id));
+  const protectedRecords = [...getUserProfessors(existing), ...previous].filter(p => keep.includes(p.id) || p.application);
+  const pinned = new Set(protectedRecords.map(p => p.id));
   return resolveDuplicates([
+    ...protectedRecords.map(p => p.profileOrigin === 'discovery' ? { ...p, retainedFromPreviousSearch: true } : p),
     ...discovered.map(p => {
       const old = stored.get(p.id);
       return cloneProfessor({ ...p, retrievedAt: p.retrievedAt ?? generatedAt,
@@ -227,8 +230,7 @@ export function mergeDiscoveredProfessors(existing: Professor[], discovered: Pro
         awardRecords: old?.institution === p.institution && old.fullName === p.fullName ? old.awardRecords : undefined,
       });
     }),
-    ...getUserProfessors(existing),
-    ...previous.map(p => cloneProfessor({ ...p, retainedFromPreviousSearch: true })),
+    ...getUserProfessors(existing).filter(p => !pinned.has(p.id)),
   ]);
 }
 

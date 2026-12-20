@@ -17,7 +17,7 @@ import { SourceBadgeRow } from './SourceBadgeRow';
 import { ScoreAuditPanel } from './ScoreAuditPanel';
 
 export function ResearcherDetailPanel({
-  professor, profile, onReturn,
+  professor, profile, onReturn, onUpdate,
   match,
   isShortlisted,
   isCompared,
@@ -30,6 +30,7 @@ export function ResearcherDetailPanel({
   professor: Professor;
   profile: StudentProfile;
   onReturn: () => void;
+  onUpdate: (changes: Partial<Professor>) => void;
   match: MatchResult;
   isShortlisted: boolean;
   isCompared: boolean;
@@ -93,7 +94,8 @@ export function ResearcherDetailPanel({
           Download report
         </Button>
       </div>
-      <ResearchSections professor={professor} profile={profile} />
+      <ResearchSections professor={professor} profile={profile} onUpdate={onUpdate}
+        saved={isShortlisted} canSave={canToggleShortlist} onSave={onToggleShortlist} />
       <h3 className="font-serif text-2xl" data-section="Evidence & Methodology">Evidence &amp; Methodology</h3>
       <SourceBadgeRow badges={provenanceBadges} />
 

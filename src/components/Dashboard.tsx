@@ -8,6 +8,8 @@ import type { AuthUser, DiscoveryMeta, MatchResult, Professor, StudentProfile } 
 import { mergeProfessorPool, recomputeMatches } from '@/lib/recommendations';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ApplicationEditor, SavedTools } from './dashboard/Applications';
+import { application, download } from '@/lib/applications';
 import { ComparisonView } from './ComparisonView';
 import { ProfessorCard } from './ProfessorCard';
 import { ThemeToggle } from './ThemeToggle';
@@ -47,7 +49,7 @@ export function Dashboard({
 }: {
   studentProfile: StudentProfile;
   professors: Professor[];
-  setProfessors: (value: Professor[]) => void;
+  setProfessors: (value: Professor[] | ((current: Professor[]) => Professor[])) => void;
   matches: MatchResult[];
   setMatches: (value: MatchResult[]) => void;
   discoveryMeta: DiscoveryMeta | null;
@@ -73,6 +75,10 @@ export function Dashboard({
 }) {
   const [filters, setFilters] = useState({ alignment: '', country: '', method: '', department: '', funding: '' });
   const [briefOpen, setBriefOpen] = useState(false);
+  const [stage, setStage] = useState('');
+  const [reading, setReading] = useState(false);
+  const updateProfessor = (id: string, changes: Partial<Professor>) =>
+    setProfessors(current => current.map(p => p.id === id ? { ...p, ...changes } : p));
   const [activeTab, setActiveTab] = useState<'ranked' | 'shortlist' | 'compare'>('ranked');
   const [search, setSearch] = useState('');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
@@ -84,8 +90,9 @@ export function Dashboard({
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
-  const hasFilters = Boolean(Object.values(filters).some(Boolean) || search || sourceFilter !== 'all' || confidenceFilter !== 'all');
+  const hasFilters = Boolean((activeTab === 'shortlist' && (stage || reading)) || Object.values(filters).some(Boolean) || search || sourceFilter !== 'all' || confidenceFilter !== 'all');
   const clearFilters = () => {
+    setStage(''); setReading(false);
     setFilters({ alignment: '', country: '', method: '', department: '', funding: '' });
     setSearch('');
     setSourceFilter('all');
@@ -115,6 +122,11 @@ export function Dashboard({
         return false;
       }
 
+      if (activeTab === 'shortlist') {
+        const plan = application(professor);
+        if (stage && plan.stage !== stage) return false;
+        if (reading && !plan.papers.length) return false;
+      }
       if (filters.alignment && match.assessment?.group !== filters.alignment) return false;
       if (activeTab === 'ranked' && match.assessment?.geography === 'Outside selected region' && professor.profileOrigin === 'discovery') return false;
       if (filters.country && professor.country !== filters.country) return false;
@@ -152,6 +164,8 @@ export function Dashboard({
         professor.department,
         professor.country,
         professor.bio,
+        ...(activeTab === 'shortlist' ? [professor.application?.tags, professor.application?.notes,
+          professor.application?.next, professor.application?.papers.map(p => p.title).join(' ')] : []),
         professor.publications.flatMap((publication) => publication.keywords).join(' '),
         professor.publications.flatMap((publication) => publication.methods).join(' '),
         match.evidence.join(' '),
@@ -187,7 +201,7 @@ export function Dashboard({
           return Number(!!leftProfessor.retainedFromPreviousSearch) - Number(!!rightProfessor.retainedFromPreviousSearch) || right.overallScore - left.overallScore;
       }
     });
-  }, [filters, activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
+  }, [stage, reading, filters, activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
 
   // Fragment IDs resolve only against the local workspace. Never fetch a profile from a URL.
   useEffect(() => {
@@ -212,6 +226,7 @@ export function Dashboard({
     .filter((professor): professor is Professor => Boolean(professor));
 
   const handleDeleteProfessor = (professorId: string) => {
+    if (professorMap.get(professorId)?.application && !window.confirm('Delete this researcher, application data and reading list?')) return;
     setProfessors(professors.filter((professor) => professor.id !== professorId));
     setMatches(matches.filter((match) => match.professorId !== professorId));
     onSetShortlistIds(shortlistIds.filter((id) => id !== professorId));
@@ -246,7 +261,7 @@ export function Dashboard({
           <div className="mr-auto flex items-center gap-2 font-serif text-xl font-semibold md:mr-4"><GraduationCap className="text-accent" />MentorFit</div>
           <nav aria-label="Workspace" className="order-last flex w-full justify-between gap-1 md:order-none md:mr-auto md:w-auto">
             <WorkspaceTab label="Discover" count={matches.length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
-            <WorkspaceTab label="Saved" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => setActiveTab('shortlist')} />
+            <WorkspaceTab label="Saved" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { clearFilters(); setActiveTab('shortlist'); }} />
             <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
           </nav>
           <Button variant="ghost" onClick={() => setBriefOpen(true)} className="hidden lg:inline-flex">My research profile</Button>
@@ -288,13 +303,19 @@ export function Dashboard({
                         </button>
                       </div>
                     )}
-                    <p className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{studentProfile.researchInterests}</p>
+                    {activeTab === 'ranked' && <p className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{studentProfile.researchInterests}</p>}
                     <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-                      <span aria-live="polite">{rankedMatches.length} shown · {discoveryMeta?.candidateCount ?? professors.length} considered</span>
+                      <span aria-live="polite">{rankedMatches.length} shown · {activeTab === 'shortlist' ? 'Compare up to ' + MAX_COMPARISON_SIZE : (discoveryMeta?.candidateCount ?? professors.length) + ' considered'}</span>
                       <button className="font-semibold text-accent underline-offset-4 hover:underline" onClick={() => setBriefOpen(true)}>Sources &amp; limits</button>
                       <span className="ml-auto">{isSyncingWorkspace ? 'Syncing' : <><span>{shortlistIds.length}/{getShortlistLimit(authUser)}</span> saved</>}</span>
                     </div>
                   </section>
+                  {activeTab === 'shortlist' && <>
+                    <h2 className="font-serif text-xl">Applications &amp; reading</h2>
+                    <SavedTools records={professors.filter(p => shortlistedIds.has(p.id))} stage={stage} onStage={setStage} reading={reading} onReading={setReading}/>
+                    <button className="text-xs font-medium text-accent underline" onClick={() => download('mentorfit-workspace.json',
+                      JSON.stringify({ version: 1, studentProfile, professors, shortlistIds, comparisonIds, discoveryMeta }, null, 2))}>Download full workspace JSON</button>
+                  </>}
                   <ResultsToolbar
                     professors={professors} filters={filters} onFilters={setFilters} onClear={clearFilters}
                     search={search}
@@ -341,8 +362,10 @@ export function Dashboard({
                           }
 
                           return (
-                            <div key={professor.id}>
-                              <ProfessorCard
+                            <div key={professor.id} className="min-w-0 space-y-2">
+                              {activeTab === 'shortlist' && <ApplicationEditor professor={professor} profile={studentProfile}
+                                reading={reading} onChange={value => updateProfessor(professor.id, { application: value })} />}
+                              {!(activeTab === 'shortlist' && reading) && <ProfessorCard
                                 profile={studentProfile}
                                 professor={professor}
                                 match={match}
@@ -360,7 +383,7 @@ export function Dashboard({
                                   event.stopPropagation();
                                   handleDeleteProfessor(professor.id);
                                 }}
-                              />
+                              />}
                             </div>
                           );
                         })
@@ -403,6 +426,7 @@ export function Dashboard({
           </DialogHeader>
           {detailMatch && detailProfessor ? (
             <div key={detailProfessor.id} className="min-w-0"><ResearcherDetailPanel profile={studentProfile} onReturn={closeProfile}
+              onUpdate={changes => updateProfessor(detailProfessor.id, changes)}
               professor={detailProfessor}
               match={detailMatch}
               isShortlisted={shortlistedIds.has(detailProfessor.id)}
@@ -443,7 +467,7 @@ export function Dashboard({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Reset this workspace?</DialogTitle>
-            <DialogDescription>This removes your research profile, researcher pool, shortlist, and comparison selection from this browser{authUser ? ' and your synced account' : ''}. This action cannot be undone.</DialogDescription>
+            <DialogDescription>This removes your research profile, researcher pool, shortlist, applications, reading lists and comparison selection from this browser{authUser ? ' and your synced account' : ''}. This action cannot be undone.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={() => setResetDialogOpen(false)}>Cancel</Button>

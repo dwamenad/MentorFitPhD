@@ -104,13 +104,26 @@ export function useMentorFitApp() {
   };
 
   const revision = useRef<string | null>(null);
+  const staleTab = useRef(false);
+  useEffect(() => {
+    const keys = new Set<string>([STORAGE_KEYS.studentProfile, STORAGE_KEYS.professors,
+      STORAGE_KEYS.shortlistIds, STORAGE_KEYS.comparisonIds]);
+    const changed = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage || (event.key && !keys.has(event.key)) || staleTab.current) return;
+      staleTab.current = true;
+      revision.current = null;
+      toast.warning('Another tab changed the workspace. Saving here is paused. Export any edits, then reload.', { duration: Infinity });
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, []);
   const pending = useRef(Promise.resolve());
   const currentWorkspace = useRef(buildLocalWorkspace);
   currentWorkspace.current = buildLocalWorkspace;
 
   const saveWorkspaceRemote = (workspace: WorkspaceState) => {
     const task = pending.current.then(async () => {
-      if (!revision.current) return;
+      if (!revision.current || staleTab.current) return;
       const payload = await saveWorkspace({ ...workspace, updatedAt: revision.current });
       revision.current = payload.workspace?.updatedAt ?? null;
       if (payload.user) setAuthUser(payload.user);
@@ -159,6 +172,7 @@ export function useMentorFitApp() {
   };
 
   useEffect(() => {
+    if (staleTab.current) return;
     if (studentProfile) {
       writeStored(STORAGE_KEYS.studentProfile, studentProfile);
     } else {
@@ -167,6 +181,7 @@ export function useMentorFitApp() {
   }, [studentProfile]);
 
   useEffect(() => {
+    if (staleTab.current) return;
     try {
       writeStored(STORAGE_KEYS.professors, professors);
     } catch {
@@ -175,6 +190,7 @@ export function useMentorFitApp() {
   }, [professors]);
 
   useEffect(() => {
+    if (staleTab.current) return;
     if (discoveryMeta) {
       writeStored(STORAGE_KEYS.discoveryMeta, discoveryMeta);
     } else {
@@ -187,16 +203,19 @@ export function useMentorFitApp() {
   }, [studentProfile, professors]);
 
   useEffect(() => {
+    if (staleTab.current) return;
     try { writeStored(STORAGE_KEYS.matches, matches); } catch {
       clearStored([STORAGE_KEYS.matches]); // Derived from the profile and records on load.
     }
   }, [matches]);
 
   useEffect(() => {
+    if (staleTab.current) return;
     writeStored(STORAGE_KEYS.shortlistIds, shortlistIds);
   }, [shortlistIds]);
 
   useEffect(() => {
+    if (staleTab.current) return;
     writeStored(STORAGE_KEYS.comparisonIds, comparisonIds);
   }, [comparisonIds]);
 
@@ -457,6 +476,7 @@ export function useMentorFitApp() {
   };
 
   const handleResetWorkspace = () => {
+    if (staleTab.current) return toast.error('Reload the latest workspace before clearing it.');
     const emptyWorkspace = createEmptyWorkspaceState();
 
     applyWorkspace(emptyWorkspace);
@@ -470,7 +490,7 @@ export function useMentorFitApp() {
     ]);
     setIsDiscoveringRecommendations(false);
 
-    toast.success('Workspace cleared.');
+    toast.success(authUser && !revision.current ? 'Local workspace cleared. Account sync is paused.' : 'Workspace cleared.');
   };
 
   const handleToggleComparison = (professorId: string) => {
@@ -506,7 +526,7 @@ export function useMentorFitApp() {
         return current;
       }
 
-      toast.success('Added to shortlist.');
+      toast.success('Added to shortlist.', { duration: 900 });
       return [...current, professorId];
     });
   };

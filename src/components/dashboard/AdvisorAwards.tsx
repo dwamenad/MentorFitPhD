@@ -8,9 +8,9 @@ import type { Professor } from '@/types';
 
 const sources = { nih: 'NIH RePORTER', nsf: 'NSF Award Search' } as const;
 
-export function AdvisorAwards({ professor }: { professor: Professor }) {
+export function AdvisorAwards({ professor, onUpdate }: { professor: Professor; onUpdate: (changes: Partial<Professor>) => void }) {
   const { fullName, institution, profileOrigin, countryCode } = professor;
-  const [results, setResults] = useState<AwardResult[] | null>(null);
+  const [results, setResults] = useState<AwardResult[] | null>(professor.awardRecords ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const active = useRef<AbortController | null>(null);
@@ -30,7 +30,10 @@ export function AdvisorAwards({ professor }: { professor: Professor }) {
     try {
       const data = await fetchAwards(fullName, institution, controller.signal, Boolean(results || error));
       if (data.sources?.length !== 2) throw new Error('Award sources missing');
-      if (!controller.signal.aborted) setResults(data.sources);
+      if (!controller.signal.aborted) {
+        setResults(data.sources);
+        onUpdate({ awardRecords: data.sources });
+      }
     } catch {
       if (!controller.signal.aborted) setError(true);
     } finally {
