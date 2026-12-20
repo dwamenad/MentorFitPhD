@@ -18,7 +18,7 @@ export function FacultyDirectory({brazilIndex}: {brazilIndex?:boolean}) {
       <DialogTitle className="pr-7 text-xl">Graduate faculty directory</DialogTitle>
       <DialogDescription>{country === 'BR'
         ? 'CAPES records show appointments through 2024. Confirm current employment and supervision with the university.'
-        : 'Selected university PhD rosters. Roles reflect the source on the review date. Confirm availability and funding directly.'} Results are separate from your rankings.</DialogDescription>
+        : 'University-listed PhD supervisors and eligible mentors appear first. Other listings may cover multiple degrees. Confirm availability and funding directly.'} Results are separate from your rankings.</DialogDescription>
       <label>Country
         <select className="mt-1 block min-h-11 w-full rounded-md border bg-background px-3" value={country} onChange={e=>setCountry(e.target.value)}>
           {Object.entries(countries).map(([code,name])=><option key={code} value={code}>{name}</option>)}
@@ -69,6 +69,10 @@ function DirectorySearch({country}: {country:string}) {
       <label>University or acronym
         <Input maxLength={40} placeholder={brazil ? 'e.g. USP' : 'Optional'} value={fields.institution} onChange={e=>setFields({...fields,institution:e.target.value})} />
       </label>
+      {!brazil && <label className="flex min-h-11 items-center gap-2">
+        <input type="checkbox" checked={fields.doctoral} onChange={e=>setFields({...fields,doctoral:e.target.checked})}/>
+        Only named PhD supervisors or eligible doctoral mentors
+      </label>}
       {brazil && <>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={fields.doctoral} onChange={e=>setFields({...fields,doctoral:e.target.checked})}/>Doctoral programs only</label>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={fields.historical} onChange={e=>setFields({...fields,historical:e.target.checked})}/>Include people last listed before {latestYear} (back to 2019)</label>
@@ -78,7 +82,9 @@ function DirectorySearch({country}: {country:string}) {
     <p ref={status} tabIndex={-1} role="status" className="text-sm text-muted-foreground">
       {busy ? 'Searching faculty…' : error || (data ? (data.records.length ?
         'Showing ' + (submitted.offset+1) + '–' + (submitted.offset+data.records.length) : 'No matches. Try fewer terms or a university acronym.') +
-        ' · Profiles in scope before search filters · ' + (submitted.historical ? data.profiles : data.latest).toLocaleString('en-US') : brazil ? 'Search with at least three letters. Accents are optional.' : 'Leave both fields blank to browse this country.')}
+        (data.total === undefined
+          ? ' · Profiles in scope before search filters · ' + (submitted.historical ? data.profiles : data.latest).toLocaleString('en-US')
+          : ' · ' + data.total.toLocaleString('en-US') + ' matches · ' + data.confirmed?.toLocaleString('en-US') + ' of ' + data.profiles.toLocaleString('en-US') + ' in this country have PhD role evidence') : brazil ? 'Search with at least three letters. Accents are optional.' : 'Leave both fields blank to browse this country.')}
     </p>
     {data?.records.map((person,i)=>'source' in person ? <article key={i} className="space-y-2 rounded-xl border p-4 [overflow-wrap:anywhere]">
       <h3 className="font-serif text-lg">{person.name}</h3>

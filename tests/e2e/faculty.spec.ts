@@ -46,7 +46,7 @@ test('supervisor rosters work independently of the optional Brazil artifact', as
   }
   await button.click();
   const country = page.getByRole('combobox',{name:'Country',exact:true});
-  for (const [code,role] of [['US','Eligible PhD mentor'],['CA','Potential PhD supervisor'],['GB','Willing to consider'],['AU','Primary PhD project supervisor']]) {
+  for (const [code,role] of [['US','eligible to direct'],['CA','Full supervisory privileges'],['GB','University-listed PhD supervisor'],['AU','Primary PhD project supervisor']]) {
     await country.selectOption(code);
     await expect(page.getByRole('dialog').getByRole('article')).toHaveCount(0);
     await page.getByRole('button',{name:'Search faculty'}).click();
@@ -55,6 +55,13 @@ test('supervisor rosters work independently of the optional Brazil artifact', as
     await expect(cards.first()).toContainText(role);
     await expect(cards.first().getByRole('link')).toHaveAttribute('href',/^https:/);
   }
+  await page.getByLabel(/University or acronym/).fill('UQ');
+  const submit = page.getByRole('button',{name:'Search faculty'});
+  await submit.click();
+  await expect(page.getByText(/PhD eligibility unconfirmed/).first()).toBeVisible();
+  await page.getByLabel(/Only named PhD supervisors/).check();
+  await submit.click();
+  await expect(page.getByRole('dialog').getByRole('status')).toContainText('No matches');
   if (!existsSync(indexFile)) {
     await expect(country.locator('option[value="BR"]')).toHaveCount(0);
     return;

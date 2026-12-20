@@ -5,7 +5,7 @@ import { Roster, populate, parseSearch, search } from '../server/faculty/index';
 import { fetch as guest } from '../api/faculty-index';
 
 import { supervisors } from '../server/faculty/supervisors';
-import { rosters } from '../server/faculty/rosters';
+import { faculty } from '../server/faculty/coverage';
 
 const row = {
   ID_PESSOA:'12345', NM_DOCENTE:'Álvaro Silva', AN_BASE:'2024', DS_CATEGORIA_DOCENTE:'PERMANENTE',
@@ -77,23 +77,45 @@ test('guest directory bounds input and fails closed when disabled',async()=>{
 
 test('reviewed PhD sources are country scoped, paged and distinct',()=>{
   const now=Date.parse('2026-12-20');
-  for (const [country,count,host] of [
-    ['US',21,'hsc.wvu.edu'], ['CA',72,'telfer.uottawa.ca'],
-    ['GB',23,'www.psychol.cam.ac.uk'], ['AU',59,'www.utas.edu.au'],
-  ] as const) {
-    const names=new Set<string>();
-    for(let offset=0;offset<count;offset+=10){
-      const page=supervisors({country,query:'',offset},now)!;
-      assert.equal(page.profiles,count);
-      assert.equal(page.more,offset+10<count);
-      for(const record of page.records){
-        assert.ok('source' in record && record.country===country && record.field);
-        assert.equal(new URL(record.source).origin,'https://'+host);
-        names.add(record.name);
-      }
+  const keys = new Set<string>();
+  const hosts = new Set(['hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
+    'projects.gradschool.duke.edu','academiccatalog.umd.edu','www.grad.ubc.ca',
+    'staffprofiles.bournemouth.ac.uk','www.sheffield.ac.uk','business-school.exeter.ac.uk',
+    'comp.anu.edu.au','about.uq.edu.au']);
+  for (const person of faculty()) {
+    assert.ok(Date.parse(person.checked)<=now && person.name.trim() && !person.name.includes('@'));
+    const key=person.institution+'|'+person.name.toLowerCase();
+    assert.ok(!keys.has(key),key);
+    keys.add(key);
+    assert.ok(person.subjects.length);
+    for (const [field,source] of person.subjects) {
+      const url=new URL(source);
+      assert.ok(field && url.protocol==='https:' && hosts.has(url.hostname));
     }
-    assert.equal(names.size,count);
   }
+  assert.ok(keys.size >= 10000);
+  for(const country of ['US','CA','GB','AU']){
+
+    const rows=Array.from(faculty(country));
+    const count=rows.filter(p=>p.confirmed).length;
+    const first=supervisors({country,query:''},now)!;
+    assert.equal(first.profiles,rows.length);
+    assert.ok(new Set(rows.map(row=>row.institution)).size>=2);
+    assert.equal(first.confirmed,count);
+    assert.ok(first.more && count>10);
+    const next=supervisors({country,query:'',offset:10},now)!;
+    assert.equal(new Set([...first.records,...next.records].map(p=>p.name)).size,20);
+    const end=supervisors({country,query:'',doctoral:true,offset:count-1},now)!;
+    assert.equal(end.records.length,1);
+    assert.equal(end.more,false);
+    assert.equal(end.total,count);
+    assert.ok(end.records.every(p=>'confirmed' in p && p.confirmed));
+  }
+  assert.equal(supervisors({country:'AU',institution:'UQ',query:'',doctoral:true},now)?.total,0);
+  const astronomy=supervisors({country:'CA',institution:'UBC',query:'Astronomy',doctoral:true},now)!;
+  assert.ok(astronomy.records.length && astronomy.records.every(r=>'source' in r && r.source.includes('phd-astronomy')));
+  assert.equal(supervisors({country:'US',query:'Daniel Abadi',institution:'UMD'},now)?.total,1);
+  assert.equal(supervisors({country:'US',query:'Hossein Abbasi',institution:'UMD'},now)?.total,0);
   assert.equal(supervisors({country:'GB',query:'denes szuc'},now)?.records[0]?.name,'Dénes Szücs');
   assert.equal(supervisors({country:'CA',query:'finance',institution:'uottawa'},now)?.records.filter(r=>r.name==='Kaouthar Lajili').length,1);
   assert.equal(supervisors({country:'US',query:'Brundage'},now)?.records.length,0);
@@ -101,5 +123,5 @@ test('reviewed PhD sources are country scoped, paged and distinct',()=>{
   assert.equal(supervisors({country:'GB',query:''},now+180*86400000)?.profiles,0);
   assert.equal(supervisors({country:'GB',query:''},now-1)?.profiles,0);
   for(const country of ['UK','__proto__',null,[]]) assert.equal(supervisors({country,query:''}),undefined);
-  for(const row of rosters) assert.ok(Date.parse(row.checked)<=now);
+
 });

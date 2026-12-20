@@ -21,6 +21,6 @@ export const countries = {
 };
 export type Supervisor = {
   name: string; country: keyof typeof countries; field: string; institution: string;
-  role: string; source: string; checked: string;
+  confirmed: boolean; role: string; source: string; checked: string;
 };
-export type FacultyPage = Omit<DirectoryPage,'records'> & { records: (FacultyRecord | Supervisor)[] };
+export type FacultyPage = Omit<DirectoryPage,'records'> & { total?: number; confirmed?: number; records: (FacultyRecord | Supervisor)[] };
