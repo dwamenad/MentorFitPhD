@@ -2,7 +2,7 @@
 
 20 December 2026 UTC · Local feature branch `codex/mentorfit-reliability`
 
-**Phases 1–6 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phase 6 passed guest staging and production checks. Phase 7 has not started.
+**Phases 1–7 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phase 6 passed guest staging and production checks. Phase 7 passed guest staging and production verification.
 
 ## Review map
 
@@ -24,12 +24,12 @@ Standalone Node 22.23.4, npm 8.5.1, locked dependencies. Phase 6 refreshed depen
 | --- | --- |
 | npm run verify | Passed all component checks below |
 | npm run lint | TypeScript clean |
-| npm test | 38/38 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
+| npm test | 39/39 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
 | npm run eval | Three rank and separation pairs passed. No ranking model change or human quality claim. |
-| npm run build | Passed. Entry JS 283.14 kB, 89.78 kB gzip. See Phase 6 for all initial scripts |
+| npm run build | Passed. Entry JS 287.87 kB, 91.47 kB gzip. See Phase 7 for all initial scripts |
 | npm run test:api | 18/18 including the parent suite |
-| npm run test:e2e | 62/62 Chromium (31 cases per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
-| npm run verify:postgres | Phase 6 passed migration, 14/14 tables, JSON smoke and 18/18 API checks on disposable loopback PostgreSQL 17.12. The cluster was stopped after testing. |
+| npm run test:e2e | 66/66 Chromium (33 cases per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
+| npm run verify:postgres | Phase 7 passed migration, 14/14 tables, JSON smoke and 18/18 API checks on disposable loopback PostgreSQL 17.12. The cluster was stopped after testing. |
 
 A separate loopback HTTPS proxy served the production-mode build with test-only TLS credentials and PostgreSQL. Readiness returned zero launch blockers and a ready database. Signup, secure HttpOnly session, workspace write, logout, login and readback passed. The reported ORCID returned 200 with a public name and unverified institution. The built-in example returned ten records from 50 candidates with partial coverage. Chromium opened evidence, saved, compared two and restored the selection on reload. A repeat used the cache. The guest handler also returned 200 locally for ORCID and a public HTML page. The proxy, server and database were stopped.
 
@@ -219,3 +219,45 @@ Rollback by restoring Phase 5 deployment `dpl_7b6NDABpVJcAYsmLQSUyAs44Rw3n`, the
 1. Define minimal, privacy-reviewed events and explicit optional feedback. Exclude identity, research text, notes and URLs.
 2. Reconcile pricing copy with actual guest features. Keep checkout and pricing changes gated on product approval.
 3. Validate homepage promises, source limitations and guest value with users before commercial experiments.
+
+## Phase 7 · Guest analytics and plans · 20 December 2026 UTC
+
+### Changes and decisions
+
+- `4660b2e` aligns PricingDialog, auth defaults, the environment template and manual limit copy with shipped features. Guests can save 40 advisors, compare four, review evidence, track applications and export for free. The signed-in free limit remains five. No new price, charge, checkout change or price experiment. The optional Express display label must match the Stripe price before account rollout.
+- `0aa21f6` updates Landing and QuickAdvisorSearch for PhD applicants. The example uses a sample profile with live results. The page explains OpenAlex sampling, matching inputs, award limitations and browser privacy. Existing ranking and discovery algorithms are unchanged.
+- UsageControls is accessible from the landing footer and workspace menu. Statistics are off by default. The local usage module stores only counters, timing totals, timestamps and recovery state. No event stream, researcher IDs, personal text, raw links, analytics endpoint, external SDK or account sync. Existing discovery and provider requests are separate.
+- Turning statistics off or resetting the workspace removes the record. The fixed 30-day window starts at opt-in. The next read after expiry removes the record and requires renewed opt-in. The browser cannot purge it while the site is closed. Storage is per origin. Simultaneous tabs can lose increments.
+
+### Measurement definitions
+
+| Question | Local measure |
+| --- | --- |
+| Is setup working? | Quick and example submissions count as setup starts, as does opening the full editor. Accepted profiles count as finishes. |
+| Are searches reliable? | Starts, completed, partial (including a degraded source), failures and full recoveries after degradation or failure. Failure rate and mean browser search duration use finished requests. Canceled searches have no outcome. Coverage counts successful versus attempted source reports, excluding skipped sources. |
+| Are results useful? | Dossier views, optional yes/no ratings and saves. First save or useful rating defines activation. First useful rating is also timed separately from opt-in. Feedback never adjusts scores. |
+| Do users progress? | Comparison with at least two advisors, funding section and lookup actions, first application record creation (including a saved paper), and transitions to Submitted. Counts reflect actions, not unique people or verified submissions. |
+| Do users return? | A new visit or action after at least 30 minutes of inactivity. This is a browser-level proxy. No cross-user cohort or willingness-to-pay conclusions are available. |
+
+### Verification
+
+- `npm run verify` passed TypeScript, 39 unit tests, ranking evaluation, production build, 18 API checks and 66 light/dark Chromium cases. The new tests cover guest pricing, matching feedback, source counts, application progress, consent, expiry and erasure.
+- `npm run verify:postgres` passed migrations, 14/14 required tables, persistence smoke and 18 API checks against a temporary local database. No production database was involved.
+- `npm run eval:phase3` completed. Review of the candidate model remains deferred. `npm audit --audit-level=high` reported zero vulnerabilities.
+- `npm run measure` recorded 208275 initial compressed JS bytes. Local fixture p50 / p95 milliseconds were 48 / 56 for first contentful paint, 3.5 / 11.3 for API and 99.5 / 106.8 for discovery. All within Phase 6 budgets.
+
+### Release and rollback
+
+[Protected preview](https://mentorfit-re6x0fy9m-dwamenads-projects.vercel.app) · `dpl_EbXi4XDG48AWyzHegUm3Ls5Agx8k` · app SHA `0aa21f6e2f7d177b44be57658eae8629d9e1e5f0`. Guest restrictions, optional statistics, match feedback, erasure and the existing live workflow checks passed. Neither environment has project variables configured.
+
+[Production](https://mentorfit-phd.vercel.app) and [secondary alias](https://mentorfit-inky.vercel.app) both resolve to [READY deployment dpl_8oaJtnMobcus6jzsjc4bdx5hcPkJ](https://vercel.com/dwamenads-projects/mentorfit/8oaJtnMobcus6jzsjc4bdx5hcPkJ) from the previewed commit. Primary production checks confirmed guest-only APIs, disabled accounts, free plan limits, opt-in and deletion, live discovery and expansion, baseline `mentorfit-score-v2.0-trust-audit`, ORCID, funding source responses, feedback, comparison, applications, reading list, exports, reload and mobile layout.
+
+Reviewed homepage screenshots · [Phone before](screenshots/phase7/before375.jpg) · [Phone after](screenshots/phase7/after375.jpg) · [Desktop before](screenshots/phase7/before1440.jpg) · [Desktop after](screenshots/phase7/after1440.jpg).
+
+Rollback target is Phase 6 deployment `dpl_BUX9dF2LKHJ4rfxeAvHdCA5a1SdW`. No schema change. Phase 6 ignores the new usage key and cannot expire it. Disable usage before reverting where possible or ship targeted cleanup for that key if rolling back permanently. Preserve workspace storage.
+
+### Remaining decisions
+
+1. Validate usefulness and willingness to pay with consenting applicants before considering seasonal or recurring pricing. No pricing experiment or institutional pilot was run.
+2. Review privacy and consent before any cross-user reporting. Local metrics cannot support population-level retention analysis.
+3. Keep hosted Express, account deletion, OAuth and Stripe sandbox gates separate from guest readiness. Keep the candidate ranking model deferred pending independent review.
