@@ -85,7 +85,12 @@ export function useMentorFitApp() {
       comparisonIds,
     });
 
+  const search = useRef<AbortController | null>(null);
+  useEffect(() => () => search.current?.abort(), []);
+
   const applyWorkspace = (workspace: WorkspaceState | null) => {
+    search.current?.abort();
+    setDiscoveryState("idle");
     const normalizedWorkspace = normalizeWorkspaceState(workspace);
     const nextStudentProfile = normalizeStudentProfile(normalizedWorkspace.studentProfile);
     const nextProfessors = sanitizePersistedProfessors(normalizedWorkspace.professors);
@@ -273,7 +278,21 @@ export function useMentorFitApp() {
   };
 
   const refreshRecommendations = async (profile: StudentProfile, expanded = false) => {
-    applyDiscovery(await discoverResearchers(profile, undefined, expanded));
+    search.current?.abort();
+    const controller = new AbortController();
+    search.current = controller;
+    setIsDiscoveringRecommendations(true);
+    try {
+      const payload = await discoverResearchers(profile, controller.signal, expanded);
+      if (!controller.signal.aborted) applyDiscovery(payload);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setDiscoveryState('error');
+      if (!navigator.onLine) toast.error('Offline. Reconnect and try again.');
+      else if (error instanceof Error && error.name === 'RateLimitError') toast.error(error.message);
+    } finally {
+      if (!controller.signal.aborted) setIsDiscoveringRecommendations(false);
+    }
   };
 
   useEffect(() => {
@@ -329,17 +348,9 @@ export function useMentorFitApp() {
 
   useEffect(() => {
     if (!bootstrapProfile) return;
-    const controller = new AbortController();
-    setIsDiscoveringRecommendations(true);
-    void discoverResearchers(bootstrapProfile, controller.signal).then(payload => {
-      if (controller.signal.aborted) return;
-      applyDiscovery(payload);
-    }).catch(() => {
-      if (!controller.signal.aborted) setDiscoveryState('error');
-    }).finally(() => {
-      if (!controller.signal.aborted) setIsDiscoveringRecommendations(false);
-    });
-    return () => controller.abort();
+    void refreshRecommendations(bootstrapProfile);
+    const current = search.current;
+    return () => current?.abort();
   }, [bootstrapProfile]);
 
   useEffect(() => {
@@ -398,18 +409,8 @@ export function useMentorFitApp() {
 
     setStudentProfile(normalizedProfile);
     setView('dashboard');
-    setIsDiscoveringRecommendations(true);
     setBootstrapProfile(null);
-
-    void (async () => {
-      try {
-        await refreshRecommendations(normalizedProfile);
-      } catch {
-        setDiscoveryState('error');
-      } finally {
-        setIsDiscoveringRecommendations(false);
-      }
-    })();
+    void refreshRecommendations(normalizedProfile);
   };
 
   const handleRefreshRecommendations = (expanded = false) => {
@@ -417,18 +418,8 @@ export function useMentorFitApp() {
       return;
     }
 
-    setIsDiscoveringRecommendations(true);
     setBootstrapProfile(null);
-
-    void (async () => {
-      try {
-        await refreshRecommendations(studentProfile, expanded);
-      } catch {
-        setDiscoveryState('error');
-      } finally {
-        setIsDiscoveringRecommendations(false);
-      }
-    })();
+    void refreshRecommendations(studentProfile, expanded);
   };
 
   const handleSignup = async (name: string, email: string, password: string) => {
@@ -480,6 +471,13 @@ export function useMentorFitApp() {
     const emptyWorkspace = createEmptyWorkspaceState();
 
     applyWorkspace(emptyWorkspace);
+    try {
+      for (const key of Object.keys(sessionStorage)) {
+        if (key.startsWith('mentorfit.profile-draft.')) sessionStorage.removeItem(key);
+      }
+    } catch {
+      toast.error('Unable to remove drafts. Clear site data in your browser.');
+    }
     clearStored([
       STORAGE_KEYS.studentProfile,
       STORAGE_KEYS.professors,

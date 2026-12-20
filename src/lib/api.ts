@@ -66,6 +66,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       await new Promise(resolve => setTimeout(resolve, 350));
       continue;
     }
+    if (response.status === 429) {
+      await response.body?.cancel();
+      throw Object.assign(new Error(failures[429]), { name: 'RateLimitError' });
+    }
     const json = /^application\/json(?:;|$)/i.test(response.headers.get('content-type') ?? '');
     if (!json) throw new Error(response.status === 404 ? unavailable : failures[response.status] ?? unavailable);
     const payload = await response.json().catch(() => null);

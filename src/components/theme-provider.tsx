@@ -17,7 +17,8 @@ function getInitialTheme(): Theme {
     return 'light';
   }
 
-  const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+  let stored;
+  try { stored = window.localStorage.getItem(THEME_STORAGE_KEY); } catch { return 'light'; }
   if (stored === 'light' || stored === 'dark') {
     return stored;
   }
@@ -32,7 +33,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     root.style.colorScheme = theme;
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    try { window.localStorage.setItem(THEME_STORAGE_KEY, theme); } catch { /* In-memory theme still works. */ }
   }, [theme]);
 
   const value = useMemo(() => ({

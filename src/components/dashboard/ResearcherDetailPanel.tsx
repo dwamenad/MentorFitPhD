@@ -6,7 +6,7 @@ import { AlertTriangle, Bookmark, BookmarkCheck, FileDown, GitCompareArrows, Shi
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MetricCard, SectionLabel, StatusPill } from '@/components/ui/metric-card';
-import { RadarChartComponent } from '@/components/RadarChart';
+import { lazy, Suspense } from 'react';
 import { confidenceToTone, scoreToTone } from '@/lib/design-tokens';
 import { formatDisplayBand, getCompletenessMeta, getConfidenceMeta, getIdentityMeta, getProvenanceBadges, getSourceCoverageText } from '@/lib/provenance';
 import type { MatchResult, Professor } from '@/types';
@@ -15,6 +15,10 @@ import { directoryEntry } from '@/lib/opportunities';
 import type { StudentProfile } from '@/types';
 import { SourceBadgeRow } from './SourceBadgeRow';
 import { ScoreAuditPanel } from './ScoreAuditPanel';
+
+const RadarChartComponent = lazy(() => import('../RadarChart')
+  .then(m => ({ default: m.RadarChartComponent }))
+  .catch(() => ({ default: () => null })));
 
 export function ResearcherDetailPanel({
   professor, profile, onReturn, onUpdate,
@@ -132,8 +136,19 @@ export function ResearcherDetailPanel({
         />
       </div>
 
-      <div className="flex min-h-60 items-center justify-center rounded-2xl border border-border/60 bg-muted/20">
-        <RadarChartComponent match={match} size={220} />
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-border/60 bg-muted/20">
+        <div aria-hidden="true"><Suspense fallback={null}><RadarChartComponent match={match} size={220} /></Suspense></div>
+        <details className="w-full p-3 text-sm">
+          <summary className="cursor-pointer py-2">Research alignment chart scores</summary>
+          <dl>
+            {Object.entries(match.subscores).map(([key, value]) => (
+              <div key={key} className="flex flex-wrap justify-between gap-2">
+                <dt className="capitalize">{key === 'careerAlignment' ? 'Career alignment' : key}</dt>
+                <dd>{value} out of 100</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </div>
 
       <div className="rounded-2xl border border-border bg-background/45 p-4">

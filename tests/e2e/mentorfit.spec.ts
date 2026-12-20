@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const studentProfile = {
@@ -731,4 +732,97 @@ test('a stale tab cannot erase the newer selection', async ({ page, context }) =
   await other.getByRole('button', { name: 'Save', exact: true }).last().click();
   await page.reload();
   await expect(page.getByRole('article').filter({ hasText: 'Ada Memory' }).getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
+});
+
+test('AA scan and keyboard navigation', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const scan = async () => {
+    const { violations } = await new AxeBuilder({page})
+      .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    for (const v of violations) console.log('ISSUE', v.id, v.nodes[0].target, v.nodes[0].failureSummary);
+    expect.soft(violations.map(v => v.id)).toEqual([]);
+  };
+  await page.goto('/');
+  const service = page.getByRole('button', {name:'Service status'});
+  await service.waitFor();
+  await scan();
+  await service.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialog.locator(':focus')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect.soft(service).toBeFocused({timeout:1500});
+  await openWorkspace(page);
+  await page.keyboard.press('Tab');
+  await expect(page.getByText('Skip to workspace')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  await scan();
+  await page.getByRole('button',{name:'View evidence'}).first().click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByText('Research alignment chart scores').click();
+  await expect(dialog.getByText(/out of 100/).first()).toBeVisible();
+  await scan();
+});
+
+for (const width of [375,768,1440]) {
+  test('large text and saved pool at ' + width, async ({page}, info) => {
+    await page.setViewportSize({width,height:900});
+    await openWorkspace(page,50);
+    await page.evaluate(() => {
+      const pool = JSON.parse(localStorage.getItem('mentorfit.professors')!);
+      pool.forEach((p:any,i:number) => {
+        p.fullName = 'Dr. Alexandra ' + 'Montgomery'.repeat(5) + i;
+        p.institution = 'International University of ' + 'Neuropsychology'.repeat(4);
+      });
+      localStorage.setItem('mentorfit.professors',JSON.stringify(pool));
+      localStorage.setItem('mentorfit.shortlist-ids',JSON.stringify(pool.slice(0,40).map((p:any)=>p.id)));
+    });
+    await page.reload();
+    await page.addStyleTag({content:'html {font-size: 125% !important}'});
+    await page.getByRole('navigation').getByRole('button',{name:/^Saved/}).click();
+    const buttons = page.getByRole('button',{name:'View evidence'});
+    await expect(buttons).toHaveCount(40);
+    await buttons.first().scrollIntoViewIfNeeded();
+    if (process.env.CAPTURE_PHASE6) await page.screenshot({path:'docs/screenshots/phase6/'+info.project.name+width+'.jpg'});
+    expect(await page.locator('html, main, nav').evaluateAll(nodes=>nodes.map(n=>n.scrollWidth-n.clientWidth))).toEqual([0,0,0]);
+  });
+}
+
+test('offline and rate limited searches preserve results and allow retry', async ({page}) => {
+  await openWorkspace(page);
+  const retry = page.getByRole('button',{name:'Try search again'});
+  await page.context().setOffline(true);
+  await page.route('**/api/discover-researchers',route=>route.abort('internetdisconnected'),{times:1});
+  await page.getByRole('button',{name:'Refresh search'}).click();
+  await expect(page.getByText(/Offline. Reconnect/)).toBeVisible();
+  await page.context().setOffline(false);
+  await page.route('**/api/discover-researchers',route=>route.fulfill({status:429,json:{}}),{times:1});
+  await retry.click();
+  await expect(page.getByText(/Rate limit reached/)).toBeVisible();
+  await expect(page.getByRole('button',{name:'View evidence'})).toHaveCount(2);
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+});
+
+test('reset cancels discovery and removes drafts', async ({page}) => {
+  await openWorkspace(page);
+  await page.evaluate(()=>sessionStorage.setItem('mentorfit.profile-draft.new','draft'));
+  let release!: () => void;
+  const hold = new Promise<void>(resolve=>{release=resolve});
+  await page.route('**/api/discover-researchers',async route=>{
+    await hold;
+    await route.fulfill({json:{professors:discoveredProfessors}});
+  });
+  const failed = page.waitForEvent('requestfailed',r=>r.url().endsWith('/api/discover-researchers'));
+  await page.getByRole('button',{name:'Refresh search'}).click();
+  await expect(page.getByText(/Searching public records/)).toBeVisible();
+  await page.getByRole('button',{name:'Workspace menu'}).click();
+  for (let i=0;i<2;i++) await page.getByRole('dialog').getByRole('button',{name:'Reset workspace'}).click();
+  release();
+  await failed;
+  await expect(page.getByRole('button',{name:/Try an example/i})).toBeVisible();
+  expect(await page.evaluate(()=>[sessionStorage.getItem('mentorfit.profile-draft.new'),localStorage.getItem('mentorfit.student-profile'),JSON.parse(localStorage.getItem('mentorfit.professors')||'[]')])).toEqual([null,null,[]]);
 });

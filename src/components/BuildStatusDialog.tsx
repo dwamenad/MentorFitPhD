@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { AlertTriangle, CheckCircle2, FileText, Search, ShieldCheck, Users } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -55,12 +56,13 @@ export function BuildStatusDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md">
-      <div className="mf-panel-strong max-h-[86vh] w-full max-w-4xl overflow-hidden rounded-[32px]">
+    <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
+      <DialogContent showCloseButton={false} className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-none p-0 sm:max-w-4xl">
+      <div className="mf-panel-strong w-full max-w-4xl rounded-[32px]">
         <div className="flex items-start justify-between gap-4 border-b border-border p-6">
           <div>
             <SectionLabel>Service Status</SectionLabel>
-            <h2 className="mt-2 text-3xl font-bold">What you can use in MentorFit today</h2>
+            <DialogTitle className="mt-2 text-3xl font-bold">What you can use in MentorFit today</DialogTitle>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               A product-facing view of the core workspace capabilities available to students.
             </p>
@@ -70,7 +72,7 @@ export function BuildStatusDialog({
           </Button>
         </div>
 
-        <div className="max-h-[calc(86vh-132px)] overflow-y-auto p-6">
+        <div className="p-6">
           <div className="grid gap-4 md:grid-cols-2">
             {capabilityItems.map((item) => {
               const Icon = item.icon;
@@ -103,6 +105,7 @@ export function BuildStatusDialog({
           </div>
         </div>
       </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -26,6 +26,7 @@ export function RadarChartComponent({ match, size = 200 }: { match: MatchResult,
         tick={{ fill: 'var(--muted-foreground)', fontSize: 8, fontWeight: 500 }}
       />
       <Radar
+        isAnimationActive={false}
         name="Match"
         dataKey="A"
         stroke="var(--accent)"

@@ -256,10 +256,11 @@ export function Dashboard({
 
   return (
     <div className="mf-shell flex h-dvh flex-col overflow-hidden bg-background">
+      <a className="sr-only focus:not-sr-only focus:p-2" href="#workspace-content">Skip to workspace</a>
       <header className="shrink-0 border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:px-6">
           <div className="mr-auto flex items-center gap-2 font-serif text-xl font-semibold md:mr-4"><GraduationCap className="text-accent" />MentorFit</div>
-          <nav aria-label="Workspace" className="order-last flex w-full justify-between gap-1 md:order-none md:mr-auto md:w-auto">
+          <nav aria-label="Workspace" className="order-last flex flex-wrap w-full justify-between gap-1 md:order-none md:mr-auto md:w-auto">
             <WorkspaceTab label="Discover" count={matches.length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
             <WorkspaceTab label="Saved" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { clearFilters(); setActiveTab('shortlist'); }} />
             <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
@@ -269,11 +270,11 @@ export function Dashboard({
           <Button variant="ghost" size="icon" aria-label="Workspace menu" onClick={() => setMobileMenuOpen(true)}><Menu /></Button>
         </div>
       </header>
-      <main key={activeTab} className="mf-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+      <main id="workspace-content" tabIndex={-1} key={activeTab} className="mf-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
           <div className="mx-auto max-w-5xl">
             <AnimatePresence mode="wait">
               {activeTab === 'compare' ? (
-                <motion.div key="compare" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <motion.div key="compare" initial={false}>
                   <Button variant="outline" className="mb-4" onClick={returnToDiscovery}>Return to discovery</Button>
                   <ComparisonView
                     profile={studentProfile}
@@ -282,7 +283,7 @@ export function Dashboard({
                   />
                 </motion.div>
               ) : (
-                <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
+                <motion.div key={activeTab} initial={false} className="space-y-3">
                   <section className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h1 className="text-2xl tracking-tight sm:text-4xl">{activeTab === 'shortlist' ? 'Saved advisors' : 'Ranked researchers'}</h1>
@@ -536,7 +537,7 @@ function ComparisonTray({
     <section aria-label="Comparison selection" className="shrink-0 border-t border-border bg-card px-3 py-2 shadow-sm">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold" aria-live="polite">{selectedCount}/{limit} selected</span>
-        <div className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:min-w-0 md:flex-1">
+        <div className="order-last flex flex-wrap w-full gap-1 overflow-x-auto md:order-none md:w-auto md:min-w-0 md:flex-1">
           {professors.map(p => <button key={p.id} onClick={() => onRemove(p.id)} aria-label={`Remove ${p.fullName} from comparison`}
             className="flex shrink-0 items-center gap-1 rounded-lg bg-muted px-2 py-1.5 text-xs">
             <span className="max-w-32 truncate">{p.fullName}</span><X className="size-3" />

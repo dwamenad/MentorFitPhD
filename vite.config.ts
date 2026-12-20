@@ -19,10 +19,6 @@ export default defineConfig(() => {
               return undefined;
             }
 
-            if (id.includes('/recharts/')) {
-              return 'charts';
-            }
-
             if (id.includes('/motion/') || id.includes('/framer-motion/')) {
               return 'motion';
             }

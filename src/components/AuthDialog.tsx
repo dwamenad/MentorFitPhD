@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useEffect, useState } from 'react';
 import { Loader2, Mail, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
@@ -63,16 +64,17 @@ export function AuthDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
+    <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
+      <DialogContent showCloseButton={false} className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-none p-0 sm:max-w-md">
       <div className="w-full max-w-md rounded-[28px] border border-border bg-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
               Account
             </p>
-            <h2 className="mt-2 text-2xl font-bold">
+            <DialogTitle className="mt-2 text-2xl font-bold">
               {mode === 'signup' ? 'Create your MentorFit account' : 'Sign in to MentorFit'}
-            </h2>
+            </DialogTitle>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Accounts sync your shortlist, comparison set, and discovered researcher pool across sessions.
             </p>
@@ -85,6 +87,7 @@ export function AuthDialog({
         <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-muted/60 p-1">
           <button
             type="button"
+            aria-pressed={mode === 'signup'}
             onClick={() => setMode('signup')}
             className={`rounded-2xl px-4 py-2 text-sm font-semibold transition-colors ${mode === 'signup' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
           >
@@ -92,6 +95,7 @@ export function AuthDialog({
           </button>
           <button
             type="button"
+            aria-pressed={mode === 'login'}
             onClick={() => setMode('login')}
             className={`rounded-2xl px-4 py-2 text-sm font-semibold transition-colors ${mode === 'login' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
           >
@@ -102,25 +106,25 @@ export function AuthDialog({
         <div className="mt-6 space-y-4">
           {mode === 'signup' ? (
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Name</label>
+              <label htmlFor="auth-name" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Name</label>
               <div className="relative">
                 <UserRound className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={name} onChange={(event) => setName(event.target.value)} className="pl-9 h-10" placeholder="Alex Chen" />
+                <Input id="auth-name" value={name} onChange={(event) => setName(event.target.value)} className="pl-9 h-10" placeholder="Alex Chen" />
               </div>
             </div>
           ) : null}
 
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Email</label>
+            <label htmlFor="auth-email" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={email} onChange={(event) => setEmail(event.target.value)} className="pl-9 h-10" placeholder="you@example.com" type="email" />
+              <Input id="auth-email" value={email} onChange={(event) => setEmail(event.target.value)} className="pl-9 h-10" placeholder="you@example.com" type="email" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Password</label>
-            <Input value={password} onChange={(event) => setPassword(event.target.value)} className="h-10" placeholder="At least 8 characters" type="password" />
+            <label htmlFor="auth-password" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Password</label>
+            <Input id="auth-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-10" placeholder="At least 8 characters" type="password" />
           </div>
         </div>
 
@@ -147,6 +151,7 @@ export function AuthDialog({
           </Button>
         </div>
       </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

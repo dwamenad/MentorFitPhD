@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { ReactNode } from 'react';
 import { CheckCircle2, Loader2, Sparkles } from 'lucide-react';
 
@@ -39,14 +40,15 @@ export function PricingDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
+    <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
+      <DialogContent showCloseButton={false} className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-none p-0 sm:max-w-4xl">
       <div className="w-full max-w-4xl rounded-[32px] border border-border bg-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
               Pricing
             </p>
-            <h2 className="mt-2 text-3xl font-bold">MentorFit plans</h2>
+            <DialogTitle className="mt-2 text-3xl font-bold">MentorFit plans</DialogTitle>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Close
@@ -92,7 +94,8 @@ export function PricingDialog({
           />}
         </div>
       </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

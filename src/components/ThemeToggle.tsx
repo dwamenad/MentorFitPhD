@@ -11,7 +11,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       size="icon-sm"
       className={className}
       onClick={toggleTheme}
-      title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+      aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
     >
       {theme === 'light' ? <MoonStar className="w-4 h-4" /> : <SunMedium className="w-4 h-4" />}
     </Button>

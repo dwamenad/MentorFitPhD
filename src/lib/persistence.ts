@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import type { AuthUser, DiscoveryMeta, MatchResult, Professor, StudentProfile, SuccessStory } from '../types';
 
 export const STORAGE_KEYS = {
@@ -33,7 +34,12 @@ export function writeStored<T>(key: string, value: T) {
     return;
   }
 
-  window.localStorage.setItem(key, JSON.stringify(value));
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    if (key === STORAGE_KEYS.matches || key === STORAGE_KEYS.professors) throw error;
+    toast.error('Browser storage unavailable. Changes may be lost on reload.', { id: 'storage-error' });
+  }
 }
 
 export function clearStored(keys: string[]) {
@@ -41,7 +47,11 @@ export function clearStored(keys: string[]) {
     return;
   }
 
-  keys.forEach((key) => window.localStorage.removeItem(key));
+  try {
+    keys.forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    toast.error('Unable to remove saved data. Clear site data in your browser.', { id: 'storage-error' });
+  }
 }
 
 export type PersistedCoreState = {
