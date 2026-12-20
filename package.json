@@ -23,6 +23,7 @@
     "verify:local": "npm run lint && npm test && npm run eval && npm run build && npm run test:api",
     "verify:e2e": "npm run test:e2e",
     "verify:postgres": "npm run db:migrate && npm run db:check && npm run smoke:postgres && PERSISTENCE_DRIVER=postgres npm run test:api",
+    "measure": "MEASURE=1 playwright test performance.spec.ts --project=light",
     "verify": "npm run verify:local && npm run verify:e2e"
   },
   "dependencies": {
@@ -50,10 +51,13 @@
     "vite": "^6.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.61.1",
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/pg": "^8.20.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
