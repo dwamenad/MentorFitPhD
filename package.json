@@ -11,6 +11,7 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test": "node --experimental-test-module-mocks --import tsx --test tests/*.test.ts",
+    "eval:phase3": "tsx tests/eval-phase3.ts",
     "eval": "tsx server/eval-runner.ts",
     "precompute": "tsx server/precompute-runner.ts",
     "test:api": "tsx server/api-test-harness.ts",

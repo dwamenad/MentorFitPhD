@@ -439,7 +439,10 @@ test('quick guest search needs only a topic and passes an optional country', asy
   const requests: (typeof studentProfile)[] = [];
   await page.route('**/api/discover-researchers', async route => {
     requests.push((route.request().postDataJSON() as { studentProfile: typeof studentProfile }).studentProfile);
-    await route.fulfill({ json: { professors: discoveredProfessors } });
+    await route.fulfill({ json: { professors: [
+      { ...discoveredProfessors[0], countryCode: 'CA', country: 'Canada' },
+      discoveredProfessors[1],
+    ] } });
   });
   await page.goto('/');
   const form = page.getByRole('form', { name: 'Quick advisor search' });
@@ -452,6 +455,7 @@ test('quick guest search needs only a topic and passes an optional country', asy
   await form.getByLabel('Country').selectOption('CA');
   await form.getByRole('button', { name: 'Find advisors' }).click();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dr. Ben Attention' })).toHaveCount(0);
   expect(requests).toHaveLength(1);
   expect(requests[0]).toMatchObject({
     field: 'Any discipline', researchInterests: 'attention and social decision-making',
@@ -598,4 +602,33 @@ test('saved profiles survive discovery refresh with a different pool', async ({ 
   await page.reload();
   await page.getByRole('navigation').getByRole('button', { name: /^Saved/ }).click();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' })).toBeVisible();
+});
+
+test('guest expands a limited sample and inspects the new source record on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const requests: boolean[] = [];
+  await page.route('**/api/discover-researchers', route => {
+    const expanded = route.request().postDataJSON().expanded;
+    requests.push(expanded);
+    return route.fulfill({ json: {
+      professors: [{ ...discoveredProfessors[expanded ? 1 : 0], claims: [{
+        label: 'Affiliation', value: 'Fixture University', source: 'https://openalex.org/A123',
+        extraction: 'OpenAlex last known', retrievedAt: '2025-01-01', confidence: 'medium', conflict: true,
+      }] }],
+      discoveryMeta: { queryCount: expanded ? 5 : 3, expanded, poolSize: 50, candidateCount: 12,
+        generatedAt: new Date().toISOString(), resultCount: 1, sources: [] },
+    } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /try an example/i }).click();
+  await page.getByRole('button', { name: /expand discovery/i }).click();
+  await expect(page.getByText('Dr. Ben Attention').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.getByRole('button', { name: 'View evidence' }).first().click();
+  await page.getByText('Identity and source records').click();
+  await expect(page.getByText(/Conflicting records/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Return to initial sample' }).click();
+  await expect(page.getByText('Dr. Ada Memory').first()).toBeVisible();
+  expect(requests).toEqual([false, true, false]);
 });
