@@ -24,7 +24,7 @@ import { ResultsToolbar, type ConfidenceFilter, type SortMode, type SourceFilter
 
 
 export function Dashboard({
-  facultyIndex,
+  facultyIndex, brazilIndex,
   studentProfile,
   professors,
   setProfessors,
@@ -52,6 +52,7 @@ export function Dashboard({
   onDownloadReport,
 }: {
   facultyIndex?: boolean;
+  brazilIndex?: boolean;
   studentProfile: StudentProfile;
   professors: Professor[];
   setProfessors: (value: Professor[] | ((current: Professor[]) => Professor[])) => void;
@@ -307,7 +308,7 @@ export function Dashboard({
                         </Button>
                       </div>
                     </div>
-                    {activeTab === 'ranked' && facultyIndex && <FacultyDirectory />}
+                    {activeTab === 'ranked' && facultyIndex && <FacultyDirectory brazilIndex={brazilIndex} />}
                     {activeTab === 'ranked' && discoveryMeta?.queryCount !== undefined && (
                       <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                         <span>Limited sample · {discoveryMeta.queryCount} searches · {discoveryMeta.poolSize} candidates found</span>

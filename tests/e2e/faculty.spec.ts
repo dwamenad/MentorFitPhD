@@ -5,7 +5,7 @@ import { indexFile } from '../../server/faculty/location';
 test('faculty directory is optional, paged and independent from ranked discovery',async ({page})=>{
   await page.setViewportSize({width:375,height:845});
   const button = page.getByRole('button',{name:/Browse graduate faculty/});
-  await page.route('**/api/auth/me',r=>r.fulfill({json:{user:null,workspace:null,authConfig:{accountsEnabled:false,facultyIndex:true}}}));
+  await page.route('**/api/auth/me',r=>r.fulfill({json:{user:null,workspace:null,authConfig:{accountsEnabled:false,facultyIndex:true,brazilIndex:true}}}));
   const offsets:number[]=[];
   await page.route('**/api/faculty-index',r=>{
     const body=r.request().postDataJSON();
@@ -18,6 +18,7 @@ test('faculty directory is optional, paged and independent from ranked discovery
   await page.goto('/');
   await button.click();
   const dialog=page.getByRole('dialog');
+  await dialog.getByLabel("Country").selectOption("BR");
   await dialog.getByLabel(/Name or field/).fill('psicologia');
   await dialog.getByLabel(/University or acronym/).fill('USP');
   await dialog.getByLabel('Doctoral programs only').check();
@@ -35,15 +36,30 @@ test('faculty directory is optional, paged and independent from ranked discovery
   expect(await page.evaluate(()=>localStorage.getItem('mentorfit.student-profile'))).toBeNull();
 });
 
-test('built directory availability follows the server artifact', async ({page})=>{
+test('supervisor rosters work independently of the optional Brazil artifact', async ({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:'Try an example'}).waitFor();
   const button=page.getByRole('button',{name:/Browse graduate faculty/});
-  if (!existsSync(indexFile) || process.env.FACULTY_INDEX_ENABLED==='false') {
+  if (process.env.FACULTY_INDEX_ENABLED==='false') {
     await expect(button).toHaveCount(0);
     return;
   }
   await button.click();
+  const country = page.getByRole('combobox',{name:'Country',exact:true});
+  for (const [code,role] of [['US','Eligible PhD mentor'],['CA','Potential PhD supervisor'],['GB','Willing to consider'],['AU','Primary PhD project supervisor']]) {
+    await country.selectOption(code);
+    await expect(page.getByRole('dialog').getByRole('article')).toHaveCount(0);
+    await page.getByRole('button',{name:'Search faculty'}).click();
+    const cards=page.getByRole('dialog').getByRole('article');
+    await expect(cards).toHaveCount(10);
+    await expect(cards.first()).toContainText(role);
+    await expect(cards.first().getByRole('link')).toHaveAttribute('href',/^https:/);
+  }
+  if (!existsSync(indexFile)) {
+    await expect(country.locator('option[value="BR"]')).toHaveCount(0);
+    return;
+  }
+  await country.selectOption('BR');
   await page.getByLabel(/Name or field/).fill('psicologia');
   await page.getByRole('button',{name:'Search faculty'}).click();
   await expect(page.getByRole('dialog').getByRole('article')).toHaveCount(10);
