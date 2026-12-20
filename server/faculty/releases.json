@@ -1,0 +1,38 @@
+[
+  {
+    "year": 2024,
+    "url": "https://dadosabertos.capes.gov.br/dataset/0be9cfba-56e8-4da1-b3cc-0a05412eba3d/resource/4b256d1c-9448-4598-bf1d-9d8d8df633de/download/br-capes-colsucup-docente-2024-2025-12-01.csv",
+    "sha256": "3775f767e12f39051c6a8ced70e3a1e97ef130c2ef8612b33e2938bae0db44bb",
+    "rows": 111699
+  },
+  {
+    "year": 2023,
+    "url": "https://dadosabertos.capes.gov.br/dataset/0be9cfba-56e8-4da1-b3cc-0a05412eba3d/resource/c4481fda-3e65-4dcc-9222-6b0c3d64daa7/download/br-capes-colsucup-docente-2023-2025-03-31.csv",
+    "sha256": "59e637602c7fd0cc09f95de99505abb1579ff0a7777e722789a47aa8c6661d4d",
+    "rows": 111541
+  },
+  {
+    "year": 2022,
+    "url": "https://dadosabertos.capes.gov.br/dataset/0be9cfba-56e8-4da1-b3cc-0a05412eba3d/resource/644b4e6a-f158-4bb7-9287-a5cd786989d7/download/br-capes-colsucup-docente-2022-2025-03-31.csv",
+    "sha256": "d733373d742ca4a4e5ab6e5827c81ce164fbfe179e92eaed9ba93bdbff10c9a0",
+    "rows": 109533
+  },
+  {
+    "year": 2021,
+    "url": "https://dadosabertos.capes.gov.br/dataset/0be9cfba-56e8-4da1-b3cc-0a05412eba3d/resource/cb95cea4-e4a8-4249-a58c-bc14d57f9889/download/br-capes-colsucup-docente-2021-2025-03-31.csv",
+    "sha256": "f7d11254fc590dac0ccad2ee738cfd7f943f5b1f781076d67e8de520c4103066",
+    "rows": 109904
+  },
+  {
+    "year": 2020,
+    "url": "https://dadosabertos.capes.gov.br/dataset/57f86b23-e751-4834-8537-e9d33bd608b6/resource/72ab509c-4ca8-452c-9768-b591194f96e1/download/br-capes-colsucup-docente-2020-2021-11-10.csv",
+    "sha256": "b007e04bff86d3a00ddde2b42dab50284fd721e75d80995fe2c8233c6030fa79",
+    "rows": 105575
+  },
+  {
+    "year": 2019,
+    "url": "https://dadosabertos.capes.gov.br/dataset/57f86b23-e751-4834-8537-e9d33bd608b6/resource/57469ecf-c018-4ed1-b68e-06cec87599a8/download/br-capes-colsucup-docente-2019-2021-11-10.csv",
+    "sha256": "64833b636af6ac8e54aad22049a36ccc70d3de2a4a9e8c4581b4b6f0181b5df5",
+    "rows": 108346
+  }
+]

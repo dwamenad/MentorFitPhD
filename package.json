@@ -24,7 +24,8 @@
     "verify:e2e": "npm run test:e2e",
     "verify:postgres": "npm run db:migrate && npm run db:check && npm run smoke:postgres && PERSISTENCE_DRIVER=postgres npm run test:api",
     "measure": "MEASURE=1 playwright test performance.spec.ts --project=light",
-    "verify": "npm run verify:local && npm run verify:e2e"
+    "verify": "npm run verify:local && npm run verify:e2e",
+    "faculty:build": "tsx server/faculty/build.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.0",
@@ -59,6 +60,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
+    "csv-parse": "^7.0.3",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
