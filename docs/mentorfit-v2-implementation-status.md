@@ -6,7 +6,7 @@
 
 **Phases 8A and 8B are on the feature branch only.** See [release preservation](#phase-8a--release-preservation) and [account isolation](#phase-8b--account-isolation-on-the-feature-branch) for the latest checks.
 
-**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical Brazilian identities and a separate [four-country PhD supervisor pilot](#supervisor-pilot). Current appointments remain unverified.
+**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical Brazilian identities and [10,972 four-country listings](#multi-university-supervisor-expansion), including 5,158 with explicit doctoral role evidence. Current openings remain unverified.
 
 ## Review map
 
@@ -326,3 +326,25 @@ Keep authentication and billing off in production. The next gate is a separate H
 - After fixing the country selector in the test, all 80 Chromium cases passed across light and dark themes. The performance test and four additional cases with the directory disabled passed.
 - Guest handlers tested without the CAPES artifact returned all four country counts, 503 for Brazil, 400 for an invalid country and 503 for account workspace access. Manual Chromium checks at 375 px showed ten results per country including Brazil without horizontal overflow. Production auth status still reported accounts, Google sign-in and billing disabled.
 - The 100,000 currently verified faculty goal remains open. Expand institutions and disciplines, verify current appointments separately, review reuse permissions and corrections, and refresh the rosters before the 180-day cutoff. Prioritize named primary supervisors and explicit mentoring eligibility. Keep the original CAPES population separate until cross-source identity review.
+
+## Multi-university supervisor expansion
+
+20 December 2026 UTC · Local only · [Evidence and rebuild guide](faculty-index.md#multi-university-expansion--20-december-2026)
+
+| Country | Universities | Profiles | Named PhD supervisor or explicit mentoring eligibility | Other leads |
+| --- | ---: | ---: | ---: | ---: |
+| US | 3 | 2,918 | 2,918 | 0 |
+| Canada | 2 | 2,095 | 2,023 | 72 |
+| UK | 4 | 1,926 | 158 | 1,768 |
+| Australia | 3 | 4,033 | 59 | 3,974 |
+| Total | 12 | 10,972 | 5,158 | 5,814 |
+
+- `8b7f281` adds 10,797 listings from Duke (1,308), Maryland (1,589), UBC (2,023), Sheffield (1,702), Bournemouth (158), Exeter (43), ANU (39) and UQ (3,935). The original 175 listings remain. The offline importer reproduced a byte-identical snapshot from 400 pinned HTML pages. UBC covered 102 PhD program pages plus pagination, with 514 people represented across multiple programs. Only tables stating full supervisory privileges qualified.
+- `eda2032` adds evidence-first browsing, an optional doctoral role filter and matching program links. Directory order is independent of the existing baseline ranking model. The 103,139 historical CAPES profiles remain separate. No deployment or GitHub push. Production auth reported accounts, Google OAuth and billing disabled.
+- The 100,000 target remains open. The strict count measures institution-level records, without cross-university identity resolution or confirmation of recruitment. For the next expansion prioritize explicit doctoral authorization in the UK and Australia, then repeat the university-wide roster approach at additional US and Canadian institutions. Review reuse, refresh and removal processes and load-test indexed search at the target size before release.
+
+### Expansion checks
+
+- The local guest handler returned the reported totals with and without the strict filter in every country. Workspace access returned 503. At 375 px Chromium returned ten results per page for Duke, UBC, Sheffield and Queensland with no horizontal overflow.
+- Type checks, 43 unit tests, baseline ranking separation, production build and 18 API checks passed. Disposable PostgreSQL passed 14/14 table checks, smoke and 18 API checks.
+- All 80 light and dark browser cases passed. The Phase 3 evaluation, performance check and four directory-disabled browser cases completed successfully. npm audit found no vulnerabilities.

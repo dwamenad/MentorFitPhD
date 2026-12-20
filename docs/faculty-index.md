@@ -40,7 +40,7 @@ The offline builder downloads pinned public CSVs over HTTPS. For a disconnected 
 - Express and the Vercel function share `POST /api/faculty-index`. Supply JSON fields `query`, `institution`, `doctoral`, `historical` and `offset`. Use up to ten terms, at least one of three letters, and 120 total characters. Search uses word prefixes, accent folding and alphabetical paging. It neither calls the scoring engine nor writes workspaces.
 - Without the artifact Brazil is hidden and valid Brazilian queries return 503. The other four rosters work independently. To disable it explicitly set `FACULTY_INDEX_ENABLED=false` and restart. Preserve a last-known-good copy in private artifact storage for rollback. No database migrations are required.
 
-## PhD supervisor rosters · 20 December 2026
+## Original PhD supervisor pilot · 20 December 2026
 
 The [reviewed snapshot](../server/faculty/rosters.ts) covers selected programs at one institution per country. The counts refer to source-listed people within each institution. No cross-university identity matching is attempted. A university listing cannot guarantee a current opening, funding or admission.
 
@@ -54,6 +54,30 @@ The [reviewed snapshot](../server/faculty/rosters.ts) covers selected programs a
 Select a country and submit an empty search to browse. The shared endpoint accepts `country` values `US`, `CA`, `GB`, `AU` and `BR`. Omitted country retains the Brazilian API behavior. For the new rosters supply `query` (possibly empty), optional `institution` and a zero-based `offset`. Searches use accent-insensitive prefixes. The historical filter is specific to Brazil. Country changes reset the form and cancel outstanding requests.
 
 Review each official source before 180 days elapse. A roster dated in the future or at least 180 days old is excluded. If no reviewed rows remain in a country, searches return 503. Recheck the role wording, remove departed names and expired projects, review same-name collisions against institutional profiles and retain only the minimal facts in the snapshot. Update review dates, scope, counts and regression fixtures together. Run `npm run verify`. No background refresh or automatic proof of current appointment is provided.
+
+## Multi-university expansion · 20 December 2026
+
+The country directories now combine the original pilot with the following university sources. The stricter filter counts explicit doctoral mentoring eligibility, named primary PhD supervisors and people named in an institutional PhD supervisor directory. This is evidence of a role on the review date. Check current employment, program rules, funding and recruitment before applying.
+
+| University | Inclusion rule | Strict filter |
+| --- | --- | --- |
+| [Duke](https://projects.gradschool.duke.edu/graduate-faculty/duke-graduate-faculty-list.html) | [Full graduate faculty](https://gradschool.duke.edu/academics/graduate-faculty/) only, excluding date-limited rows | Yes |
+| [Maryland, College Park](https://academiccatalog.umd.edu/graduate/faculty/) | [Full members](https://academiccatalog.umd.edu/graduate/policies/faculty-members/) with a subject, excluding emeritus listings | Yes |
+| [British Columbia](https://www.grad.ubc.ca/prospective-students/graduate-degree-programs) | PhD program tables identifying [full supervisory privileges](https://www.grad.ubc.ca/prospective-students/graduate-degree-programs/phd-nursing) only | Yes |
+| [Bournemouth](https://staffprofiles.bournemouth.ac.uk/browse/phd-supervisors) | Named in the PhD supervisor directory. No research field inferred | Yes |
+| [Sheffield](https://sheffield.ac.uk/postgraduate/phd/search) | Research supervisors by school linked from PhD search | No |
+| [Exeter](https://business-school.exeter.ac.uk/management/find-a-phd-supervisor/) | Potential management PhD supervisors | No |
+| [Australian National University](https://comp.anu.edu.au/study/research/available-supervisors/) | Computing academics listed for PhD or MPhil supervision | No |
+| [Queensland](https://about.uq.edu.au/experts/search?availability%5Bsupervision%5D=supervision) | University profiles marked available for supervision. The degree is unspecified | No |
+
+Of the original sources only Tasmania and West Virginia meet the strict filter. Use `doctoral: true` outside Brazil to apply it. Directory order is by evidence group, then name and institution. `total` counts matches and `confirmed` counts strict records across the selected country before text filters. A person with several UBC programs appears once with a matching program and its source. The search never combines terms from unrelated programs. The index is cached in memory per country, checks freshness on every request and sends only one page. This is independent of the advisor scoring system.
+
+### Refresh and audit
+
+- [Input manifest](../tools/supervisors-sources.json) pins reviewed pages by URL and SHA-256. Keep original HTML private and outside Git. Some pages include contact details. Live pages can change, so hashes may no longer match when downloaded again.
+- [Offline importer](../tools/import-supervisors.py) uses Python 3.12 and Beautiful Soup 4.15.0 for data preparation only. With each reviewed HTML file named by its manifest key in a private directory, run `python3 tools/import-supervisors.py "$CACHE" tools/supervisors-sources.json > candidate.json`. A hash mismatch stops the import. The TypeScript app reads the committed snapshot and requires no Python or external calls.
+- For new releases, check reuse terms, role definitions, page coverage and hash changes before updating the manifest and date. Review count deltas and same-name conflicts before replacing `server/faculty/snapshot.json`. Run the tests and check source links. Keep the pilot dates independent. A recrawl alone does not renew evidence.
+- UBC uses university researcher IDs to group programs. UQ, Bournemouth and ANU use institutional paths. Other lists use exact case-insensitive names within each university. Ambiguous entries are omitted. Spelling variants and people with multiple institutions can still affect totals. No global unique-person count is inferred.
 
 ## Release gates
 
