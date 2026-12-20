@@ -252,7 +252,7 @@ export function downloadProfessorReport({
             ${professor.publications.slice(0, 8).map((publication) => `
               <li>
                 <strong>${escapeHtml(publication.title)}</strong>
-                (${publication.year})${publication.venue ? ` • ${escapeHtml(publication.venue)}` : ''}
+                (${publication.year || 'date unknown'})${publication.venue ? ` • ${escapeHtml(publication.venue)}` : ''}
               </li>
             `).join('')}
           </ul>` : '<p>No verified publication records are attached to this profile. Review the linked public sources before outreach.</p>'}

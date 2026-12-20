@@ -35,7 +35,7 @@ export function buildDecisionBrief(professor: Professor, match: MatchResult, pro
   const papers: Reading[] = professor.publications.map(publication => ({
     publication,
     url: paperUrl(publication.id),
-    sharedTerms: [...new Set(tokens([publication.title, ...publication.keywords].join(' ')))].filter(word => focus.has(word)),
+    sharedTerms: [...new Set(tokens([publication.title, publication.abstract, ...publication.keywords].join(' ')))].filter(word => focus.has(word)),
     sharedMethods: publication.methods.filter(method => methods.has(normal(method))),
   }));
   const relevance = (p: Reading) => 2 * p.sharedMethods.length + p.sharedTerms.length;
@@ -46,7 +46,7 @@ export function buildDecisionBrief(professor: Professor, match: MatchResult, pro
   const topicEvidence = match.scoreAudit.weightedInputs.find(value => value.dimension === 'topic')?.evidence[0];
   const reasons = grounded ? [
     reading.sharedTerms.length ? `Shared topics in the paper record: ${reading.sharedTerms.slice(0, 3).join(', ')}.` : '',
-    reading.sharedMethods.length ? `Method overlap: ${reading.sharedMethods.slice(0, 2).join(', ')}.` : '',
+    reading.sharedMethods.length ? `Possible method overlap: ${reading.sharedMethods.slice(0, 2).join(', ')}.` : '',
   ].filter(Boolean).join(' ') : topicEvidence || 'No direct overlap was identified in the available paper records. Check the lab’s current research before shortlisting.';
 
   return {

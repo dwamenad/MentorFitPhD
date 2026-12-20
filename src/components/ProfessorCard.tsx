@@ -76,7 +76,7 @@ export function SourceLine({ professor }: { professor: Professor }) {
   const date = professor.retrievedAt ? new Date(professor.retrievedAt) : null;
   return <p className="mt-1 text-xs text-muted-foreground">
     {professor.retainedFromPreviousSearch && <strong>Previous search · </strong>}
-    {professor.profileOrigin === 'discovery' ? 'OpenAlex' : professor.sourceType ?? 'Manual profile'}
+    {professor.profileOrigin === 'discovery' ? 'OpenAlex · Last known' : professor.sourceType ?? 'Manual profile'}
     {' · '}{date && Number.isFinite(+date) ? date.toLocaleDateString('en-US', { dateStyle: 'medium' }) : 'Date unknown'}
   </p>;
 }

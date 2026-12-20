@@ -8,7 +8,6 @@ import { fetchOrcidRecord, getCurrentEmployment, getResearcherUrls, normalizeOrc
 import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './services/semantic-scholar.js';
 import { fetchNihFundingEvidence } from './services/nih-reporter.js';
 
-const CURRENT_YEAR = new Date().getFullYear();
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const DISCOVERY_CACHE_NAMESPACE = 'discovery-v5-facets';
 const DISCOVERY_ENRICHMENT_CONCURRENCY = 4;
@@ -25,19 +24,19 @@ type DiscoveryBuildResult = {
 };
 
 const METHOD_PATTERNS: Array<{ method: Publication['methods'][number]; patterns: RegExp[] }> = [
-  { method: 'fMRI', patterns: [/\bfmri\b/i, /functional magnetic resonance/i, /monetary incentive delay/i] },
+  { method: 'fMRI', patterns: [/\bfmri\b/i, /functional magnetic resonance/i] },
   { method: 'EEG', patterns: [/\beeg\b/i, /electroencephal/i] },
   { method: 'TMS', patterns: [/\btms\b/i, /transcranial magnetic stimulation/i] },
   { method: 'Survey Methods', patterns: [/\bsurvey\b/i, /questionnaire/i, /\bself-report\b/i] },
   { method: 'Qualitative Interviews', patterns: [/\binterview/i, /\bqualitative\b/i] },
-  { method: 'Computational Modeling', patterns: [/\bcomputational\b/i, /\bmodel(?:ing)?\b/i, /reinforcement learning/i, /drift diffusion/i] },
+  { method: 'Computational Modeling', patterns: [/\bcomputational (?:model|simulat)/i, /reinforcement learning/i, /drift diffusion/i] },
   { method: 'Machine Learning', patterns: [/\bmachine learning\b/i, /\bdeep learning\b/i, /\bneural network/i] },
-  { method: 'RCTs', patterns: [/\brandomized\b/i, /\btrial\b/i, /\brct\b/i, /clinical trial/i] },
-  { method: 'Field Experiments', patterns: [/\bfield experiment/i, /\bintervention\b/i, /\bprogram evaluation\b/i] },
+  { method: 'RCTs', patterns: [/\brandomi[sz]ed (?:controlled |clinical )?trial/i, /\brcts?\b/i] },
+  { method: 'Field Experiments', patterns: [/\bfield experiment/i] },
   { method: 'Animal Models', patterns: [/\brat\b/i, /\bmouse\b/i, /\banimal model/i, /\bprimate\b/i] },
   { method: 'Neuroimaging', patterns: [/\bneuroimaging\b/i, /\bpet\b/i, /\bmri\b/i, /\bbrain imaging\b/i] },
   { method: 'Longitudinal Analysis', patterns: [/\blongitudinal\b/i, /\bpanel\b/i, /\bcohort\b/i] },
-  { method: 'Social Network Analysis', patterns: [/\bnetwork\b/i, /\bsocial graph\b/i] },
+  { method: 'Social Network Analysis', patterns: [/\bsocial network analys/i, /\bsocial graph\b/i] },
 ];
 
 function unique<T>(values: T[]) {
@@ -92,11 +91,10 @@ function decodeAbstract(abstractInvertedIndex?: Record<string, number[]>) {
   return normalizeWhitespace(pairs.map(([, word]) => word).join(' ')) || undefined;
 }
 
-function inferMethods(text: string) {
+export function inferMethods(text: string) {
   return METHOD_PATTERNS
     .filter(({ patterns }) => patterns.some((pattern) => pattern.test(text)))
-    .map(({ method }) => method)
-    .slice(0, 3);
+    .map(({ method }) => method);
 }
 
 function buildDiscoveryCacheKey(profile: StudentProfile) {
@@ -211,7 +209,7 @@ function mapOpenAlexWorkToPublication(work: OpenAlexWork, professorName: string)
     id: work.id,
     title: work.display_name ?? 'Untitled publication',
     abstract,
-    year: work.publication_year ?? CURRENT_YEAR,
+    year: work.publication_year ?? 0,
     venue: work.primary_location?.source?.display_name,
     keywords,
     methods,
@@ -246,7 +244,7 @@ function buildBio(name: string, institution: string, department: string, author:
   const bioFromOrcid = orcidRecord?.person?.biography?.content?.trim();
 
   return normalizeWhitespace([
-    `${name} is affiliated with ${institution} in ${department}.`,
+    `${name} · Last reported affiliation: ${institution}. Research area or department: ${department}.`,
     bioFromOrcid,
     topics.length > 0 ? `OpenAlex topics include ${topics.join(', ')}.` : '',
     previewDescription,
@@ -317,6 +315,14 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
     label: 'Authorship', value: work.display_name ?? work.id, source: work.id, retrievedAt: work.retrievedAt ?? retrievedAt,
     extraction: 'OpenAlex author ID', confidence: 'high' as const, conflict: false,
   }))];
+  const publications = works.map(work => mapOpenAlexWorkToPublication(work, author.display_name ?? candidate.displayName));
+  publications.forEach((paper, index) => {
+    if (paper.methods.length) claims.push({
+      label: 'Possible methods', value: paper.methods.join(', '), source: paper.id,
+      retrievedAt: works[index].retrievedAt ?? retrievedAt,
+      extraction: 'Pattern in title, abstract or keywords', confidence: 'low', conflict: false,
+    });
+  });
   if (reportedRole && orcidId) claims.push({
     label: 'Reported role', value: reportedRole, source: 'https://orcid.org/' + orcidId,
     retrievedAt, extraction: 'ORCID employment without end date', confidence: 'medium', conflict,
@@ -350,7 +356,7 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
       highlights,
       urls,
       bio: buildBio(author.display_name ?? candidate.displayName, institution, department, author, orcidRecord, preview?.description),
-      publications: works.map((work) => mapOpenAlexWorkToPublication(work, author.display_name ?? candidate.displayName)),
+      publications,
     };
 
   return {

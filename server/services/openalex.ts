@@ -240,7 +240,7 @@ export async function searchCandidateAuthors(profile: StudentProfile, expanded =
           authorId,
           matchedWorks: [...new Map([...(existing?.matchedWorks ?? []), work].map(w => [w.id, w])).values()].slice(0, 3),
           displayName: authorship.author.display_name,
-          orcid: normalizeOrcid(authorship.author.orcid),
+          orcid: normalizeOrcid(authorship.author.orcid) ?? existing?.orcid,
           institutionHints,
           countryHints: nextCountryHints,
           score: nextScore,

@@ -70,3 +70,10 @@ test('experimental fit respects recency and strong versus hard negative separati
     assert.ok(score(strong) > score({ ...strong, publications: strong.publications.map(p => ({ ...p, year: 2000 })) }));
   }
 });
+
+test('generic publication words cannot establish specialized research methods', async () => {
+  const { inferMethods } = await import('../server/discovery');
+  assert.deepEqual(inferMethods('A network model of a monetary incentive delay task during a trial'), []);
+  assert.deepEqual(inferMethods('fMRI, computational modeling, randomized controlled trials and social network analysis'),
+    ['fMRI', 'Computational Modeling', 'RCTs', 'Social Network Analysis']);
+});

@@ -9,7 +9,7 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
   compare?: boolean;
 }) {
   const { reasons, reading, profileSource, nextQuestion } = buildDecisionBrief(professor, match, profile);
-  const readingLabel = reading ? `${reading.publication.title} (${reading.publication.year})` : '';
+  const readingLabel = reading ? `${reading.publication.title} (${reading.publication.year || 'date unknown'})` : '';
   const linkClass = 'inline-flex w-fit max-w-full items-baseline gap-1 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent';
 
   return (

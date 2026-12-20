@@ -30,7 +30,7 @@ export function assess(profile: StudentProfile, professor: Professor, year: numb
   const weightedInputs: ScoreAuditInput[] = [
     { dimension: 'topic', rawScore: topic, weight: 1 - methodWeight, weightedContribution: topic * (1 - methodWeight),
       evidence: supporting.map(({ paper, direct, indirect, score }) =>
-        paper.title + ' (' + paper.year + ') · ' + [...direct, ...indirect.map(word => word + ' (related)')].join(', ') + ' · ' + score.toFixed(3)),
+        paper.title + ' (' + (paper.year || 'date unknown') + ') · ' + [...direct, ...indirect.map(word => word + ' (related)')].join(', ') + ' · ' + score.toFixed(3)),
       caveats: ['Best paper plus support from up to two more. Related terms count half. Papers older than three years count 80%.'] },
     { dimension: 'methods', rawScore: methods ?? 0, weight: methodWeight, weightedContribution: (methods ?? 0) * methodWeight,
       evidence: paperScores.filter(p => p.methods.length).map(p => p.paper.title + ' · ' + p.methods.join(', ')),
