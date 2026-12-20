@@ -93,9 +93,9 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Dr. Carmen Faculty' }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /^Save$/ }).first().click();
-  await expect(page.getByText('1/5', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('1/40', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: /^Saved$/ }).first().click();
-  await expect(page.getByText('0/5', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('0/40', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: /^Save$/ }).first().click();
 
   const compareButtons = page.getByRole('button', { name: /^Compare$/, pressed: false });
@@ -125,7 +125,7 @@ test('core product flow persists through refresh', async ({ page }) => {
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
-  await expect(page.getByText('1/5', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('1/40', { exact: true }).first()).toBeVisible();
 });
 
 test('discovery failure keeps the profile and retry can show a true no-match result', async ({ page }) => {
@@ -649,4 +649,86 @@ test('profile deep link restores the researcher and preserves the filtered resul
   await page.reload();
   await expect(dialog).toHaveAccessibleName(/Ada Memory/);
   await expect(dialog.getByText(/Lab recruiting · unknown/)).toBeVisible();
+});
+
+for (const width of [375, 1440]) {
+  test('application journey with reading, comparison and exports at ' + width, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openWorkspace(page);
+    const saved = page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: /^Saved/ });
+    await page.getByRole('button', { name: 'View evidence' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Add to shortlist' }).click();
+    await dialog.getByRole('button', { name: 'Save paper', exact: true }).first().click();
+    await dialog.getByRole('button', { name: 'Add to compare' }).click();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Compare', exact: true, pressed: false }).first().click();
+    await page.getByRole('button', { name: /compare 2 researchers/i }).click();
+    await expect(page.getByRole('region', { name: 'Application comparison' })).toBeVisible();
+    await saved.click();
+    await page.getByText(/Application · Exploring/).first().click();
+    await page.getByLabel('Application stage').selectOption('Contacted');
+    await page.getByLabel('Tags', { exact: true }).fill('priority');
+    await page.getByLabel('My deadline').fill('2028-10-12');
+    await page.getByLabel('Private notes').fill('Attend lab meeting');
+    await page.getByLabel('Next action').fill('Prepare CV');
+    await page.getByLabel('Program link').fill('https://example.edu/program');
+    await page.getByLabel('CV', { exact: true }).check();
+    await page.getByLabel('Why I saved this paper').fill('Read before meeting');
+    await page.getByLabel('Read', { exact: true }).check();
+    await page.getByRole('button', { name: 'Draft outreach' }).click();
+    await expect(page.getByLabel('Outreach draft')).toHaveValue(/advisor fit evidence/);
+    await page.getByLabel('Application stage').scrollIntoViewIfNeeded();
+    expect(await page.locator('main').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.CAPTURE_PHASE5) await page.screenshot({ path: 'docs/screenshots/phase5/saved-' + info.project.name + '-' + width + '.jpg' });
+    for (const name of ['Export CSV', 'Export report', 'Download full workspace JSON']) {
+      const pending = page.waitForEvent('download');
+      await page.getByRole('button', { name, exact: true }).click();
+      const file = await (await pending).path();
+      const data = await (await import('node:fs/promises')).readFile(file, 'utf8');
+      expect(data).toContain('Attend lab meeting');
+      expect(data).toContain('Read before meeting');
+      expect(data).toContain('https://openalex.org/W10');
+    }
+    await page.reload();
+    await saved.click();
+    await page.getByLabel('Filter by stage').selectOption('Contacted');
+    await page.getByLabel('Search researchers').fill('priority');
+    await page.getByText(/Application · Contacted/).first().click();
+    await expect(page.getByLabel('Private notes')).toHaveValue('Attend lab meeting');
+    await expect(page.getByLabel('Read', { exact: true })).toBeChecked();
+    await page.getByRole('button', { name: /Reading list ·/ }).click();
+    await expect(page.getByLabel('Why I saved this paper')).toHaveValue('Read before meeting');
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await page.getByText(/Application · Contacted/).first().click();
+    page.once('dialog', d => d.accept());
+    await page.getByRole('button', { name: 'Delete application data' }).click();
+    await page.reload();
+    await saved.click();
+    await expect(page.getByText(/Application · Exploring/)).toBeVisible();
+    await expect(page.getByLabel('Private notes')).toHaveValue('');
+  });
+}
+
+test('guest longlist survives reload with four independent comparison slots', async ({ page }) => {
+  await openWorkspace(page, 6);
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Compare', exact: true, pressed: false }).first().click();
+  await page.reload();
+  await expect(page.getByText('6/40', { exact: true })).toBeVisible();
+  await expect(page.getByText('4/4 selected')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: /^Saved/ }).click();
+  await expect(page.getByText('Application · Exploring', { exact: true })).toHaveCount(6);
+});
+
+test('a stale tab cannot erase the newer selection', async ({ page, context }) => {
+  await openWorkspace(page);
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.getByRole('article')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+  await expect(other.getByText(/Another tab changed/).first()).toBeVisible();
+  await other.getByRole('button', { name: 'Save', exact: true }).last().click();
+  await page.reload();
+  await expect(page.getByRole('article').filter({ hasText: 'Ada Memory' }).getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
 });
