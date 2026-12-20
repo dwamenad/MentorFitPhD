@@ -199,6 +199,17 @@ test('MentorFit E2E Suite', async (t) => {
     workspace = data.workspace;
   });
 
+  await t.test('stale workspace write cannot overwrite another session', async () => {
+    const headers = { 'Content-Type': 'application/json', Cookie: `mentorfit_session=${sessionToken}` };
+    const stale = { ...workspace, studentProfile: null, updatedAt: new Date(0).toISOString() };
+    const response = await fetch(BASE_URL + '/api/workspace', {
+      method: 'PUT', headers, body: JSON.stringify({ workspace: stale }),
+    });
+    assert.equal(response.status, 409);
+    const check = await fetch(BASE_URL + '/api/workspace', { headers });
+    assert.deepEqual((await check.json()).workspace, workspace);
+  });
+
   // 5. Discover Academic Professors (Free Tier Limits)
   await t.test('POST /api/discover-researchers should enforce free-tier slice limit (10 max)', async () => {
     assert.ok(sessionToken, 'Requires active session');

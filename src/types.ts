@@ -63,6 +63,8 @@ export interface EvidenceClaim {
 }
 
 export interface Professor {
+  application?: import('./lib/applications').Application;
+  awardRecords?: import('./lib/award-records').AwardResult[];
   claims?: EvidenceClaim[];
   aliases?: string[];
   institutionId?: string;

@@ -357,7 +357,20 @@ async function startServer() {
       return res.status(400).json({ error: 'A valid workspace payload is required.' });
     }
 
-    const savedWorkspace = await saveWorkspace(user.id, workspace);
+    const expected = req.body.workspace.updatedAt;
+    if (typeof expected !== 'string' || !Number.isFinite(Date.parse(expected))) {
+      return res.status(409).json({ error: 'Reload the workspace before saving.' });
+    }
+    workspace.updatedAt = new Date(Math.max(Date.now(), Date.parse(expected) + 1)).toISOString();
+    let savedWorkspace;
+    try {
+      savedWorkspace = await saveWorkspace(user.id, workspace, expected);
+    } catch (error) {
+      if (error instanceof Error && error.message === 'WORKSPACE_CONFLICT') {
+        return res.status(409).json({ error: 'Another session updated this workspace. Local edits retained. Export before reloading.' });
+      }
+      throw error;
+    }
     if (!savedWorkspace) {
       await logEvent('workspace.save.failed', { userId: user.id, reason: 'workspace_not_found' }, 'warn');
       return res.status(404).json({ error: 'Account workspace could not be found.' });

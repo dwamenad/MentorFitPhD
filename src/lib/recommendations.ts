@@ -112,6 +112,8 @@ function mergePublications(left: Professor['publications'], right: Professor['pu
 function mergeHighConfidenceDuplicate(existing: Professor, incoming: Professor): Professor {
   const merged: Professor = {
     ...existing,
+    application: existing.application ?? incoming.application,
+    awardRecords: existing.awardRecords ?? incoming.awardRecords,
     profileOrigin: existing.profileOrigin === 'discovery' || incoming.profileOrigin === 'discovery' ? 'discovery' : existing.profileOrigin,
     sourceType: existing.sourceType ?? incoming.sourceType,
     sourceConfidence: Math.max(existing.sourceConfidence ?? 0, incoming.sourceConfidence ?? 0),
@@ -214,10 +216,17 @@ export function getUserProfessors(professors: Professor[]) {
 }
 
 export function mergeDiscoveredProfessors(existing: Professor[], discovered: Professor[], keep: string[] = [], generatedAt?: string) {
+  const stored = new Map(existing.map(p => [p.id, p]));
   const current = new Set(discovered.map(p => p.id));
-  const previous = existing.filter(p => p.profileOrigin === 'discovery' && keep.includes(p.id) && !current.has(p.id));
+  const previous = existing.filter(p => p.profileOrigin === 'discovery' && (keep.includes(p.id) || p.application) && !current.has(p.id));
   return resolveDuplicates([
-    ...discovered.map(p => cloneProfessor({ ...p, retrievedAt: p.retrievedAt ?? generatedAt })),
+    ...discovered.map(p => {
+      const old = stored.get(p.id);
+      return cloneProfessor({ ...p, retrievedAt: p.retrievedAt ?? generatedAt,
+        application: old?.application,
+        awardRecords: old?.institution === p.institution && old.fullName === p.fullName ? old.awardRecords : undefined,
+      });
+    }),
     ...getUserProfessors(existing),
     ...previous.map(p => cloneProfessor({ ...p, retainedFromPreviousSearch: true })),
   ]);

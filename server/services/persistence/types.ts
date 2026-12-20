@@ -51,7 +51,7 @@ export type PersistenceDriver = {
   deleteSession: (token: string) => Promise<void>;
   findUserBySessionToken: (token: string) => Promise<StoredUser | null>;
   getWorkspace: (userId: string) => Promise<WorkspaceState>;
-  saveWorkspace: (userId: string, workspace: WorkspaceState) => Promise<WorkspaceState | null>;
+  saveWorkspace: (userId: string, workspace: WorkspaceState, expected?: string) => Promise<WorkspaceState | null>;
   readApiCache: <T>(source: string, inputHash: string) => Promise<ApiCacheRecord<T> | null>;
   writeApiCache: <T>(record: ApiCacheRecord<T>) => Promise<void>;
 };

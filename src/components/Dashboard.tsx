@@ -1,4 +1,4 @@
-import { MAX_COMPARISON_SIZE } from '@/lib/workspace';
+import { getShortlistLimit, MAX_COMPARISON_SIZE } from '@/lib/workspace';
 import { useEffect, useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Activity, Bookmark, GraduationCap, GitCompareArrows, Loader2, LogOut, Menu, RefreshCw, Settings, Sparkles, UserRound, Users, X } from 'lucide-react';
@@ -16,9 +16,7 @@ import { ProfileSummaryHeader } from './dashboard/ProfileSummaryHeader';
 import { ResearcherDetailPanel } from './dashboard/ResearcherDetailPanel';
 import { ResultsToolbar, type ConfidenceFilter, type SortMode, type SourceFilter } from './dashboard/ResultsToolbar';
 
-function getShortlistLimit(user: AuthUser | null): number {
-  return user?.plan === 'pro' ? 40 : 5;
-}
+
 
 export function Dashboard({
   studentProfile,

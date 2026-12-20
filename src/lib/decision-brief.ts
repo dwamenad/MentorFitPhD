@@ -6,7 +6,7 @@ const normal = (text: string) => text.trim().toLowerCase();
 
 type Reading = { publication: Publication; url?: string; sharedTerms: string[]; sharedMethods: string[] };
 
-function paperUrl(id: string) {
+export function paperUrl(id: string) {
   if (/^https:\/\/openalex\.org\/W\d+$/i.test(id)) return id;
   if (/^https:\/\/doi\.org\/10\.\d{4,9}\/[^\s]+$/i.test(id)) return id;
   return undefined;

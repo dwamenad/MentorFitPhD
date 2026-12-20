@@ -1,7 +1,10 @@
 import type { DiscoveryMeta, Professor, StudentProfile, WorkspaceState } from '../types';
 import { recomputeMatches, sanitizePersistedProfessors } from './recommendations';
 
-const MAX_SHORTLIST_SIZE = 40;
+export const MAX_SHORTLIST_SIZE = 40;
+export function getShortlistLimit(user: { plan: string } | null) {
+  return user?.plan === 'free' ? 5 : MAX_SHORTLIST_SIZE;
+}
 export const MAX_COMPARISON_SIZE = 4;
 
 function unique(values: string[]) {

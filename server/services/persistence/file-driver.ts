@@ -197,12 +197,13 @@ export function createFilePersistenceDriver(): PersistenceDriver {
       const user = database.users.find((entry) => entry.id === userId);
       return clone(user?.workspace ?? createEmptyWorkspace());
     }),
-    saveWorkspace: async (userId, workspace) => withDatabase((database) => {
+    saveWorkspace: async (userId, workspace, expected) => withDatabase((database) => {
       const user = database.users.find((entry) => entry.id === userId);
       if (!user) {
         return null;
       }
 
+      if (expected !== undefined && user.workspace.updatedAt !== expected) throw new Error('WORKSPACE_CONFLICT');
       user.workspace = clone(workspace);
       user.updatedAt = new Date().toISOString();
       return clone(user.workspace);

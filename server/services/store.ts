@@ -114,8 +114,8 @@ export async function getWorkspace(userId: string) {
   return getPersistenceDriver().getWorkspace(userId);
 }
 
-export async function saveWorkspace(userId: string, workspace: WorkspaceState) {
-  return getPersistenceDriver().saveWorkspace(userId, workspace);
+export async function saveWorkspace(userId: string, workspace: WorkspaceState, expected?: string) {
+  return getPersistenceDriver().saveWorkspace(userId, workspace, expected);
 }
 
 export async function readApiCache<T>(source: string, inputHash: string) {

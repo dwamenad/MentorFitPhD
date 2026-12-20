@@ -5,7 +5,7 @@ import type { AuthConfig, AuthUser, DiscoveryMeta, MatchResult, Professor, Stude
 import { clearStored, readStored, STORAGE_KEYS, writeStored } from '@/lib/persistence';
 import { downloadProfessorReport } from '@/lib/report';
 import { hasDiscoveryPool, mergeDiscoveredProfessors, recomputeMatches, sanitizePersistedProfessors } from '@/lib/recommendations';
-import { MAX_COMPARISON_SIZE, buildWorkspaceState, createEmptyWorkspaceState, isWorkspaceEmpty, normalizeWorkspaceState } from '@/lib/workspace';
+import { getShortlistLimit, MAX_SHORTLIST_SIZE, MAX_COMPARISON_SIZE, buildWorkspaceState, createEmptyWorkspaceState, isWorkspaceEmpty, normalizeWorkspaceState } from '@/lib/workspace';
 import { createCheckoutSession, discoverResearchers, fetchSession, login, logout, readCheckoutStatus, saveWorkspace, signup, type SessionResponse } from '@/lib/api';
 import { normalizePreferredCountries } from '@/lib/countries';
 
@@ -15,9 +15,7 @@ const DEFAULT_AUTH_CONFIG: AuthConfig = {
   proPriceLabel: '$19 / month',
 };
 
-function getShortlistLimit(user: AuthUser | null): number {
-  return user?.plan === 'pro' ? 40 : 5;
-}
+
 
 function normalizeStudentProfile(profile: StudentProfile | null) {
   if (!profile) {
@@ -51,7 +49,7 @@ export function useMentorFitApp() {
       studentProfile: storedStudentProfile,
       professors: storedProfessors,
       discoveryMeta: storedDiscoveryMeta,
-      shortlistIds: normalizeIdSelection(storedShortlistIds, storedProfessors, getShortlistLimit(storedAuthUser)),
+      shortlistIds: normalizeIdSelection(storedShortlistIds, storedProfessors, MAX_SHORTLIST_SIZE),
       comparisonIds: normalizeIdSelection(storedComparisonIds, storedProfessors, MAX_COMPARISON_SIZE, true),
       authUser: storedAuthUser,
     };
@@ -91,7 +89,7 @@ export function useMentorFitApp() {
     const normalizedWorkspace = normalizeWorkspaceState(workspace);
     const nextStudentProfile = normalizeStudentProfile(normalizedWorkspace.studentProfile);
     const nextProfessors = sanitizePersistedProfessors(normalizedWorkspace.professors);
-    const nextShortlistIds = normalizeIdSelection(normalizedWorkspace.shortlistIds, nextProfessors, getShortlistLimit(authUser));
+    const nextShortlistIds = normalizeIdSelection(normalizedWorkspace.shortlistIds, nextProfessors, MAX_SHORTLIST_SIZE);
     const nextComparisonIds = normalizeIdSelection(normalizedWorkspace.comparisonIds, nextProfessors, MAX_COMPARISON_SIZE, true);
 
     setStudentProfile(nextStudentProfile);
@@ -105,13 +103,23 @@ export function useMentorFitApp() {
     setView(nextStudentProfile ? 'dashboard' : 'landing');
   };
 
-  const saveWorkspaceRemote = async (workspace: WorkspaceState) => {
-    const payload = await saveWorkspace(workspace);
-    if (payload.user) {
-      setAuthUser(payload.user);
-    }
+  const revision = useRef<string | null>(null);
+  const pending = useRef(Promise.resolve());
+  const currentWorkspace = useRef(buildLocalWorkspace);
+  currentWorkspace.current = buildLocalWorkspace;
 
-    return payload.workspace ?? workspace;
+  const saveWorkspaceRemote = (workspace: WorkspaceState) => {
+    const task = pending.current.then(async () => {
+      if (!revision.current) return;
+      const payload = await saveWorkspace({ ...workspace, updatedAt: revision.current });
+      revision.current = payload.workspace?.updatedAt ?? null;
+      if (payload.user) setAuthUser(payload.user);
+    });
+    pending.current = task.catch(error => {
+      revision.current = null;
+      toast.error(error instanceof Error ? error.message : 'Sync paused. Your changes remain local.', { duration: Infinity });
+    });
+    return pending.current;
   };
 
   const hydrateSession = async (payload: SessionResponse, options?: { mergeLocalIfRemoteEmpty?: boolean }) => {
@@ -125,7 +133,17 @@ export function useMentorFitApp() {
     setAuthUser(payload.user);
 
     const remoteWorkspace = normalizeWorkspaceState(payload.workspace);
-    const localWorkspace = buildLocalWorkspace();
+    const localWorkspace = currentWorkspace.current();
+    revision.current = payload.workspace?.updatedAt ?? new Date(0).toISOString();
+    const content = (w: WorkspaceState) => JSON.stringify([w.studentProfile, w.professors, w.shortlistIds, w.comparisonIds]);
+    if (!isWorkspaceEmpty(localWorkspace) && !isWorkspaceEmpty(remoteWorkspace)
+        && content(localWorkspace) !== content(remoteWorkspace)) {
+      if (!window.confirm('This device and the account have different workspaces. Replace local data with the account version? Cancel keeps local changes and pauses sync.')) {
+        revision.current = null;
+        toast.warning('Sync paused. Export your local workspace before loading the account version.', { duration: Infinity });
+        return;
+      }
+    }
 
     if ((options?.mergeLocalIfRemoteEmpty ?? true) && isWorkspaceEmpty(remoteWorkspace) && !isWorkspaceEmpty(localWorkspace)) {
       await saveWorkspaceRemote(localWorkspace);
@@ -149,7 +167,11 @@ export function useMentorFitApp() {
   }, [studentProfile]);
 
   useEffect(() => {
-    writeStored(STORAGE_KEYS.professors, professors);
+    try {
+      writeStored(STORAGE_KEYS.professors, professors);
+    } catch {
+      toast.error('Browser storage full. Export your data before leaving this page.', { duration: Infinity });
+    }
   }, [professors]);
 
   useEffect(() => {
@@ -165,7 +187,9 @@ export function useMentorFitApp() {
   }, [studentProfile, professors]);
 
   useEffect(() => {
-    writeStored(STORAGE_KEYS.matches, matches);
+    try { writeStored(STORAGE_KEYS.matches, matches); } catch {
+      clearStored([STORAGE_KEYS.matches]); // Derived from the profile and records on load.
+    }
   }, [matches]);
 
   useEffect(() => {
@@ -186,7 +210,7 @@ export function useMentorFitApp() {
 
   useEffect(() => {
     setShortlistIds((current) => {
-      const next = normalizeIdSelection(current, professors, getShortlistLimit(authUser));
+      const next = normalizeIdSelection(current, professors, MAX_SHORTLIST_SIZE);
       return JSON.stringify(next) === JSON.stringify(current) ? current : next;
     });
 
@@ -407,6 +431,7 @@ export function useMentorFitApp() {
       toast.error('Sign-out could not be confirmed. Retry before leaving this device.');
       return;
     }
+    revision.current = null;
     setAuthUser(null);
     clearStored([STORAGE_KEYS.authUser]);
     toast.success('Signed out. Your current workspace stays on this browser until you reset it.');
@@ -445,16 +470,6 @@ export function useMentorFitApp() {
     ]);
     setIsDiscoveringRecommendations(false);
 
-    void (async () => {
-      if (authUser) {
-        try {
-          await saveWorkspaceRemote(emptyWorkspace);
-        } catch (error) {
-          console.error(error);
-        }
-      }
-    })();
-
     toast.success('Workspace cleared.');
   };
 
@@ -476,6 +491,10 @@ export function useMentorFitApp() {
 
   const handleToggleShortlist = (professorId: string) => {
     const limit = getShortlistLimit(authUser);
+    if (shortlistIds.includes(professorId) && professors.find(p => p.id === professorId)?.application) {
+      if (!window.confirm('Remove this advisor and delete their application notes, checklist and reading list?')) return;
+      setProfessors(records => records.map(p => p.id === professorId ? { ...p, application: undefined } : p));
+    }
     setShortlistIds((current) => {
       if (current.includes(professorId)) {
         toast.success('Removed from shortlist.');
@@ -483,16 +502,7 @@ export function useMentorFitApp() {
       }
 
       if (current.length >= limit) {
-        if (authUser?.plan !== 'pro') {
-          toast.error('Free plan is limited to 5 shortlisted profiles. Upgrade to Pro for more!', {
-            action: {
-              label: 'Upgrade',
-              onClick: () => setPricingDialogOpen(true),
-            },
-          });
-        } else {
-          toast.error('Your shortlist is full. Remove someone before adding another professor.');
-        }
+        toast.error('Your saved list is full. Remove someone before adding another advisor.');
         return current;
       }
 

@@ -211,12 +211,18 @@ export function createPostgresPersistenceDriver(): PersistenceDriver {
       const result = await getPool().query('select state from workspaces where user_id = $1', [userId]);
       return clone(result.rows[0]?.state ?? createEmptyWorkspace());
     },
-    saveWorkspace: async (userId, workspace) => {
+    saveWorkspace: async (userId, workspace, expected) => {
       const user = await driver.findUserById(userId);
       if (!user) {
         return null;
       }
-      await upsertWorkspace(userId, workspace);
+      if (expected === undefined) await upsertWorkspace(userId, workspace);
+      else {
+        const update = await getPool().query(
+          `update workspaces set state = $2::jsonb, updated_at = now()
+           where user_id = $1 and state->>'updatedAt' = $3`, [userId, JSON.stringify(workspace), expected]);
+        if (!update.rowCount) throw new Error('WORKSPACE_CONFLICT');
+      }
       await getPool().query('update users set updated_at = now() where id = $1', [userId]);
       return clone(workspace);
     },
