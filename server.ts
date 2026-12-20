@@ -357,6 +357,11 @@ async function startServer() {
       return res.status(400).json({ error: 'A valid workspace payload is required.' });
     }
 
+    // The cookie authorizes the user. This precondition rejects stale browser
+    // writes after a different account has replaced the cookie in another tab.
+    if (req.body.ownerId !== user.id) {
+      return res.status(409).json({ error: 'Account changed. Reload before saving.' });
+    }
     const expected = req.body.workspace.updatedAt;
     if (typeof expected !== 'string' || !Number.isFinite(Date.parse(expected))) {
       return res.status(409).json({ error: 'Reload the workspace before saving.' });

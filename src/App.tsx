@@ -42,6 +42,8 @@ export default function App() {
   const app = useMentorFitApp();
   const [buildStatusOpen, setBuildStatusOpen] = useState(false);
 
+  if (app.isAuthLoading) return <p role="status" className="p-6">Loading workspace…</p>;
+
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
@@ -51,6 +53,7 @@ export default function App() {
               {app.view === 'landing' ? (
                 <motion.div key="landing" initial={false} animate={{ opacity: 1 }}>
                   <Landing
+                    onSignOut={app.actions.handleSignOut}
                     onStart={app.actions.handleStart}
                     onQuickSearch={app.actions.handleOnboardingComplete}
                     hasSavedProfile={Boolean(app.studentProfile)}
@@ -65,12 +68,12 @@ export default function App() {
 
               {app.view === 'onboarding' ? (
                 <motion.div key="onboarding" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
-                  <Onboarding onCancel={() => app.actions.setView(app.studentProfile ? 'dashboard' : 'landing')} onComplete={app.actions.handleOnboardingComplete} initialData={app.studentProfile} />
+                  <Onboarding draftPrefix={app.draftPrefix} onCancel={() => app.actions.setView(app.studentProfile ? 'dashboard' : 'landing')} onComplete={app.actions.handleOnboardingComplete} initialData={app.studentProfile} />
                 </motion.div>
               ) : null}
 
               {app.view === 'dashboard' && app.studentProfile ? (
-                <motion.div key="dashboard" initial={false} animate={{ opacity: 1 }}>
+                <motion.div key={app.authUser?.id ?? "guest"} initial={false} animate={{ opacity: 1 }}>
                   <Dashboard
                     accountsEnabled={app.authConfig.accountsEnabled !== false}
                     studentProfile={app.studentProfile}

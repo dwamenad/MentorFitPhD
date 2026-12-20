@@ -7,7 +7,7 @@ import { QuickAdvisorSearch } from './QuickAdvisorSearch';
 import type { AuthConfig, AuthUser, StudentProfile } from '@/types';
 
 export function Landing({
-  onStart,
+  onStart, onSignOut,
   onQuickSearch,
   hasSavedProfile,
   authUser,
@@ -17,6 +17,7 @@ export function Landing({
   onOpenBuildStatus,
 }: {
   onStart: () => void;
+  onSignOut: () => void;
   onQuickSearch: (profile: StudentProfile) => void;
   hasSavedProfile: boolean;
   authUser: AuthUser | null;
@@ -32,6 +33,7 @@ export function Landing({
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3 md:px-10">
           <div className="mr-auto flex items-center gap-2 font-serif text-2xl font-semibold"><GraduationCap className="text-accent" />MentorFit</div>
           {!authUser && authConfig.accountsEnabled !== false && <Button variant="ghost" onClick={onOpenAuth}>Sign in</Button>}
+          {authUser && <Button variant="ghost" onClick={onSignOut}>Sign out</Button>}
           {authUser && <span className="hidden sm:inline">{authUser.name}</span>}
           <Button variant="ghost" onClick={onOpenPricing}>Plans</Button>
           <Button variant="ghost" size="icon" aria-label="Service status" onClick={onOpenBuildStatus}><Activity /></Button>

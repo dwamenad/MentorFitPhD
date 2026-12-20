@@ -38,32 +38,39 @@ function normalizeIdSelection(ids: string[], professors: Professor[], limit: num
   return keepMostRecent ? filtered.slice(-limit) : filtered.slice(0, limit);
 }
 
-export function useMentorFitApp() {
-  const [initialState] = useState(() => {
-    const storedStudentProfile = normalizeStudentProfile(readStored<StudentProfile | null>(STORAGE_KEYS.studentProfile, null));
-    const storedProfessors = sanitizePersistedProfessors(readStored<Professor[]>(STORAGE_KEYS.professors, []));
-    const storedDiscoveryMeta = readStored<DiscoveryMeta | null>(STORAGE_KEYS.discoveryMeta, null);
-    const storedShortlistIds = readStored<string[]>(STORAGE_KEYS.shortlistIds, []);
-    const storedComparisonIds = readStored<string[]>(STORAGE_KEYS.comparisonIds, []);
-    const storedAuthUser = readStored<AuthUser | null>(STORAGE_KEYS.authUser, null);
+const sessionChange = 'mentorfit.session-change';
+const recoveryKey = (id: string) => 'mentorfit.pending.' + id;
+const content = (w: WorkspaceState) => JSON.stringify([
+  w.studentProfile, w.professors, w.shortlistIds, w.comparisonIds, w.discoveryMeta,
+]);
 
-    return {
-      studentProfile: storedStudentProfile,
-      professors: storedProfessors,
-      discoveryMeta: storedDiscoveryMeta,
-      shortlistIds: normalizeIdSelection(storedShortlistIds, storedProfessors, MAX_SHORTLIST_SIZE),
-      comparisonIds: normalizeIdSelection(storedComparisonIds, storedProfessors, MAX_COMPARISON_SIZE, true),
-      authUser: storedAuthUser,
-    };
+// Keep pre-isolation data in place when the old client recorded an owner.
+// New anonymous sessions then use a separate namespace, even after logout.
+const legacyOwner = readStored<AuthUser | null>(STORAGE_KEYS.authUser, null)?.id;
+const guestKey = (key: string) => legacyOwner ? 'mentorfit.guest.' + key : key;
+
+function guestWorkspace(legacy = false) {
+  const key = legacy ? (value: string) => value : guestKey;
+  return normalizeWorkspaceState({
+    ...createEmptyWorkspaceState(),
+    studentProfile: normalizeStudentProfile(readStored<StudentProfile | null>(key(STORAGE_KEYS.studentProfile), null)),
+    professors: readStored<Professor[]>(key(STORAGE_KEYS.professors), []),
+    discoveryMeta: readStored<DiscoveryMeta | null>(key(STORAGE_KEYS.discoveryMeta), null),
+    shortlistIds: readStored<string[]>(key(STORAGE_KEYS.shortlistIds), []),
+    comparisonIds: readStored<string[]>(key(STORAGE_KEYS.comparisonIds), []),
   });
+}
 
+export function useMentorFitApp() {
+  // Never render or discover against browser records before resolving the session.
+  const [initialState] = useState(createEmptyWorkspaceState);
   const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(initialState.studentProfile);
   const [professors, setProfessors] = useState<Professor[]>(initialState.professors);
   const [matches, setMatches] = useState<MatchResult[]>(() => recomputeMatches(initialState.studentProfile, initialState.professors));
   const [discoveryMeta, setDiscoveryMeta] = useState<DiscoveryMeta | null>(initialState.discoveryMeta);
   const [shortlistIds, setShortlistIds] = useState<string[]>(initialState.shortlistIds);
   const [comparisonIds, setComparisonIds] = useState<string[]>(initialState.comparisonIds);
-  const [authUser, setAuthUser] = useState<AuthUser | null>(initialState.authUser);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   useEffect(() => recordUsage('visit'), []);
   const [authConfig, setAuthConfig] = useState<AuthConfig>(DEFAULT_AUTH_CONFIG);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
@@ -113,127 +120,172 @@ export function useMentorFitApp() {
 
   const revision = useRef<string | null>(null);
   const staleTab = useRef(false);
+  const session = useRef(new AbortController());
+  const pending = useRef(Promise.resolve());
+  const saved = useRef('');
+  const currentWorkspace = useRef(buildLocalWorkspace);
+  currentWorkspace.current = buildLocalWorkspace;
+
+  function invalidateSession() {
+    session.current.abort();
+    search.current?.abort();
+    revision.current = null;
+    pending.current = Promise.resolve();
+  }
+
   useEffect(() => {
-    const keys = new Set<string>([STORAGE_KEYS.studentProfile, STORAGE_KEYS.professors,
-      STORAGE_KEYS.shortlistIds, STORAGE_KEYS.comparisonIds]);
+    const keys = new Set<string>([guestKey(STORAGE_KEYS.studentProfile), guestKey(STORAGE_KEYS.professors),
+      guestKey(STORAGE_KEYS.shortlistIds), guestKey(STORAGE_KEYS.comparisonIds)]);
     const changed = (event: StorageEvent) => {
-      if (event.storageArea !== localStorage || (event.key && !keys.has(event.key)) || staleTab.current) return;
+      if (event.storageArea !== localStorage) return;
+      if (event.key === sessionChange || event.key === null) {
+        invalidateSession();
+        setIsAuthLoading(true);
+        window.location.reload();
+        return;
+      }
+      if (authUser || !keys.has(event.key) || staleTab.current) return;
       staleTab.current = true;
-      revision.current = null;
       toast.warning('Another tab changed the workspace. Saving here is paused. Export any edits, then reload.', { duration: Infinity });
     };
     window.addEventListener('storage', changed);
     return () => window.removeEventListener('storage', changed);
-  }, []);
-  const pending = useRef(Promise.resolve());
-  const currentWorkspace = useRef(buildLocalWorkspace);
-  currentWorkspace.current = buildLocalWorkspace;
+  }, [authUser?.id]);
 
-  const saveWorkspaceRemote = (workspace: WorkspaceState) => {
-    const task = pending.current.then(async () => {
-      if (!revision.current || staleTab.current) return;
-      const payload = await saveWorkspace({ ...workspace, updatedAt: revision.current });
-      revision.current = payload.workspace?.updatedAt ?? null;
-      if (payload.user) setAuthUser(payload.user);
-    });
-    pending.current = task.catch(error => {
-      revision.current = null;
-      toast.error(error instanceof Error ? error.message : 'Sync paused. Your changes remain local.', { duration: Infinity });
+  function saveWorkspaceRemote(workspace: WorkspaceState, owner: string, signal: AbortSignal) {
+    const snapshot = content(workspace);
+    pending.current = pending.current.then(async () => {
+      if (signal.aborted || !revision.current || snapshot === saved.current) return;
+      setIsSyncingWorkspace(true);
+      try {
+        const payload = await saveWorkspace({ ...workspace, updatedAt: revision.current }, owner, signal);
+        if (signal.aborted) return;
+        if (!payload.workspace?.updatedAt || (payload.user && payload.user.id !== owner)) {
+          throw new Error('Account changed. Reload before continuing.');
+        }
+        saved.current = snapshot;
+        revision.current = payload.workspace.updatedAt;
+        if (payload.user) setAuthUser(payload.user);
+        try {
+          const key = recoveryKey(owner);
+          if (sessionStorage.getItem(key) === JSON.stringify(workspace)) sessionStorage.removeItem(key);
+        } catch { /* The server has confirmed this save. */ }
+      } catch (error) {
+        if (signal.aborted) return;
+        revision.current = null;
+        toast.error(error instanceof Error ? error.message : 'Sync paused. Export before reloading.', { duration: Infinity });
+      } finally {
+        if (!signal.aborted) setIsSyncingWorkspace(false);
+      }
     });
     return pending.current;
-  };
+  }
 
-  const hydrateSession = async (payload: SessionResponse, options?: { mergeLocalIfRemoteEmpty?: boolean }) => {
+  function hydrateSession(payload: SessionResponse, interactive = false) {
+    invalidateSession();
+    session.current = new AbortController();
+    staleTab.current = false;
+    setIsSyncingWorkspace(false);
     setAuthConfig(payload.authConfig ?? DEFAULT_AUTH_CONFIG);
+    setAuthUser(payload.user);
+    if (interactive || new URLSearchParams(window.location.search).get('auth') === 'google-success') {
+      writeStored(sessionChange, crypto.randomUUID());
+    }
 
     if (!payload.user) {
-      setAuthUser(null);
+      applyWorkspace(guestWorkspace());
       return;
     }
 
-    setAuthUser(payload.user);
-
-    const remoteWorkspace = normalizeWorkspaceState(payload.workspace);
-    const localWorkspace = currentWorkspace.current();
+    const remote = normalizeWorkspaceState(payload.workspace);
     revision.current = payload.workspace?.updatedAt ?? new Date(0).toISOString();
-    const content = (w: WorkspaceState) => JSON.stringify([w.studentProfile, w.professors, w.shortlistIds, w.comparisonIds]);
-    if (!isWorkspaceEmpty(localWorkspace) && !isWorkspaceEmpty(remoteWorkspace)
-        && content(localWorkspace) !== content(remoteWorkspace)) {
-      if (!window.confirm('This device and the account have different workspaces. Replace local data with the account version? Cancel keeps local changes and pauses sync.')) {
+    saved.current = content(remote);
+    const owner = payload.user.id;
+    try {
+      const key = recoveryKey(owner);
+      const raw = sessionStorage.getItem(key);
+      if (raw) {
+        const draft = normalizeWorkspaceState(JSON.parse(raw));
+        if (content(draft) !== saved.current && window.confirm('Restore unsynced changes for this account? Sync will pause so you can export them. Cancel loads the server copy.')) {
+          revision.current = null;
+          applyWorkspace(draft);
+          toast.warning('Sync paused. Export your edits before leaving.', { duration: Infinity });
+          return;
+        }
+        sessionStorage.removeItem(key);
+      }
+    } catch { toast.warning('Browser recovery is unavailable.'); }
+
+    if (legacyOwner === owner && isWorkspaceEmpty(remote)) {
+      const legacy = guestWorkspace(true);
+      if (!isWorkspaceEmpty(legacy) && window.confirm('Recover earlier browser records for this account? Sync will stay paused for review and export.')) {
         revision.current = null;
-        toast.warning('Sync paused. Export your local workspace before loading the account version.', { duration: Infinity });
+        applyWorkspace(legacy);
+        toast.warning('Sync paused. Export your recovered records before leaving.', { duration: Infinity });
         return;
       }
     }
-
-    if ((options?.mergeLocalIfRemoteEmpty ?? true) && isWorkspaceEmpty(remoteWorkspace) && !isWorkspaceEmpty(localWorkspace)) {
-      await saveWorkspaceRemote(localWorkspace);
-      setView(localWorkspace.studentProfile ? 'dashboard' : 'landing');
-      return;
+    const guest = currentWorkspace.current();
+    if (interactive && !authUser && isWorkspaceEmpty(remote) && !isWorkspaceEmpty(guest)) {
+      if (guest.shortlistIds.length > getShortlistLimit(payload.user)) {
+        toast.warning('Guest list exceeds this plan. It remains available after sign-out.');
+      } else if (window.confirm('Copy this guest workspace, including notes and reading lists, to your empty account? Only continue if this is your data.')) {
+        applyWorkspace(guest);
+        return;
+      }
     }
+    applyWorkspace(remote);
+  }
 
-    if (!isWorkspaceEmpty(remoteWorkspace)) {
-      applyWorkspace(remoteWorkspace);
-    } else {
-      setView(studentProfile ? 'dashboard' : 'landing');
-    }
-  };
+  const mayWriteGuest = hasHydratedSession && !authUser;
 
   useEffect(() => {
-    if (staleTab.current) return;
+    if (!mayWriteGuest || staleTab.current) return;
     if (studentProfile) {
-      writeStored(STORAGE_KEYS.studentProfile, studentProfile);
+      writeStored(guestKey(STORAGE_KEYS.studentProfile), studentProfile);
     } else {
-      clearStored([STORAGE_KEYS.studentProfile]);
+      clearStored([guestKey(STORAGE_KEYS.studentProfile)]);
     }
-  }, [studentProfile]);
+  }, [mayWriteGuest, studentProfile]);
 
   useEffect(() => {
-    if (staleTab.current) return;
+    if (!mayWriteGuest || staleTab.current) return;
     try {
-      writeStored(STORAGE_KEYS.professors, professors);
+      writeStored(guestKey(STORAGE_KEYS.professors), professors);
     } catch {
       toast.error('Browser storage full. Export your data before leaving this page.', { duration: Infinity });
     }
-  }, [professors]);
+  }, [mayWriteGuest, professors]);
 
   useEffect(() => {
-    if (staleTab.current) return;
+    if (!mayWriteGuest || staleTab.current) return;
     if (discoveryMeta) {
-      writeStored(STORAGE_KEYS.discoveryMeta, discoveryMeta);
+      writeStored(guestKey(STORAGE_KEYS.discoveryMeta), discoveryMeta);
     } else {
-      clearStored([STORAGE_KEYS.discoveryMeta]);
+      clearStored([guestKey(STORAGE_KEYS.discoveryMeta)]);
     }
-  }, [discoveryMeta]);
+  }, [mayWriteGuest, discoveryMeta]);
 
   useEffect(() => {
     setMatches(recomputeMatches(studentProfile, professors));
   }, [studentProfile, professors]);
 
   useEffect(() => {
-    if (staleTab.current) return;
-    try { writeStored(STORAGE_KEYS.matches, matches); } catch {
-      clearStored([STORAGE_KEYS.matches]); // Derived from the profile and records on load.
+    if (!mayWriteGuest || staleTab.current) return;
+    try { writeStored(guestKey(STORAGE_KEYS.matches), matches); } catch {
+      clearStored([guestKey(STORAGE_KEYS.matches)]); // Derived from the profile and records on load.
     }
-  }, [matches]);
+  }, [mayWriteGuest, matches]);
 
   useEffect(() => {
-    if (staleTab.current) return;
-    writeStored(STORAGE_KEYS.shortlistIds, shortlistIds);
-  }, [shortlistIds]);
+    if (!mayWriteGuest || staleTab.current) return;
+    writeStored(guestKey(STORAGE_KEYS.shortlistIds), shortlistIds);
+  }, [mayWriteGuest, shortlistIds]);
 
   useEffect(() => {
-    if (staleTab.current) return;
-    writeStored(STORAGE_KEYS.comparisonIds, comparisonIds);
-  }, [comparisonIds]);
-
-  useEffect(() => {
-    if (authUser) {
-      writeStored(STORAGE_KEYS.authUser, authUser);
-    } else {
-      clearStored([STORAGE_KEYS.authUser]);
-    }
-  }, [authUser]);
+    if (!mayWriteGuest || staleTab.current) return;
+    writeStored(guestKey(STORAGE_KEYS.comparisonIds), comparisonIds);
+  }, [mayWriteGuest, comparisonIds]);
 
   useEffect(() => {
     setShortlistIds((current) => {
@@ -316,10 +368,10 @@ export function useMentorFitApp() {
           return;
         }
 
-        await hydrateSession(payload);
+        hydrateSession(payload);
       } catch {
         if (!cancelled) {
-          setAuthUser(null);
+          hydrateSession({user:null, workspace:null, authConfig:DEFAULT_AUTH_CONFIG});
         }
       } finally {
         if (!cancelled) {
@@ -333,27 +385,23 @@ export function useMentorFitApp() {
 
     return () => {
       cancelled = true;
+      invalidateSession();
     };
   }, []);
 
   useEffect(() => {
-    if (!hasHydratedSession || !authUser) {
-      return;
-    }
-
+    if (!hasHydratedSession || !authUser) return;
     const workspace = buildLocalWorkspace();
-    const timeout = window.setTimeout(async () => {
-      setIsSyncingWorkspace(true);
-
-      try {
-        await saveWorkspaceRemote(workspace);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setIsSyncingWorkspace(false);
-      }
+    const { signal } = session.current;
+    if (signal.aborted) return;
+    const key = recoveryKey(authUser.id);
+    try {
+      if (content(workspace) === saved.current && !isSyncingWorkspace) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, JSON.stringify(workspace));
+    } catch { toast.warning('Recovery storage unavailable. Export unsynced edits before leaving.'); }
+    const timeout = window.setTimeout(() => {
+      void saveWorkspaceRemote(workspace, authUser.id, signal);
     }, 700);
-
     return () => window.clearTimeout(timeout);
   }, [hasHydratedSession, authUser?.id, studentProfile, professors, discoveryMeta, shortlistIds, comparisonIds]);
 
@@ -436,27 +484,33 @@ export function useMentorFitApp() {
 
   const handleSignup = async (name: string, email: string, password: string) => {
     const payload = await signup(name, email, password);
-    await hydrateSession(payload);
+    hydrateSession(payload, true);
     toast.success('Account created.');
   };
 
   const handleLogin = async (email: string, password: string) => {
     const payload = await login(email, password);
-    await hydrateSession(payload);
+    hydrateSession(payload, true);
     toast.success('Signed in.');
   };
 
   const handleSignOut = async () => {
+    if (!authUser) return;
+    const { signal } = session.current;
+    const workspace = currentWorkspace.current();
+    await saveWorkspaceRemote(workspace, authUser.id, signal);
+    if (signal.aborted) return;
+    if (content(currentWorkspace.current()) !== saved.current &&
+        !window.confirm('Some edits are unsynced. Sign out anyway? Cancel to export first.')) return;
     try {
       await logout();
     } catch {
       toast.error('Sign-out could not be confirmed. Retry before leaving this device.');
       return;
     }
-    revision.current = null;
-    setAuthUser(null);
-    clearStored([STORAGE_KEYS.authUser]);
-    toast.success('Signed out. Your current workspace stays on this browser until you reset it.');
+    if (signal.aborted) return;
+    hydrateSession({ user: null, workspace: null, authConfig }, true);
+    toast.success('Signed out.');
   };
 
   const handleStartCheckout = async () => {
@@ -478,6 +532,7 @@ export function useMentorFitApp() {
     }
   };
 
+  const draftPrefix = authUser ? 'mentorfit.account-draft.' + authUser.id + '.' : guestKey('mentorfit.profile-draft.');
   const handleResetWorkspace = () => {
     if (staleTab.current) return toast.error('Reload the latest workspace before clearing it.');
     const emptyWorkspace = createEmptyWorkspaceState();
@@ -486,18 +541,18 @@ export function useMentorFitApp() {
     applyWorkspace(emptyWorkspace);
     try {
       for (const key of Object.keys(sessionStorage)) {
-        if (key.startsWith('mentorfit.profile-draft.')) sessionStorage.removeItem(key);
+        if (key.startsWith(draftPrefix)) sessionStorage.removeItem(key);
       }
     } catch {
       toast.error('Unable to remove drafts. Clear site data in your browser.');
     }
-    clearStored([
-      STORAGE_KEYS.studentProfile,
-      STORAGE_KEYS.professors,
-      STORAGE_KEYS.matches,
-      STORAGE_KEYS.discoveryMeta,
-      STORAGE_KEYS.shortlistIds,
-      STORAGE_KEYS.comparisonIds,
+    if (!authUser) clearStored([
+      guestKey(STORAGE_KEYS.studentProfile),
+      guestKey(STORAGE_KEYS.professors),
+      guestKey(STORAGE_KEYS.matches),
+      guestKey(STORAGE_KEYS.discoveryMeta),
+      guestKey(STORAGE_KEYS.shortlistIds),
+      guestKey(STORAGE_KEYS.comparisonIds),
     ]);
     setIsDiscoveringRecommendations(false);
 
@@ -567,7 +622,7 @@ export function useMentorFitApp() {
     comparisonIds,
     authUser,
     authConfig,
-    isAuthLoading,
+    isAuthLoading, draftPrefix,
     isSyncingWorkspace,
     discoveryState,
     isDiscoveringRecommendations,

@@ -50,8 +50,9 @@ const WEIGHT_COPY: Record<MatchDimensionKey, { label: string; description: strin
 export function Onboarding({
   onCancel,
   onComplete,
-  initialData,
+  initialData, draftPrefix,
 }: {
+  draftPrefix: string;
   onCancel: () => void;
   onComplete: (profile: StudentProfile) => void;
   initialData: StudentProfile | null;
@@ -61,7 +62,7 @@ export function Onboarding({
     if (!counted.current) recordUsage('onboardingStarted');
     counted.current = true;
   }, []);
-  const draftKey = 'mentorfit.profile-draft.' + (initialData?.id ?? 'new');
+  const draftKey = draftPrefix + (initialData?.id ?? 'new');
   const [draft] = useState<{ step: number; profile: StudentProfile } | null>(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null');

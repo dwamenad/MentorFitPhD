@@ -28,6 +28,7 @@ test('MentorFit E2E Suite', async (t) => {
   let sessionToken: string | null = null;
   const email = randomEmail();
   const password = 'Password123!';
+  let ownerId = '';
   let workspace: any = null;
 
   // 1. Health check
@@ -64,6 +65,7 @@ test('MentorFit E2E Suite', async (t) => {
     if (process.env.TEST_EXPECT_SECURE_COOKIE === 'true') {
       assert.match(setCookie, /Secure/i, 'Production session cookie should be Secure');
     }
+    ownerId = data.user.id;
     workspace = data.workspace;
     assert.ok(workspace, 'Should return initial empty workspace');
   });
@@ -189,7 +191,7 @@ test('MentorFit E2E Suite', async (t) => {
         'Content-Type': 'application/json',
         'Cookie': `mentorfit_session=${sessionToken}`,
       },
-      body: JSON.stringify({ workspace }),
+      body: JSON.stringify({ workspace, ownerId }),
     });
 
     assert.strictEqual(res.status, 200, 'PUT workspace status should be 200');
@@ -203,7 +205,7 @@ test('MentorFit E2E Suite', async (t) => {
     const headers = { 'Content-Type': 'application/json', Cookie: `mentorfit_session=${sessionToken}` };
     const stale = { ...workspace, studentProfile: null, updatedAt: new Date(0).toISOString() };
     const response = await fetch(BASE_URL + '/api/workspace', {
-      method: 'PUT', headers, body: JSON.stringify({ workspace: stale }),
+      method: 'PUT', headers, body: JSON.stringify({ workspace: stale, ownerId }),
     });
     assert.equal(response.status, 409);
     const check = await fetch(BASE_URL + '/api/workspace', { headers });
@@ -294,7 +296,7 @@ test('MentorFit E2E Suite', async (t) => {
           'Content-Type': 'application/json',
           'Cookie': `mentorfit_session=${sessionToken}`,
         },
-        body: JSON.stringify({ workspace }),
+        body: JSON.stringify({ workspace, ownerId }),
       });
       assert.strictEqual(putRes.status, 200, `PUT workspace after ingestion ${i + 1} should succeed`);
       const putData = await putRes.json();
@@ -339,6 +341,17 @@ test('MentorFit E2E Suite', async (t) => {
     const otherSessionToken = getSessionCookie(signupRes.headers);
     assert.ok(otherSessionToken, 'Second user should receive a session cookie');
 
+    for (const expectedOwner of [ownerId, undefined]) {
+      const crossAccount = await fetch(BASE_URL + '/api/workspace', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: 'mentorfit_session=' + otherSessionToken },
+        body: JSON.stringify({ ownerId: expectedOwner, workspace: {
+          ...workspace, updatedAt: new Date(0).toISOString(),
+        } }),
+      });
+      assert.equal(crossAccount.status, 409);
+      assert.match((await crossAccount.json()).error, /Account changed/);
+    }
     const otherWorkspaceRes = await fetch(`${BASE_URL}/api/workspace`, {
       headers: {
         'Cookie': `mentorfit_session=${otherSessionToken}`,

@@ -141,11 +141,12 @@ export async function logout() {
   await request('/api/auth/logout', { method: 'POST' });
 }
 
-export async function saveWorkspace(workspace: WorkspaceState) {
+export async function saveWorkspace(workspace: WorkspaceState, ownerId: string, signal: AbortSignal) {
   const payload = await request<{ workspace?: WorkspaceState; user?: AuthUser; error?: string }>('/api/workspace', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ workspace }),
+    signal,
+    body: JSON.stringify({ workspace, ownerId }),
   });
 
   return payload;
