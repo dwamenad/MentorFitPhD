@@ -6,6 +6,8 @@
 
 **Phases 8A and 8B are on the feature branch only.** See [release preservation](#phase-8a--release-preservation) and [account isolation](#phase-8b--account-isolation-on-the-feature-branch) for the latest checks.
 
+**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical identities from Brazilian graduate programs. Current appointments remain unverified.
+
 ## Review map
 
 The [audit](mentorfit-v2-audit.md) distinguishes default branch 63a21ea and prior production 2440f57. Review the net fixes with `git diff 2440f57 HEAD`. The imported production delta is isolated in 1cef0b9.
@@ -289,3 +291,27 @@ The audit reproduced two automatic uploads from A into empty B. Both new browser
 ### Remaining release gates
 
 Keep authentication and billing off in production. The next gate is a separate HTTPS staging environment with disposable PostgreSQL, Google test callbacks and Stripe sandbox credentials. Verify cross-device recovery, account erasure, export/import and backup restoration before enabling accounts. Preserve the guest deployment as the fallback. If a staged upgrade fails, disable account writes and restore a compatible client/server pair. Do not revert to automatic cross-account imports.
+
+## Faculty directory · Local build
+
+20 December 2026 UTC · [Source attribution, counting rules, refresh process and limits](faculty-index.md)
+
+**Reached 103,139 distinct source-listed identities across 2019–2024. The target of 100,000 currently verified faculty remains open.** I chose Brazil's CAPES releases for their institutional coverage, program roles, stable person identifiers and explicit attribution license. This initial collection is country-specific. It cannot establish current positions, individual supervisory eligibility, recruitment or funds.
+
+- `1a1026e` adds a checksum-pinned import and read-only search index. Six releases yielded 656,598 appointment rows. The build excluded 286 conflicting identities and five incomplete rows. It kept 128,691 latest-year appointments for 103,139 people, including 86,384 from 2024. Of those 2024 profiles, 58,823 had a doctoral program appointment. The builder keeps no source person IDs in the final artifact. Temporary source downloads were removed.
+- `31ace21` adds the guest API, Express route and optional landing and Discover controls. Search by name, field, program or institution. Results are alphabetical, ten people per page, with a doctoral filter and explicit historical option. Existing OpenAlex retrieval, the baseline scorer, accounts, billing and application data are unchanged. SQLite FTS5 is an independent local search file using the built-in Node module, not a replacement for the existing persistence stack.
+- The artifact is local and excluded from Git and the SPA. Production remains on guest-only Phase 7. No push, release, hosted database operation or ranking change was made for this work.
+
+### Verification
+
+- Repeated `npm run faculty:build` on the six pinned inputs, including after upgrading the CSV parser to 7.0.3. SQLite integrity check passed. No synthetic profiles in the built directory.
+- `npm run verify` passed typecheck, 42 unit tests, baseline evaluation, production build, 18 API checks and 80 Chromium cases across both themes. The first UI run caught a missing submit type. Visual inspection caught unrelated appointments in doctoral-only results. Both are fixed and covered. Reran four directory cases with the artifact disabled.
+- `npm run verify:postgres` passed 14/14 required tables, smoke and 18 API checks on disposable PostgreSQL, then the server stopped. `npm audit` reported zero vulnerabilities.
+- `npm run eval:phase3` reproduced the earlier nDCG scores. `npm run measure` measured 211,377 gzip bytes and local p50 / p95 of 32 / 44 ms first paint, 2.8 / 9.6 ms fixture API and 89.7 / 108 ms example to evidence. These are existing discovery benchmarks. Public directory load testing remains open.
+- Local guest handlers confirmed accounts disabled and HTTP 503 GUEST_ONLY for workspace access. A real search for psicologia and USP with the doctoral filter returned ten records and a second page with no horizontal overflow at 375 and 1440 pixels. [Previous homepage](screenshots/phase7/after1440.jpg) · [Mobile directory](screenshots/faculty/faculty375.jpg) · [Desktop directory](screenshots/faculty/faculty1440.jpg).
+
+### Next gates
+
+1. Obtain newer institutional sources, verify current roles and measure coverage by year, discipline and country. Require distinct evidence before claiming doctoral supervision or openings.
+2. Validate the artifact delivery path on an isolated guest preview, including read-only access, privacy, traffic and cold-start budgets. Disable with `FACULTY_INDEX_ENABLED=false` and restart if necessary. Restore the previous artifact for data rollback. No workspace migration is required.
+3. Review corrections and cross-source matching before linking people to ranked profiles. Do not merge on name alone.
