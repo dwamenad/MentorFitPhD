@@ -2,7 +2,7 @@
 
 20 December 2026 UTC · Local feature branch `codex/mentorfit-reliability`
 
-**Phases 1–4 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phases 5–7 have not started.
+**Phases 1–5 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phases 6–7 have not started.
 
 ## Review map
 
@@ -24,12 +24,12 @@ Standalone Node 22.23.4, npm 8.5.1, locked dependencies. No runtime dependency o
 | --- | --- |
 | npm run verify | Passed all component checks below |
 | npm run lint | TypeScript clean |
-| npm test | 34/34 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
+| npm test | 36/36 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
 | npm run eval | Three rank and separation pairs passed. No ranking model change or human quality claim. |
-| npm run build | Passed. Entry JS 386.35 kB, 116.23 kB gzip |
-| npm run test:api | 17/17 including the parent suite |
-| npm run test:e2e | 42/42 Chromium (21 journeys per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
-| npm run verify:postgres | Prior Phase 1 run only. Passed migration, schema check, smoke and 17/17 API checks on a disposable loopback PostgreSQL 17.12 cluster. Repeated successfully. |
+| npm run build | Passed. Entry JS 401.16 kB, 121.08 kB gzip |
+| npm run test:api | 18/18 including the parent suite |
+| npm run test:e2e | 50/50 Chromium (25 journeys per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
+| npm run verify:postgres | Phase 5 passed migration, 14/14 tables, JSON smoke and 18/18 API checks on disposable loopback PostgreSQL 17.12. The cluster was stopped after testing. |
 
 A separate loopback HTTPS proxy served the production-mode build with test-only TLS credentials and PostgreSQL. Readiness returned zero launch blockers and a ready database. Signup, secure HttpOnly session, workspace write, logout, login and readback passed. The reported ORCID returned 200 with a public name and unverified institution. The built-in example returned ten records from 50 candidates with partial coverage. Chromium opened evidence, saved, compared two and restored the selection on reload. A repeat used the cache. The guest handler also returned 200 locally for ORCID and a public HTML page. The proxy, server and database were stopped.
 
@@ -46,7 +46,7 @@ The Vercel guest path preserves separate discovery and awards functions and adds
 
 Environment names are in .env.example. Full hosting uses APP_ENV, NODE_ENV, PUBLIC_APP_URL, APP_URL, PORT, optional BIND_HOST, PERSISTENCE_DRIVER, DATABASE_URL, DATABASE_SSL, SESSION_SECRET, COOKIE_SECURE, COOKIE_SAMESITE and CORS_ORIGINS. Optional integrations use OPENALEX_EMAIL, OPENALEX_API_KEY, SEMANTIC_SCHOLAR_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and STRIPE_PRICE_ID. Never enable MENTORFIT_API_TEST_MODE outside isolated tests.
 
-No schema migration was added. Storage keys and prior records remain readable. A rollback can restore the prior deployment artifact without deleting data. Preserve the current workspace first because older free clients trim comparisons to two. The old guest deployment lacks manual preview. Phase 4 included a production release. No production settings or credentials changed.
+No schema migration was added. Storage keys and prior records remain readable. A rollback can restore the prior deployment artifact without deleting data. Preserve the current workspace first because older free clients trim comparisons to two. The old guest deployment lacks manual preview. Phases 4 and 5 included production releases. No production settings or credentials changed.
 
 ## Phase 1 guest acceptance
 
@@ -136,4 +136,31 @@ Final `npm run verify` passed TypeScript, 34 unit tests, three ranking compariso
 
 Preview and production smoke runs verified guest health, readiness, disabled accounts, workspace 503 GUEST_ONLY, the active mentorfit-score-v2.0-trust-audit version, live publication links, manual ORCID addition, three attributed NIH projects and NSF no-match. Both returned ten initial records and six new IDs on expansion. Saving, four selections across reload, download and mobile overflow checks passed. The second alias also returned guest health. No production account or payment operations were attempted.
 
-Next priorities are wider reviewed program and lab coverage, independent ranking judgments, shared rate-limit and load checks, then Phase 5 shortlist migration and entitlement tests. No wider coverage or experimental-model approval is implied by this release.
+Next priorities are wider reviewed program and lab coverage, independent ranking judgments, shared rate-limit and load checks, and Phase 5 shortlist migration and entitlement tests (now covered below). No wider coverage or experimental-model approval is implied by this release.
+
+## Phase 5 · Saved advisors and applications
+
+[Protected preview](https://mentorfit-qzpuo25pd-dwamenads-projects.vercel.app) · application revision `a63096a95e37f31b91396550f35d00911c1a2a3f`. No new provider, paid service, environment variable, dependency or schema change. No account credentials were deployed.
+
+### Workflow and persistence
+
+- Open Saved and expand an advisor’s Application section. The nine stages distinguish declined and withdrawn. Changes are explicit. Tags, notes, next action, personal deadline, program URL, document checklist and reading records are stored on the existing professor record. The checklist tracks completion only. It does not upload documents. Older saved IDs start at Exploring with blank fields.
+- Publications can be saved from the dossier. The reading entry retains its original title, source identifier, year, rationale and read flag even if discovery later returns other papers. Drafts use the profile and a linked paper. Review and copy only. Draft edits disappear when leaving the view. No messages are sent.
+- Guest save capacity increased from 5 to 40 for local longlists. Signed-in Free and Pro creation limits remain 5 and 40. Comparison stays at four. Existing IDs above a plan’s creation limit are retained up to the workspace maximum. Comparison aligns topic and method overlap, evidence, cycle, grant records, program, location, user deadline and pending checks. Differences are highlighted without selecting a winner.
+- CSV and text reports include all saved records regardless of the current filter. JSON downloads the local workspace including unsaved researchers and selections, without account credentials or derived scores. Keep exports private. There is no one-click JSON importer. Removing tracked advisors asks before deleting their records. Delete application data clears the tracker while retaining the saved candidate.
+- `1fefe92` added workspace and application helpers plus version checks on the Express file and PostgreSQL paths. `39196a7` updated Dashboard, Applications, ComparisonView, ResearchSections, AdvisorAwards and useMentorFitApp. Saved selections and application data survive discovery replacement. Another browser tab changing core workspace keys pauses writes in the stale tab. Export then reload to resolve conflicts. Account saves use a serialized queue and the server checks updatedAt atomically. A stale revision returns 409. There is no automatic cross-session merge.
+- Guest storage is browser- and origin-specific. Use the same production hostname and browser for continuity. Hosted OAuth, billing, cross-device account synchronization and provider load tests remain deferred. Large records can still hit browser storage or Express payload limits.
+
+### Verification
+
+`CAPTURE_PHASE5=1 npm run verify`, `npm run eval:phase3` and `npm run verify:postgres` passed. See the verification table above. The initial browser run failed two old five-save counter expectations. The final tests in `a63096a` verify six saved researchers, four comparison slots, stale-tab protection, citation retention, formula-safe CSV, exports, reload, editing and deletion. Ranking evaluation results were unchanged.
+
+[Before, discovery](screenshots/phase3/phase3-desktop.jpg) · [Desktop light](screenshots/phase5/saved-light-1440.jpg) · [Desktop dark](screenshots/phase5/saved-dark-1440.jpg) · [Phone light](screenshots/phase5/saved-light-375.jpg) · [Phone dark](screenshots/phase5/saved-dark-375.jpg)
+
+### Production release · 20 December 2026 UTC
+
+[Production](https://mentorfit-phd.vercel.app) and [second alias](https://mentorfit-inky.vercel.app) both resolve to READY deployment [dpl_7b6NDABpVJcAYsmLQSUyAs44Rw3n](https://vercel.com/dwamenads-projects/mentorfit/7b6NDABpVJcAYsmLQSUyAs44Rw3n). Preview and production used clean archives of a63096a. The release was made directly from the local branch without pushing or merging.
+
+Both preview and production passed live checks for guest health, readiness, disabled accounts, blocked remote workspace, active mentorfit-score-v2.0-trust-audit, publications, funding lookup, manual preview, saving a paper, marking it read, four-way comparison, draft generation, application editing and deletion. CSV, text and JSON downloads contained the test note, reading rationale and OpenAlex citation. Reload and expansion preserved those edits. The example returned ten results and expansion introduced six new IDs. Mobile overflow was zero. The second alias independently returned guest health.
+
+Rollback target is Phase 4 deployment dpl_3ECxy5dE6vX7xEnBQWuaPLjfwt3A (95b2053). Export first when possible. The earlier client can trim guest saves to five and discard application metadata during discovery refresh. No schema rollback is needed. Phase 6 priorities are accessibility testing, large-list performance, storage bounds and shared service limits.
