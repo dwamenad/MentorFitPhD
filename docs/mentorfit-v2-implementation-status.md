@@ -1,8 +1,10 @@
 # MentorFit 2.0 implementation status
 
-20 December 2026 UTC · Local feature branch `codex/mentorfit-reliability`
+20 December 2026 UTC · GitHub feature branch `codex/mentorfit-reliability`
 
 **Phases 1–7 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phase 6 passed guest staging and production checks. Phase 7 passed guest staging and production verification.
+
+**Phases 8A and 8B are on the feature branch only.** See [release preservation](#phase-8a--release-preservation) and [account isolation](#phase-8b--account-isolation-on-the-feature-branch) for the latest checks.
 
 ## Review map
 
@@ -261,3 +263,29 @@ Rollback target is Phase 6 deployment `dpl_BUX9dF2LKHJ4rfxeAvHdCA5a1SdW`. No sch
 1. Validate usefulness and willingness to pay with consenting applicants before considering seasonal or recurring pricing. No pricing experiment or institutional pilot was run.
 2. Review privacy and consent before any cross-user reporting. Local metrics cannot support population-level retention analysis.
 3. Keep hosted Express, account deletion, OAuth and Stripe sandbox gates separate from guest readiness. Keep the candidate ranking model deferred pending independent review.
+
+## Phase 8A · Release preservation
+
+- [GitHub feature branch](https://github.com/dwamenad/MentorFitPhD/tree/codex/mentorfit-reliability) now tracks the release history including the guest deployment `0aa21f6`, the Phase 7 record and the [pre-fix readiness audit](mentorfit-production-readiness.md). The baseline on master remains `63a21ea`. No merge or promotion.
+- Added `.nvmrc` matching the hosted workflow's Node 22.23.4. [Initial GitHub Actions run](https://github.com/dwamenad/MentorFitPhD/actions/runs/50591470730) passed the regression and disposable PostgreSQL jobs for `9ddd2b8`.
+- Production stays on guest-only Phase 7, deployment `dpl_8oaJtnMobcus6jzsjc4bdx5hcPkJ`. The ranking baseline is `mentorfit-score-v2.0-trust-audit`. No ranking, production environment or routing changes.
+
+## Phase 8B · Account isolation on the feature branch
+
+The audit reproduced two automatic uploads from A into empty B. Both new browser tests failed before the fix. The release branch now separates guest state from session-owned account state.
+
+- `c93f846` changes useMentorFitApp, App, Landing, Onboarding, the browser API and Express. Initial session resolution precedes workspace rendering and discovery. Guest records stay in browser storage. Account edits use server persistence with owner-scoped pending changes in session storage. Signing out returns to the guest workspace. Account drafts are scoped by user. The empty account landing screen also offers sign-out.
+- Signing into an empty account interactively can copy the guest workspace only after confirmation. Cancel leaves the guest copy intact. Lists exceeding the account limit stay local. Passive session restoration never imports guest data. Older account-marked snapshots stay separate from guest keys, with recovery offered to the matching empty account for review and export. Records lacking an old owner marker cannot be reliably attributed. Keep guest storage private on shared devices.
+- A session change invalidates queued work, cancels discovery and notifies other tabs. When sign-out fails the current account remains visible with a warning. After a revision conflict, export unsynced changes before leaving. Pending edits are browser-tab recovery data, not a durable backup.
+- Express requires `ownerId` with the expected workspace revision. The authenticated cookie determines the authorized user. Missing or mismatched owners receive HTTP 409 for otherwise valid writes. Deploy matching frontend and API revisions together in staging. Older clients need a reload. No database migration or new environment variables.
+- `0c68451` covers A → sign-out → empty B → A, legacy browser records, explicit guest import, passive restoration, delayed saves and failed sign-out. API tests include mismatched and missing owners with a valid session. An initial full run had a fixture setup race (75/76). The fixture now seeds once before initial render.
+- `npm run verify:postgres` passed migrations, 14/14 tables, smoke and 18 API checks. An additional Playwright run of the real-session journey passed light and dark against a separate local Express port and disposable PostgreSQL. Both used synthetic users and deterministic discovery fixtures. The database was stopped.
+
+### Verification on the isolation revision
+
+- Final local `npm run verify` passed TypeScript, 39 unit tests, ranking separation, production build, 18 API tests and 76 Chromium cases. [GitHub Actions for the isolation revision](https://github.com/dwamenad/MentorFitPhD/actions/runs/50591914124) tracks the same revision on Ubuntu.
+- `npm run eval:phase3` reproduced the Phase 7 fixture scores. `npm run measure` showed 209044 initial gzip bytes. Local p50 / p95 milliseconds were 32 / 52 for first paint, 3.3 / 10.8 for API and 79.1 / 96.2 for example to evidence. `npm audit` reported zero vulnerabilities.
+
+### Remaining release gates
+
+Keep authentication and billing off in production. The next gate is a separate HTTPS staging environment with disposable PostgreSQL, Google test callbacks and Stripe sandbox credentials. Verify cross-device recovery, account erasure, export/import and backup restoration before enabling accounts. Preserve the guest deployment as the fallback. If a staged upgrade fails, disable account writes and restore a compatible client/server pair. Do not revert to automatic cross-account imports.

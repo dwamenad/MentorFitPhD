@@ -2,6 +2,8 @@
 
 20 December 2026 UTC · Master implementation plan, Phases 1–7 and Phase 0 prerequisites
 
+**Historical audit.** [Phase 8 follow-up](mentorfit-v2-implementation-status.md#phase-8a--release-preservation) records the subsequent branch publication, account isolation fix and verification. The findings below describe the original Phase 7 checkout.
+
 **Decision — continue the existing guest release. Hold accounts, billing and experimental ranking.** The public guest path passed a fresh smoke test. The full-service release has an account isolation blocker, incomplete hosted integration checks and no demonstrated end-to-end recovery procedure. The seven phase releases document shipped scope. Several master-plan gates remain open.
 
 ## Release identity and reproducibility
