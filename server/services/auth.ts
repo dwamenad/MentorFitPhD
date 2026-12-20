@@ -1,4 +1,4 @@
-import { hasFacultyIndex } from '../faculty/location.js';
+import { hasBrazilIndex, hasFacultyIndex } from '../faculty/location.js';
 import { randomBytes, scrypt as nodeScrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
@@ -91,7 +91,7 @@ export function getAppUrl() {
 
 export function getAuthConfig(): AuthConfig {
   return {
-    facultyIndex: hasFacultyIndex(),
+    facultyIndex: hasFacultyIndex(), brazilIndex: hasBrazilIndex(),
     googleOAuthEnabled: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
     stripeBillingEnabled: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID && process.env.STRIPE_WEBHOOK_SECRET),
     proPriceLabel: process.env.STRIPE_PRO_PRICE_LABEL?.trim() || '',

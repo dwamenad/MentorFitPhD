@@ -4,6 +4,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { Roster, populate, parseSearch, search } from '../server/faculty/index';
 import { fetch as guest } from '../api/faculty-index';
 
+import { supervisors } from '../server/faculty/supervisors';
+import { rosters } from '../server/faculty/rosters';
+
 const row = {
   ID_PESSOA:'12345', NM_DOCENTE:'Álvaro Silva', AN_BASE:'2024', DS_CATEGORIA_DOCENTE:'PERMANENTE',
   NM_ENTIDADE_ENSINO:'Universidade Modelo', SG_ENTIDADE_ENSINO:'UMD', NM_PROGRAMA_IES:'Psicologia',
@@ -62,6 +65,7 @@ test('guest directory bounds input and fails closed when disabled',async()=>{
   const before = process.env.FACULTY_INDEX_ENABLED;
   try {
     process.env.FACULTY_INDEX_ENABLED='false';
+    assert.equal((await guest(request(JSON.stringify({country:'US',query:''})))).status,503);
     const res=await guest(request('{"query":"Psicologia"}'));
     assert.equal(res.status,503);
     assert.equal((await res.json()).code,'SERVICE_UNAVAILABLE');
@@ -69,4 +73,33 @@ test('guest directory bounds input and fails closed when disabled',async()=>{
     if (before === undefined) delete process.env.FACULTY_INDEX_ENABLED;
     else process.env.FACULTY_INDEX_ENABLED=before;
   }
+});
+
+test('reviewed PhD sources are country scoped, paged and distinct',()=>{
+  const now=Date.parse('2026-12-20');
+  for (const [country,count,host] of [
+    ['US',21,'hsc.wvu.edu'], ['CA',72,'telfer.uottawa.ca'],
+    ['GB',23,'www.psychol.cam.ac.uk'], ['AU',59,'www.utas.edu.au'],
+  ] as const) {
+    const names=new Set<string>();
+    for(let offset=0;offset<count;offset+=10){
+      const page=supervisors({country,query:'',offset},now)!;
+      assert.equal(page.profiles,count);
+      assert.equal(page.more,offset+10<count);
+      for(const record of page.records){
+        assert.ok('source' in record && record.country===country && record.field);
+        assert.equal(new URL(record.source).origin,'https://'+host);
+        names.add(record.name);
+      }
+    }
+    assert.equal(names.size,count);
+  }
+  assert.equal(supervisors({country:'GB',query:'denes szuc'},now)?.records[0]?.name,'Dénes Szücs');
+  assert.equal(supervisors({country:'CA',query:'finance',institution:'uottawa'},now)?.records.filter(r=>r.name==='Kaouthar Lajili').length,1);
+  assert.equal(supervisors({country:'US',query:'Brundage'},now)?.records.length,0);
+  assert.equal(supervisors({country:'AU',query:'',institution:'WVU'},now)?.records.length,0);
+  assert.equal(supervisors({country:'GB',query:''},now+180*86400000)?.profiles,0);
+  assert.equal(supervisors({country:'GB',query:''},now-1)?.profiles,0);
+  for(const country of ['UK','__proto__',null,[]]) assert.equal(supervisors({country,query:''}),undefined);
+  for(const row of rosters) assert.ok(Date.parse(row.checked)<=now);
 });

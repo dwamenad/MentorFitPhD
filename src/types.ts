@@ -217,6 +217,7 @@ export interface AuthUser {
 
 export interface AuthConfig {
   facultyIndex?: boolean;
+  brazilIndex?: boolean;
   accountsEnabled?: boolean;
   googleOAuthEnabled: boolean;
   stripeBillingEnabled: boolean;

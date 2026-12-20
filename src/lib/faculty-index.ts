@@ -15,3 +15,12 @@ export type FacultyRecord = {
 export type DirectoryPage = {
   records: FacultyRecord[]; more: boolean; profiles: number; latest: number; built: string;
 };
+
+export const countries = {
+  US: 'United States', CA: 'Canada', GB: 'United Kingdom', AU: 'Australia',
+};
+export type Supervisor = {
+  name: string; country: keyof typeof countries; field: string; institution: string;
+  role: string; source: string; checked: string;
+};
+export type FacultyPage = Omit<DirectoryPage,'records'> & { records: (FacultyRecord | Supervisor)[] };
