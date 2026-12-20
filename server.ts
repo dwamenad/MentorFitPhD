@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { queryFaculty } from './server/faculty/query';
 
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
@@ -185,6 +186,11 @@ async function startServer() {
 
   app.use(express.json({ limit: '1mb' }));
   app.use(jsonErrorHandler);
+
+  app.post('/api/faculty-index', asyncRoute(async (req, res) => {
+    const result = await queryFaculty(req.body);
+    res.status(result.status).json(result.body);
+  }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });

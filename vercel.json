@@ -22,7 +22,7 @@
   }],
   "rewrites": [
     {
-      "source": "/api/:route((?!discover-researchers$|ingest-profile$|advisor-awards$|guest-status$).*)",
+      "source": "/api/:route((?!faculty-index$|discover-researchers$|ingest-profile$|advisor-awards$|guest-status$).*)",
       "destination": "/api/guest-status?route=:route"
     },
     {

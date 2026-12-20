@@ -75,6 +75,7 @@ export default function App() {
               {app.view === 'dashboard' && app.studentProfile ? (
                 <motion.div key={app.authUser?.id ?? "guest"} initial={false} animate={{ opacity: 1 }}>
                   <Dashboard
+                    facultyIndex={app.authConfig.facultyIndex}
                     accountsEnabled={app.authConfig.accountsEnabled !== false}
                     studentProfile={app.studentProfile}
                     professors={app.professors}

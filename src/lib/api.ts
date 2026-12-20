@@ -83,6 +83,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 }
 
+export function searchFaculty(input: {query:string; institution:string; doctoral:boolean; historical:boolean; offset:number}, signal: AbortSignal) {
+  return request<import('./faculty-index').DirectoryPage>('/api/faculty-index', {
+    method: 'POST', signal, headers: { 'content-type':'application/json' }, body: JSON.stringify(input),
+  });
+}
+
 export async function fetchSession() {
   return request<SessionResponse>('/api/auth/me');
 }

@@ -1,3 +1,4 @@
+import { FacultyDirectory } from './FacultyDirectory';
 import { UsageControls } from './UsageControls';
 import { recordUsage } from '@/lib/usage';
 import { getShortlistLimit, MAX_COMPARISON_SIZE } from '@/lib/workspace';
@@ -23,6 +24,7 @@ import { ResultsToolbar, type ConfidenceFilter, type SortMode, type SourceFilter
 
 
 export function Dashboard({
+  facultyIndex,
   studentProfile,
   professors,
   setProfessors,
@@ -49,6 +51,7 @@ export function Dashboard({
   onSignOut,
   onDownloadReport,
 }: {
+  facultyIndex?: boolean;
   studentProfile: StudentProfile;
   professors: Professor[];
   setProfessors: (value: Professor[] | ((current: Professor[]) => Professor[])) => void;
@@ -304,6 +307,7 @@ export function Dashboard({
                         </Button>
                       </div>
                     </div>
+                    {activeTab === 'ranked' && facultyIndex && <FacultyDirectory />}
                     {activeTab === 'ranked' && discoveryMeta?.queryCount !== undefined && (
                       <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                         <span>Limited sample · {discoveryMeta.queryCount} searches · {discoveryMeta.poolSize} candidates found</span>

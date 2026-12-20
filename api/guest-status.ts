@@ -1,3 +1,4 @@
+import { hasFacultyIndex } from '../server/faculty/location.js';
 import { guestReply } from '../server/services/guest-api.js';
 import type { ReadinessReport } from '../src/types.js';
 
@@ -10,7 +11,7 @@ export async function fetch(request: Request) {
     if (path === 'health') return reply({ status: 'ok', mode: 'guest' });
     if (path === 'auth/me') return reply({
       user: null, workspace: null,
-      authConfig: { accountsEnabled: false, googleOAuthEnabled: false, stripeBillingEnabled: false, proPriceLabel: '' },
+      authConfig: { facultyIndex: hasFacultyIndex(), accountsEnabled: false, googleOAuthEnabled: false, stripeBillingEnabled: false, proPriceLabel: '' },
     });
     const report: ReadinessReport = {
       generatedAt: new Date().toISOString(),

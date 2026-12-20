@@ -1,3 +1,4 @@
+import { FacultyDirectory } from './FacultyDirectory';
 import { UsageControls } from './UsageControls';
 import { Activity, BookOpen, GraduationCap, Scale, Search } from 'lucide-react';
 import { ResearchLandscape } from './ResearchLandscape';
@@ -48,6 +49,7 @@ export function Landing({
             <p className="my-5 max-w-lg text-base text-muted-foreground">Planning a PhD? Find researchers publishing on your topic, read their papers and compare potential advisors for free.</p>
             {hasSavedProfile && <Button onClick={onStart}>Return to workspace</Button>}
             <QuickAdvisorSearch onSearch={onQuickSearch} onAdvanced={onStart} />
+            {authConfig.facultyIndex && <FacultyDirectory />}
           </div>
           <div className="mx-auto w-full max-w-md md:max-w-none"><ResearchLandscape /></div>
         </section>

@@ -10,6 +10,7 @@ const stateChangingMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
 const rules: Array<{ pattern: RegExp; rule: RateLimitRule }> = [
+  { pattern: /^\/api\/faculty-index$/, rule: { windowMs: 60_000, max: 60 } },
   { pattern: /^\/api\/auth\//, rule: { windowMs: 15 * 60 * 1000, max: 40 } },
   { pattern: /^\/api\/ingest-profile$/, rule: { windowMs: 60 * 60 * 1000, max: 30 } },
   { pattern: /^\/api\/discover-researchers$/, rule: { windowMs: 60 * 60 * 1000, max: 60 } },
