@@ -22,3 +22,48 @@ test('built SPA and Express share an origin without browser route mocks', async 
   await page.getByRole('button', { name: /compare 4 researchers/i }).click();
   await expect(page.getByText('Paper to read', { exact: true })).toHaveCount(4);
 });
+
+test('real sessions keep guest, A and B separate on a shared browser', async ({page})=>{
+  const id = crypto.randomUUID();
+  const credentials = (user:string) => ({name:'Test '+user,email:user+id+'@example.test',password:'Test-'+id});
+  const signup = async (user:string) => {
+    const response = await page.request.post('/api/auth/signup',{data:credentials(user)});
+    expect(response.status()).toBe(201);
+    return (await response.json()).user.id;
+  };
+  const workspace = async () => (await (await page.request.get('/api/workspace')).json()).workspace;
+  const button = (name:string) => page.getByRole('button',{name,exact:true});
+  await page.goto('/');
+  await button('Try an example').click();
+  await button('View evidence').first().waitFor();
+  await button('Workspace menu').click();
+  await button('Create account').click();
+  const form = page.getByRole('dialog');
+  const a = credentials('a');
+  await form.getByLabel('Name',{exact:true}).fill(a.name);
+  await form.getByLabel('Email',{exact:true}).fill(a.email);
+  await form.getByLabel('Password',{exact:true}).fill(a.password);
+  const confirm = page.waitForEvent('dialog').then(async d=>{
+    expect(d.message()).toContain('Copy this guest workspace');
+    await d.accept();
+  });
+  await form.getByRole('button',{name:'Create Account',exact:true}).last().click();
+  await confirm;
+  await expect.poll(async ()=>(await workspace()).studentProfile?.name).toBe('Example search');
+  await button('Save').first().click();
+  await button('Workspace menu').click();
+  await button('Sign out').click();
+  await expect.poll(async ()=>(await page.request.get('/api/workspace')).status()).toBe(401);
+  await expect(button('Saved')).toHaveCount(0);
+  await signup('b');
+  await page.reload();
+  await expect(button('Try an example')).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect((await workspace()).studentProfile).toBeNull();
+  await button('Sign out').click();
+  await expect(button('View evidence').first()).toBeVisible();
+  expect((await page.request.post('/api/auth/login',{data:a})).ok()).toBe(true);
+  await page.reload();
+  await expect(button('Saved')).toHaveCount(1);
+  expect((await workspace()).shortlistIds).toHaveLength(1);
+});

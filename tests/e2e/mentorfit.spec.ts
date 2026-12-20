@@ -322,12 +322,14 @@ async function openWorkspace(page: Page, count = 2) {
   for (let i = 2; i < count; i++) {
     pool.push(professorFixture({ id: 'fixture-' + i, name: 'Fixture ' + i, keywords: ['topic' + i], methods: ['EEG'], sourceConfidence: 0.7 }));
   }
-  await page.goto('/');
-  await page.evaluate(({ profile, pool }) => {
+  // Seed once before the first render so session hydration cannot race fixture setup.
+  await page.addInitScript(({ profile, pool }) => {
+    if (sessionStorage.getItem('workspace-fixture-ready')) return;
+    sessionStorage.setItem('workspace-fixture-ready', 'true');
     localStorage.setItem('mentorfit.student-profile', JSON.stringify(profile));
     localStorage.setItem('mentorfit.professors', JSON.stringify(pool));
   }, { profile: studentProfile, pool });
-  await page.reload();
+  await page.goto('/');
   await expect(page.getByRole('button', { name: /view evidence/i })).toHaveCount(count);
 }
 
@@ -881,4 +883,96 @@ test('expired metrics are removed without clearing workspace', async ({page}) =>
   await page.reload();
   await expect(page.getByRole('button',{name:'View evidence'})).toHaveCount(2);
   expect(await page.evaluate(()=>localStorage.getItem('mentorfit.usage.v1'))).toBeNull();
+});
+
+test('sign-out isolates A from empty B and restores A', async ({ page }) => {
+  const empty = { studentProfile:null, professors:[], shortlistIds:[], comparisonIds:[], updatedAt:new Date(0).toISOString() };
+  const accountA = { ...empty, studentProfile, professors:discoveredProfessors, shortlistIds:[discoveredProfessors[0].id] };
+  let actor = 'A';
+  const writes:string[] = [];
+  await page.route('**/api/auth/me', r=>r.fulfill({json:{
+    user:actor ? {id:actor,name:actor,plan:'free'} : null,
+    workspace:actor==='A'?accountA:empty, authConfig:{accountsEnabled:true},
+  }}));
+  await page.route('**/api/auth/logout',r=>{actor=''; return r.fulfill({json:{ok:true}});});
+  await page.route('**/api/workspace',r=>{
+    writes.push(actor);
+    return r.fulfill({json:{workspace:r.request().postDataJSON().workspace}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Workspace menu'}).click();
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible({timeout:3000});
+  expect(await page.evaluate(()=>localStorage.getItem('mentorfit.student-profile'))).toBeNull();
+  actor='B';
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Try an example'})).toBeVisible();
+  await page.waitForTimeout(1000); // Beyond the 700 ms autosave debounce.
+  expect(writes).toEqual([]);
+  await expect(page.getByText('Dr. Ada Memory')).toHaveCount(0);
+  actor='A';
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
+});
+
+test('empty account does not silently adopt a guest workspace',async ({page})=>{
+  await openWorkspace(page);
+  const writes:string[]=[];
+  await page.route('**/api/auth/me',r=>r.fulfill({json:{
+    user:{id:'B',name:'B',plan:'free'},workspace:{updatedAt:new Date(0).toISOString()},authConfig:{accountsEnabled:true}
+  }}));
+  await page.route('**/api/workspace',r=>{
+    writes.push(r.request().postDataJSON().ownerId);
+    return r.fulfill({json:{workspace:r.request().postDataJSON().workspace}});
+  });
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Try an example'})).toBeVisible({timeout:3000});
+  await page.waitForTimeout(1000);
+  expect(writes).toEqual([]);
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('mentorfit.student-profile')!).id)).toBe(studentProfile.id);
+});
+
+test('a legacy account snapshot stays out of guest storage and another account', async ({page})=>{
+  await openWorkspace(page);
+  await page.evaluate(()=>localStorage.setItem('mentorfit.auth-user',JSON.stringify({id:'old-account'})));
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Try an example'})).toBeVisible();
+  await page.getByRole('button',{name:'Try an example'}).click();
+  await page.getByRole('button',{name:'View evidence'}).first().waitFor();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('mentorfit.student-profile')!).id)).toBe(studentProfile.id);
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('mentorfit.guest.mentorfit.student-profile')!).name)).toBe('Example search');
+  await page.route('**/api/auth/me',r=>r.fulfill({json:{user:{id:'new-account',name:'B',plan:'free'},workspace:null,authConfig:{accountsEnabled:true}}}));
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Try an example'})).toBeVisible();
+});
+
+test('failed logout retains A and a tab change invalidates delayed saves', async ({page,context})=>{
+  let actor='A';
+  const remote={studentProfile, professors:discoveredProfessors, shortlistIds:[], comparisonIds:[],updatedAt:new Date(0).toISOString()};
+  await page.route('**/api/auth/me',r=>r.fulfill({json:{user:{id:actor,name:actor,plan:'free'},workspace:actor==='A'?remote:null,authConfig:{accountsEnabled:true}}}));
+  await page.route('**/api/auth/logout',r=>r.fulfill({status:503,json:{error:'Unavailable'}}));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Workspace menu'}).click();
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await expect(page.getByText(/Sign-out could not be confirmed/)).toBeVisible();
+  await expect(page.getByRole('button',{name:'View evidence'})).toHaveCount(2);
+  const other = await context.newPage();
+  await other.goto('/');
+  const writes:string[]=[];
+  let release!:()=>void;
+  const hold=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/api/workspace',async r=>{
+    writes.push(r.request().postDataJSON().ownerId);
+    await hold;
+    await r.fulfill({json:{workspace:remote,user:{id:'A',name:'A',plan:'free'}}});
+  });
+  await page.getByRole('button',{name:'Save',exact:true}).first().click();
+  await expect.poll(()=>writes).toEqual(['A']);
+  actor='B';
+  await other.evaluate(()=>localStorage.setItem('mentorfit.session-change','session-b'));
+  await expect(page.getByRole('button',{name:'Try an example'})).toBeVisible();
+  release();
+  await expect(page.getByText('B',{exact:true})).toBeVisible();
+  await page.waitForTimeout(900);
+  expect(writes).toEqual(['A']);
 });
