@@ -1,5 +1,5 @@
 import { MAX_COMPARISON_SIZE } from '@/lib/workspace';
-import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Activity, Bookmark, GraduationCap, GitCompareArrows, Loader2, LogOut, Menu, RefreshCw, Settings, Sparkles, UserRound, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -191,6 +191,22 @@ export function Dashboard({
     });
   }, [filters, activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
 
+  // Fragment IDs resolve only against the local workspace. Never fetch a profile from a URL.
+  useEffect(() => {
+    const sync = () => {
+      const found = professors.find(p => location.hash === '#researcher/' + encodeURIComponent(p.id));
+      if (found) setActiveProfessorId(found.id);
+      setDetailDialogOpen(Boolean(found));
+    };
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, [professors]);
+
+  const closeProfile = () => {
+    if (location.hash.startsWith('#researcher/')) history.replaceState(history.state, '', location.pathname + location.search);
+    setDetailDialogOpen(false);
+  };
   const detailMatch = matches.find(match => match.professorId === activeProfessorId);
   const detailProfessor = detailMatch ? professorMap.get(detailMatch.professorId) ?? null : null;
   const comparedProfessors = comparisonIds
@@ -337,6 +353,7 @@ export function Dashboard({
                                 isShortlisted={shortlistedIds.has(professor.id)}
                                 onOpenDetails={() => {
                                   setActiveProfessorId(professor.id);
+                                  location.hash = 'researcher/' + encodeURIComponent(professor.id);
                                   setDetailDialogOpen(true);
                                 }}
                                 onToggleComparison={() => onToggleComparison(professor.id)}
@@ -380,14 +397,14 @@ export function Dashboard({
         onAddProfessor={handleManualProfessorAdd}
       />
 
-      <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
+      <Dialog open={detailDialogOpen} onOpenChange={open => open ? setDetailDialogOpen(true) : closeProfile()}>
         <DialogContent initialFocus={dossierHeading} className="max-h-[92svh] grid-cols-1 overflow-y-auto p-4 [overflow-wrap:anywhere] max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-full max-sm:rounded-none sm:max-w-3xl">
           <DialogHeader className="pr-10">
             <DialogTitle ref={dossierHeading} tabIndex={-1}>{detailProfessor ? `${detailProfessor.fullName} evidence dossier` : 'Researcher evidence dossier'}</DialogTitle>
             <DialogDescription>Review fit, source confidence, public evidence, and the checks still needed before outreach.</DialogDescription>
           </DialogHeader>
           {detailMatch && detailProfessor ? (
-            <ResearcherDetailPanel
+            <div key={detailProfessor.id} className="min-w-0"><ResearcherDetailPanel profile={studentProfile} onReturn={closeProfile}
               professor={detailProfessor}
               match={detailMatch}
               isShortlisted={shortlistedIds.has(detailProfessor.id)}
@@ -397,7 +414,7 @@ export function Dashboard({
               onToggleShortlist={() => onToggleShortlist(detailProfessor.id)}
               onToggleComparison={() => onToggleComparison(detailProfessor.id)}
               onDownloadReport={() => onDownloadReport(detailProfessor, detailMatch)}
-            />
+            /></div>
           ) : null}
         </DialogContent>
       </Dialog>

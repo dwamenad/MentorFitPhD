@@ -632,3 +632,21 @@ test('guest expands a limited sample and inspects the new source record on mobil
   await expect(page.getByText('Dr. Ada Memory').first()).toBeVisible();
   expect(requests).toEqual([false, true, false]);
 });
+
+test('profile deep link restores the researcher and preserves the filtered results on return', async ({ page }) => {
+  await openWorkspace(page);
+  await page.getByLabel('Search researchers').fill('Ada');
+  await page.getByRole('button', { name: 'View evidence' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(page).toHaveURL(/#researcher\/openalex-e2e-ada$/);
+  await dialog.getByRole('button', { name: 'Publications', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Recent', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Recent', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByText(/Shared terms/).first()).toBeVisible();
+  await dialog.getByRole('button', { name: 'Back to results' }).click();
+  await expect(page.getByLabel('Search researchers')).toHaveValue('Ada');
+  await page.getByRole('button', { name: 'View evidence' }).first().click();
+  await page.reload();
+  await expect(dialog).toHaveAccessibleName(/Ada Memory/);
+  await expect(dialog.getByText(/Lab recruiting · unknown/)).toBeVisible();
+});

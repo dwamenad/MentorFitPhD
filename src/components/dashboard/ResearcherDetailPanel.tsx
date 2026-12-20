@@ -1,4 +1,4 @@
-import { publicProfile } from '@/lib/decision-brief';
+import { buildDecisionBrief, publicProfile } from '@/lib/decision-brief';
 import { SourceLine } from '../ProfessorCard';
 import type { ReactNode } from 'react';
 import { AlertTriangle, Bookmark, BookmarkCheck, FileDown, GitCompareArrows, ShieldCheck } from 'lucide-react';
@@ -10,12 +10,14 @@ import { RadarChartComponent } from '@/components/RadarChart';
 import { confidenceToTone, scoreToTone } from '@/lib/design-tokens';
 import { formatDisplayBand, getCompletenessMeta, getConfidenceMeta, getIdentityMeta, getProvenanceBadges, getSourceCoverageText } from '@/lib/provenance';
 import type { MatchResult, Professor } from '@/types';
-import { AdvisorAwards } from './AdvisorAwards';
+import { ResearchSections } from './ResearchSections';
+import { directoryEntry } from '@/lib/opportunities';
+import type { StudentProfile } from '@/types';
 import { SourceBadgeRow } from './SourceBadgeRow';
 import { ScoreAuditPanel } from './ScoreAuditPanel';
 
 export function ResearcherDetailPanel({
-  professor,
+  professor, profile, onReturn,
   match,
   isShortlisted,
   isCompared,
@@ -26,6 +28,8 @@ export function ResearcherDetailPanel({
   onDownloadReport,
 }: {
   professor: Professor;
+  profile: StudentProfile;
+  onReturn: () => void;
   match: MatchResult;
   isShortlisted: boolean;
   isCompared: boolean;
@@ -35,6 +39,8 @@ export function ResearcherDetailPanel({
   onToggleComparison: () => void;
   onDownloadReport: () => void;
 }) {
+  const entry = directoryEntry(professor);
+  const brief = buildDecisionBrief(professor, match, profile);
   const source = publicProfile(professor);
   const confidence = getConfidenceMeta(match);
   const identity = getIdentityMeta(professor);
@@ -43,7 +49,15 @@ export function ResearcherDetailPanel({
 
   return (
     <div className="mf-panel-strong flex min-w-0 flex-col gap-5 rounded-[28px] p-3 sm:p-5">
-      <div className="flex items-start justify-between gap-4">
+      <nav aria-label="Researcher sections" className="flex flex-wrap items-center gap-x-3 text-xs">
+        <button className="min-h-11 font-semibold text-accent underline" onClick={onReturn}>← Back to results</button>
+        {['Overview', 'Publications', 'Funding & Projects', 'Lab & Students', 'Admissions & Recruiting', 'Evidence & Methodology'].map(label =>
+          <button key={label} className="min-h-11 hover:underline" onClick={event => {
+            const node = (event.currentTarget as HTMLElement).closest('[role=dialog]')?.querySelector<HTMLElement>('[data-section="' + label + '"]');
+            if (node) { node.tabIndex = -1; node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'start' }); }
+          }}>{label}</button>)}
+      </nav>
+      <div data-section="Overview" className="flex items-start justify-between gap-4">
         <div>
           <SectionLabel>Evidence dossier</SectionLabel>
           <h3 className="mt-2 text-2xl font-bold">{professor.fullName}</h3>
@@ -59,6 +73,28 @@ export function ResearcherDetailPanel({
         <SourceLine professor={professor} />
         {source && <a href={source.url} target="_blank" rel="noreferrer" className="font-medium text-accent underline">{source.label}</a>}
       </div>
+      <div className="space-y-2 text-sm">
+        <p>{brief.reasons}</p>
+        <p>{entry ? <a className="text-accent underline" target="_blank" rel="noreferrer" href={entry.faculty}>{entry.role} · faculty directory</a> : professor.reportedRole ? professor.reportedRole + ' · reported on ORCID' : 'Role and supervision unverified.'}</p>
+        <p>{match.assessment?.opportunity ?? 'Recruiting and student funding unverified.'}</p>
+        <p className="font-semibold">{brief.nextQuestion}</p>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <Button className="h-11 rounded-xl font-semibold" onClick={onToggleShortlist} disabled={!canToggleShortlist}>
+          {isShortlisted ? <BookmarkCheck className="mr-2 size-4" /> : <Bookmark className="mr-2 size-4" />}
+          {isShortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
+        </Button>
+        <Button variant={isCompared ? 'default' : 'outline'} className="h-11 rounded-xl font-semibold" onClick={onToggleComparison} disabled={!canToggleComparison}>
+          <GitCompareArrows className="mr-2 size-4" />
+          {isCompared ? 'Remove from compare' : 'Add to compare'}
+        </Button>
+        <Button variant="outline" className="h-11 rounded-xl font-semibold" onClick={onDownloadReport}>
+          <FileDown className="mr-2 size-4" />
+          Download report
+        </Button>
+      </div>
+      <ResearchSections professor={professor} profile={profile} />
+      <h3 className="font-serif text-2xl" data-section="Evidence & Methodology">Evidence &amp; Methodology</h3>
       <SourceBadgeRow badges={provenanceBadges} />
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -139,7 +175,7 @@ export function ResearcherDetailPanel({
         ))}
       </div>
 
-      <div key={JSON.stringify([professor.id, professor.fullName, professor.institution])}><AdvisorAwards professor={professor} /></div>
+
 
       <ScoreAuditPanel match={match} />
 
@@ -156,20 +192,7 @@ export function ResearcherDetailPanel({
         </div>
       ) : null}
 
-      <div className="grid gap-2 sm:grid-cols-3">
-        <Button className="h-11 rounded-xl font-semibold" onClick={onToggleShortlist} disabled={!canToggleShortlist}>
-          {isShortlisted ? <BookmarkCheck className="mr-2 size-4" /> : <Bookmark className="mr-2 size-4" />}
-          {isShortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
-        </Button>
-        <Button variant={isCompared ? 'default' : 'outline'} className="h-11 rounded-xl font-semibold" onClick={onToggleComparison} disabled={!canToggleComparison}>
-          <GitCompareArrows className="mr-2 size-4" />
-          {isCompared ? 'Remove from compare' : 'Add to compare'}
-        </Button>
-        <Button variant="outline" className="h-11 rounded-xl font-semibold" onClick={onDownloadReport}>
-          <FileDown className="mr-2 size-4" />
-          Download report
-        </Button>
-      </div>
+
     </div>
   );
 }

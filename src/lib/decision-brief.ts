@@ -29,7 +29,7 @@ export function publicProfile(professor: Professor) {
   return id && /^A\d+$/i.test(id) ? { label: 'OpenAlex researcher record', url: `https://openalex.org/${id}` } : undefined;
 }
 
-export function buildDecisionBrief(professor: Professor, match: MatchResult, profile: StudentProfile) {
+function readingsFor(professor: Professor, profile: StudentProfile) {
   const focus = new Set(tokens([...(profile.interestTags ?? []), profile.researchInterests].join(' ')));
   const methods = new Set(profile.methods.map(normal));
   const papers: Reading[] = professor.publications.map(publication => ({
@@ -40,6 +40,15 @@ export function buildDecisionBrief(professor: Professor, match: MatchResult, pro
   }));
   const relevance = (p: Reading) => 2 * p.sharedMethods.length + p.sharedTerms.length;
   papers.sort((a, b) => relevance(b) - relevance(a) || b.publication.year - a.publication.year || a.publication.title.localeCompare(b.publication.title));
+  return { papers, relevance };
+}
+
+export function rankedReadings(professor: Professor, profile: StudentProfile) {
+  return readingsFor(professor, profile).papers;
+}
+
+export function buildDecisionBrief(professor: Professor, match: MatchResult, profile: StudentProfile) {
+  const { papers, relevance } = readingsFor(professor, profile);
   const reading = papers[0];
   const profileSource = publicProfile(professor);
   const grounded = reading && relevance(reading) > 0;
