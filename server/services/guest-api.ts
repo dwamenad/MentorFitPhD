@@ -35,3 +35,24 @@ export async function readGuestBody(request: Request, maxBytes: number) {
   }
   return JSON.parse(raw + decoder.decode());
 }
+
+// Per-function backstop. Shared limits across regions require an edge policy.
+export function guestGuard(limit: number) {
+  let until = 0;
+  let count = 0;
+  return (request: Request, reply: ReturnType<typeof guestReply>) => {
+    if (request.headers.get('sec-fetch-site') === 'cross-site') {
+      return reply({ error: 'Cross-site requests are unavailable.' }, 403);
+    }
+    const now = Date.now();
+    if (now >= until) {
+      until = now + 60_000;
+      count = 0;
+    }
+    if (++count > limit) {
+      return reply({ error: 'Too many requests. Try again shortly.' }, 429, {
+        'Retry-After': String(Math.ceil((until - now) / 1000)),
+      });
+    }
+  };
+}

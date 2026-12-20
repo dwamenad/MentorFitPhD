@@ -1,18 +1,13 @@
-import { guestReply, readGuestBody } from '../server/services/guest-api.js';
+import { guestGuard, guestReply, readGuestBody } from '../server/services/guest-api.js';
 import { manualPreview, validProfile } from '../server/services/manual-preview.js';
 
-// Per-instance ceiling only. A public deployment also needs shared edge limits.
-let windowStart = Date.now();
-let requests = 0;
+const guard = guestGuard(30);
 
 export async function fetch(request: Request): Promise<Response> {
   const reply = guestReply();
   if (request.method !== 'POST') return reply({ error: 'Use POST to preview a profile.' }, 405, { Allow: 'POST' });
-  if (Date.now() - windowStart >= 60_000) {
-    windowStart = Date.now();
-    requests = 0;
-  }
-  if (++requests > 30) return reply({ error: 'Too many previews. Try again shortly.' }, 429);
+  const blocked = guard(request, reply);
+  if (blocked) return blocked;
   let body;
   try {
     body = await readGuestBody(request, 16_384);

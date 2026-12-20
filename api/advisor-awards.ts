@@ -1,9 +1,13 @@
-import { guestReply, readGuestBody } from '../server/services/guest-api.js';
+import { guestGuard, guestReply, readGuestBody } from '../server/services/guest-api.js';
 import { findAwardRecords, validAwardTarget } from '../server/services/award-records.js';
+
+const guard = guestGuard(120);
 
 export async function fetch(request: Request): Promise<Response> {
   const reply = guestReply();
   if (request.method !== 'POST') return reply({ error: 'Use POST to check awards.' }, 405, { Allow: 'POST' });
+  const blocked = guard(request, reply);
+  if (blocked) return blocked;
   let advisor;
   let refresh = false;
   try {

@@ -1,4 +1,4 @@
-import { guestReply, readGuestBody } from '../server/services/guest-api.js';
+import { guestGuard, guestReply, readGuestBody } from '../server/services/guest-api.js';
 import { discoverAcademicProfessors } from '../server/discovery.js';
 import { isSupportedCountryCode } from '../src/lib/countries.js';
 import { getPreferencePreset } from '../src/lib/profile-config.js';
@@ -29,9 +29,13 @@ function sanitizeProfile(input: unknown): StudentProfile | null {
   };
 }
 
+const guard = guestGuard(120);
+
 export async function fetch(request: Request): Promise<Response> {
   const reply = guestReply();
   if (request.method !== 'POST') return reply({ error: 'Use POST to search.' }, 405, { Allow: 'POST' });
+  const blocked = guard(request, reply);
+  if (blocked) return blocked;
   let expanded = false;
   let profile: StudentProfile | null;
   try {

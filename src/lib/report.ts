@@ -13,6 +13,16 @@ function formatList(values: string[]) {
   return values.length > 0 ? values.map((value) => `<li>${escapeHtml(value)}</li>`).join('') : '<li>None listed</li>';
 }
 
+export function safeReportLink(value: unknown) {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export function downloadProfessorReport({
   professor,
   match,
@@ -26,12 +36,14 @@ export function downloadProfessorReport({
 }) {
   const keywords = professor.publications.flatMap((publication) => publication.keywords).slice(0, 8);
   const methods = professor.publications.flatMap((publication) => publication.methods).slice(0, 8);
-  const urls = Object.entries(professor.urls).filter(([, value]) => Boolean(value)) as Array<[string, string]>;
+  const urls = Object.entries(professor.urls).filter(([, value]) => safeReportLink(value)) as Array<[string, string]>;
   const generatedAt = new Date().toLocaleString();
 
   const html = `<!doctype html>
 <html lang="en">
   <head>
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
     <meta charset="utf-8" />
     <title>MentorFit Report - ${escapeHtml(professor.fullName)}</title>
     <style>
@@ -252,7 +264,7 @@ export function downloadProfessorReport({
             ${professor.publications.slice(0, 8).map((publication) => `
               <li>
                 <strong>${escapeHtml(publication.title)}</strong>
-                (${publication.year || 'date unknown'})${publication.venue ? ` • ${escapeHtml(publication.venue)}` : ''}
+                (${escapeHtml(String(publication.year || 'date unknown'))})${publication.venue ? ` • ${escapeHtml(publication.venue)}` : ''}
               </li>
             `).join('')}
           </ul>` : '<p>No verified publication records are attached to this profile. Review the linked public sources before outreach.</p>'}
