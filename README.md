@@ -271,7 +271,7 @@ GOOGLE_OAUTH_REQUIRED=false
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 STRIPE_PRICE_ID=
-STRIPE_PRO_PRICE_LABEL="$19 / month"
+STRIPE_PRO_PRICE_LABEL=
 STRIPE_REQUIRED=false
 ```
 
@@ -371,3 +371,11 @@ npm run verify:postgres  # db check + migrate + smoke + API tests with postgres 
 ## Related Notes
 
 - Product and architecture prompt: [docs/codex-build-prompt.md](./docs/codex-build-prompt.md)
+
+### Optional usage statistics
+
+Open **Privacy and usage statistics** on the homepage or in the workspace menu. Statistics are off by default. Opting in stores aggregate action counts and timings in this browser under `mentorfit.usage.v1`. They are separate from workspace exports and account sync. No analytics service receives them. Normal searches still contact the discovery service and public sources.
+
+Turning statistics off or resetting the workspace erases the counters. Consent and counts expire together 30 days after opt-in. An expired record is removed the next time MentorFit reads it. See [implementation status](docs/mentorfit-v2-implementation-status.md) for metric definitions.
+
+The Vercel guest deployment has no paid upgrades. For an account-enabled deployment, only set `STRIPE_PRO_PRICE_LABEL` to a verified description of the configured Stripe price. The display label does not set the charge.

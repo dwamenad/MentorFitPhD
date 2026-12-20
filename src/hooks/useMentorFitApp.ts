@@ -1,3 +1,4 @@
+import { disableUsage, recordUsage } from '@/lib/usage';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -12,7 +13,8 @@ import { normalizePreferredCountries } from '@/lib/countries';
 const DEFAULT_AUTH_CONFIG: AuthConfig = {
   googleOAuthEnabled: false,
   stripeBillingEnabled: false,
-  proPriceLabel: '$19 / month',
+  proPriceLabel: '',
+  accountsEnabled: false,
 };
 
 
@@ -62,6 +64,7 @@ export function useMentorFitApp() {
   const [shortlistIds, setShortlistIds] = useState<string[]>(initialState.shortlistIds);
   const [comparisonIds, setComparisonIds] = useState<string[]>(initialState.comparisonIds);
   const [authUser, setAuthUser] = useState<AuthUser | null>(initialState.authUser);
+  useEffect(() => recordUsage('visit'), []);
   const [authConfig, setAuthConfig] = useState<AuthConfig>(DEFAULT_AUTH_CONFIG);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isSyncingWorkspace, setIsSyncingWorkspace] = useState(false);
@@ -281,12 +284,20 @@ export function useMentorFitApp() {
     search.current?.abort();
     const controller = new AbortController();
     search.current = controller;
+    const started = performance.now();
+    recordUsage('discoveryStarted');
     setIsDiscoveringRecommendations(true);
     try {
       const payload = await discoverResearchers(profile, controller.signal, expanded);
-      if (!controller.signal.aborted) applyDiscovery(payload);
+      if (controller.signal.aborted) return;
+      applyDiscovery(payload);
+      const sources = payload.discoveryMeta?.sources ?? [];
+      const partial = payload.partial || sources.some(s => s.status === 'degraded');
+      recordUsage(partial ? 'partial' : 'completed', performance.now() - started,
+        sources.filter(s => s.status === 'success').length, sources.filter(s => s.status !== 'skipped').length);
     } catch (error) {
       if (controller.signal.aborted) return;
+      recordUsage('failed', performance.now() - started);
       setDiscoveryState('error');
       if (!navigator.onLine) toast.error('Offline. Reconnect and try again.');
       else if (error instanceof Error && error.name === 'RateLimitError') toast.error(error.message);
@@ -407,6 +418,7 @@ export function useMentorFitApp() {
       return;
     }
 
+    recordUsage('onboardingCompleted');
     setStudentProfile(normalizedProfile);
     setView('dashboard');
     setBootstrapProfile(null);
@@ -470,6 +482,7 @@ export function useMentorFitApp() {
     if (staleTab.current) return toast.error('Reload the latest workspace before clearing it.');
     const emptyWorkspace = createEmptyWorkspaceState();
 
+    if (!disableUsage()) toast.error('Could not clear usage statistics. Check your browser site data.');
     applyWorkspace(emptyWorkspace);
     try {
       for (const key of Object.keys(sessionStorage)) {
@@ -513,6 +526,7 @@ export function useMentorFitApp() {
       if (!window.confirm('Remove this advisor and delete their application notes, checklist and reading list?')) return;
       setProfessors(records => records.map(p => p.id === professorId ? { ...p, application: undefined } : p));
     }
+    if (!shortlistIds.includes(professorId) && shortlistIds.length < limit) recordUsage('shortlistSaved');
     setShortlistIds((current) => {
       if (current.includes(professorId)) {
         toast.success('Removed from shortlist.');

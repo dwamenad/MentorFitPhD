@@ -1,3 +1,4 @@
+import { UsageControls } from './UsageControls';
 import { Activity, BookOpen, GraduationCap, Scale, Search } from 'lucide-react';
 import { ResearchLandscape } from './ResearchLandscape';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,8 @@ export function Landing({
   onQuickSearch,
   hasSavedProfile,
   authUser,
+  authConfig,
+  onOpenAuth,
   onOpenPricing,
   onOpenBuildStatus,
 }: {
@@ -26,8 +29,9 @@ export function Landing({
   return (
     <div className="mf-shell min-h-screen">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 md:px-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3 md:px-10">
           <div className="mr-auto flex items-center gap-2 font-serif text-2xl font-semibold"><GraduationCap className="text-accent" />MentorFit</div>
+          {!authUser && authConfig.accountsEnabled !== false && <Button variant="ghost" onClick={onOpenAuth}>Sign in</Button>}
           {authUser && <span className="hidden sm:inline">{authUser.name}</span>}
           <Button variant="ghost" onClick={onOpenPricing}>Plans</Button>
           <Button variant="ghost" size="icon" aria-label="Service status" onClick={onOpenBuildStatus}><Activity /></Button>
@@ -39,7 +43,7 @@ export function Landing({
           <div className="min-w-0">
             <p className="mf-kicker">PhD advisor discovery</p>
             <h1 className="mt-4 text-[clamp(2.45rem,4.8vw,4.6rem)] font-normal leading-[1.05] tracking-tight">Find advisors who<br/><em className="text-accent">share your questions.</em></h1>
-            <p className="my-5 max-w-lg text-base text-muted-foreground">Start with a research idea. Explore published work, save potential advisors and compare the evidence.</p>
+            <p className="my-5 max-w-lg text-base text-muted-foreground">Planning a PhD? Find researchers publishing on your topic, read their papers and compare potential advisors for free.</p>
             {hasSavedProfile && <Button onClick={onStart}>Return to workspace</Button>}
             <QuickAdvisorSearch onSearch={onQuickSearch} onAdvanced={onStart} />
           </div>
@@ -47,13 +51,14 @@ export function Landing({
         </section>
         <section className="border-y border-border bg-secondary/50">
           <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 md:grid-cols-3 md:px-10">
-            <div><Search className="text-accent"/><h2 className="my-2 text-xl">Search public work</h2><p>OpenAlex returns a limited set of researchers. Broaden your topic if the list is short.</p></div>
-            <div><BookOpen className="text-accent"/><h2 className="my-2 text-xl">Check the evidence</h2><p>Read a relevant paper and check the author’s identity. Awards do not confirm student funding.</p></div>
+            <div><Search className="text-accent"/><h2 className="my-2 text-xl">Search public work</h2><p>MentorFit ranks a sample of OpenAlex researchers using your topic, methods and preferences. Missing records can affect the order.</p></div>
+            <div><BookOpen className="text-accent"/><h2 className="my-2 text-xl">Check the evidence</h2><p>Check the author and paper. NIH and NSF awards do not confirm student funding or open positions.</p></div>
             <div><Scale className="text-accent"/><h2 className="my-2 text-xl">Compare your shortlist</h2><p>Review up to four advisors together. Research fit cannot predict mentorship quality or admission.</p></div>
           </div>
         </section>
         <footer className="mx-auto max-w-7xl px-5 py-6 text-sm text-muted-foreground md:px-10">
-          Your workspace stays in this browser. Search terms go to academic sources. Keep private details out of your query.
+          <p>Guest work stays in this browser. Searches go to MentorFit and academic sources. Leave out private details. Reset your workspace before leaving a shared device.</p>
+          <UsageControls />
         </footer>
       </main>
     </div>

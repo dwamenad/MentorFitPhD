@@ -1,3 +1,4 @@
+import { recordUsage } from '@/lib/usage';
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced }: {
   function start(profile: StudentProfile) {
     if (submitted.current) return;
     submitted.current = true;
+    recordUsage('onboardingStarted');
     onSearch(profile);
   }
 
@@ -79,7 +81,7 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced }: {
         </button>
         <button type="button" onClick={onAdvanced} className="min-h-11 rounded px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent">Advanced setup</button>
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">No account required. You can refine your profile after searching.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">No account required. The example uses a sample research profile and searches live public records.</p>
     </form>
   );
 }

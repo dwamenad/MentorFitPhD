@@ -1,3 +1,5 @@
+import { UsageControls } from './UsageControls';
+import { recordUsage } from '@/lib/usage';
 import { getShortlistLimit, MAX_COMPARISON_SIZE } from '@/lib/workspace';
 import { useEffect, useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -77,8 +79,12 @@ export function Dashboard({
   const [briefOpen, setBriefOpen] = useState(false);
   const [stage, setStage] = useState('');
   const [reading, setReading] = useState(false);
-  const updateProfessor = (id: string, changes: Partial<Professor>) =>
+  const updateProfessor = (id: string, changes: Partial<Professor>) => {
+    const previous = professors.find(p => p.id === id)?.application;
+    if (changes.application && !previous) recordUsage('applicationCreated');
+    if (changes.application?.stage === 'Submitted' && previous?.stage !== 'Submitted') recordUsage('submitted');
     setProfessors(current => current.map(p => p.id === id ? { ...p, ...changes } : p));
+  };
   const [activeTab, setActiveTab] = useState<'ranked' | 'shortlist' | 'compare'>('ranked');
   const [search, setSearch] = useState('');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
@@ -224,6 +230,9 @@ export function Dashboard({
   const comparedProfessors = comparisonIds
     .map((professorId) => professorMap.get(professorId))
     .filter((professor): professor is Professor => Boolean(professor));
+
+  const comparing = activeTab === 'compare' && comparedProfessors.length >= 2;
+  useEffect(() => { if (comparing) recordUsage('compared'); }, [comparing]);
 
   const handleDeleteProfessor = (professorId: string) => {
     if (professorMap.get(professorId)?.application && !window.confirm('Delete this researcher, application data and reading list?')) return;
@@ -452,6 +461,7 @@ export function Dashboard({
             <div className="flex items-center justify-between">Appearance <ThemeToggle /></div>
             <MobileMenuAction label="My research profile" icon={<Settings className="size-4" />} onClick={() => { setMobileMenuOpen(false); onEditProfile(); }} disabled={isDiscoveringRecommendations} />
             <MobileMenuAction label="Refresh researcher pool" icon={isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} onClick={() => { setMobileMenuOpen(false); onRefreshRecommendations(); }} disabled={isDiscoveringRecommendations} />
+            <UsageControls />
             <MobileMenuAction label="Service status" icon={<Activity className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenBuildStatus(); }} />
             <MobileMenuAction label={authUser?.plan === 'pro' ? 'Current plan' : 'Plans and pricing'} icon={<Sparkles className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenPricing(); }} />
             {!accountsEnabled ? null : authUser ? (
@@ -468,7 +478,7 @@ export function Dashboard({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Reset this workspace?</DialogTitle>
-            <DialogDescription>This removes your research profile, researcher pool, shortlist, applications, reading lists and comparison selection from this browser{authUser ? ' and your synced account' : ''}. This action cannot be undone.</DialogDescription>
+            <DialogDescription>This removes your research profile, researcher pool, shortlist, applications, reading lists, local usage statistics and comparison selection from this browser{authUser ? ' and your synced account' : ''}. This action cannot be undone.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={() => setResetDialogOpen(false)}>Cancel</Button>

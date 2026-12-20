@@ -826,3 +826,59 @@ test('reset cancels discovery and removes drafts', async ({page}) => {
   await expect(page.getByRole('button',{name:/Try an example/i})).toBeVisible();
   expect(await page.evaluate(()=>[sessionStorage.getItem('mentorfit.profile-draft.new'),localStorage.getItem('mentorfit.student-profile'),JSON.parse(localStorage.getItem('mentorfit.professors')||'[]')])).toEqual([null,null,[]]);
 });
+
+test('guest plans and optional feedback disclose only local counts', async ({page}) => {
+  await page.route('**/api/auth/me', route => route.fulfill({json:{user:null,workspace:null,authConfig:{accountsEnabled:false,stripeBillingEnabled:false}}}));
+  await page.setViewportSize({width:375,height:850});
+  const stats = () => page.evaluate(()=>JSON.parse(localStorage.getItem('mentorfit.usage.v1') || 'null'));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Plans',exact:true}).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText(/Save up to 40/)).toBeVisible();
+  await expect(dialog.getByText(/Compare up to 4/)).toBeVisible();
+  await expect(dialog.getByText(/premium|Stripe|upgrade with|month/i)).toHaveCount(0);
+  expect(await dialog.evaluate(d=>d.scrollWidth-d.clientWidth)).toBe(0);
+  await page.keyboard.press('Escape');
+  expect(await stats()).toBeNull();
+  const privacy = page.getByText('Privacy and usage statistics');
+  await privacy.click();
+  const consent = page.getByLabel('Keep local usage statistics');
+  await consent.check();
+  await page.getByRole('button',{name:'Try an example'}).click();
+  await page.getByRole('button',{name:'View evidence'}).first().click();
+  await dialog.getByRole('button',{name:'Yes',exact:true}).click();
+  await dialog.getByRole('button',{name:'Funding & Projects'}).click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Save',exact:true}).first().click();
+  const data = await stats();
+  expect(data).toMatchObject({onboardingStarted:1,onboardingCompleted:1,discoveryStarted:1,
+    resultInspected:1,useful:1,shortlistSaved:1,fundingOpened:1,partial:1,
+    attemptedSources:4,successfulSources:3});
+  await page.getByRole('button',{name:'Compare',exact:true,pressed:false}).first().click();
+  await page.getByRole('button',{name:'Compare',exact:true,pressed:false}).first().click();
+  await page.getByRole('button',{name:/compare 2 researchers/i}).click();
+  await expect(page.getByRole('region',{name:'Application comparison'})).toBeVisible();
+  await page.getByRole('navigation',{name:'Workspace'}).getByRole('button',{name:/^Saved/}).click();
+  await page.getByText(/Application · Exploring/).first().click();
+  await page.getByLabel('Private notes').fill('Private sensitive text');
+  await page.getByLabel('Application stage').selectOption('Submitted');
+  expect(await stats()).toMatchObject({compared:1,applicationCreated:1,submitted:1});
+  expect(JSON.stringify(await stats())).not.toContain('Private');
+  expect(Object.values(data).every(v=>typeof v==='number'||typeof v==='boolean')).toBe(true);
+  await page.getByRole('button',{name:'Workspace menu'}).click();
+  await privacy.click();
+  await consent.uncheck();
+  expect(await stats()).toBeNull();
+  await page.reload();
+  await page.getByRole('button',{name:'View evidence'}).first().click();
+  await expect(dialog.getByText(/useful research match/)).toHaveCount(0);
+  expect(await stats()).toBeNull();
+});
+
+test('expired metrics are removed without clearing workspace', async ({page}) => {
+  await openWorkspace(page);
+  await page.evaluate(()=>localStorage.setItem('mentorfit.usage.v1', JSON.stringify({since:Date.now()-31*86400000})));
+  await page.reload();
+  await expect(page.getByRole('button',{name:'View evidence'})).toHaveCount(2);
+  expect(await page.evaluate(()=>localStorage.getItem('mentorfit.usage.v1'))).toBeNull();
+});

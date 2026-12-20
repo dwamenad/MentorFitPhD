@@ -1,3 +1,4 @@
+import { readUsage, recordUsage } from '@/lib/usage';
 import { buildDecisionBrief, publicProfile } from '@/lib/decision-brief';
 import { SourceLine } from '../ProfessorCard';
 import type { ReactNode } from 'react';
@@ -6,7 +7,7 @@ import { AlertTriangle, Bookmark, BookmarkCheck, FileDown, GitCompareArrows, Shi
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MetricCard, SectionLabel, StatusPill } from '@/components/ui/metric-card';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { confidenceToTone, scoreToTone } from '@/lib/design-tokens';
 import { formatDisplayBand, getCompletenessMeta, getConfidenceMeta, getIdentityMeta, getProvenanceBadges, getSourceCoverageText } from '@/lib/provenance';
 import type { MatchResult, Professor } from '@/types';
@@ -44,6 +45,13 @@ export function ResearcherDetailPanel({
   onToggleComparison: () => void;
   onDownloadReport: () => void;
 }) {
+  const [rating, setRating] = useState<boolean | null>(null);
+  const [enabled] = useState(() => !!readUsage());
+  const inspected = useRef(false);
+  useEffect(() => {
+    if (!inspected.current) recordUsage('resultInspected');
+    inspected.current = true;
+  }, []);
   const entry = directoryEntry(professor);
   const brief = buildDecisionBrief(professor, match, profile);
   const source = publicProfile(professor);
@@ -58,10 +66,21 @@ export function ResearcherDetailPanel({
         <button className="min-h-11 font-semibold text-accent underline" onClick={onReturn}>← Back to results</button>
         {['Overview', 'Publications', 'Funding & Projects', 'Lab & Students', 'Admissions & Recruiting', 'Evidence & Methodology'].map(label =>
           <button key={label} className="min-h-11 hover:underline" onClick={event => {
+            if (label === 'Funding & Projects') recordUsage('fundingOpened');
             const node = (event.currentTarget as HTMLElement).closest('[role=dialog]')?.querySelector<HTMLElement>('[data-section="' + label + '"]');
             if (node) { node.tabIndex = -1; node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'start' }); }
           }}>{label}</button>)}
       </nav>
+      {enabled && <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Optional match feedback">
+        {rating === null ? <>
+          <span>Is this a useful research match?</span>
+          {[true, false].map(value => <Button key={String(value)} variant="outline" onClick={() => {
+            recordUsage(value ? 'useful' : 'notUseful');
+            setRating(value);
+          }}>{value ? 'Yes' : 'No'}</Button>)}
+          <span className="text-muted-foreground">Local feedback only. Rankings stay the same.</span>
+        </> : <span role="status">Thanks for rating this match.</span>}
+      </div>}
       <div data-section="Overview" className="flex items-start justify-between gap-4">
         <div>
           <SectionLabel>Evidence dossier</SectionLabel>

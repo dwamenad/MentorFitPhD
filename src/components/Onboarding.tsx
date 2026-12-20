@@ -1,3 +1,4 @@
+import { recordUsage } from '@/lib/usage';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
@@ -55,6 +56,11 @@ export function Onboarding({
   onComplete: (profile: StudentProfile) => void;
   initialData: StudentProfile | null;
 }) {
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!counted.current) recordUsage('onboardingStarted');
+    counted.current = true;
+  }, []);
   const draftKey = 'mentorfit.profile-draft.' + (initialData?.id ?? 'new');
   const [draft] = useState<{ step: number; profile: StudentProfile } | null>(() => {
     try {

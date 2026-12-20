@@ -1,3 +1,4 @@
+import { recordUsage } from '@/lib/usage';
 import { fetchAwards } from '@/lib/api';
 import { useEffect, useRef, useState } from 'react';
 
@@ -23,6 +24,7 @@ export function AdvisorAwards({ professor, onUpdate }: { professor: Professor; o
 
   async function loadAwards() {
     if (active.current) return;
+    recordUsage('fundingOpened');
     const controller = new AbortController();
     active.current = controller;
     setBusy(true);
