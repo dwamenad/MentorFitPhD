@@ -229,8 +229,8 @@ export function useMentorFitApp() {
     return discovered.length;
   };
 
-  const refreshRecommendations = async (profile: StudentProfile) => {
-    applyDiscovery(await discoverResearchers(profile));
+  const refreshRecommendations = async (profile: StudentProfile, expanded = false) => {
+    applyDiscovery(await discoverResearchers(profile, undefined, expanded));
   };
 
   useEffect(() => {
@@ -369,7 +369,7 @@ export function useMentorFitApp() {
     })();
   };
 
-  const handleRefreshRecommendations = () => {
+  const handleRefreshRecommendations = (expanded = false) => {
     if (!studentProfile) {
       return;
     }
@@ -379,7 +379,7 @@ export function useMentorFitApp() {
 
     void (async () => {
       try {
-        await refreshRecommendations(studentProfile);
+        await refreshRecommendations(studentProfile, expanded);
       } catch {
         setDiscoveryState('error');
       } finally {

@@ -819,6 +819,11 @@ export function buildProfessorProfile(urlInput: string, preview: SourcePreview |
     institution,
     department: 'Not established from this source',
     profileOrigin: 'user',
+    retrievedAt: preview?.retrievedAt,
+    claims: preview?.fetched && preview.retrievedAt && preview.title ? [{
+      label: 'Page title', value: preview.title, source: urlInput, retrievedAt: preview.retrievedAt,
+      extraction: 'Public metadata', confidence: 'low', conflict: false,
+    }] : [],
     sourceType,
     sourceConfidence,
     sourceSummary: preview?.fetchNote

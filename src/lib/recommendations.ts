@@ -63,17 +63,17 @@ function detectDuplicateStrength(left: Professor, right: Professor): DuplicateSt
   const leftIdentifiers = new Set(identifierValues(left));
   const rightIdentifiers = identifierValues(right);
 
-  if (rightIdentifiers.some((identifier) => leftIdentifiers.has(identifier))) {
+  const shared = rightIdentifiers.some(identifier => leftIdentifiers.has(identifier));
+  const conflict = rightIdentifiers.some(id => [...leftIdentifiers].some(other =>
+    id.split(':')[0] === other.split(':')[0] && id !== other));
+  if (shared && conflict) return 'medium';
+  if (shared) {
     return 'high';
   }
 
   const sameName = normalizeComparableText(left.fullName) === normalizeComparableText(right.fullName);
   const sameInstitution = normalizeComparableText(left.institution) === normalizeComparableText(right.institution);
   const titleOverlap = publicationTitleOverlap(left, right);
-
-  if (sameName && sameInstitution && titleOverlap > 0) {
-    return 'high';
-  }
 
   if ((sameName && sameInstitution) || (sameName && titleOverlap >= 0.34)) {
     return 'medium';
@@ -118,6 +118,8 @@ function mergeHighConfidenceDuplicate(existing: Professor, incoming: Professor):
     sourceFetched: Boolean(existing.sourceFetched || incoming.sourceFetched),
     sourceSummary: unique([existing.sourceSummary, incoming.sourceSummary].filter(Boolean) as string[]).join(' + '),
     highlights: unique([...(existing.highlights ?? []), ...(incoming.highlights ?? [])]).slice(0, 6),
+    claims: [...new Map([...(existing.claims ?? []), ...(incoming.claims ?? [])]
+      .map(claim => [JSON.stringify(claim), claim])).values()],
     urls: mergeUrls(existing.urls, incoming.urls),
     publications: mergePublications(existing.publications, incoming.publications),
   };
@@ -137,7 +139,7 @@ function mergeHighConfidenceDuplicate(existing: Professor, incoming: Professor):
       evidence: unique([
         ...(existing.identityResolution?.evidence ?? []),
         ...(incoming.identityResolution?.evidence ?? []),
-        `Merged duplicate profile ${incoming.id} into ${existing.id} using deterministic identifier/name/publication evidence.`,
+        `Merged duplicate profile ${incoming.id} into ${existing.id} using a shared identifier.`,
       ]),
       warnings: unique([
         ...(existing.identityResolution?.warnings ?? []),
@@ -164,7 +166,8 @@ function resolveDuplicates(professors: Professor[]) {
   const resolved: Professor[] = [];
 
   professors.map(cloneProfessor).forEach((incoming) => {
-    const duplicateIndex = resolved.findIndex((existing) => detectDuplicateStrength(existing, incoming) !== 'none');
+    const strengths = resolved.map(existing => detectDuplicateStrength(existing, incoming));
+    const duplicateIndex = strengths.includes('high') ? strengths.indexOf('high') : strengths.findIndex(s => s !== 'none');
 
     if (duplicateIndex === -1) {
       resolved.push(incoming);

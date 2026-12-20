@@ -52,7 +52,22 @@ export interface StudentProfile {
   };
 }
 
+export interface EvidenceClaim {
+  label: string;
+  value: string;
+  source: string;
+  retrievedAt: string;
+  extraction: string;
+  confidence: 'low' | 'medium' | 'high';
+  conflict: boolean;
+}
+
 export interface Professor {
+  claims?: EvidenceClaim[];
+  aliases?: string[];
+  institutionId?: string;
+  affiliationHistory?: { institution: string; years: number[] }[];
+  reportedRole?: string;
   retrievedAt?: string;
   retainedFromPreviousSearch?: boolean;
   id: string;
@@ -168,6 +183,9 @@ export interface DiscoverySourceMeta {
 }
 
 export interface DiscoveryMeta {
+  expanded?: boolean;
+  queryCount?: number;
+  poolSize?: number;
   generatedAt: string;
   candidateCount: number;
   resultCount: number;

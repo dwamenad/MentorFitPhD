@@ -3,6 +3,7 @@ import { fetchJsonWithPolicy } from './http.js';
 
 export type SemanticScholarAuthor = {
   authorId?: string;
+  externalIds?: { ORCID?: string };
   name?: string;
   homepage?: string;
   affiliations?: string[];
@@ -33,12 +34,12 @@ export async function fetchSemanticScholarAuthor(name: string, institution?: str
 
   try {
     return await readThroughCache({
-      namespace: 'semantic-scholar-author',
+      namespace: 'semantic-scholar-author-v2',
       key: query.toLowerCase(),
       ttlMs: SEMANTIC_SCHOLAR_TTL_MS,
       loader: async () => {
         const response = await fetchJsonWithPolicy<SemanticScholarSearchResponse>(
-          `${SEMANTIC_SCHOLAR_API_BASE}/author/search?query=${encodeURIComponent(query)}&limit=1&fields=authorId,name,homepage,affiliations,paperCount,citationCount,hIndex`,
+          `${SEMANTIC_SCHOLAR_API_BASE}/author/search?query=${encodeURIComponent(query)}&limit=1&fields=authorId,externalIds,name,homepage,affiliations,paperCount,citationCount,hIndex`,
           undefined,
           {
             headers: {

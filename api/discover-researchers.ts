@@ -32,17 +32,20 @@ function sanitizeProfile(input: unknown): StudentProfile | null {
 export async function fetch(request: Request): Promise<Response> {
   const reply = guestReply();
   if (request.method !== 'POST') return reply({ error: 'Use POST to search.' }, 405, { Allow: 'POST' });
+  let expanded = false;
   let profile: StudentProfile | null;
   try {
-    profile = sanitizeProfile((await readGuestBody(request, maxBody))?.studentProfile);
+    const body = await readGuestBody(request, maxBody);
+    expanded = body?.expanded === true;
+    profile = sanitizeProfile(body?.studentProfile);
   } catch (error) {
     if (error instanceof RangeError) return reply({ error: 'Search profile is too large.' }, 413);
     return reply({ error: 'A valid research profile is required.' }, 400);
   }
   if (!profile) return reply({ error: 'A discipline and research interests are required.' }, 400);
   try {
-    const { professors, discoveryMeta, partial } = await discoverAcademicProfessors(profile, { publicGuest: true });
-    const visible = professors.slice(0, 10);
+    const { professors, discoveryMeta, partial } = await discoverAcademicProfessors(profile, { publicGuest: true, expanded });
+    const visible = expanded ? professors.slice(-10) : professors.slice(0, 10);
     return reply({ professors: visible, discoveryMeta: { ...discoveryMeta, resultCount: visible.length }, partial });
   } catch {
     return reply({ error: 'Researcher search is temporarily unavailable.' }, 503);

@@ -63,7 +63,7 @@ export function Dashboard({
   onSetComparisonIds: (value: string[]) => void;
   onToggleShortlist: (professorId: string) => void;
   onToggleComparison: (professorId: string) => void;
-  onRefreshRecommendations: () => void;
+  onRefreshRecommendations: (expanded?: boolean) => void;
   onEditProfile: () => void;
   onResetWorkspace: () => void;
   accountsEnabled: boolean;
@@ -257,12 +257,21 @@ export function Dashboard({
                       <h1 className="text-2xl tracking-tight sm:text-4xl">{activeTab === 'shortlist' ? 'Saved advisors' : 'Ranked researchers'}</h1>
                       <div className="flex items-center gap-1 text-xs">
                         <Button variant="ghost" onClick={onEditProfile} disabled={isDiscoveringRecommendations}>Edit profile</Button>
-                        <Button variant="outline" onClick={onRefreshRecommendations} disabled={isDiscoveringRecommendations}>
+                        <Button variant="outline" onClick={() => onRefreshRecommendations()} disabled={isDiscoveringRecommendations}>
                           <RefreshCw className={isDiscoveringRecommendations ? 'animate-spin' : ''} />
                           {isDiscoveringRecommendations ? 'Searching' : 'Refresh search'}
                         </Button>
                       </div>
                     </div>
+                    {activeTab === 'ranked' && discoveryMeta?.queryCount !== undefined && (
+                      <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                        <span>Limited sample · {discoveryMeta.queryCount} searches · {discoveryMeta.poolSize} candidates found</span>
+                        <button className="min-h-11 font-semibold text-accent" disabled={isDiscoveringRecommendations}
+                          onClick={() => onRefreshRecommendations(!discoveryMeta.expanded)}>
+                          {discoveryMeta.expanded ? 'Return to initial sample' : 'Expand discovery · replace sample'}
+                        </button>
+                      </div>
+                    )}
                     <p className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{studentProfile.researchInterests}</p>
                     <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                       <span aria-live="polite">{rankedMatches.length} shown · {discoveryMeta?.candidateCount ?? professors.length} considered</span>
@@ -296,7 +305,7 @@ export function Dashboard({
                           <p className="mt-1 text-sm text-muted-foreground">
                             {discoveryState === 'error' ? 'Your profile and saved researchers are still here. Try again in a moment.' : 'Any available results are shown below. Try again to check for more.'}
                           </p>
-                          <Button className="mt-3" onClick={onRefreshRecommendations}>Try search again</Button>
+                          <Button className="mt-3" onClick={() => onRefreshRecommendations()}>Try search again</Button>
                         </section>
                       )}
                       {rankedMatches.length === 0 ? (

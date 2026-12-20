@@ -108,6 +108,9 @@ export function buildIdentityResolution(
     orcidId: options?.identifiers?.orcidId ?? extractOrcidId(professor.urls.orcid) ?? professor.identityResolution?.identifiers.orcidId,
     semanticScholarId: options?.identifiers?.semanticScholarId ?? inferSemanticScholarId(professor),
   };
+  if (identifiers.openAlexId) identifiers.openAlexId = identifiers.openAlexId.split('/').pop()?.toUpperCase();
+  if (identifiers.orcidId) identifiers.orcidId = extractOrcidId(identifiers.orcidId);
+  if (identifiers.semanticScholarId) identifiers.semanticScholarId = identifiers.semanticScholarId.split('/').pop();
   const warnings = unique(compact([
     ...(professor.identityResolution?.warnings ?? []),
     ...(options?.warnings ?? []),

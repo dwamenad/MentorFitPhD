@@ -87,12 +87,12 @@ export async function fetchReadinessReport() {
   return request<ReadinessReport>('/api/readiness');
 }
 
-export async function discoverResearchers(studentProfile: StudentProfile, signal?: AbortSignal) {
+export async function discoverResearchers(studentProfile: StudentProfile, signal?: AbortSignal, expanded = false) {
   const payload = await request<DiscoverResponse>('/api/discover-researchers', {
     signal,
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ studentProfile }),
+    body: JSON.stringify({ studentProfile, expanded }),
   });
 
   if (!Array.isArray(payload.professors)) throw new Error(unavailable);

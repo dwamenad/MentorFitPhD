@@ -439,11 +439,11 @@ async function startServer() {
       });
       const result = process.env.MENTORFIT_API_TEST_MODE === 'true'
         ? (await import('./server/services/api-test-fixtures')).buildApiTestDiscovery(studentProfile)
-        : await discoverAcademicProfessors(studentProfile);
+        : await discoverAcademicProfessors(studentProfile, { expanded: req.body.expanded === true });
       let { professors, discoveryMeta } = result;
 
       if (!isPro) {
-        professors = professors.slice(0, 10);
+        professors = req.body.expanded === true ? professors.slice(-10) : professors.slice(0, 10);
         if (discoveryMeta) {
           discoveryMeta = {
             ...discoveryMeta,

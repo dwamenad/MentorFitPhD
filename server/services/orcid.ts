@@ -8,6 +8,7 @@ type OrcidResearcherUrl = {
 };
 
 export type OrcidEmploymentSummary = {
+  'end-date'?: unknown;
   'department-name'?: string;
   'role-title'?: string;
   organization?: {
@@ -68,7 +69,7 @@ export function getCurrentEmployment(orcidRecord: OrcidRecord | null) {
   return orcidRecord?.['activities-summary']?.employments?.['affiliation-group']
     ?.flatMap((group) => group.summaries ?? [])
     .map((summary) => summary['employment-summary'])
-    .find(Boolean);
+    .find(entry => entry && !entry['end-date']);
 }
 
 export function getResearcherUrls(orcidRecord: OrcidRecord | null) {

@@ -1,3 +1,4 @@
+import { intent, terms } from '../../src/lib/research-intent.js';
 import { ANY_DISCIPLINE } from '../../src/lib/profile-config.js';
 import { isSupportedCountryCode, normalizePreferredCountries } from '../../src/lib/countries.js';
 import type { StudentProfile } from '../../src/types.js';
@@ -5,6 +6,7 @@ import { readThroughCache } from './cache.js';
 import { fetchJsonWithPolicy } from './http.js';
 
 export type OpenAlexInstitution = {
+  ror?: string;
   id?: string;
   display_name?: string;
   country_code?: string;
@@ -63,6 +65,8 @@ export type OpenAlexAuthor = {
   summary_stats?: {
     h_index?: number;
   };
+  display_name_alternatives?: string[];
+  affiliations?: Array<{institution: OpenAlexInstitution; years: number[]}>;
   last_known_institutions?: OpenAlexInstitution[];
   topics?: OpenAlexTopic[];
 };
@@ -73,6 +77,7 @@ type OpenAlexListResponse<T> = {
 
 export type CandidateAuthor = {
   authorId: string;
+  matchedWorks: OpenAlexWork[];
   displayName: string;
   orcid?: string;
   institutionHints: string[];
@@ -99,20 +104,6 @@ function unique<T>(values: T[]) {
 
 function compact<T>(values: Array<T | null | undefined | false>) {
   return values.filter(Boolean) as T[];
-}
-
-function normalizeWhitespace(value: string) {
-  return value.replace(/\s+/g, ' ').trim();
-}
-
-function tokenize(text: string) {
-  return unique(
-    text
-      .toLowerCase()
-      .split(/[^a-z0-9]+/g)
-      .map((token) => token.trim())
-      .filter((token) => token.length > 2)
-  );
 }
 
 function extractOpenAlexId(value: string) {
@@ -146,18 +137,28 @@ function buildOpenAlexUrl(pathname: string, query?: Record<string, string | numb
   return url.toString();
 }
 
-function buildDiscoveryQueries(profile: StudentProfile) {
-  const interestTokens = tokenize(profile.researchInterests).slice(0, 7).join(' ');
-  const methodTokens = profile.methods.slice(0, 3).join(' ');
-  const discipline = profile.field.trim().toLowerCase() === ANY_DISCIPLINE.toLowerCase() ? '' : profile.field;
+export function buildDiscoveryQueries(profile: StudentProfile, expanded = false) {
+  const { topics, related, tags, methods } = intent(profile);
+  const discipline = profile.field.toLowerCase() === ANY_DISCIPLINE.toLowerCase() ? [] : terms(profile.field);
+  const primary = topics.slice(0, 4);
+  const facets = [
+    primary, [...topics.slice(0, 2), ...methods.slice(0, 3)],
+    [...topics.slice(0, 2), ...discipline.slice(0, 2)],
+    [...terms(related.join(' ')), ...tags], topics.slice(3, 7), topics.slice(0, 2),
+  ];
+  return unique(facets.map(words => unique(words).join(' ').slice(0, 128)).filter(Boolean))
+    .slice(0, expanded ? 5 : MAX_DISCOVERY_QUERIES);
+}
 
-  return unique(
-    compact([
-      normalizeWhitespace(`${discipline} ${profile.researchInterests}`),
-      normalizeWhitespace(`${interestTokens} ${methodTokens}`),
-      discipline ? normalizeWhitespace(`${discipline} ${methodTokens}`) : '',
-    ])
-  ).slice(0, MAX_DISCOVERY_QUERIES);
+export function diversify(candidates: CandidateAuthor[]) {
+  const seen = new Map<string, number>();
+  return candidates.sort((a, b) => b.score - a.score || a.authorId.localeCompare(b.authorId))
+    .map(candidate => {
+      const key = candidate.institutionHints[0] || candidate.authorId;
+      const position = seen.get(key) ?? 0;
+      seen.set(key, position + 1);
+      return { candidate, round: Math.floor(position / 2) };
+    }).sort((a, b) => a.round - b.round).slice(0, MAX_DISCOVERY_CANDIDATES).map(row => row.candidate);
 }
 
 async function searchWorks(query: string) {
@@ -176,41 +177,39 @@ async function searchWorks(query: string) {
 
       return response.results;
     },
+    shouldCache: rows => rows.length > 0,
   });
 }
 
-export async function searchCandidateAuthors(profile: StudentProfile) {
+export async function searchCandidateAuthors(profile: StudentProfile, expanded = false) {
   const candidates = new Map<string, CandidateAuthor>();
-  const queries = buildDiscoveryQueries(profile);
+  const queries = buildDiscoveryQueries(profile, expanded);
   const preferredCountries = new Set(normalizePreferredCountries((profile as Partial<StudentProfile>).preferredCountries));
 
-  for (const [queryIndex, query] of queries.entries()) {
-    const works = await searchWorks(query);
+  const responses = await Promise.allSettled(queries.map(searchWorks));
+  const partial = responses.some(response => response.status === 'rejected');
+  if (partial && responses.every(response => response.status === 'rejected')) throw new Error('Work search failed');
+  for (const [queryIndex, response] of responses.entries()) {
+    if (response.status === 'rejected') continue;
+    const works = response.value;
 
     works.forEach((work, workIndex) => {
-      const workScore = (work.relevance_score ?? 0) / 500 + Math.log1p(work.cited_by_count ?? 0);
-      const queryBoost = MAX_DISCOVERY_QUERIES - queryIndex;
+      const workScore = 1 / (1 + workIndex);
+      const queryBoost = 1 / (1 + queryIndex);
 
-      (work.authorships ?? []).slice(0, 6).forEach((authorship) => {
+      (work.authorships ?? []).slice(0, 100).forEach((authorship) => {
         if (!authorship.author?.id || !authorship.author.display_name || !isLikelyPersonName(authorship.author.display_name)) {
           return;
         }
 
         const authorId = extractOpenAlexId(authorship.author.id);
+        if (!/^A[0-9]+$/i.test(authorId)) return;
         const countryHints = unique(
           (authorship.institutions ?? [])
             .map((institution) => institution.country_code?.trim().toUpperCase())
             .filter(Boolean) as string[],
         );
         const normalizedCountryHints = countryHints.filter(isSupportedCountryCode);
-
-        if (
-          preferredCountries.size > 0
-          && normalizedCountryHints.length > 0
-          && !normalizedCountryHints.some((countryCode) => preferredCountries.has(countryCode))
-        ) {
-          return;
-        }
 
         const positionBoost =
           authorship.author_position === 'first'
@@ -236,6 +235,7 @@ export async function searchCandidateAuthors(profile: StudentProfile) {
 
         candidates.set(authorId, {
           authorId,
+          matchedWorks: [...new Map([...(existing?.matchedWorks ?? []), work].map(w => [w.id, w])).values()].slice(0, 3),
           displayName: authorship.author.display_name,
           orcid: normalizeOrcid(authorship.author.orcid),
           institutionHints,
@@ -246,9 +246,7 @@ export async function searchCandidateAuthors(profile: StudentProfile) {
     });
   }
 
-  return [...candidates.values()]
-    .sort((left, right) => right.score - left.score)
-    .slice(0, MAX_DISCOVERY_CANDIDATES);
+  return { candidates: diversify([...candidates.values()]), queryCount: queries.length, partial };
 }
 
 export async function fetchOpenAlexAuthor(authorId: string) {
@@ -276,5 +274,6 @@ export async function fetchOpenAlexAuthorWorks(authorId: string) {
 
       return response.results;
     },
+    shouldCache: rows => rows.length > 0,
   });
 }
