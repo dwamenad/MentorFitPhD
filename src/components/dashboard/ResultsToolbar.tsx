@@ -11,7 +11,7 @@ export type SortMode = 'overall' | 'confidence' | 'topic' | 'methods' | 'activit
 export type SourceFilter = 'all' | 'discovery' | 'manual';
 export type ConfidenceFilter = 'all' | 'high' | 'moderate' | 'review';
 
-type Filters = Record<'country' | 'method' | 'department' | 'funding', string>;
+type Filters = Record<'alignment' | 'country' | 'method' | 'department' | 'funding', string>;
 
 export function ResultsToolbar({
   professors, filters, onFilters, onClear,
@@ -42,6 +42,7 @@ export function ResultsToolbar({
   const choices = (items: Array<string | undefined>) =>
     [...new Set(items.filter((item): item is string => !!item && !/^(unknown|not established|not verified)/i.test(item)))].sort();
   const fields: [keyof Filters, string, string[]][] = [
+    ['alignment', 'Alignment group', ['Topic match', 'Methods match', 'Exploratory']],
     ['country', 'Country', choices(professors.map(p => p.country))],
     ['department', 'Department', choices(professors.map(p => p.department))],
     ['method', 'Published method', choices(professors.flatMap(p => p.publications.flatMap(paper => paper.methods)))],

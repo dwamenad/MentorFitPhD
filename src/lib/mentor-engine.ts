@@ -1,3 +1,4 @@
+import { assess, HYBRID_VERSION } from './alignment.js';
 import type { CareerGoal, MatchDimensionKey, MatchResult, Professor, ProfessorSourceType, Publication, ScoreAudit, ScoreAuditDimension, ScoreAuditInput, StudentProfile } from '../types.js';
 import { buildIdentityResolution, identityConfidenceToScore } from './identity-resolution.js';
 
@@ -853,7 +854,11 @@ export function buildProfessorProfile(urlInput: string, preview: SourcePreview |
   };
 }
 
-export function computeMatch(studentProfile: StudentProfile, inputProfessor: Professor, preview?: SourcePreview): MatchResult {
+const hybridEnabled = (typeof window === 'undefined'
+  ? process.env.VITE_MENTORFIT_HYBRID
+  : (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_MENTORFIT_HYBRID) === 'true';
+
+export function computeMatch(studentProfile: StudentProfile, inputProfessor: Professor, preview?: SourcePreview, hybrid = hybridEnabled): MatchResult {
   const professor: Professor = {
     ...inputProfessor,
     identityResolution: buildIdentityResolution(inputProfessor),
@@ -971,6 +976,21 @@ export function computeMatch(studentProfile: StudentProfile, inputProfessor: Pro
     scoreAudit,
   };
 
+  const { weightedInputs, score, ...assessment } = assess(studentProfile, professor, CURRENT_YEAR);
+  match.assessment = assessment;
   match.explanation = buildExplanation(professor, match);
+  if (hybrid) {
+    match.fitScore = match.overallScore = score;
+    match.subscores.topic = assessment.topic;
+    match.subscores.methods = assessment.methods ?? 0;
+    match.displayBand = buildDisplayBand(score, evidenceConfidenceScore);
+    match.strongestSignals = weightedInputs.filter(row => row.weightedContribution > 0)
+      .sort((a, b) => b.weightedContribution - a.weightedContribution).map(row => row.dimension as MatchDimensionKey);
+    match.weakestSignal = assessment.methods !== null && assessment.methods < assessment.topic ? 'methods' : 'topic';
+    match.evidence = weightedInputs.flatMap(row => row.evidence);
+    match.explanation = assessment.group + ' · ' + (match.evidence[0] ?? 'No matching publication evidence.');
+    match.scoreAudit = { ...scoreAudit, scoreVersion: HYBRID_VERSION, weightedInputs,
+      finalReason: 'Experimental local publication alignment for ' + CURRENT_YEAR + '. Only topics and recorded methods contribute. ' + match.explanation };
+  }
   return match;
 }

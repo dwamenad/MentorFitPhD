@@ -73,7 +73,7 @@ export function Dashboard({
   onSignOut: () => void;
   onDownloadReport: (professor: Professor, match: MatchResult) => void;
 }) {
-  const [filters, setFilters] = useState({ country: '', method: '', department: '', funding: '' });
+  const [filters, setFilters] = useState({ alignment: '', country: '', method: '', department: '', funding: '' });
   const [briefOpen, setBriefOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'ranked' | 'shortlist' | 'compare'>('ranked');
   const [search, setSearch] = useState('');
@@ -88,7 +88,7 @@ export function Dashboard({
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const hasFilters = Boolean(Object.values(filters).some(Boolean) || search || sourceFilter !== 'all' || confidenceFilter !== 'all');
   const clearFilters = () => {
-    setFilters({ country: '', method: '', department: '', funding: '' });
+    setFilters({ alignment: '', country: '', method: '', department: '', funding: '' });
     setSearch('');
     setSourceFilter('all');
     setConfidenceFilter('all');
@@ -117,6 +117,8 @@ export function Dashboard({
         return false;
       }
 
+      if (filters.alignment && match.assessment?.group !== filters.alignment) return false;
+      if (activeTab === 'ranked' && match.assessment?.geography === 'Outside selected region' && professor.profileOrigin === 'discovery') return false;
       if (filters.country && professor.country !== filters.country) return false;
       if (filters.department && professor.department !== filters.department) return false;
       if (filters.method && !professor.publications.some(p => p.methods.includes(filters.method))) return false;

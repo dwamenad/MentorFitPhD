@@ -42,6 +42,8 @@ export function ProfessorCard({ professor, match, profile, rank, isCompared, isS
       <div className="my-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
         <span><strong className="text-accent">Research fit:</strong> {fit}</span>
         <span><strong className="text-foreground">Evidence confidence:</strong> {getConfidenceMeta(match).label.replace(' evidence confidence','')}</span>
+        {match.assessment && <span>{match.assessment.group} · {match.assessment.role}</span>}
+        {Boolean(professor.identityResolution?.possibleDuplicateIds.length) && <span>Possible duplicate · check identity</span>}
         <span>Funding: {professor.fundingEvidence?.activeProjectCount ? 'NIH project on file' : 'Unverified'}</span>
       </div>
       <DecisionBrief professor={professor} match={match} profile={profile} />

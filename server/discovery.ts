@@ -139,11 +139,6 @@ function pickInstitution(author: OpenAlexAuthor, employment: OrcidEmploymentSumm
   return candidate.institutionHints[0] ?? 'Affiliation not available';
 }
 
-function pickCountryCode(author: OpenAlexAuthor, candidate: CandidateAuthor) {
-  const preferredInstitution = pickPreferredInstitution(author);
-  return preferredInstitution?.country_code?.trim().toUpperCase() ?? candidate.countryHints[0];
-}
-
 function pickDepartment(author: OpenAlexAuthor, employment: OrcidEmploymentSummary | undefined) {
   if (employment?.['department-name']) {
     return employment['department-name'];
@@ -274,7 +269,8 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
     return null;
   }
 
-  const orcidId = normalizeOrcid(author.orcid ?? candidate.orcid);
+  const orcidConflict = Boolean(author.orcid && candidate.orcid && normalizeOrcid(author.orcid) !== normalizeOrcid(candidate.orcid));
+  const orcidId = orcidConflict ? undefined : normalizeOrcid(author.orcid ?? candidate.orcid);
   const orcidRecord = orcidId && !publicGuest ? await fetchOrcidRecord(orcidId) : null;
   const employment = getCurrentEmployment(orcidRecord);
   const institution = pickInstitution(author, employment, candidate);
@@ -308,7 +304,7 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
     ])
   ).slice(0, 3);
 
-  const retrievedAt = new Date().toISOString();
+  const retrievedAt = author.retrievedAt ?? new Date().toISOString();
   const affiliation = pickPreferredInstitution(author);
   const reportedRole = employment?.['role-title'];
   const conflict = Boolean(employment?.organization?.name && affiliation?.display_name &&
@@ -318,7 +314,7 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
     extraction: affiliation?.display_name ? 'OpenAlex last known' : 'Unverified fallback',
     confidence: affiliation?.display_name ? 'medium' : 'low', conflict,
   }, ...works.map(work => ({
-    label: 'Authorship', value: work.display_name ?? work.id, source: work.id, retrievedAt,
+    label: 'Authorship', value: work.display_name ?? work.id, source: work.id, retrievedAt: work.retrievedAt ?? retrievedAt,
     extraction: 'OpenAlex author ID', confidence: 'high' as const, conflict: false,
   }))];
   if (reportedRole && orcidId) claims.push({
@@ -361,6 +357,10 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
     professor: {
       ...professor,
       identityResolution: buildIdentityResolution(professor, {
+        warnings: compact([
+          orcidConflict ? 'Conflicting ORCID identifiers. Verify this author before merging.' : null,
+          conflict ? 'Employment and last-known affiliation differ.' : null,
+        ]),
         matchedSources: compact([
           'openalex',
           orcidRecord ? 'orcid' : null,

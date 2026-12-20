@@ -322,6 +322,7 @@ export function Onboarding({
               >
                 <div>
                   <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Describe what you want to work on.</h1>
+                  <p className="text-sm text-muted-foreground">OpenAlex receives search terms from your interests, field and methods. Leave out personal details.</p>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                     Describe a question in your own words. Tags and methods are optional. Leave out identifying details.
                   </p>

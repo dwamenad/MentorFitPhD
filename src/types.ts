@@ -118,6 +118,7 @@ export interface Publication {
 }
 
 export interface MatchResult {
+  assessment?: Pick<ReturnType<typeof import('./lib/alignment').assess>, 'group' | 'role' | 'geography' | 'opportunity' | 'year' | 'methods' | 'topic'>;
   professorId: string;
   overallScore: number;
   fitScore: number;

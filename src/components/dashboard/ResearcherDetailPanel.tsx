@@ -100,6 +100,24 @@ export function ResearcherDetailPanel({
 
       <div className="rounded-2xl border border-border bg-background/45 p-4">
         <SectionLabel muted>Summary</SectionLabel>
+        {match.assessment && <div className="mt-2 space-y-1 text-sm">
+          <p>{match.assessment.geography} · {match.assessment.role} · Supervision unconfirmed</p>
+          <p>{match.assessment.opportunity}</p>
+          <p>{match.assessment.group} · {match.assessment.methods === null ? 'Methods unknown or unspecified' : 'Requested methods covered ' + match.assessment.methods + '%'}</p>
+        </div>}
+        <details className="mt-3 text-sm [overflow-wrap:anywhere]">
+          <summary className="cursor-pointer font-semibold">Identity and source records</summary>
+          {professor.identityResolution?.warnings.map(warning => <p key={warning}>{warning}</p>)}
+          {professor.aliases?.length ? <p>Also listed as {professor.aliases.join(', ')}</p> : null}
+          {professor.institutionId && <p>{professor.institutionId}</p>}
+          {professor.affiliationHistory?.map((item, i) => <p key={i}>{item.institution} · {item.years.join(', ')}</p>)}
+          {!professor.claims?.length && <p>No dated source records available.</p>}
+          {professor.claims?.map((claim, i) => <div className="mt-2" key={i}>
+            <p>{claim.label} · {claim.value}</p>
+            <p>{claim.extraction} · {claim.confidence} confidence · {claim.retrievedAt}{claim.conflict && ' · Conflicting records'}</p>
+            {/^https:\/\//i.test(claim.source) ? <a className="underline" href={claim.source} target="_blank" rel="noreferrer">{claim.source}</a> : claim.source}
+          </div>)}
+        </details>
         <p className="mt-3 text-sm leading-relaxed">{match.explanation}</p>
       </div>
 

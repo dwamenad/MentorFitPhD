@@ -40,6 +40,7 @@ type OpenAlexAuthorship = {
 };
 
 export type OpenAlexWork = {
+  retrievedAt?: string;
   id: string;
   display_name?: string;
   relevance_score?: number;
@@ -57,6 +58,7 @@ export type OpenAlexWork = {
 };
 
 export type OpenAlexAuthor = {
+  retrievedAt?: string;
   id: string;
   display_name?: string;
   orcid?: string;
@@ -163,7 +165,7 @@ export function diversify(candidates: CandidateAuthor[]) {
 
 async function searchWorks(query: string) {
   return readThroughCache({
-    namespace: 'openalex-work-search',
+    namespace: 'openalex-work-search-v2',
     key: query.toLowerCase(),
     ttlMs: SEARCH_TTL_MS,
     loader: async () => {
@@ -175,7 +177,8 @@ async function searchWorks(query: string) {
         }),
       );
 
-      return response.results;
+      const retrievedAt = new Date().toISOString();
+      return response.results.map(work => ({ ...work, retrievedAt }));
     },
     shouldCache: rows => rows.length > 0,
   });
@@ -251,16 +254,19 @@ export async function searchCandidateAuthors(profile: StudentProfile, expanded =
 
 export async function fetchOpenAlexAuthor(authorId: string) {
   return readThroughCache({
-    namespace: 'openalex-author',
+    namespace: 'openalex-author-v2',
     key: authorId,
     ttlMs: AUTHOR_TTL_MS,
-    loader: () => fetchJsonWithPolicy<OpenAlexAuthor>(buildOpenAlexUrl(`/authors/${authorId}`)),
+    loader: async () => ({
+      ...await fetchJsonWithPolicy<OpenAlexAuthor>(buildOpenAlexUrl(`/authors/${authorId}`)),
+      retrievedAt: new Date().toISOString(),
+    }),
   });
 }
 
 export async function fetchOpenAlexAuthorWorks(authorId: string) {
   return readThroughCache({
-    namespace: 'openalex-author-works',
+    namespace: 'openalex-author-works-v2',
     key: authorId,
     ttlMs: WORKS_TTL_MS,
     loader: async () => {
@@ -272,7 +278,8 @@ export async function fetchOpenAlexAuthorWorks(authorId: string) {
         }),
       );
 
-      return response.results;
+      const retrievedAt = new Date().toISOString();
+      return response.results.map(work => ({ ...work, retrievedAt }));
     },
     shouldCache: rows => rows.length > 0,
   });

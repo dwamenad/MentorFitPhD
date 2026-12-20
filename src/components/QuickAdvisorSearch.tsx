@@ -49,7 +49,7 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced }: {
   return (
     <form onSubmit={submit} noValidate aria-label="Quick advisor search" className="max-w-xl text-left">
       <label htmlFor="quick-search-topic" className="block text-sm font-semibold">What do you want to study?</label>
-      <p id="quick-search-hint" className="mt-1 text-xs leading-relaxed text-muted-foreground">A sentence or a few keywords are enough. Keep personal details out of the search.</p>
+      <p id="quick-search-hint" className="mt-1 text-xs leading-relaxed text-muted-foreground">Search terms go to OpenAlex. Leave out personal details.</p>
       <textarea id="quick-search-topic" name="topic" ref={topicRef} value={topic} rows={2} maxLength={800} required
         placeholder="e.g. How people learn to trust others, using fMRI"
         aria-invalid={!!error} aria-describedby={`quick-search-hint${error ? ' quick-search-error' : ''}`}
