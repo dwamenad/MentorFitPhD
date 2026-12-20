@@ -5,18 +5,7 @@ import { CheckCircle2, Loader2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { AuthConfig, AuthUser } from '@/types';
 
-import { MAX_COMPARISON_SIZE } from '@/lib/workspace';
-
-const FREE_FEATURES = [
-  'Build a local research fit profile',
-  'Discover and rank advisors from academic sources',
-  `Compare up to ${MAX_COMPARISON_SIZE} researchers side-by-side`,
-];
-
-const PRO_FEATURES = [
-  'Plan-aware workspace ready for premium features',
-  'Prepared for premium exports and expanded discovery capacity',
-];
+import { getShortlistLimit, MAX_COMPARISON_SIZE, MAX_SHORTLIST_SIZE } from '@/lib/workspace';
 
 export function PricingDialog({
   open,
@@ -39,6 +28,9 @@ export function PricingDialog({
     return null;
   }
 
+  const accounts = authConfig.accountsEnabled !== false;
+  const showPro = accounts && (authConfig.stripeBillingEnabled || authUser?.plan === 'pro');
+  const freeLimit = getShortlistLimit(accounts && authUser ? { plan: 'free' } : null);
   return (
     <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
       <DialogContent showCloseButton={false} className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-none p-0 sm:max-w-4xl">
@@ -55,26 +47,40 @@ export function PricingDialog({
           </Button>
         </div>
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-2">
+        <div className="mt-8 grid min-w-0 gap-5 lg:grid-cols-2">
           <PlanCard
             accent="border-border"
-            label="Free"
+            label={accounts && authUser ? 'Free account' : 'Free guest access'}
             price="$0"
-            description="Local-first workspace for discovery, ranking, and quick advisor comparisons."
-            features={FREE_FEATURES}
+            description={accounts && authUser ? 'Research tools for a free account.' : 'Your workspace is saved in this browser. Clearing site data removes it.'}
+            features={[
+              'Search public research and read the evidence behind each match',
+              `Save up to ${freeLimit} advisors and track applications`,
+              `Compare up to ${MAX_COMPARISON_SIZE} advisors at a time`,
+              'Export your saved list and reports',
+            ]}
             action={
               <Button variant="outline" className="w-full" onClick={onClose}>
-                Keep Free Plan
+                Close plans
               </Button>
             }
           />
 
-          {authConfig.accountsEnabled === false ? <p>Guest access saves your work in this browser. Account upgrades are unavailable here.</p> : <PlanCard
+          {!showPro ? (
+            <div className="space-y-4">
+              <p>Paid upgrades are unavailable here. You can use discovery and read the evidence for free.</p>
+              {accounts && !authUser && <Button onClick={onOpenAuth}>Sign in or create account</Button>}
+            </div>
+          ) : <PlanCard
             accent="border-accent/40 shadow-[0_18px_60px_rgba(37,99,235,0.12)]"
             label="Pro"
-            price={authConfig.proPriceLabel}
-            description="Unlock account-based features as MentorFit expands."
-            features={PRO_FEATURES}
+            price={authConfig.proPriceLabel || 'Confirm price at checkout'}
+            description="For signed-in researchers managing a larger list."
+            features={[
+              `Save up to ${MAX_SHORTLIST_SIZE} advisors`,
+              `Compare up to ${MAX_COMPARISON_SIZE} advisors at a time`,
+              'Explore the full available discovery pool',
+            ]}
             action={
               authUser ? (
                 <Button
@@ -87,7 +93,7 @@ export function PricingDialog({
                 </Button>
               ) : (
                 <Button className="w-full font-semibold" onClick={onOpenAuth}>
-                  Create Account to Upgrade
+                  Sign in or create account
                 </Button>
               )
             }
@@ -119,13 +125,8 @@ function PlanCard({
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
-          <h3 className="mt-3 text-4xl font-bold">{price}</h3>
+          <h3 className="mt-3 break-words text-2xl font-bold">{price}</h3>
         </div>
-        {label === 'Pro' ? (
-          <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
-            Recommended
-          </span>
-        ) : null}
       </div>
 
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{description}</p>

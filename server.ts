@@ -504,7 +504,7 @@ async function startServer() {
         if (manualProfessors.length >= 3) {
           await logEvent('manual_ingest.failed', { userId: user.id, reason: 'plan_limit_reached' }, 'warn');
           return res.status(403).json({
-            error: 'You have reached the limit of 3 manual professor ingestions on the Free plan. Upgrade to Pro for unlimited ingestions.',
+            error: 'You have reached the limit of 3 manual professor ingestions on the Free plan.',
             code: 'PLAN_LIMIT_REACHED'
           });
         }
