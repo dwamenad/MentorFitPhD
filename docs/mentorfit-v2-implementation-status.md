@@ -2,7 +2,7 @@
 
 19 December 2026 · Local feature branch `codex/mentorfit-reliability`
 
-**Phase 0 complete. Phase 1 guest checks passed. Phase 2 guest workspace deployed to a protected preview.** Full Express staging remains deferred by request. Production remains on 2440f57. Phases 3–7 have not started.
+**Phase 3 guest preview deployed. Experimental ranking remains disabled pending review.** Phase 0 and the guest checks for Phases 1–2 passed. Full Express staging is deferred by request. Production remains on 2440f57. Phases 4–7 have not started.
 
 ## Review map
 
@@ -24,12 +24,12 @@ Standalone Node 22.23.4, npm 8.5.1, locked dependencies. No runtime dependency o
 | --- | --- |
 | npm run verify | Passed all component checks below |
 | npm run lint | TypeScript clean |
-| npm test | 25/25 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
+| npm test | 31/31 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
 | npm run eval | Three rank and separation pairs passed. No ranking model change or human quality claim. |
-| npm run build | Passed. Entry JS 370.74 kB, 110.90 kB gzip |
+| npm run build | Passed. Entry JS 377.91 kB, 113.56 kB gzip |
 | npm run test:api | 17/17 including the parent suite |
-| npm run test:e2e | 38/38 Chromium (19 journeys per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
-| npm run verify:postgres | Passed migration, schema check, smoke and 17/17 API checks on a disposable loopback PostgreSQL 17.12 cluster. Repeated successfully. |
+| npm run test:e2e | 40/40 Chromium (20 journeys per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
+| npm run verify:postgres | Prior Phase 1 run only. Passed migration, schema check, smoke and 17/17 API checks on a disposable loopback PostgreSQL 17.12 cluster. Repeated successfully. |
 
 A separate loopback HTTPS proxy served the production-mode build with test-only TLS credentials and PostgreSQL. Readiness returned zero launch blockers and a ready database. Signup, secure HttpOnly session, workspace write, logout, login and readback passed. The reported ORCID returned 200 with a public name and unverified institution. The built-in example returned ten records from 50 candidates with partial coverage. Chromium opened evidence, saved, compared two and restored the selection on reload. A repeat used the cache. The guest handler also returned 200 locally for ORCID and a public HTML page. The proxy, server and database were stopped.
 
@@ -75,4 +75,43 @@ Repeated on the [Phase 2 preview](https://mentorfit-gdrkfqpae-dwamenads-projects
 
 1. Before any full-service rollout, validate hosted Express with disposable PostgreSQL, certificate verification, account sync, Google test callbacks, Stripe sandbox checkout and signed webhooks. Guest readiness cannot establish these.
 2. Check restart and cache behavior, shared rate limits and provider latency under load before public release. No production promotion, schema migration or new paid service was requested or performed.
-3. For Phase 3, establish candidate eligibility and retrieval fixtures, review evidence quality and expand ranking evaluations before changing scoring.
+3. Keep the baseline active until reviewers agree on relevance and source-quality criteria. Complete the Phase 3 review below before moving to Phase 4.
+
+## Phase 3 guest preview
+
+[Protected preview](https://mentorfit-67p1s67xa-dwamenads-projects.vercel.app) · application revision `4e1b3d8` · Vercel deployment `dpl_3eRtbAU3WPDCG7728ykzfYdeXXrQ`. Clean archive deployed with `vercel deploy --environment=preview`. Vercel reported READY and the expected Git SHA. No Preview variables were configured. The production alias still resolved to deployment `dpl_7hoCzsR6gzV4f8gaPwN1TPEfxiRo` at `2440f57`. No branch push, production promotion, new provider, migration or paid plan change.
+
+[Before, fixture desktop](screenshots/phase2/discover-light-1440.jpg) · [After, live desktop](screenshots/phase3/phase3-desktop.jpg) · [Before, fixture phone](screenshots/phase2/discover-light-375.jpg) · [After, live expanded sample with retained selections](screenshots/phase3/phase3-phone.jpg)
+
+### Review map and operating limits
+
+- `903ba2b` changed server/discovery.ts, server/services/openalex.ts, the guest and Express endpoints, identity resolution and the refresh flow. Search uses normalized topical, discipline and method terms. Country hints prioritize retrieval. Known out-of-region affiliations are filtered and unknown locations remain eligible for review. Up to three matching papers supplement six recent works, with author-ID checks. Institution diversity is applied before the 50-author cap. Citation counts no longer boost retrieval.
+- Initial guest search uses at most three work queries and twelve author/works pairs. Expansion uses at most five queries and twenty pairs. These are 27 and 45 logical upstream calls before caching, with up to two retries per request. Actual provider request counts were not instrumented. The ten-result guest limit remains. Expansion replaces the initial sample with the last ten usable records in the expanded batch. Samples may overlap. Saved, compared and manual records can increase the displayed count. Refresh returns to the initial sample.
+- Positive work searches and complete discovery results cache for 24 hours. Recent works cache for 48 hours and author metadata for 72 hours. Empty searches, failed requests and partial discovery responses are not cached as successes. Vercel caches are instance-local. The existing OpenAlex integration receives search terms, disclosed in the forms. The experimental scorer runs locally using tokens and a small synonym dictionary. No external embedding service receives student prose.
+- `71c75e0` and `4e1b3d8` added src/lib/alignment.ts, research-intent.ts, score audit changes, alignment filters, source records and dated method evidence. OpenAlex last-known affiliations, institution IDs, history and aliases are shown where provided. Conflicting identifiers block automatic merges. ORCID employment with an end date is excluded. A Semantic Scholar name hit alone cannot establish identity. Guest discovery uses OpenAlex only. Role and supervision remain unconfirmed without independent evidence. Directory verification and comprehensive claim provenance for older records remain outstanding.
+- `0e96745` and `4e1b3d8` added regression and evaluation coverage. The final `npm run verify` passed the checks listed above. The Canada browser fixture previously returned only US records. It now includes both countries and asserts exclusion of the US record. The new phone test switches samples and checks source conflicts in both themes.
+
+### Live acceptance
+
+Protected browser checks repeated the Phase 1 HTTP and guest flows, including request IDs, 503 GUEST_ONLY for workspace, ORCID preview and addition, three NIH matches, NSF no-match, report download, source records, save and four-way comparison across reload. The example returned ten records from a capped pool of 50, then ten with six new IDs on expansion. Neither response was partial. Four selections remained. Mobile detail and page overflow measured zero pixels.
+
+For the Methods First case, the baseline assigns 15% to topic, 35% to methods and 50% to other dimensions. With the audit's observed subscores, trajectory, activity and network contribute 23.65 points compared with 1.05 for topic alone. Long feature lists dilute baseline overlap. Previously, the matched paper could be dropped in favor of recent publications, and generic words such as “model” could trigger a method. The preview retains matched papers and requires more specific method evidence. No person-specific rules were added.
+
+A synthetic Economics query using “neuroeconomics reward decision making”, fMRI and Computational Modeling returned Antonio Rangel in the initial sample and neither named researcher in the expanded sample. Both returned ten records from capped pools of 50 in 2.79 s and 1.96 s respectively, measured once from the test client. The original profile snapshot, exact source corpus and independent judgments were unavailable. The original 67/29 comparison cannot be reproduced or adjudicated from this run.
+
+### Experimental ranking gate
+
+The active scorer is `mentorfit-score-v2.0-trust-audit`. Leave `VITE_MENTORFIT_HYBRID` unset. For isolated review only, setting it to `true` at build and server runtime enables `local-hybrid-1`. The experiment normalizes topic and method preferences, redistributes unknown methods to topic, and scores paper coverage, recency and support across papers. It excludes activity, network, career and prestige from fit. Both origins use the same rubric. The baseline still includes secondary dimensions. Restoring the Phase 2 archive or unsetting the experiment flag and rebuilding requires no data deletion.
+
+Run `npm run eval:phase3` for synthetic-3.2 in tests/eval-phase3.ts. Seven existing discipline queries rank 42 records each. Strong matches receive grade 2, related and stale matches grade 1, and other records grade 0. The fixture named manualOnly contains the same papers as the strong record, so the literal case gives both grade 2. The sensitivity case removes manual papers and grades the metadata-only record 0. These are synthetic assumptions. Cross-domain distractors can be relevant in practice.
+
+| Case and model | P@10 | nDCG@10 | Pool recall@10 | Source fetched@10 | Recent@10 | Mean ms/query |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Literal baseline | .3286 | .8906 | .8214 | .8286 | .9714 | 2.64 |
+| Literal hybrid | .3286 | .9448 | .8214 | .3286 | .7286 | 1.49 |
+| Metadata baseline | .2429 | .8811 | .8095 | .9571 | .9571 | 1.39 |
+| Metadata hybrid | .2857 | .9564 | .9524 | .5714 | .5714 | 1.26 |
+
+Repeated rankings matched exactly. Identity checks found zero errors among 14 synthetic pairs. Recent means at least one paper since the current year minus two. Source coverage uses the fixture sourceFetched flag. Latency is one local run with zero external calls. Pool recall measures labeled records in the fixed pool, not real-world retrieval recall.
+
+**Decision: hold promotion.** Mean nDCG improved, but source coverage and freshness fell, and cognitive neuroscience nDCG declined slightly. The first exploratory run treated the paper-bearing manual record as irrelevant, producing .8516 baseline versus .6057 hybrid nDCG. That inconsistency prompted the two explicit variants above. No expert labels or acceptance thresholds were supplied. Next, collect independent discipline judgments including hard negatives and interdisciplinary candidates, freeze source snapshots and assess retrieval misses. Agree on source coverage, freshness, latency and relevance thresholds before any model change. Full hosted account, billing and database checks remain outside guest scope.
