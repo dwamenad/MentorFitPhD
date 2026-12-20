@@ -418,7 +418,7 @@ async function startServer() {
       return res.status(413).json({ error: 'Request too large.' });
     const target = validAwardTarget(req.body);
     if (!target) return res.status(400).json({ error: 'A public advisor name and institution are required.' });
-    res.json({ sources: await findAwardRecords(target) });
+    res.json({ sources: await findAwardRecords(target, req.body?.refresh === true) });
   }));
 
   app.post('/api/discover-researchers', asyncRoute(async (req, res) => {

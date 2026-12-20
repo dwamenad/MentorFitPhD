@@ -5,14 +5,17 @@ export async function fetch(request: Request): Promise<Response> {
   const reply = guestReply();
   if (request.method !== 'POST') return reply({ error: 'Use POST to check awards.' }, 405, { Allow: 'POST' });
   let advisor;
+  let refresh = false;
   try {
-    advisor = validAwardTarget(await readGuestBody(request, 2048));
+    const body = await readGuestBody(request, 2048);
+    advisor = validAwardTarget(body);
+    refresh = body?.refresh === true;
   } catch (error) {
     if (error instanceof RangeError) return reply({ error: 'Request too large.' }, 413);
   }
   if (!advisor) return reply({ error: 'A public advisor name and institution are required.' }, 400);
   try {
-    return reply({ sources: await findAwardRecords(advisor) });
+    return reply({ sources: await findAwardRecords(advisor, refresh) });
   } catch {
     return reply({ error: 'Award sources unavailable. Try again later.' }, 503);
   }

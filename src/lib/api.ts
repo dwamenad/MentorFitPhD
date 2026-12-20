@@ -160,10 +160,10 @@ export async function readCheckoutStatus(sessionId: string) {
   return request<CheckoutStatusResponse>(`/api/billing/checkout-status?sessionId=${encodeURIComponent(sessionId)}`);
 }
 
-export function fetchAwards(fullName: string, institution: string, signal: AbortSignal) {
+export function fetchAwards(fullName: string, institution: string, signal: AbortSignal, refresh = false) {
   return request<{ sources?: AwardResult[] }>('/api/advisor-awards', {
     method: 'POST', signal,
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ fullName, institution }),
+    body: JSON.stringify({ fullName, institution, refresh: refresh || undefined }),
   });
 }

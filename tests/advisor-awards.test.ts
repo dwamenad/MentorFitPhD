@@ -52,3 +52,13 @@ test('Public lookup validates method and bounded body', async () => {
   assert.equal((await route(new Request('https://localhost/api/advisor-awards', { method: 'POST', body: 'x'.repeat(2049) }))).status, 413);
   assert.equal((await route(new Request('https://localhost/api/advisor-awards', { method: 'POST', body: '{}' }))).status, 400);
 });
+
+test('annual awards stay separate from project dates and amounts never accumulate', () => {
+  const annual = { ...nih, budget_start: '2025-02-01', budget_end: '2026-01-31', award_amount: 120000 };
+  const { awards } = matchNih({ results: [annual, { ...annual, award_amount: 90000, fiscal_year: 2024 }] }, advisor);
+  assert.equal(awards.length, 1);
+  assert.equal(awards[0].amountUSD, 120000);
+  assert.equal(awards[0].budgetEnd, '2026-01-31');
+  assert.equal(awards[0].endDate, '2027-01-01');
+  assert.equal(matchNsf({ response: { award: [{ ...nsf, expDate: '02/31/2027' }] } }, advisor, '2022-01-01').awards.length, 0);
+});

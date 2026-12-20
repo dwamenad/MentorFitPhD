@@ -16,8 +16,10 @@ export function AdvisorAwards({ professor }: { professor: Professor }) {
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
 
+  if (professor.claims?.some(c => c.conflict) || professor.identityResolution?.possibleDuplicateIds?.length)
+    return <p>Resolve conflicting affiliations or identities before attributing awards.</p>;
   if (profileOrigin !== 'discovery' || (countryCode && countryCode.toUpperCase() !== 'US') ||
-    !institution || /^(unknown|unaffiliated|not (available|listed|verified)|independent)/i.test(institution)) return null;
+    !institution || /^(unknown|unaffiliated|not (available|listed|verified)|independent)/i.test(institution)) return <p>US award lookup needs a discovered researcher and a known US institution. Check the institution’s public project records.</p>;
 
   async function loadAwards() {
     if (active.current) return;
@@ -26,7 +28,7 @@ export function AdvisorAwards({ professor }: { professor: Professor }) {
     setBusy(true);
     setError(false);
     try {
-      const data = await fetchAwards(fullName, institution, controller.signal);
+      const data = await fetchAwards(fullName, institution, controller.signal, Boolean(results || error));
       if (data.sources?.length !== 2) throw new Error('Award sources missing');
       if (!controller.signal.aborted) setResults(data.sources);
     } catch {
@@ -49,6 +51,8 @@ export function AdvisorAwards({ professor }: { professor: Professor }) {
         {results?.map(result => (
           <div key={result.source} className="space-y-2">
             <p className="text-sm font-semibold">{sources[result.source]}</p>
+            {result.checkedAt && <p className="text-xs">Last checked {new Date(result.checkedAt).toLocaleString()}</p>}
+            {result.partial && <p>Partial results · provider page limit reached.</p>}
             {result.status === 'ambiguous' && <p className="text-sm text-muted-foreground">Possible matches found, but not attributed because identity was unclear.</p>}
             {result.status === 'unavailable' && <p className="text-sm text-muted-foreground">Source temporarily unavailable.</p>}
             {result.status === 'no-match' && <p className="text-sm text-muted-foreground">No recent records matched this name and institution. This does not mean no funding.</p>}
@@ -57,20 +61,31 @@ export function AdvisorAwards({ professor }: { professor: Professor }) {
                 <a href={award.url} target="_blank" rel="noreferrer" className="font-semibold text-accent underline decoration-accent/40 underline-offset-4">{award.title}</a>
                 <p className="mt-1 text-xs text-muted-foreground">{award.role} · {award.institution} · {award.id}</p>
                 {(award.startDate || award.endDate) && <p className="mt-1 text-xs text-muted-foreground">
-                  {award.startDate ? `Starts ${displayDate(award.startDate)}` : ''}{award.startDate && award.endDate ? ' · ' : ''}{award.endDate ? `Ends ${displayDate(award.endDate)}` : ''}
+                  {award.startDate ? `Project starts ${displayDate(award.startDate)}` : ''}{award.startDate && award.endDate ? ' · ' : ''}{award.endDate ? `Project ends ${displayDate(award.endDate)}` : ''}
+                </p>}
+                <p className="text-xs">{projectPeriod(award.startDate, award.endDate)}</p>
+                {(award.budgetStart || award.budgetEnd) && <p className="text-xs">Budget period · {award.budgetStart || 'unknown'} to {award.budgetEnd || 'unknown'}</p>}
+                {award.amountUSD != null && <p className="text-xs">
+                  {result.source === 'nih' ? 'Reported award ' + (award.fiscalYear ? 'FY ' + award.fiscalYear : '') : 'Estimated project total'} · {award.amountUSD.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
                 </p>}
               </li>
             ))}</ul>}
           </div>
         ))}
       </div>
-      {(!results || error || results.some(r => r.status === 'unavailable')) && (
-        <Button variant="outline" disabled={busy} onClick={() => void loadAwards()}>
-          {error || results ? 'Retry award lookup' : 'Check public awards'}
+      <p className="text-xs text-muted-foreground">Project amounts do not indicate money available to the PI or a student.</p>
+      <Button variant="outline" disabled={busy} onClick={() => void loadAwards()}>
+          {error || results?.some(r => r.status === 'unavailable') ? 'Retry award lookup' : results ? 'Refresh awards' : 'Check public awards'}
         </Button>
-      )}
     </section>
   );
+}
+
+function projectPeriod(start: string | null, end: string | null) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (end && end < today) return 'Project period ended';
+  if (start && start > today) return 'Future project period';
+  return start && end ? 'Within listed project dates' : 'Project status unknown';
 }
 
 function displayDate(date: string) {
