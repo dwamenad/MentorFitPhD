@@ -1,12 +1,12 @@
 # MentorFit 2.0 implementation status
 
-19 December 2026 · Local feature branch `codex/mentorfit-reliability`
+20 December 2026 UTC · Local feature branch `codex/mentorfit-reliability`
 
-**Phase 3 guest preview deployed. Experimental ranking remains disabled pending review.** Phase 0 and the guest checks for Phases 1–2 passed. Full Express staging is deferred by request. Production remains on 2440f57. Phases 4–7 have not started.
+**Phases 1–4 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phases 5–7 have not started.
 
 ## Review map
 
-The [audit](mentorfit-v2-audit.md) distinguishes default branch 63a21ea and production 2440f57. Review the net fixes with `git diff 2440f57 HEAD`. The imported production delta is isolated in 1cef0b9.
+The [audit](mentorfit-v2-audit.md) distinguishes default branch 63a21ea and prior production 2440f57. Review the net fixes with `git diff 2440f57 HEAD`. The imported production delta is isolated in 1cef0b9.
 
 | Area | Changes and evidence |
 | --- | --- |
@@ -24,11 +24,11 @@ Standalone Node 22.23.4, npm 8.5.1, locked dependencies. No runtime dependency o
 | --- | --- |
 | npm run verify | Passed all component checks below |
 | npm run lint | TypeScript clean |
-| npm test | 31/31 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
+| npm test | 34/34 including guest handlers, award matching, URL policy and ranking fixtures. Node module mocking uses an experimental flag. |
 | npm run eval | Three rank and separation pairs passed. No ranking model change or human quality claim. |
-| npm run build | Passed. Entry JS 377.91 kB, 113.56 kB gzip |
+| npm run build | Passed. Entry JS 386.35 kB, 116.23 kB gzip |
 | npm run test:api | 17/17 including the parent suite |
-| npm run test:e2e | 40/40 Chromium (20 journeys per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
+| npm run test:e2e | 42/42 Chromium (21 journeys per theme). Includes four-way comparison, reload, export, keyboard and candidate switching, partial data, invalid input, proxy failure, retry and empty states. |
 | npm run verify:postgres | Prior Phase 1 run only. Passed migration, schema check, smoke and 17/17 API checks on a disposable loopback PostgreSQL 17.12 cluster. Repeated successfully. |
 
 A separate loopback HTTPS proxy served the production-mode build with test-only TLS credentials and PostgreSQL. Readiness returned zero launch blockers and a ready database. Signup, secure HttpOnly session, workspace write, logout, login and readback passed. The reported ORCID returned 200 with a public name and unverified institution. The built-in example returned ten records from 50 candidates with partial coverage. Chromium opened evidence, saved, compared two and restored the selection on reload. A repeat used the cache. The guest handler also returned 200 locally for ORCID and a public HTML page. The proxy, server and database were stopped.
@@ -42,11 +42,11 @@ A separate loopback HTTPS proxy served the production-mode build with test-only 
 
 Use one long-running Node service for the full workspace. Build and start instructions are in the [README](../README.md). Keep HTTPS callbacks, credentialed cookies, raw Stripe webhooks and API under one public origin. This avoids function time limits during multi-source enrichment and reuses the process Postgres pool. Budget pool connections across replicas. Prefer persistent cache and disable PRECOMPUTE_ON_STARTUP on replicas. Existing warmup runs per process and has no durable queue. A restart can interrupt work.
 
-The Vercel guest path preserves separate discovery and awards functions and adds ingest-profile. It has no account, Google callback, billing or full readiness service. Cold starts, provider delays and ephemeral caches can affect results. Configure shared edge rate limiting before public rollout. Per-instance limits reset on cold starts. The current production alias still points to the old revision.
+The Vercel guest path preserves separate discovery and awards functions and adds ingest-profile. It has no account, Google callback, billing or full readiness service. Cold starts, provider delays and ephemeral caches can affect results. Shared edge rate limiting remains unverified. Per-instance limits reset on cold starts.
 
 Environment names are in .env.example. Full hosting uses APP_ENV, NODE_ENV, PUBLIC_APP_URL, APP_URL, PORT, optional BIND_HOST, PERSISTENCE_DRIVER, DATABASE_URL, DATABASE_SSL, SESSION_SECRET, COOKIE_SECURE, COOKIE_SAMESITE and CORS_ORIGINS. Optional integrations use OPENALEX_EMAIL, OPENALEX_API_KEY, SEMANTIC_SCHOLAR_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and STRIPE_PRICE_ID. Never enable MENTORFIT_API_TEST_MODE outside isolated tests.
 
-No schema migration was added. Storage keys and prior records remain readable. A rollback can restore the prior deployment artifact without deleting data. Preserve the current workspace first because older free clients trim comparisons to two. The old guest deployment lacks manual preview. Only Vercel previews were created. No production settings or credentials changed.
+No schema migration was added. Storage keys and prior records remain readable. A rollback can restore the prior deployment artifact without deleting data. Preserve the current workspace first because older free clients trim comparisons to two. The old guest deployment lacks manual preview. Phase 4 included a production release. No production settings or credentials changed.
 
 ## Phase 1 guest acceptance
 
@@ -74,8 +74,8 @@ Repeated on the [Phase 2 preview](https://mentorfit-gdrkfqpae-dwamenads-projects
 ## Remaining gates
 
 1. Before any full-service rollout, validate hosted Express with disposable PostgreSQL, certificate verification, account sync, Google test callbacks, Stripe sandbox checkout and signed webhooks. Guest readiness cannot establish these.
-2. Check restart and cache behavior, shared rate limits and provider latency under load before public release. No production promotion, schema migration or new paid service was requested or performed.
-3. Keep the baseline active until reviewers agree on relevance and source-quality criteria. Complete the Phase 3 review below before moving to Phase 4.
+2. Check restart and cache behavior, shared rate limits and provider latency under load before wider distribution.
+3. Keep the baseline active until reviewers agree on relevance and source-quality criteria. Complete the Phase 3 review before any scoring change.
 
 ## Phase 3 guest preview
 
@@ -114,4 +114,26 @@ Run `npm run eval:phase3` for synthetic-3.2 in tests/eval-phase3.ts. Seven exist
 
 Repeated rankings matched exactly. Identity checks found zero errors among 14 synthetic pairs. Recent means at least one paper since the current year minus two. Source coverage uses the fixture sourceFetched flag. Latency is one local run with zero external calls. Pool recall measures labeled records in the fixed pool, not real-world retrieval recall.
 
-**Decision: hold promotion.** Mean nDCG improved, but source coverage and freshness fell, and cognitive neuroscience nDCG declined slightly. The first exploratory run treated the paper-bearing manual record as irrelevant, producing .8516 baseline versus .6057 hybrid nDCG. That inconsistency prompted the two explicit variants above. No expert labels or acceptance thresholds were supplied. Next, collect independent discipline judgments including hard negatives and interdisciplinary candidates, freeze source snapshots and assess retrieval misses. Agree on source coverage, freshness, latency and relevance thresholds before any model change. Full hosted account, billing and database checks remain outside guest scope.
+**Experimental model promotion remains on hold.** Mean nDCG improved, but source coverage and freshness fell, and cognitive neuroscience nDCG declined slightly. The first exploratory run treated the paper-bearing manual record as irrelevant, producing .8516 baseline versus .6057 hybrid nDCG. That inconsistency prompted the two explicit variants above. No expert labels or acceptance thresholds were supplied. Next, collect independent discipline judgments including hard negatives and interdisciplinary candidates, freeze source snapshots and assess retrieval misses. Agree on source coverage, freshness, latency and relevance thresholds before any model change. Full hosted account, billing and database checks remain outside guest scope.
+
+## Phase 4 production release · 20 December 2026 UTC
+
+[Production](https://mentorfit-phd.vercel.app) · [Second alias](https://mentorfit-inky.vercel.app) · [Protected preview](https://mentorfit-n9amv4re6-dwamenads-projects.vercel.app) · [Vercel release](https://vercel.com/dwamenads-projects/mentorfit/3ECxy5dE6vX7xEnBQWuaPLjfwt3A)
+
+The user confirmed a guest-only production deployment of the full branch including Phase 4. Both builds used clean archives of `95b2053ee0fb1bb03d2db4526d5893bb7393592c`. Both public aliases resolved to READY production deployment `dpl_3ECxy5dE6vX7xEnBQWuaPLjfwt3A`. No Git push, merge, migration, credential change or paid provider was needed. No production environment variables were configured. Keep VITE_MENTORFIT_HYBRID unset. For rollback restore the previous production deployment `dpl_7hoCzsR6gzV4f8gaPwN1TPEfxiRo` (2440f57) through Vercel and verify both aliases. Older clients can trim comparison selections.
+
+[Earlier dossier](screenshots/phase2/evidence-light-1440.jpg) · [New overview](screenshots/phase4/overview4.jpg) · [Recent publications](screenshots/phase4/papers4.jpg)
+
+### Changes
+
+- `9a5ecaa` updated server/services/award-records.ts, both award routes, client types, API and AdvisorAwards. NIH and NSF adapters validate identity and project periods, keep annual awards separate from project totals and link to provider records. Conflicting identities block lookup. Provider timestamps, partial-page flags and manual refresh distinguish missing and unavailable results. Cache lifetimes are six hours for matches, fifteen minutes for partial or negative responses and ten seconds for outages. Refresh coalesces requests for ten seconds. Amounts and budget dates depend on provider availability. No grant implies a student opening.
+- `95b2053` updated Dashboard, ResearcherDetailPanel, ResearchSections and decision-brief. Workspace fragments resolve against existing browser records only. Closing the profile retains results and filters. Sections cover overview, citations ordered by relevance or date, projects, lab information, admissions and score methodology. Profile links need the same local workspace. No public profile database was introduced.
+- src/lib/opportunities.ts contains one reviewed directory entry with a matching identifier, name and institution. See the [Caltech directory](https://www.hss.caltech.edu/people/antonio-rangel), [lab](https://www.rnl.caltech.edu/), [program roster](https://www.hss.caltech.edu/graduate-studies/social-and-decision-neuroscience-phd-program/faculty) and [admissions notice](https://www.hss.caltech.edu/graduate-studies/social-and-decision-neuroscience-phd-program/admissions). The notice applies only to the named academic year. No PI opening is inferred. Other programs, individual recruitment, current student rosters, guaranteed stipends and deadlines remain unknown without reviewed evidence. No automated private collection or new award provider was added.
+
+### Verification and remaining work
+
+Final `npm run verify` passed TypeScript, 34 unit tests, three ranking comparisons, build, 17 API checks and 42 Chromium tests. Policy tests include expired and mismatched cycles, conflicting affiliations, wrong-person awards, invalid dates, duplicate fiscal years and missing records. Browser checks include link restoration, return to filtered results and funding caveats. `npm run eval:phase3` reproduced both prior nDCG comparisons.
+
+Preview and production smoke runs verified guest health, readiness, disabled accounts, workspace 503 GUEST_ONLY, the active mentorfit-score-v2.0-trust-audit version, live publication links, manual ORCID addition, three attributed NIH projects and NSF no-match. Both returned ten initial records and six new IDs on expansion. Saving, four selections across reload, download and mobile overflow checks passed. The second alias also returned guest health. No production account or payment operations were attempted.
+
+Next priorities are wider reviewed program and lab coverage, independent ranking judgments, shared rate-limit and load checks, then Phase 5 shortlist migration and entitlement tests. No wider coverage or experimental-model approval is implied by this release.
