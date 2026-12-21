@@ -1,3 +1,4 @@
+import { AdmissionsExamples } from './dashboard/AdmissionsEvidence';
 import { Scale } from 'lucide-react';
 
 import { grants } from '@/lib/applications';
@@ -83,6 +84,7 @@ export function ComparisonView({
         {professors.length === 1 ? <p className="mt-3 text-sm text-muted-foreground">Add a second researcher to compare them.</p> : null}
       </section>
 
+      <AdmissionsExamples />
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
         {professors.map(professor => {
           const match = matches.find(entry => entry.professorId === professor.id);

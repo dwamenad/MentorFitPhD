@@ -103,16 +103,16 @@ export function ResearcherDetailPanel({
         <p>{match.assessment?.opportunity ?? 'Recruiting and student funding unverified.'}</p>
         <p className="font-semibold">{brief.nextQuestion}</p>
       </div>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <Button className="h-11 rounded-xl font-semibold" onClick={onToggleShortlist} disabled={!canToggleShortlist}>
+      <div role="group" aria-label="Advisor actions" className="grid min-w-0 gap-2 sm:grid-cols-3">
+        <Button className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onToggleShortlist} disabled={!canToggleShortlist}>
           {isShortlisted ? <BookmarkCheck className="mr-2 size-4" /> : <Bookmark className="mr-2 size-4" />}
           {isShortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
         </Button>
-        <Button variant={isCompared ? 'default' : 'outline'} className="h-11 rounded-xl font-semibold" onClick={onToggleComparison} disabled={!canToggleComparison}>
+        <Button variant={isCompared ? 'default' : 'outline'} className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onToggleComparison} disabled={!canToggleComparison}>
           <GitCompareArrows className="mr-2 size-4" />
           {isCompared ? 'Remove from compare' : 'Add to compare'}
         </Button>
-        <Button variant="outline" className="h-11 rounded-xl font-semibold" onClick={onDownloadReport}>
+        <Button variant="outline" className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onDownloadReport}>
           <FileDown className="mr-2 size-4" />
           Download report
         </Button>

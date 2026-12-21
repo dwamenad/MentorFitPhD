@@ -377,10 +377,17 @@ export function Onboarding({
 
                 <section>
                   <Field
-                    label="Preferred methods"
+                    label="Preferred methods (optional)"
                     description="Skip this if you are open to different approaches."
                   >
                     <div className="space-y-4">
+                      <Badge render={<button type="button" />}
+                        aria-pressed={profile.methods.length === 0}
+                        variant={profile.methods.length === 0 ? 'default' : 'outline'}
+                        className="min-h-11 cursor-pointer rounded-full px-4 py-2 text-xs"
+                        onClick={() => setProfile(current => ({ ...current, methods: [] }))}>
+                        No method preference
+                      </Badge>
                       {METHOD_GROUPS.map((group) => (
                         <div key={group.label} className="mf-subpanel rounded-2xl p-4">
                           <div className="mb-3">

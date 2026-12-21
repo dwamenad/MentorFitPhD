@@ -1,3 +1,4 @@
+import { AdmissionsPanel } from './AdmissionsEvidence';
 import { useState } from 'react';
 import type { Professor, StudentProfile } from '@/types';
 import { publicProfile, rankedReadings } from '@/lib/decision-brief';
@@ -68,6 +69,7 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
         <p>{entry.requirements}</p>
         <a className={link} href={notice.url} target="_blank" rel="noreferrer">Verify the current program requirements</a>
       </> : <p>No verified program record. {check}</p>}
+      <AdmissionsPanel professor={professor} />
       <p>Confirm deadlines, stipend and funding guarantees with the program. Check whether admission is department-wide or requires a supervisor first. Contacting a PI does not submit an application.</p>
     </section>
   </>;

@@ -1,3 +1,5 @@
+import { AdmissionsEvidence } from './AdmissionsEvidence';
+import { getAdmissionRecord } from '@/lib/admissions-evidence';
 import { ArrowUpRight, BookOpen, CircleHelp } from 'lucide-react';
 import { buildDecisionBrief } from '@/lib/decision-brief';
 import type { MatchResult, Professor, StudentProfile } from '@/types';
@@ -43,16 +45,13 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
       </div>
       {compare ? (
         <div className="space-y-3 border-t border-border pt-4">
-          <dl className="grid grid-cols-2 gap-3 text-xs">
-            <div><dt className="text-muted-foreground">Recruiting for your cycle</dt><dd className="mt-1 font-semibold">Not verified</dd></div>
-            <div><dt className="text-muted-foreground">How to apply</dt><dd className="mt-1 font-semibold">Check program admissions</dd></div>
-          </dl>
+          <AdmissionsEvidence professor={professor} />
           <p className="flex items-start gap-2 leading-relaxed text-muted-foreground">
             <CircleHelp aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
             <span><strong className="text-foreground">Question to ask:</strong> {nextQuestion}</span>
           </p>
         </div>
-      ) : <p className="text-xs text-muted-foreground"><strong className="text-foreground">Recruiting:</strong> Not verified. Check the current admissions cycle.</p>}
+      ) : <p className="text-xs text-muted-foreground"><strong className="text-foreground">Recruiting:</strong> {getAdmissionRecord(professor) ? 'See dated admissions evidence in the advisor details.' : 'Not verified. Check the current admissions cycle.'}</p>}
     </div>
   );
 }

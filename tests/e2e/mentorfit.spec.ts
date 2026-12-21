@@ -106,6 +106,9 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByText('Comparison Summary')).toBeVisible();
   await expect(page.getByText('Paper to read', { exact: true })).toHaveCount(2);
   await expect(page.getByText('How to apply')).toHaveCount(2);
+  await page.getByText('See four sourced admissions examples').click();
+  await expect(page.getByText(/Standard deadline passed/).first()).toBeVisible();
+  await page.getByText('See four sourced admissions examples').click();
   await expect(page.getByText('Not verified', { exact: true })).toHaveCount(2);
   await expect(page.getByText('Question to ask:', { exact: true })).toHaveCount(2);
   await page.getByText('Detailed scores and caveats').click();
@@ -582,6 +585,7 @@ test('optional name and methods, draft recovery, custom tag and topic priority',
   await page.getByRole('option', { name: studentProfile.field }).click();
   await page.getByRole('button', { name: /continue/i }).click();
   await page.getByLabel('Research interests').fill('Social trust and learning');
+  await expect(page.getByRole('button',{name:'No method preference'})).toHaveAttribute('aria-pressed','true');
   await page.getByLabel('Custom topic').fill('Social learning');
   await page.getByRole('button', { name: 'Add tag' }).click();
   await page.reload();
