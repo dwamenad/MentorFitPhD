@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
-const empty = { query:'', institution:'', historical:false, doctoral:false, offset:0 };
+const empty = { grants:false, query:'', institution:'', historical:false, doctoral:false, offset:0 };
 
 export function FacultyDirectory({brazilIndex}: {brazilIndex?:boolean}) {
   const [country,setCountry] = useState('US');
@@ -33,16 +33,16 @@ export function FacultyDirectory({brazilIndex}: {brazilIndex?:boolean}) {
       }}>{selected ? 'Back to US institutions' : browse ? 'Search all US faculty' : 'Browse US doctoral institutions'}</Button>}
       {selected && <p className="font-semibold">{selected.name}</p>}
       <DirectorySearch key={country+(selected?.id ?? String(browse))} country={country}
-        schools={browse && !selected} unit={selected?.id} onSelect={setSelected} />
+        schools={browse && !selected} unit={selected?.id} showLeads={Boolean(selected?.leads)} onSelect={setSelected} />
     </DialogContent>
   </Dialog>;
 }
 
-function DirectorySearch({country, schools, unit, onSelect}: {
-  country:string; schools:boolean; unit?:string; onSelect:(school:School)=>void;
+function DirectorySearch({country, schools, unit, showLeads, onSelect}: {
+  country:string; schools:boolean; unit?:string; showLeads:boolean; onSelect:(school:School)=>void;
 }) {
   const brazil = country === 'BR';
-  const [fields,setFields] = useState(empty);
+  const [fields,setFields] = useState({...empty,grants:showLeads});
   const [submitted,setSubmitted] = useState(empty);
   const [data,setData] = useState<FacultyPage>();
   const [busy,setBusy] = useState(false);
@@ -72,8 +72,8 @@ function DirectorySearch({country, schools, unit, onSelect}: {
     }
   }
   useEffect(()=>{
-    if (schools || unit) void run(empty);
-  },[schools,unit]);
+    if (schools || unit) void run({...empty,grants:showLeads});
+  },[schools,unit,showLeads]);
 
   return <div className="min-w-0 space-y-3">
     {schools && <p className="text-sm">IPEDS 2024 lists research or scholarship doctorates. Fields reflect reported awards. Faculty totals are historical and do not establish PhD supervision.</p>}
@@ -88,6 +88,10 @@ function DirectorySearch({country, schools, unit, onSelect}: {
         <input type="checkbox" checked={fields.doctoral} onChange={e=>setFields({...fields,doctoral:e.target.checked})}/>
         {schools ? 'Only schools with reviewed doctoral mentors' : 'Only named PhD supervisors or eligible doctoral mentors'}
       </label>}
+      {country==='US' && !schools && !fields.doctoral && <label className="flex min-h-11 items-center gap-2">
+        <input type="checkbox" checked={fields.grants} onChange={e=>setFields({...fields,grants:e.target.checked})}/>
+        Include NSF CAREER investigators with unverified faculty appointments
+      </label>}
       {brazil && <>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={fields.doctoral} onChange={e=>setFields({...fields,doctoral:e.target.checked})}/>Doctoral programs only</label>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={fields.historical} onChange={e=>setFields({...fields,historical:e.target.checked})}/>Include people last listed before {latestYear} (back to 2019)</label>
@@ -99,7 +103,7 @@ function DirectorySearch({country, schools, unit, onSelect}: {
         'Showing ' + (submitted.offset+1) + '–' + (submitted.offset+data.records.length) : 'No matches. Try fewer terms or a university acronym.') +
         (schools ? ' · ' + data.total + ' matching institutions of ' + data.profiles : data.total === undefined
           ? ' · Profiles in scope before search filters · ' + (submitted.historical ? data.profiles : data.latest).toLocaleString('en-US')
-          : ' · ' + data.total.toLocaleString('en-US') + ' matches · ' + data.confirmed?.toLocaleString('en-US') + ' of ' + data.profiles.toLocaleString('en-US') + ' in this country have PhD role evidence') : brazil ? 'Search with at least three letters. Accents are optional.' : 'Leave both fields blank to browse this country.')}
+          : ' · ' + data.total.toLocaleString('en-US') + ' matches · ' + data.confirmed?.toLocaleString('en-US') + ' of ' + data.profiles.toLocaleString('en-US') + (unit ? ' at this institution' : ' in this country') + ' have PhD role evidence') : brazil ? 'Search with at least three letters. Accents are optional.' : 'Leave both fields blank to browse this country.')}
     </p>
     {data?.records.map((person,i)=>'id' in person ? <article key={person.id} className="space-y-2 rounded-xl border p-4 [overflow-wrap:anywhere]">
       <h3 className="font-serif text-lg">{person.name}</h3>
@@ -111,7 +115,8 @@ function DirectorySearch({country, schools, unit, onSelect}: {
       </details>}
       <p>{person.listed ? person.listed+' indexed faculty · '+person.eligible+' with doctoral role evidence' : 'No reviewed faculty profiles yet.'}</p>
       <div className="flex flex-wrap items-center gap-3">
-        {person.listed > 0 && <Button onClick={()=>onSelect(person)}>View faculty</Button>}
+        {person.leads>0 && <span>{person.leads} NSF investigator leads</span>}
+        {(person.listed>0 || person.leads>0) && <Button onClick={()=>onSelect(person)}>{person.leads ? 'View profiles and leads' : 'View faculty'}</Button>}
         <a className="py-2 text-accent underline" target="_blank" rel="noreferrer" href={'https://nces.ed.gov/collegenavigator/?id='+person.id}>NCES record</a>
         <a className="py-2 text-accent underline" target="_blank" rel="noreferrer"
           href={'https://www.google.com/search?q='+encodeURIComponent('site:'+person.host+' "'+person.name+'" '+submitted.query+' doctoral graduate faculty')}>Search university site</a>
@@ -120,7 +125,7 @@ function DirectorySearch({country, schools, unit, onSelect}: {
       <h3 className="font-serif text-lg">{person.name}</h3>
       <p className="font-semibold">{person.institution}</p>
       <p>{person.role} · {person.field}</p>
-      <a className="inline-block py-2 text-accent underline" target="_blank" rel="noreferrer" href={person.source}>University source · checked {person.checked}</a>
+      <a className="inline-block py-2 text-accent underline" target="_blank" rel="noreferrer" href={person.source}>{person.grant ? 'NSF award' : 'University source'} · checked {person.checked}</a>
     </article> : <article className="space-y-2 rounded-xl border p-4 [overflow-wrap:anywhere]" key={i}>
       <h3 className="font-serif text-lg">{person.name}</h3>
       {person.appointments.map((a,j)=><div key={j}>

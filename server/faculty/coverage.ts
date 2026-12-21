@@ -1,10 +1,11 @@
+import discovery from './us-discovery.json' with { type:'json' };
 import schools from './us-schools.json' with { type: 'json' };
 import additions from './us-people.json' with { type: 'json' };
 import snapshot from './snapshot.json' with { type: 'json' };
 import { rosters } from './rosters.js';
 import type { Supervisor } from '../../src/lib/faculty-index.js';
 
-type Evidence = { unit?: string; expiry?: string } & Pick<Supervisor,'country'|'institution'|'role'|'confirmed'> & { acronym: string };
+type Evidence = { unit?: string; expiry?: string; grant?: boolean } & Pick<Supervisor,'country'|'institution'|'role'|'confirmed'> & { acronym: string };
 const institutions: Record<string, Evidence> = {
   Duke: { unit:'198419', country:'US', institution:'Duke University', acronym:'Duke',
     role:'Full graduate faculty · eligible to direct dissertations', confirmed:true },
@@ -32,9 +33,26 @@ const roles: Record<string,[string,string,boolean]> = {
   '220978':['MTSU','Full graduate faculty · doctoral chair approval unconfirmed',false],
 };
 
+const evidenceLabels: Record<string,string> = {
+  advisor:'Listed PhD advisor',
+  phd:'Listed PhD mentor for the fall 2027 cycle',
+  consider:'Potential clinical psychology mentor · confirm availability',
+  grad:'Listed graduate mentor · confirm degree and availability',
+  chair:'Approved graduate committee chair · confirm doctoral program',
+  faculty:'University faculty listing · PhD supervision unconfirmed',
+  career:'NSF CAREER investigator · confirm appointment and supervision',
+};
+
 type Entry = Evidence & {name:string; checked:string; subjects:string[][]};
 export function* faculty(country?: string): Generator<Entry> {
   if (!country || country === 'US') {
+    for (const [unit,name,field,kind,source,expiry] of discovery) {
+      const institution = schoolNames.get(unit);
+      if (!institution || !Object.hasOwn(evidenceLabels,kind)) throw new Error('Invalid directory evidence');
+      yield {country:'US', unit, institution, acronym:'', name, checked:'2026-12-21', expiry,
+        role:evidenceLabels[kind], confirmed:kind==='advisor'||kind==='phd', grant:kind==='career',
+        subjects:[[field,source]]};
+    }
     for (const {id,name,checked,expiry,source,field} of additions) {
       const [acronym,role,confirmed] = roles[id];
       const institution = schoolNames.get(id);

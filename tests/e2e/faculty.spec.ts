@@ -94,3 +94,20 @@ test('US institution search distinguishes school records and scoped faculty',asy
   await expect(dialog.getByRole('article').first()).toContainText('Colorado School of Mines');
   expect(await dialog.evaluate(d=>d.scrollWidth-d.clientWidth)).toBe(0);
 });
+
+test('award evidence is separate from faculty roles in the US directory', async ({page})=>{
+  test.skip(process.env.FACULTY_INDEX_ENABLED==='false');
+  await page.goto('/');
+  await page.getByRole('button',{name:/Browse graduate faculty/}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByLabel(/University or acronym/).fill('Alabama Birmingham');
+  const submit=dialog.getByRole('button',{name:'Search faculty'});
+  await submit.click();
+  await expect(dialog.getByRole('status')).toContainText('No matches');
+  await dialog.getByLabel(/Include NSF CAREER/).check();
+  await submit.click();
+  await expect(dialog.getByRole('article').first()).toContainText('NSF CAREER investigator');
+  await dialog.getByLabel(/Only named PhD supervisors/).check();
+  await submit.click();
+  await expect(dialog.getByRole('status')).toContainText('No matches');
+});
