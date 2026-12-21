@@ -23,4 +23,8 @@ export type Supervisor = {
   name: string; country: keyof typeof countries; field: string; institution: string;
   confirmed: boolean; role: string; source: string; checked: string;
 };
-export type FacultyPage = Omit<DirectoryPage,'records'> & { total?: number; confirmed?: number; records: (FacultyRecord | Supervisor)[] };
+export type School = {
+  id:string; name:string; city:string; state:string; fields:string[]; host:string;
+  faculty2023:number | null; listed:number; eligible:number;
+};
+export type FacultyPage = Omit<DirectoryPage,'records'> & { total?: number; confirmed?: number; records: (FacultyRecord | Supervisor | School)[] };

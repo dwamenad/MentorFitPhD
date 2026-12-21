@@ -1,12 +1,14 @@
+import schools from './us-schools.json' with { type: 'json' };
+import additions from './us-people.json' with { type: 'json' };
 import snapshot from './snapshot.json' with { type: 'json' };
 import { rosters } from './rosters.js';
 import type { Supervisor } from '../../src/lib/faculty-index.js';
 
-type Evidence = Pick<Supervisor,'country'|'institution'|'role'|'confirmed'> & { acronym: string };
+type Evidence = { unit?: string; expiry?: string } & Pick<Supervisor,'country'|'institution'|'role'|'confirmed'> & { acronym: string };
 const institutions: Record<string, Evidence> = {
-  Duke: { country:'US', institution:'Duke University', acronym:'Duke',
+  Duke: { unit:'198419', country:'US', institution:'Duke University', acronym:'Duke',
     role:'Full graduate faculty · eligible to direct dissertations', confirmed:true },
-  UMD: { country:'US', institution:'University of Maryland, College Park', acronym:'UMD',
+  UMD: { unit:'163286', country:'US', institution:'University of Maryland, College Park', acronym:'UMD',
     role:'Full member · eligible to direct doctoral dissertations', confirmed:true },
   UBC: { country:'CA', institution:'University of British Columbia', acronym:'UBC',
     role:'Full supervisory privileges in a PhD program', confirmed:true },
@@ -22,12 +24,28 @@ const institutions: Record<string, Evidence> = {
     role:'General supervision · PhD eligibility unconfirmed', confirmed:false },
 };
 
+const schoolNames = new Map(schools.map(s => [s.id,s.name]));
+const roles: Record<string,[string,string,boolean]> = {
+  '218724':['CCU','Full graduate member · eligible to direct dissertations',true],
+  '126775':['Mines','Full graduate faculty · eligible to advise doctoral research',true],
+  '220862':['UofM','Full graduate faculty · eligible to chair doctoral committees',true],
+  '220978':['MTSU','Full graduate faculty · doctoral chair approval unconfirmed',false],
+};
+
 type Entry = Evidence & {name:string; checked:string; subjects:string[][]};
 export function* faculty(country?: string): Generator<Entry> {
+  if (!country || country === 'US') {
+    for (const {id,name,checked,expiry,source,field} of additions) {
+      const [acronym,role,confirmed] = roles[id];
+      const institution = schoolNames.get(id);
+      if (!institution) throw new Error('Unknown IPEDS institution');
+      yield {country:'US',unit:id,institution,acronym,name,checked,expiry,role,confirmed,subjects:[[field,source]]};
+    }
+  }
   for (const {people,source,...info} of rosters) {
     if (country && info.country !== country) continue;
     for (const [name, field] of Object.entries(people)) {
-      yield {...info, confirmed:info.country==='US' || info.country==='AU', name, subjects:[[field,source]]};
+      yield {...info, unit:info.country==='US'?'238032':undefined, confirmed:info.country==='US' || info.country==='AU', name, subjects:[[field,source]]};
     }
   }
   for (const [key,people] of Object.entries(snapshot.schools)) {

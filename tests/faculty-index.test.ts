@@ -76,12 +76,13 @@ test('guest directory bounds input and fails closed when disabled',async()=>{
 });
 
 test('reviewed PhD sources are country scoped, paged and distinct',()=>{
-  const now=Date.parse('2026-12-20');
+  const now=Date.parse('2026-12-21');
   const keys = new Set<string>();
   const hosts = new Set(['hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
     'projects.gradschool.duke.edu','academiccatalog.umd.edu','www.grad.ubc.ca',
     'staffprofiles.bournemouth.ac.uk','www.sheffield.ac.uk','business-school.exeter.ac.uk',
-    'comp.anu.edu.au','about.uq.edu.au']);
+    'comp.anu.edu.au','about.uq.edu.au','www.memphis.edu','www.coastal.edu',
+    'graduatestudies.mines.edu','www.mtsu.edu']);
   for (const person of faculty()) {
     assert.ok(Date.parse(person.checked)<=now && person.name.trim() && !person.name.includes('@'));
     const key=person.institution+'|'+person.name.toLowerCase();
@@ -121,7 +122,35 @@ test('reviewed PhD sources are country scoped, paged and distinct',()=>{
   assert.equal(supervisors({country:'US',query:'Brundage'},now)?.records.length,0);
   assert.equal(supervisors({country:'AU',query:'',institution:'WVU'},now)?.records.length,0);
   assert.equal(supervisors({country:'GB',query:''},now+180*86400000)?.profiles,0);
-  assert.equal(supervisors({country:'GB',query:''},now-1)?.profiles,0);
+  assert.equal(supervisors({country:'GB',query:''},now-86400001)?.profiles,0);
   for(const country of ['UK','__proto__',null,[]]) assert.equal(supervisors({country,query:''}),undefined);
 
+});
+
+test('US campus search reconciles all research institutions and separates faculty from headcounts',()=>{
+  const now=Date.parse('2026-12-21');
+  const input={country:'US',query:'',mode:'schools'};
+  const ids = new Set<string>();
+  let listed=0, eligible=0, populated=0;
+  for(let offset=0;offset<891;offset+=10){
+    const page=supervisors({...input,offset},now)!;
+    assert.equal(page.total,891);
+    assert.equal(page.more,offset+10<891);
+    for(const row of page.records){
+      assert.ok('id' in row && /^\d{6}$/.test(row.id) && row.name && row.state);
+      ids.add(row.id);
+      listed+=row.listed;
+      eligible+=row.eligible;
+      if(row.listed) populated++;
+      assert.equal(supervisors({country:'US',query:'',unit:row.id},now)?.total,row.listed);
+    }
+  }
+  assert.deepEqual([ids.size,populated,listed,eligible],[891,7,4311,3843]);
+  assert.equal(supervisors({...input,doctoral:true},now)?.total,6);
+  assert.equal(supervisors({...input,institution:'198419',query:'Computer Science'},now)?.total,1);
+  assert.equal(supervisors({...input,country:'AU'},now),undefined);
+  assert.equal(supervisors({...input,mode:'people',unit:'bogus'},now),undefined);
+  assert.equal(supervisors({...input,mode:'people',unit:'220978',doctoral:true},now)?.total,0);
+  assert.equal(supervisors({...input,mode:'people',unit:'220862'},Date.parse('2027-06-20'))?.total,0);
+  assert.ok(supervisors({...input,mode:'people',unit:'220862'},Date.parse('2027-01-02'))!.total! < 422);
 });

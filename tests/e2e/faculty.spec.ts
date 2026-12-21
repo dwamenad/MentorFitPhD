@@ -72,3 +72,25 @@ test('supervisor rosters work independently of the optional Brazil artifact', as
   await expect(page.getByRole('dialog').getByRole('article')).toHaveCount(10);
   await expect(page.getByText(/last listed 2024/).first()).toBeVisible();
 });
+
+test('US institution search distinguishes school records and scoped faculty',async ({page})=>{
+  test.skip(process.env.FACULTY_INDEX_ENABLED==='false');
+  await page.setViewportSize({width:375,height:845});
+  await page.goto('/');
+  await page.getByRole('button',{name:/Browse graduate faculty/}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByRole('button',{name:'Browse US doctoral institutions'}).click();
+  await expect(dialog.getByRole('status')).toContainText('891 matching institutions');
+  const location=dialog.getByLabel(/Institution, city/);
+  await location.fill('222178');
+  await dialog.getByRole('button',{name:'Search institutions'}).click();
+  await expect(dialog.getByText('No reviewed faculty profiles yet.')).toHaveCount(1);
+  await expect(dialog.getByRole('button',{name:'View faculty'})).toHaveCount(0);
+  await location.fill('126775');
+  await dialog.getByRole('button',{name:'Search institutions'}).click();
+  await expect(dialog.getByText('Colorado School of Mines')).toBeVisible();
+  await dialog.getByRole('button',{name:'View faculty'}).click();
+  await expect(dialog.getByRole('article')).toHaveCount(10);
+  await expect(dialog.getByRole('article').first()).toContainText('Colorado School of Mines');
+  expect(await dialog.evaluate(d=>d.scrollWidth-d.clientWidth)).toBe(0);
+});

@@ -83,7 +83,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 }
 
-export function searchFaculty(input: {country:string; query:string; institution:string; doctoral:boolean; historical:boolean; offset:number}, signal: AbortSignal) {
+export function searchFaculty(input: {country:string; mode?:'schools'|'people'; unit?:string; query:string; institution:string; doctoral:boolean; historical:boolean; offset:number}, signal: AbortSignal) {
   return request<import('./faculty-index').FacultyPage>('/api/faculty-index', {
     method: 'POST', signal, headers: { 'content-type':'application/json' }, body: JSON.stringify(input),
   });
