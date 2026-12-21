@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Landmark, Search, Users } from 'lucide-react';
 import { searchFaculty } from '@/lib/api';
 import { capesSource, latestYear, pageSize, countries, type FacultyPage, type School } from '@/lib/faculty-index';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
@@ -7,51 +7,77 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 
 const empty = { grants:false, query:'', institution:'', historical:false, doctoral:false, offset:0 };
+const count = (n:number) => n.toLocaleString('en-US');
+const link = 'inline-flex min-h-10 items-center gap-1 font-semibold text-accent underline-offset-4 hover:underline';
+const tab = 'flex items-center gap-2 border-b-2 border-transparent px-2 py-3 font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-accent aria-pressed:text-accent';
+const check = 'flex min-h-9 items-center gap-2 text-sm [&_input]:size-4 [&_input]:shrink-0 [&_input]:accent-current';
 
 export function FacultyDirectory({brazilIndex}: {brazilIndex?:boolean}) {
-  const [country,setCountry] = useState('US');
-  const [browse,setBrowse] = useState(false);
-  const [selected,setSelected] = useState<School>();
   return <Dialog>
-    <DialogTrigger className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline">
-      <BookOpen className="size-4" /> Browse graduate faculty
+    <DialogTrigger className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 text-sm font-semibold text-accent transition-colors hover:bg-accent/10">
+      <BookOpen className="size-4" /> Browse graduate faculty <ArrowRight className="size-4"/>
     </DialogTrigger>
-    <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-      <DialogTitle className="pr-7 text-xl">Graduate faculty directory</DialogTitle>
-      <DialogDescription>{country === 'BR'
-        ? 'CAPES records show appointments through 2024. Confirm current employment and supervision with the university.'
-        : 'University-listed PhD supervisors and eligible mentors appear first. Other listings may cover multiple degrees. Confirm availability and funding directly.'} Results are separate from your rankings.</DialogDescription>
-      <label>Country
-        <select className="mt-1 block min-h-11 w-full rounded-md border bg-background px-3" value={country} onChange={e=>{setCountry(e.target.value);setBrowse(false);setSelected(undefined);}}>
-          {Object.entries(countries).map(([code,name])=><option key={code} value={code}>{name}</option>)}
-          {brazilIndex && <option value="BR">Brazil</option>}
-        </select>
-      </label>
-      {country === 'US' && <Button variant="outline" onClick={()=>{
-        setBrowse(!browse || Boolean(selected));
-        setSelected(undefined);
-      }}>{selected ? 'Back to US institutions' : browse ? 'Search all US faculty' : 'Browse US doctoral institutions'}</Button>}
-      {selected && <p className="font-semibold">{selected.name}</p>}
-      <DirectorySearch key={country+(selected?.id ?? String(browse))} country={country}
-        schools={browse && !selected} unit={selected?.id} showLeads={Boolean(selected?.leads)} onSelect={setSelected} />
+    <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
+      <Directory brazilIndex={brazilIndex} />
     </DialogContent>
   </Dialog>;
+
 }
 
-function DirectorySearch({country, schools, unit, showLeads, onSelect}: {
-  country:string; schools:boolean; unit?:string; showLeads:boolean; onSelect:(school:School)=>void;
+function Directory({brazilIndex}:{brazilIndex?:boolean}) {
+    const [country,setCountry] = useState('US');
+    const [schools,setSchools] = useState(false);
+    const [selected,setSelected] = useState<School>();
+    const previous = useRef(empty);
+    function switchView(next:boolean) {
+      previous.current=empty;
+      setSelected(undefined);
+      setSchools(next);
+    }
+    return <>
+      <div className="border-b px-4 pt-4 sm:px-7 sm:pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
+          <DialogTitle className="font-serif text-2xl sm:text-3xl">Faculty directory</DialogTitle>
+          <select aria-label="Country" className="h-10 rounded-lg border bg-background px-3 font-medium" value={country}
+            onChange={e=>{ setCountry(e.target.value); switchView(false); }}>
+            {Object.entries(countries).map(([code,name])=><option key={code} value={code}>{name}</option>)}
+            {brazilIndex && <option value="BR">Brazil</option>}
+          </select>
+        </div>
+        <DialogDescription className="my-2 text-sm text-muted-foreground">
+          {country==='BR' ? 'Historical CAPES appointments through 2024. Confirm current roles with the institution.'
+            : schools && !selected ? 'Search US research doctorate institutions. A school may have no indexed faculty yet.'
+            : 'Doctoral mentors appear first. Check openings and funding directly with the university.'}
+        </DialogDescription>
+        {country==='US' && (selected ?
+          <button className="flex min-h-11 items-center gap-2 text-left font-semibold text-accent" onClick={()=>setSelected(undefined)}>
+            <ArrowLeft className="size-4 shrink-0"/> Back to US institutions
+          </button> :
+          <div className="flex gap-4">
+            <button className={tab} aria-pressed={!schools} onClick={()=>switchView(false)}><Users className="size-4"/>Faculty</button>
+            <button className={tab} aria-label="Browse US doctoral institutions" aria-pressed={schools} onClick={()=>switchView(true)}><Landmark className="size-4"/>US institutions</button>
+          </div>)}
+      </div>
+      <DirectorySearch key={country+(selected?.id ?? String(schools))} country={country} schools={schools && !selected}
+        selected={selected} initial={selected ? {...empty,grants:Boolean(selected.leads)} : previous.current}
+        onSelect={(school,search)=>{previous.current=search;setSelected(school);}} />
+    </>;
+}
+
+function DirectorySearch({country, schools, selected, initial, onSelect}: {
+  country:string; schools:boolean; selected?:School; initial:typeof empty; onSelect:(school:School,search:typeof empty)=>void;
 }) {
   const brazil = country === 'BR';
-  const [fields,setFields] = useState({...empty,grants:showLeads});
-  const [submitted,setSubmitted] = useState(empty);
+  const [fields,setFields] = useState(initial);
+  const [submitted,setSubmitted] = useState(initial);
   const [data,setData] = useState<FacultyPage>();
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
-  const status = useRef<HTMLParagraphElement>(null);
+  const status = useRef<HTMLDivElement>(null);
   const current = useRef<AbortController | null>(null);
-  useEffect(() => () => current.current?.abort(), []);
+  const results = useRef<HTMLDivElement>(null);
 
-  async function run(input: typeof empty) {
+  async function run(input:typeof empty, focus=true) {
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
@@ -60,52 +86,70 @@ function DirectorySearch({country, schools, unit, showLeads, onSelect}: {
     setData(undefined);
     setSubmitted(input);
     try {
-      const found = await searchFaculty({...input,country,mode:schools?'schools':'people',unit},controller.signal);
+      const found = await searchFaculty({...input,country,mode:schools?'schools':'people',unit:selected?.id},controller.signal);
       if (!controller.signal.aborted) setData(found);
     } catch (e) {
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Search unavailable.');
     } finally {
       if (!controller.signal.aborted) {
         setBusy(false);
-        status.current?.focus();
+        if (focus) {
+          status.current?.focus({preventScroll:true});
+          if (results.current && status.current) results.current.scrollTop = status.current.offsetTop;
+        }
       }
     }
   }
+  // The parent keys this view by country, mode and institution.
   useEffect(()=>{
-    if (schools || unit) void run({...empty,grants:showLeads});
-  },[schools,unit,showLeads]);
+    if (!brazil) void run(initial,false);
+    return ()=>current.current?.abort();
+  },[]);
 
-  return <div className="min-w-0 space-y-3">
-    {schools && <p className="text-sm">IPEDS 2024 lists research or scholarship doctorates. Fields reflect reported awards. Faculty totals are historical and do not establish PhD supervision.</p>}
-    <form className="grid gap-3" onSubmit={e=>{ e.preventDefault(); void run(fields); }}>
-      <label>{schools ? 'Doctoral field' : 'Name or field'}{brazil && ' in Portuguese'}
-        <Input maxLength={80} placeholder={brazil ? 'e.g. Psicologia' : 'Optional'} value={fields.query} onChange={e=>setFields({...fields,query:e.target.value})} />
-      </label>
-      {!unit && <label>{schools ? 'Institution, city, state code or IPEDS ID' : 'University or acronym'}
-        <Input maxLength={40} placeholder={brazil ? 'e.g. USP' : 'Optional'} value={fields.institution} onChange={e=>setFields({...fields,institution:e.target.value})} />
-      </label>}
-      {!brazil && <label className="flex min-h-11 items-center gap-2">
-        <input type="checkbox" checked={fields.doctoral} onChange={e=>setFields({...fields,doctoral:e.target.checked})}/>
-        {schools ? 'Only schools with reviewed doctoral mentors' : 'Only named PhD supervisors or eligible doctoral mentors'}
-      </label>}
-      {country==='US' && !schools && !fields.doctoral && <label className="flex min-h-11 items-center gap-2">
-        <input type="checkbox" checked={fields.grants} onChange={e=>setFields({...fields,grants:e.target.checked})}/>
-        Include NSF CAREER investigators with unverified faculty appointments
-      </label>}
-      {brazil && <>
-      <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={fields.doctoral} onChange={e=>setFields({...fields,doctoral:e.target.checked})}/>Doctoral programs only</label>
-      <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={fields.historical} onChange={e=>setFields({...fields,historical:e.target.checked})}/>Include people last listed before {latestYear} (back to 2019)</label>
-      </>}
-      <Button type="submit" disabled={busy || brazil && !fields.query.trim() && !fields.institution.trim()}>{schools ? 'Search institutions' : 'Search faculty'}</Button>
+  const reset = {...empty};
+  const hasFilters = fields.query || fields.institution || fields.doctoral || fields.grants || fields.historical;
+  const total = data?.total;
+  return <div className="relative min-h-0 overflow-y-auto overscroll-contain" ref={results}>
+    <form className="space-y-2 bg-muted/25 px-4 py-4 sm:px-7" onSubmit={e=>{e.preventDefault();void run({...fields,offset:0});}}>
+      {selected && <h3 className="font-serif text-xl">{selected.name}</h3>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <label className="min-w-0 flex-1 space-y-1 font-medium">{schools ? 'Doctoral field' : 'Name or field'}{brazil && ' in Portuguese'}
+          <Input className="h-11 bg-background" maxLength={80} placeholder={brazil?'Psicologia':schools?'e.g. Computer science':'e.g. Psychology'} value={fields.query} onChange={e=>setFields({...fields,query:e.target.value})}/>
+        </label>
+        {!selected && <label className="min-w-0 flex-1 space-y-1 font-medium">{schools ? 'Institution, city, state code or IPEDS ID' : 'University or acronym'}
+          <Input className="h-11 bg-background" maxLength={40} placeholder={brazil?'USP':schools?'e.g. Durham or NC':'All universities'} value={fields.institution} onChange={e=>setFields({...fields,institution:e.target.value})}/>
+        </label>}
+        <Button type="submit" className="h-11 px-4" disabled={busy || brazil && !fields.query.trim() && !fields.institution.trim()}>
+          <Search/>{schools ? 'Search institutions' : 'Search faculty'}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <label className={check}><input type="checkbox" checked={fields.doctoral} onChange={e=>setFields({...fields,doctoral:e.target.checked,grants:false})}/>
+          {brazil?'Doctoral programs only':schools?'Only schools with reviewed doctoral mentors':'Only named PhD supervisors or eligible doctoral mentors'}
+        </label>
+        {country==='US' && !schools && !fields.doctoral && <label className={check}>
+          <input type="checkbox" checked={fields.grants} onChange={e=>setFields({...fields,grants:e.target.checked})}/>Include NSF CAREER investigators
+        </label>}
+        {brazil && <label className={check}><input type="checkbox" checked={fields.historical} onChange={e=>setFields({...fields,historical:e.target.checked})}/>Include people last listed before {latestYear} (back to 2019)</label>}
+        {hasFilters && <button type="button" className="min-h-9 font-semibold text-accent hover:underline" onClick={()=>{
+          setFields(reset);
+          if (!brazil) void run(reset,false);
+          else {current.current?.abort();setBusy(false);setData(undefined);setError('');}
+        }}>Clear filters</button>}
+      </div>
+      {fields.grants && <p className="text-xs text-muted-foreground">An NSF award alone cannot verify a faculty appointment or supervision.</p>}
     </form>
-    <p ref={status} tabIndex={-1} role="status" className="text-sm text-muted-foreground">
-      {busy ? 'Searching faculty…' : error || (data ? (data.records.length ?
-        'Showing ' + (submitted.offset+1) + '–' + (submitted.offset+data.records.length) : 'No matches. Try fewer terms or a university acronym.') +
-        (schools ? ' · ' + data.total + ' matching institutions of ' + data.profiles : data.total === undefined
-          ? ' · Profiles in scope before search filters · ' + (submitted.historical ? data.profiles : data.latest).toLocaleString('en-US')
-          : ' · ' + data.total.toLocaleString('en-US') + ' matches · ' + data.confirmed?.toLocaleString('en-US') + ' of ' + data.profiles.toLocaleString('en-US') + (unit ? ' at this institution' : ' in this country') + ' have PhD role evidence') : brazil ? 'Search with at least three letters. Accents are optional.' : 'Leave both fields blank to browse this country.')}
-    </p>
-    {data?.records.map((person,i)=>'id' in person ? <article key={person.id} className="space-y-2 rounded-xl border p-4 [overflow-wrap:anywhere]">
+    <div ref={status} tabIndex={-1} role="status" className="flex flex-wrap justify-between gap-1 border-y bg-secondary/50 px-4 py-3 text-sm sm:px-7">
+      {busy ? 'Searching…' : error || (!data ? 'Enter at least three letters. Accents are optional.' : !data.records.length ?
+        'No matches. Try fewer terms or clear the filters.' : <>
+          <strong>{submitted.offset+1}–{submitted.offset+data.records.length}{total!==undefined && ' of '+count(total)} {schools?'matching institutions':'results'}</strong>
+          <span className="text-muted-foreground">{schools ? 'IPEDS · 2024'
+            : brazil ? count(submitted.historical?data.profiles:data.latest)+' CAPES profiles before filters'
+            : count(data.confirmed??0)+' with doctoral evidence · '+(selected?'Selected school':countries[country as keyof typeof countries])}</span>
+        </>)}
+    </div>
+    <div className="divide-y">
+    {data?.records.map((person,i)=>'id' in person ? <article key={person.id} className="space-y-1 px-4 py-5 sm:px-7 [overflow-wrap:anywhere]">
       <h3 className="font-serif text-lg">{person.name}</h3>
       <p>{person.city}, {person.state} · IPEDS {person.id}</p>
       {person.faculty2023 !== null && <p>Full-time instructional faculty in 2023 · {person.faculty2023.toLocaleString('en-US')}</p>}
@@ -116,17 +160,25 @@ function DirectorySearch({country, schools, unit, showLeads, onSelect}: {
       <p>{person.listed ? person.listed+' indexed faculty · '+person.eligible+' with doctoral role evidence' : 'No reviewed faculty profiles yet.'}</p>
       <div className="flex flex-wrap items-center gap-3">
         {person.leads>0 && <span>{person.leads} NSF investigator leads</span>}
-        {(person.listed>0 || person.leads>0) && <Button onClick={()=>onSelect(person)}>{person.leads ? 'View profiles and leads' : 'View faculty'}</Button>}
-        <a className="py-2 text-accent underline" target="_blank" rel="noreferrer" href={'https://nces.ed.gov/collegenavigator/?id='+person.id}>NCES record</a>
-        <a className="py-2 text-accent underline" target="_blank" rel="noreferrer"
+        {(person.listed>0 || person.leads>0) && <Button onClick={()=>onSelect(person,submitted)}>{person.leads ? 'View profiles and leads' : 'View faculty'}</Button>}
+        <a className={link} target="_blank" rel="noreferrer" href={'https://nces.ed.gov/collegenavigator/?id='+person.id}>NCES record</a>
+        <a className={link} target="_blank" rel="noreferrer"
           href={'https://www.google.com/search?q='+encodeURIComponent('site:'+person.host+' "'+person.name+'" '+submitted.query+' doctoral graduate faculty')}>Search university site</a>
       </div>
-    </article> : 'source' in person ? <article key={i} className="space-y-2 rounded-xl border p-4 [overflow-wrap:anywhere]">
-      <h3 className="font-serif text-lg">{person.name}</h3>
-      <p className="font-semibold">{person.institution}</p>
-      <p>{person.role} · {person.field}</p>
-      <a className="inline-block py-2 text-accent underline" target="_blank" rel="noreferrer" href={person.source}>{person.grant ? 'NSF award' : 'University source'} · checked {person.checked}</a>
-    </article> : <article className="space-y-2 rounded-xl border p-4 [overflow-wrap:anywhere]" key={i}>
+    </article> : 'source' in person ? <article key={i} className="flex flex-wrap items-start justify-between gap-3 px-4 py-5 transition-colors hover:bg-muted/30 sm:px-7">
+      <div className="min-w-0 flex-[1_1_22rem] space-y-1 [overflow-wrap:anywhere]">
+        <h3 className="font-serif text-xl">{person.name}</h3>
+        <p className="font-medium">{person.institution}</p>
+        <p className="text-muted-foreground">{person.field}</p>
+      </div>
+      <div className="min-w-0 sm:max-w-[45%] sm:text-right">
+        <p className={person.confirmed?'font-semibold text-accent':'font-medium'}>
+          {person.confirmed && <CircleCheck aria-hidden="true" className="mr-1 inline size-4"/>}{person.role}
+        </p>
+        <a className={link} target="_blank" rel="noreferrer" href={person.source}>{person.grant ? 'NSF award' : 'University source'} <ArrowUpRight className="size-4"/></a>
+        <span className="ml-2 text-xs text-muted-foreground">Checked {person.checked}</span>
+      </div>
+    </article> : <article className="space-y-1 px-4 py-5 sm:px-7 [overflow-wrap:anywhere]" key={i}>
       <h3 className="font-serif text-lg">{person.name}</h3>
       {person.appointments.map((a,j)=><div key={j}>
         <p className="font-semibold">{a.institution} ({a.acronym})</p>
@@ -135,9 +187,10 @@ function DirectorySearch({country, schools, unit, showLeads, onSelect}: {
       </div>)}
       <a className="inline-block py-2 text-accent underline" target="_blank" rel="noreferrer" href={capesSource(person.year)}>CAPES · last listed {person.year} · CC BY</a>
     </article>)}
-    {data && <div className="flex justify-between">
-      <Button variant="outline" disabled={!submitted.offset} onClick={()=>void run({...submitted,offset:submitted.offset-pageSize})}>Previous</Button>
-      <Button variant="outline" disabled={!data.more} onClick={()=>void run({...submitted,offset:submitted.offset+pageSize})}>Next</Button>
+    </div>
+    {data && (data.more || submitted.offset>0) && <div className="flex justify-between border-t p-4">
+      <Button variant="outline" className="h-11" disabled={!submitted.offset} onClick={()=>void run({...submitted,offset:submitted.offset-pageSize})}>Previous</Button>
+      <Button variant="outline" className="h-11" disabled={!data.more} onClick={()=>void run({...submitted,offset:submitted.offset+pageSize})}>Next</Button>
     </div>}
   </div>;
 }

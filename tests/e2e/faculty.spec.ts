@@ -9,6 +9,7 @@ test('faculty directory is optional, paged and independent from ranked discovery
   const offsets:number[]=[];
   await page.route('**/api/faculty-index',r=>{
     const body=r.request().postDataJSON();
+    if (body.country==='US') return r.fulfill({json:{records:[],more:false,total:0,profiles:0}});
     offsets.push(body.offset);
     expect(body).toMatchObject({query:'psicologia',institution:'USP',doctoral:true,historical:false});
     return r.fulfill({json:{profiles:110000,latest:85000,more:body.offset===0,records:Array.from({length:10},(_,i)=>({
@@ -48,8 +49,7 @@ test('supervisor rosters work independently of the optional Brazil artifact', as
   const country = page.getByRole('combobox',{name:'Country',exact:true});
   for (const [code,role] of [['US','eligible to direct'],['CA','Full supervisory privileges'],['GB','University-listed PhD supervisor'],['AU','Primary PhD project supervisor']]) {
     await country.selectOption(code);
-    await expect(page.getByRole('dialog').getByRole('article')).toHaveCount(0);
-    await page.getByRole('button',{name:'Search faculty'}).click();
+
     const cards=page.getByRole('dialog').getByRole('article');
     await expect(cards).toHaveCount(10);
     await expect(cards.first()).toContainText(role);
@@ -93,6 +93,11 @@ test('US institution search distinguishes school records and scoped faculty',asy
   await expect(dialog.getByRole('article')).toHaveCount(10);
   await expect(dialog.getByRole('article').first()).toContainText('Colorado School of Mines');
   expect(await dialog.evaluate(d=>d.scrollWidth-d.clientWidth)).toBe(0);
+  await dialog.getByRole('button',{name:'Back to US institutions'}).click();
+  await expect(location).toHaveValue('126775');
+  await expect(dialog.getByRole('article')).toHaveCount(1);
+  await dialog.getByRole('button',{name:'Clear filters'}).click();
+  await expect(dialog.getByRole('article')).toHaveCount(10);
 });
 
 test('award evidence is separate from faculty roles in the US directory', async ({page})=>{
