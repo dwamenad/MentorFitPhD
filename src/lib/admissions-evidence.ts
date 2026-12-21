@@ -37,10 +37,11 @@ export const admissionRecords: readonly AdmissionRecord[] = [
   },
 ];
 
-export function getAdmissionRecord(professor: Pick<Professor, 'institution' | 'identityResolution'>) {
+export function getAdmissionRecord(professor: Pick<Professor, 'institution' | 'identityResolution' | 'claims' | 'fullName'>) {
+  if (professor.claims?.some(c => c.conflict) || professor.identityResolution?.possibleDuplicateIds?.length) return;
   const id = /^(?:https:\/\/openalex\.org\/)?(A\d+)$/i.exec(professor.identityResolution?.identifiers.openAlexId ?? '')?.[1].toUpperCase();
   const institution = professor.institution.trim().toLowerCase();
-  return admissionRecords.find(record => record.id === id && record.institution.toLowerCase() === institution);
+  return admissionRecords.find(record => record.id === id && record.advisor === professor.fullName && record.institution.toLowerCase() === institution);
 }
 
 export function formatApplication(record: AdmissionRecord, today = new Date().toISOString().slice(0, 10)) {

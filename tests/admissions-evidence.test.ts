@@ -16,10 +16,13 @@ test('advisor recruiting and program application status are independent', () => 
 
 test('an exact OpenAlex ID and institution are required; homonyms stay unverified', () => {
   const fixture = (id: string, institution: string) => ({
-    institution, identityResolution: { identifiers: { openAlexId: id } },
+    fullName:'David V. Smith', institution, identityResolution: { identifiers: { openAlexId: id } },
   }) as Parameters<typeof getAdmissionRecord>[0];
   assert.equal(getAdmissionRecord(fixture('https://openalex.org/A5070030457', 'Temple University'))?.advisor, 'David V. Smith');
   assert.equal(getAdmissionRecord(fixture('A5070030457', 'Northeastern University')), undefined);
   assert.equal(getAdmissionRecord(fixture('A5104780493', 'Temple University')), undefined);
-  assert.equal(getAdmissionRecord({ institution: 'Temple University' }), undefined);
+  const smith=fixture('A5070030457','Temple University');
+  assert.equal(getAdmissionRecord({...smith,fullName:'Someone Else'}),undefined);
+  assert.equal(getAdmissionRecord({...smith,identityResolution:{...smith.identityResolution!,possibleDuplicateIds:['other']}}),undefined);
+  assert.equal(getAdmissionRecord({fullName:'David V. Smith', institution: 'Temple University' }), undefined);
 });
