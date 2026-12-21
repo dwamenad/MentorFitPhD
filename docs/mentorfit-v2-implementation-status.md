@@ -1,12 +1,15 @@
 # MentorFit 2.0 implementation status
 
-20 December 2026 UTC · GitHub feature branch `codex/mentorfit-reliability`
+## Production release · 21 December 2026 UTC
 
-**Phases 1–7 deployed to [production](https://mentorfit-phd.vercel.app) in guest mode.** The existing baseline remains active. Phase 3 experimental ranking is deferred pending review. Phase 4 has limited official program coverage. Full Express staging remains deferred. Phase 6 passed guest staging and production checks. Phase 7 passed guest staging and production verification.
+[Production](https://mentorfit-phd.vercel.app) runs the merged [master commit e6aa7dd](https://github.com/dwamenad/MentorFitPhD/commit/e6aa7dd). [GitHub verification](https://github.com/dwamenad/MentorFitPhD/actions/runs/50728301476) passed before the [Vercel deployment](https://vercel.com/dwamenads-projects/mentorfit/GKxtjkQHvSq6TkVGAFjAMR3Rhx74). Previous deployment ID for rollback is `dpl_8oaJtnMobcus6jzsjc4bdx5hcPkJ`.
 
-**Phases 8A and 8B are on the feature branch only.** See [release preservation](#phase-8a--release-preservation) and [account isolation](#phase-8b--account-isolation-on-the-feature-branch) for the latest checks.
+- **Guest only.** Live health and readiness reported guest mode. Accounts, Google OAuth and Stripe were disabled. Workspace, Google sign-in and checkout returned HTTP 503 with `GUEST_ONLY`. Phases 8A and 8B are merged. Express account isolation still needs separate staging.
+- **Ranking.** The production scoring engine is unchanged from `0aa21f6`. The Phase 3 evaluation ran locally and the experimental scorer remains offline. Admissions evidence still covers a limited pilot.
+- **Directory.** The [four-country index](faculty-index.md) contains 17,118 listings, including 6,239 with explicit doctoral role evidence. The live US search returned 9,064 listings and 3,999 with the doctoral filter. The 891 US institutions include schools without reviewed profiles. Roles do not confirm current openings. The historical Brazil database remains local.
+- **Live browser verification.** Chromium at 1440 × 940 and 375 × 845 (touch emulation) loaded results for all four countries. Both passed the doctoral filter, institution search, Colorado School of Mines drill-down, return with the search preserved, clear filters and Escape focus restoration. Screenshot review and width checks found no horizontal overflow.
 
-**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical Brazilian identities and [17,118 four-country listings](#us-individual-faculty-acquisition), including 6,239 with explicit doctoral role evidence. Current openings remain unverified.
+The sections below record earlier milestones. Branch and deployment references there describe the state at the time of each check.
 
 ## Review map
 
