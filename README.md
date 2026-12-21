@@ -1,63 +1,41 @@
 # MentorFit
 
-<p align="center">
-  <strong>Discovery-backed advisor matching for PhD applicants.</strong><br />
-  MentorFit builds a live pool of researchers from public academic sources, scores them against a student profile, and lets you compare your shortlist side-by-side.
-</p>
+Find potential PhD advisors, check their research and compare up to four people side by side. Start with a question, a faculty name or a university.
 
-<p align="center">
-  <img alt="React" src="https://img.shields.io/badge/React-19-111827?style=for-the-badge&logo=react&logoColor=61dafb" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.8-111827?style=for-the-badge&logo=typescript&logoColor=3178c6" />
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-6-111827?style=for-the-badge&logo=vite&logoColor=646cff" />
-  <img alt="Express" src="https://img.shields.io/badge/Express-4-111827?style=for-the-badge&logo=express&logoColor=ffffff" />
-  <img alt="OpenAlex" src="https://img.shields.io/badge/OpenAlex-Live_Discovery-111827?style=for-the-badge" />
-  <img alt="ORCID" src="https://img.shields.io/badge/ORCID-Enrichment-111827?style=for-the-badge&logo=orcid&logoColor=a6ce39" />
-</p>
+[Run locally](#run-it-locally) · [Directory sources](docs/faculty-index.md) · [US institution tracker](docs/us-doctoral-institutions-2024.csv) · [Implementation status](docs/mentorfit-v2-implementation-status.md)
 
-<p align="center">
-  <a href="#why-it-feels-different">Why It Feels Different</a> •
-  <a href="#see-the-app">See The App</a> •
-  <a href="#how-it-works">How It Works</a> •
-  <a href="#run-it-locally">Run It Locally</a>
-</p>
+## Choose a starting point
 
-<p align="center">
-  <img src="./docs/screenshots/dashboard-ranked-current.png" alt="MentorFit ranked discovery dashboard" width="100%" />
-</p>
+- **Research question** — Describe what you want to study in quick search. Advanced setup lets you choose a field, methods, priorities and entry cycle. You can continue without selecting methods.
+- **Faculty name or field** — Open **Browse graduate faculty** on the homepage or in Discover. Choose a country, then narrow by subject or university. The doctoral filter limits results to named PhD supervisors or faculty with documented eligibility. Follow the university link and check the review date.
+- **US university** — Choose **US institutions**. Search by doctoral field, institution, city, state code or IPEDS ID. Open a school's profiles and use **Back to US institutions** to restore your search. Schools without reviewed faculty still link to NCES and a search of the university website.
+- **Shortlist** — Compare research fit, papers and evidence confidence. Check recruitment and application deadlines separately. The admissions pilot provides four dated Fall 2027 examples. Advisor-specific records require a matching name, OpenAlex ID and institution without identity conflicts.
 
-## Why It Feels Different
+![Faculty search with evidence, review dates and university sources](docs/screenshots/directory-1440.png)
 
-MentorFit is not a static faculty directory and it is not a generic chatbot wrapper. It is a local-first decision-support app that helps a student answer a specific question:
+[Mobile faculty search](docs/screenshots/directory-375.png) · [US institution search](docs/screenshots/institutions-1440.png) · [Mobile institution search](docs/screenshots/institutions-375.png)
 
-**Which researchers fit my interests, methods, priorities, and target geography, and how do my hand-picked professors compare to that pool?**
+## Directory coverage
 
-### Current workflow
+Snapshot reviewed December 21, 2026. Counts describe source listings. One person can hold appointments at multiple institutions. Individual evidence expires after 180 days or earlier when the source provides an earlier cutoff.
 
-1. Build a student profile with field, interests, methods, career goal, weights, and optional country filters.
-2. Discover researchers from OpenAlex, ORCID, Semantic Scholar enrichment, public faculty or lab pages, and optional NIH funding evidence.
-3. Rank that pool with a deterministic scoring rubric.
-4. Paste your own professor URL to score a manual candidate with the same engine.
-5. Compare up to four professors side-by-side.
+| Country | Faculty listings | Explicit doctoral role evidence |
+| --- | ---: | ---: |
+| United States | 9,064 | 3,999 |
+| Canada | 2,095 | 2,023 |
+| United Kingdom | 1,926 | 158 |
+| Australia | 4,033 | 59 |
+| **Total** | **17,118** | **6,239** |
 
-### What is new in this version
+The US directory covers **891 research or scholarship doctorate institutions**. Of these, 109 have indexed faculty, 185 have only NSF leads and 597 await individual records. The optional 2,393 NSF CAREER investigator leads are excluded from both columns above. An award alone cannot establish employment, supervision or student funding.
 
-- Live academic discovery instead of the old starter dataset
-- Country filtering for `US`, `UK`, `France`, and `Canada`
-- Discovery status reporting in the UI with per-source success or degraded states
-- A visible compare workflow with shortlist selection and side-by-side analysis
-- Account workspace sync with local file-backed storage
-- Production-ready persistence driver selection: local file mode for development and Postgres mode for deployment
-- Google OAuth and Stripe checkout infrastructure with readiness diagnostics
-- A Build Status panel that shows configured integrations and remaining launch work
-- Split scoring: `fitScore` stays separate from `evidenceConfidenceScore`
-- Structured `scoreAudit` output for weighted inputs, evidence, caveats, missing evidence, and verification suggestions
-- Identity confidence metadata for OpenAlex/ORCID/Semantic Scholar/faculty/manual URL resolution
-- Duplicate detection that merges high-confidence duplicates and warns on ambiguous ones
-- Server-side caching and source-specific discovery services
-- Persistence-backed API cache records with source, input hash, payload, status, and expiration metadata
-- OpenAlex-first institution resolution with ORCID as fallback enrichment
-- A larger discovery pool cap of `50` candidate authors per run
-- Browser-level Playwright coverage for onboarding, ranking, manual evaluation, shortlist, comparison, report download, and refresh persistence
+Brazil is a separate, optional collection of 103,139 historical CAPES identities from 2019–2024. Run `npm run faculty:build` to build the local SQLite file. See the [build and refresh guide](docs/faculty-index.md) before downloading the source files. The other four countries work without SQLite. Set `FACULTY_INDEX_ENABLED=false` and restart to disable the directory.
+
+## How discovery works
+
+Live OpenAlex search ranks a sample against your research interests using the existing deterministic model. Directory browsing is independent of fit scores and starts with documented doctoral roles. Neither surface predicts admission or confirms that someone is accepting students. Check current program requirements and ask the lab about availability.
+
+The Vercel guest configuration stores your workspace in the browser. Account sync, Google sign-in and billing require a separately configured Express host. A GitHub merge does not establish which version is running on a hosted site.
 
 ## See The App
 
@@ -69,7 +47,7 @@ MentorFit is not a static faculty directory and it is not a generic chatbot wrap
 |---|
 | ![Profile editor](./docs/screenshots/profile-editor-current.png) |
 
-## How It Works
+## Discovery architecture
 
 ```mermaid
 flowchart LR
@@ -91,6 +69,7 @@ flowchart LR
 
 | Surface | What it does |
 |---|---|
+| `Faculty directory` | Search source-linked faculty, US institutions and optional NSF leads via `POST /api/faculty-index` |
 | `Onboarding` | Captures the student profile, weights, and optional country preferences |
 | `Ranked Results` | Shows the live discovery pool scored against the student profile |
 | `Discovery Sources` | Explains which upstream sources succeeded, degraded, or were skipped |
@@ -102,7 +81,7 @@ flowchart LR
 <summary><strong>Discovery Stack</strong></summary>
 
 - **OpenAlex**: primary source for author identity, recent works, topics, and institution context
-- **ORCID**: public identity enrichment, biography, employment metadata, and external URLs
+- **ORCID**: public identity lookup for supported profile previews
 - **Semantic Scholar**: optional enrichment when `SEMANTIC_SCHOLAR_API_KEY` is configured
 - **NIH funding / ScienceDex methodology**: optional US-focused evidence of active NIH projects. MentorFit queries the official NIH RePORTER API, whose public funding model is documented by ScienceDex; this signal is shown separately and never treated as proof of advising availability or mentorship quality.
 - **Faculty / lab pages**: metadata previews and public-facing context
@@ -318,7 +297,7 @@ Workspace state preserves `studentProfile`, `professors`, `matches`, `discoveryM
 ### Deployment checklist
 
 > **Hosting boundary**
-> The checked-in Vercel build serves the guest SPA, OpenAlex discovery, NIH/NSF awards and manual previews. Health and readiness describe guest capabilities only. Account and billing routes return a structured guest-only response. Use a single Node service for the complete workspace. Install with `npm ci --include=dev`, build with `npm run build`, then run `npm start`. Keep tsx available at runtime. Route the whole HTTPS origin to Express, including /api and /auth/google. Configure shared rate limits before wider public access.
+> The checked-in Vercel build serves the guest SPA, faculty directory, OpenAlex discovery, NIH/NSF awards and manual previews. Health and readiness describe guest capabilities only. Account and billing routes return a structured guest-only response. Use a single Node service for the complete workspace. Install with `npm ci --include=dev`, build with `npm run build`, then run `npm start`. Keep tsx available at runtime. Route the whole HTTPS origin to Express, including /api and /auth/google. Configure shared rate limits before wider public access.
 
 - Set `PERSISTENCE_DRIVER=postgres` and `DATABASE_URL`.
 - Use an isolated staging database for migration and smoke verification. Keep production changes in a separately approved release.
@@ -360,7 +339,7 @@ npm run verify:postgres  # db check + migrate + smoke + API tests with postgres 
 ## Limitations
 
 - This is still an MVP and not a definitive advisor recommender
-- Rankings are heuristic, not predictive or benchmarked
+- Ranking tests use evaluation fixtures. They do not measure student outcomes.
 - Advising evidence is a public activity signal, not a measurement of mentorship quality
 - Some faculty and lab pages are sparse or inconsistent
 - Discovery depth and latency increase with larger candidate pools
