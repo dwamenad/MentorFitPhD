@@ -1,3 +1,4 @@
+import { reviews } from '../../src/lib/appointments.js';
 import discovery from './us-discovery.json' with { type:'json' };
 import schools from './us-schools.json' with { type: 'json' };
 import additions from './us-people.json' with { type: 'json' };
@@ -46,7 +47,16 @@ const evidenceLabels: Record<string,string> = {
 type Entry = Evidence & {name:string; checked:string; subjects:string[][]};
 export function* faculty(country?: string): Generator<Entry> {
   if (!country || country === 'US') {
+    const reviewed = new Set<string>();
+    for (const row of reviews) {
+      if (row.country!=='US' || !row.unit) continue;
+      reviewed.add(row.unit+'|'+row.name);
+      yield {unit:row.unit, country:'US', name:row.name, institution:row.institution,
+        acronym:'', checked:row.checked, role:row.role, confirmed:row.doctoral,
+        subjects:[[row.field,row.program ?? row.faculty]]};
+    }
     for (const [unit,name,field,kind,source,expiry] of discovery) {
+      if (kind==='career' && reviewed.has(unit+'|'+name)) continue;
       const institution = schoolNames.get(unit);
       if (!institution || !Object.hasOwn(evidenceLabels,kind)) throw new Error('Invalid directory evidence');
       yield {country:'US', unit, institution, acronym:'', name, checked:'2026-12-21', expiry,

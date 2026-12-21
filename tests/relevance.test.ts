@@ -39,7 +39,7 @@ test('Directory evidence requires the same institution and an unexpired record',
   const row=directoryMatch(entry.name,entry.institution,entry.country,entry.source);
   assert.ok(row?.confirmed);
   assert.equal(directoryMatch(entry.name,'Different institution',entry.country),undefined);
-  assert.equal(doctoral({...strong,directory:row,identityResolution:undefined,claims:[]}),true);
+  assert.equal(doctoral({...strong,fullName:row.name,institution:row.institution,directory:row,identityResolution:undefined,claims:[]}),true);
   assert.equal(doctoral({...strong,directory:{...row,expiry:'2001-01-01'}}),false);
 });
 

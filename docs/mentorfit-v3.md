@@ -27,3 +27,9 @@ The strongest paper carries most of the score. Papers more than five years old r
 Run `npm run verify` on Node 22.23.4. This includes the six-field regression suite in `tests/relevance.test.ts`, API tests, ranking evaluation, build and browser tests. The regression cases use synthetic data, including distractors with matching methods. They cover decision neuroscience, computational psychiatry, molecular pharmacology, computer science, economics and education.
 
 Before making performance claims, collect independent relevance judgments for live top-five results, check the referenced university sources, and track successful lookups, duplicate identities and unsupported opportunity claims. The proposed thresholds remain targets. No expert judgments or live-provider success rates are inferred from the fixtures.
+
+## Appointment review · 21 December 2026
+
+Discovery cross-checks the full set of last-known affiliations against the current directory before choosing a country. Conflicting countries without a unique directory match are excluded from country-specific searches unless a reviewed appointment resolves the discrepancy. Publication affiliations alone remain unverified. Saved records are reconciled on load, preserving application notes and clearing awards tied to displaced institutions.
+
+The [review register](../src/lib/appointments.ts) contains eight source-linked decisions from the gambling and decision neuroscience sample. Each decision requires a matching OpenAlex ID and name, a consistent ORCID when present, and a review less than 180 days old. Six US listings span five institutions. The USC listing supersedes an NSF-only lead. Two sources explicitly identify potential PhD mentors. General program membership and administrative advising do not pass that filter. Neither role guarantees a vacancy, funding or an open application deadline.

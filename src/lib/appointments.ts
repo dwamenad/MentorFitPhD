@@ -1,0 +1,120 @@
+import type { Professor } from '../types.js';
+import type { Supervisor } from './faculty-index.js';
+
+// Each decision is tied to an author identity, a dated institutional source and,
+// when available, a separate graduate program source. Never infer an opening.
+type Review = {
+  id: string; name: string; orcid: string; institution: string;
+  country: 'US' | 'NL' | 'DE'; field: string; faculty: string;
+  unit?: string; role: string; program?: string; policy?: string;
+  doctoral: boolean; checked: string;
+};
+
+const checked = '2026-12-21';
+export const reviews: Review[] = [
+  {
+    id:'A5070022287', name:'Ruth Janke van Holst', orcid:'0000-0002-1184-9355',
+    institution:'Amsterdam UMC, University of Amsterdam', country:'NL', field:'Psychiatry',
+    faculty:'https://www.amsterdamumc.org/en/research/researchers/ruth-van-holst',
+    role:'Associate professor of psychiatry', doctoral:false, checked,
+  },
+  {
+    id:'A5019405028', name:'Soyoung Q. Park', orcid:'0000-0002-2869-6172',
+    institution:'German Institute of Human Nutrition', country:'DE', field:'Decision Neuroscience and Nutrition',
+    faculty:'https://mentalhealth.charite.de/en/metas/person/person/address_detail/prof_dr_soyoung_q_park',
+    role:'Department head', doctoral:false, checked,
+  },
+  {
+    id:'A5081297044', name:'Payam Piray', orcid:'0000-0002-8100-6628',
+    institution:'University of Southern California', unit:'123961', country:'US', field:'Brain and Cognitive Science · Psychology',
+    faculty:'https://dornsife.usc.edu/profile/payam-piray/',
+    program:'https://dornsife.usc.edu/psyc/brain-and-cognitive-science-faculty/',
+    policy:'https://dornsife.usc.edu/psyc/graduate-students-and-postdocs/',
+    role:'USC lists a potential Fall 2027 Psychology PhD mentor. Confirm openings directly.', doctoral:true, checked,
+  },
+  {
+    id:'A5002353808', name:'Antoine Bechara', orcid:'0000-0001-5127-2549',
+    institution:'University of Southern California', unit:'123961', country:'US', field:'Neuroscience Graduate Program',
+    faculty:'https://dornsife.usc.edu/profile/antoine-bechara/',
+    program:'https://ngp.usc.edu/research-faculty/alphabetic-directory/',
+    policy:'https://ngp.usc.edu/wp-content/uploads/2026/08/Orientation-Handbook.pdf',
+    role:'Neuroscience PhD program faculty · program mentors must be NGP faculty. Confirm lab capacity.', doctoral:false, checked,
+  },
+  {
+    id:'A5003508601', name:'Elizabeth A. Phelps', orcid:'0000-0002-6215-8159',
+    institution:'Harvard University', unit:'166027', country:'US', field:'Psychology',
+    faculty:'https://psychology.fas.harvard.edu/people/elizabeth-phelps-0',
+    program:'https://grad.psychology.fas.harvard.edu/admissions',
+    role:'Current Psychology faculty · the PhD program draws primary advisors from this department. Confirm availability.', doctoral:false, checked,
+  },
+  {
+    id:'A5013927853', name:'Oriel FeldmanHall', orcid:'0000-0002-0726-3861',
+    institution:'Brown University', unit:'217156', country:'US', field:'Cognitive and Psychological Sciences',
+    faculty:'https://copsy.brown.edu/graduate-study',
+    program:'https://graduateprograms.brown.edu/graduate-program/psychology-phd',
+    role:'Graduate program advisor · individual PhD supervision needs confirmation', doctoral:false, checked,
+  },
+  {
+    id:'A5088809750', name:'Sridevi V. Sarma', orcid:'0000-0002-4817-6625',
+    institution:'Johns Hopkins University', unit:'162928', country:'US', field:'Biomedical Engineering',
+    faculty:'https://engineering.jhu.edu/faculty/sridevi-sarma/',
+    program:'https://www.bme.jhu.edu/academics/graduate/phd-program/apply-to-the-phd-program/admissions-committees/',
+    role:'Listed as a potential Neuroengineering mentor in the Biomedical Engineering PhD program. Confirm lab availability.', doctoral:true, checked,
+  },
+  {
+    id:'A5013584913', name:'Jorge Alvaro Gonzalez-Martinez', orcid:'0000-0002-9936-7034',
+    institution:'University of Pittsburgh', unit:'215293', country:'US', field:'Neurological Surgery',
+    faculty:'https://www.neurosurgery.pitt.edu/people/jorge-gonzalez-martinez',
+    role:'Professor of neurological surgery · PhD supervision needs confirmation', doctoral:false, checked,
+  },
+];
+
+export function fresh(date:string, now=Date.now()) {
+  const age=now-Date.parse(date);
+  return age>=0 && age<180*86400000;
+}
+
+export function appointment(id:string, name:string, orcid?:string, now=Date.now()) {
+  const key=id.split('/').pop()?.replace(/^openalex-/i,'').toUpperCase();
+  return reviews.find(r=>r.id===key && r.name.toLowerCase()===name.trim().toLowerCase()
+    && (!orcid || orcid.split('/').pop()===r.orcid) && fresh(r.checked,now));
+}
+
+export function listing(r:Review):Supervisor|undefined {
+  if (r.country!=='US') return;
+  return {name:r.name,institution:r.institution,country:r.country,role:r.role,confirmed:r.doctoral,
+    field:r.field,checked:r.checked,source:r.program ?? r.faculty};
+}
+
+export function reviewed(p: Professor) {
+  const identity=p.identityResolution;
+  if (identity?.possibleDuplicateIds.length || p.claims?.some(c=>c.conflict) ||
+    identity?.warnings.some(w=>w.includes('Conflicting ORCID'))) return;
+  if (identity?.identifiers.orcidId && p.urls.orcid && identity.identifiers.orcidId!==p.urls.orcid.replace(/\/$/,'').split('/').pop()) return;
+  const id=identity?.identifiers.openAlexId ?? p.id;
+  if (p.id.startsWith('openalex-') && p.id.toLowerCase()!=='openalex-'+id.toLowerCase() && id!==p.id) return;
+  return appointment(id,p.fullName,identity?.identifiers.orcidId ?? p.urls.orcid);
+}
+
+// Reconcile records already saved on this device as well as fresh responses.
+export function reconcile(p:Professor):Professor {
+  const row=reviewed(p);
+  if (!row) return p;
+  const changed=p.institution!==row.institution;
+  const claims=(p.claims ?? []).filter(c=>c.label!=='Reviewed appointment');
+  claims.push({label:'Reviewed appointment',value:row.institution,source:row.faculty,retrievedAt:row.checked,
+    extraction:'Institutional listing',confidence:'high',conflict:false});
+  const country={US:'United States',NL:'Netherlands',DE:'Germany'}[row.country];
+  return {...p,institution:row.institution,countryCode:row.country,country,department:row.field,
+    directory:listing(row),claims,urls:{...p.urls,faculty:row.faculty},
+    ...(changed ? {institutionId:undefined,awardRecords:undefined,fundingEvidence:undefined,
+      bio:undefined,reportedRole:undefined,identityResolution:p.identityResolution && {...p.identityResolution,
+        evidence:p.identityResolution.evidence.filter(e=>!e.includes(p.institution))}} : {})};
+}
+
+export function affiliationLabel(p:Professor) {
+  if (reviewed(p)) return 'Institutional listing';
+  if (p.directory && fresh(p.directory.checked) && (!p.directory.expiry || Date.parse(p.directory.expiry)>Date.now())
+    && p.directory.institution===p.institution && !p.claims?.some(c=>c.conflict) && !p.identityResolution?.possibleDuplicateIds.length) return 'University directory';
+  return 'Current affiliation unverified';
+}

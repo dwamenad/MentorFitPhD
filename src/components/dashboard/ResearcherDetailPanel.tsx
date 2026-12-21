@@ -1,3 +1,4 @@
+import { affiliationLabel, reviewed } from '@/lib/appointments';
 import { getAdmissionRecord,formatApplication } from '@/lib/admissions-evidence';
 import { doctoral } from '@/lib/relevance';
 import { readUsage, recordUsage } from '@/lib/usage';
@@ -56,6 +57,7 @@ export function ResearcherDetailPanel({
   }, []);
   const entry = directoryEntry(professor);
   const admission=getAdmissionRecord(professor);
+  const review=reviewed(professor);
   const [section,setSection]=useState('Overview');
   const brief = buildDecisionBrief(professor, match, profile);
   const source = publicProfile(professor);
@@ -106,8 +108,10 @@ export function ResearcherDetailPanel({
           <div key={label}><div className="flex justify-between text-sm"><span>{label}</span>{value==null || !professor.publications.length ? 'Unknown' : value+'/100'}</div>
           {value!=null && !!professor.publications.length && <div className="mt-2 h-2 rounded-full bg-muted"><div className="h-full rounded-full bg-[#279777]" style={{width:value+'%'}}/></div>}</div>)}
         <h2 className="border-t pt-5 text-xl font-semibold">Application essentials</h2>
-        <p className="text-sm">Supervisor eligibility · {doctoral(professor)?'Doctoral role documented':'Unverified'}</p>
+        <p className="text-sm">{affiliationLabel(professor)} · {review ? <a className="text-accent underline" href={review.faculty} target="_blank" rel="noreferrer">{professor.institution} · checked {review.checked}</a> : professor.institution}</p>
+        <p className="text-sm">Supervisor eligibility · {doctoral(professor)?(review?'Potential PhD mentor listed':'Doctoral role documented'):'Unverified'}</p>
         {professor.directory && <a className="block text-sm text-accent underline" target="_blank" rel="noreferrer" href={professor.directory.source}>{professor.directory.role} · checked {professor.directory.checked}</a>}
+        {review?.policy && <a className="text-sm text-accent underline" href={review.policy} target="_blank" rel="noreferrer">Additional program evidence</a>}
         {admission ? <p className="text-sm"><a className="text-accent underline" href={admission.recruitingUrl} target="_blank" rel="noreferrer">{admission.cycle} · {admission.recruiting==='listed'?'Listed as recruiting':'Not recruiting'} when checked {admission.checked}</a> · {formatApplication(admission).label}</p> : <p className="text-sm">Recruiting · Unknown</p>}
         {professor.awardRecords?.some(s=>s.awards.length>0) && <p className="text-sm">Public research awards on file. Confirm student support separately.</p>}
         <p className="text-sm">Program funding · Check with the program</p>

@@ -27,13 +27,13 @@ Snapshot reviewed December 21, 2026. Counts describe source listings. One person
 
 | Country | Faculty listings | Explicit doctoral role evidence |
 | --- | ---: | ---: |
-| United States | 9,064 | 3,999 |
+| United States | 9,070 | 4,001 |
 | Canada | 2,095 | 2,023 |
 | United Kingdom | 1,926 | 158 |
 | Australia | 4,033 | 59 |
-| **Total** | **17,118** | **6,239** |
+| **Total** | **17,124** | **6,241** |
 
-The US directory covers **891 research or scholarship doctorate institutions**. Of these, 109 have indexed faculty, 185 have only NSF leads and 597 await individual records. The optional 2,393 NSF CAREER investigator leads are excluded from both columns above. An award alone cannot establish employment, supervision or student funding.
+The US directory covers **891 research or scholarship doctorate institutions**. Of these, 114 have indexed faculty, 180 have only NSF leads and 597 await individual records. The optional 2,392 NSF CAREER investigator leads are excluded from both columns above. An award alone cannot establish employment, supervision or student funding.
 
 Brazil is a separate, optional collection of 103,139 historical CAPES identities from 2019–2024. Run `npm run faculty:build` to build the local SQLite file. See the [build and refresh guide](docs/faculty-index.md) before downloading the source files. The other four countries work without SQLite. Set `FACULTY_INDEX_ENABLED=false` and restart to disable the directory.
 

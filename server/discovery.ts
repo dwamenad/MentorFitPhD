@@ -1,3 +1,4 @@
+import { appointment, reconcile } from '../src/lib/appointments.js';
 import { directoryMatch } from './faculty/supervisors.js';
 import { relevance } from '../src/lib/relevance.js';
 import { getCountryLabel, normalizePreferredCountries } from '../src/lib/countries.js';
@@ -11,7 +12,7 @@ import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './servic
 import { fetchNihFundingEvidence } from './services/nih-reporter.js';
 
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const DISCOVERY_CACHE_NAMESPACE = 'discovery-v6-topical';
+const DISCOVERY_CACHE_NAMESPACE = 'discovery-v7-appointments';
 const DISCOVERY_ENRICHMENT_CONCURRENCY = 4;
 
 type DiscoveryBuildResult = {
@@ -120,24 +121,15 @@ function pickBestProfileUrl(orcidRecord: OrcidRecord | null, semanticScholarAuth
   return ranked.find((url) => !url.includes('scholar.google.com') && !url.includes('semanticscholar.org')) ?? null;
 }
 
-function pickPreferredInstitution(author: OpenAlexAuthor) {
-  return (author.last_known_institutions ?? []).find((institution) => institution.type === 'education')
-    ?? (author.last_known_institutions ?? []).find((institution) => institution.type === 'healthcare')
-    ?? author.last_known_institutions?.[0];
-}
-
-function pickInstitution(author: OpenAlexAuthor, employment: OrcidEmploymentSummary | undefined, candidate: CandidateAuthor) {
-  const preferredInstitution = pickPreferredInstitution(author);
-
-  if (preferredInstitution?.display_name) {
-    return preferredInstitution.display_name;
-  }
-
-  if (employment?.organization?.name) {
-    return employment.organization.name;
-  }
-
-  return candidate.institutionHints[0] ?? 'Affiliation not available';
+// Prefer one corroborated appointment over the order of publication affiliations.
+// Do not guess a country when uncorroborated affiliations span countries.
+export function resolveInstitution(author: OpenAlexAuthor) {
+  const entries = author.last_known_institutions ?? [];
+  const indexed = entries.filter(i => i.display_name && i.country_code &&
+    directoryMatch(author.display_name ?? '', i.display_name, i.country_code.toUpperCase()));
+  if (indexed.length === 1) return indexed[0];
+  if (new Set(entries.map(i => i.country_code?.toUpperCase()).filter(Boolean)).size > 1) return;
+  return entries.find(i=>i.type==='education') ?? entries.find(i=>i.type==='healthcare') ?? entries[0];
 }
 
 function pickDepartment(author: OpenAlexAuthor, employment: OrcidEmploymentSummary | undefined) {
@@ -274,10 +266,12 @@ export async function buildDiscoveredProfessor(candidate: CandidateAuthor, prefe
   const orcidId = orcidConflict ? undefined : normalizeOrcid(author.orcid ?? candidate.orcid);
   const orcidRecord = orcidId && !publicGuest ? await fetchOrcidRecord(orcidId) : null;
   const employment = getCurrentEmployment(orcidRecord);
-  const institution = pickInstitution(author, employment, candidate);
-  const countryCode = pickPreferredInstitution(author)?.country_code?.toUpperCase();
+  const affiliation = resolveInstitution(author);
+  const institution = affiliation?.display_name ?? employment?.organization?.name ?? 'Affiliation not verified';
+  const review = !orcidConflict && appointment(candidate.authorId,author.display_name ?? candidate.displayName,orcidId);
+  const countryCode = (review && review.country) || affiliation?.country_code?.toUpperCase();
 
-  if (preferredCountries.length > 0 && countryCode && !preferredCountries.includes(countryCode)) {
+  if (preferredCountries.length > 0 && (!countryCode || !preferredCountries.includes(countryCode))) {
     return null;
   }
 
@@ -306,12 +300,12 @@ export async function buildDiscoveredProfessor(candidate: CandidateAuthor, prefe
   ).slice(0, 3);
 
   const retrievedAt = author.retrievedAt ?? new Date().toISOString();
-  const affiliation = pickPreferredInstitution(author);
+
   const reportedRole = employment?.['role-title'];
   const conflict = Boolean(employment?.organization?.name && affiliation?.display_name &&
     employment.organization.name.toLowerCase() !== affiliation.display_name.toLowerCase());
   const claims: NonNullable<Professor['claims']> = [{
-    label: 'Affiliation', value: institution, source: author.id, retrievedAt,
+    label: 'Last known affiliation', value: institution, source: author.id, retrievedAt,
     extraction: affiliation?.display_name ? 'OpenAlex last known' : 'Unverified fallback',
     confidence: affiliation?.display_name ? 'medium' : 'low', conflict,
   }, ...works.map(work => ({
@@ -369,7 +363,7 @@ export async function buildDiscoveredProfessor(candidate: CandidateAuthor, prefe
     };
 
   return {
-    professor: {
+    professor: reconcile({
       ...professor,
       identityResolution: buildIdentityResolution(professor, {
         warnings: compact([
@@ -392,10 +386,10 @@ export async function buildDiscoveredProfessor(candidate: CandidateAuthor, prefe
           orcidRecord ? 'ORCID public record was fetched for identity enrichment.' : null,
           semanticScholarAuthor ? 'Semantic Scholar author record was fetched for identity enrichment.' : null,
           preview?.fetched ? 'Faculty, lab, or personal page metadata was readable.' : null,
-          `Selected last-known institution as ${institution} using OpenAlex last-known institution before enrichment fallbacks.`,
+          `Publication affiliation context · ${institution}. Check the dated appointment evidence.`,
         ]),
       }),
-    },
+    }),
     sourceSignals: {
       orcid: Boolean(orcidRecord),
       semanticScholar: Boolean(semanticScholarAuthor),
@@ -481,7 +475,10 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile,
     ttlMs: DISCOVERY_CACHE_TTL_MS,
     loader: async () => {
       const search = await searchCandidateAuthors(studentProfile, expanded);
-      const foundCandidates = search.candidates.map(candidate=>{
+      const foundCandidates = search.candidates.filter(candidate=>{
+        const row=appointment(candidate.authorId,candidate.displayName,candidate.orcid);
+        return !row || !preferredCountries.length || preferredCountries.some(code=>code===row.country);
+      }).map(candidate=>{
         const topical=Math.max(0,...candidate.matchedWorks.map(work=>relevance(studentProfile,mapOpenAlexWorkToPublication(work,candidate.displayName)).score));
         const eligible=candidate.countryHints.some(code=>candidate.institutionHints.some(school=>
           directoryMatch(candidate.displayName,school,code)?.confirmed));

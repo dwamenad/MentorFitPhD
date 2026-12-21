@@ -150,8 +150,8 @@ test('US campus search reconciles all research institutions and separates facult
       assert.equal(supervisors({country:'US',query:'',unit:row.id},now)?.total,row.listed);
     }
   }
-  assert.deepEqual([ids.size,populated,listed,eligible],[891,109,9064,3999]);
-  assert.equal(supervisors({...input,doctoral:true},now)?.total,9);
+  assert.deepEqual([ids.size,populated,listed,eligible],[891,114,9070,4001]);
+  assert.equal(supervisors({...input,doctoral:true},now)?.total,11);
   assert.equal(supervisors({...input,institution:'198419',query:'Computer Science'},now)?.total,1);
   assert.equal(supervisors({...input,country:'AU'},now),undefined);
   assert.equal(supervisors({...input,mode:'people',unit:'bogus'},now),undefined);
@@ -176,7 +176,7 @@ test('award leads require opt-in and never qualify as doctoral supervision',()=>
   const count=supervisors(input,now)!.total!;
   const expanded=supervisors({...input,grants:true,offset:count},now)!;
   assert.ok(expanded.total!>count && expanded.records.every(r=>'grant' in r && r.grant && !r.confirmed));
-  assert.equal(supervisors({...input,grants:true,doctoral:true},now)?.total,3999);
+  assert.equal(supervisors({...input,grants:true,doctoral:true},now)?.total,4001);
   assert.equal(supervisors({...input,grants:'true'},now),undefined);
   assert.equal(supervisors({...input,grants:true,country:'GB'},now),undefined);
   assert.equal(supervisors({...input,unit:'142115',doctoral:true},now)?.total,0);

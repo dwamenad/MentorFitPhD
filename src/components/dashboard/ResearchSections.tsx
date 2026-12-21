@@ -1,3 +1,4 @@
+import { reviewed } from '@/lib/appointments';
 import { AdmissionsPanel } from './AdmissionsEvidence';
 import { useState } from 'react';
 import type { Professor, StudentProfile } from '@/types';
@@ -17,6 +18,7 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
   const readings = rankedReadings(professor, profile);
   if (recent) readings.sort((a, b) => b.publication.year - a.publication.year);
   const entry = directoryEntry(professor);
+  const review = reviewed(professor);
   const source = publicProfile(professor);
   const cycle = [profile.entryTerm, profile.entryYear].filter(Boolean).join(' ') || 'unspecified cycle';
   const notice = entry?.notice;
@@ -68,7 +70,7 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
         <p>Department notice · {notice.cycle} · {notice.status} · checked {notice.checked}</p>
         <p>{entry.requirements}</p>
         <a className={link} href={notice.url} target="_blank" rel="noreferrer">Verify the current program requirements</a>
-      </> : <p>No verified program record. {check}</p>}
+      </> : review?.program ? <p><a className={link} href={review.program} target="_blank" rel="noreferrer">{review.field} · checked {review.checked}</a> · {review.role}</p> : <p>No verified program record. {check}</p>}
       <AdmissionsPanel professor={professor} />
       <p>Confirm deadlines, stipend and funding guarantees with the program. Check whether admission is department-wide or requires a supervisor first. Contacting a PI does not submit an application.</p>
     </section>

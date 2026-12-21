@@ -1,3 +1,4 @@
+import { reconcile } from './appointments';
 import { computeMatch } from './mentor-engine';
 import { buildIdentityResolution, normalizeComparableText, normalizePublicationTitle } from './identity-resolution';
 import type { MatchResult, Professor, StudentProfile } from '../types';
@@ -9,6 +10,7 @@ function unique<T>(values: T[]) {
 }
 
 function cloneProfessor(professor: Professor): Professor {
+  professor = reconcile(professor);
   const identityResolution = buildIdentityResolution(professor);
 
   return {

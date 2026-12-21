@@ -1,3 +1,4 @@
+import { affiliationLabel } from '@/lib/appointments';
 import { getAdmissionRecord } from '@/lib/admissions-evidence';
 import { useState } from 'react';
 import { doctoral } from '@/lib/relevance';
@@ -77,6 +78,7 @@ export function ComparisonView({
       'Recruiting': admission ? admission.cycle+' · '+admission.recruiting+' · checked '+admission.checked : 'Unknown · ' + ([profile.entryTerm, profile.entryYear].filter(Boolean).join(' ') || 'cycle unspecified'),
       'Documented grants': grants(p),
       'Program': directoryEntry(p)?.program || (p.application?.program ? 'My link · ' + p.application.program : 'Unknown'),
+      'Affiliation source':affiliationLabel(p),
       'Location': [p.institution, p.country].filter(Boolean).join(' · ') || 'Unknown',
       'My deadline': p.application?.deadline || 'Unknown',
       'Unresolved checks': match?.scoreAudit.manualVerificationSuggestions[0] || 'Confirm supervision and funding',

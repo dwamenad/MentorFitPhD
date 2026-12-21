@@ -57,7 +57,7 @@ export function assess(profile: StudentProfile, professor: Professor, year: numb
   const geography = !countries.length ? 'Unrestricted' : !professor.countryCode ? 'Location unknown'
     : countries.some(code => code === professor.countryCode) ? 'Within region' : 'Outside selected region';
   const admission=getAdmissionRecord(professor);
-  const role = professor.reportedRole || 'Role unknown';
+  const role = professor.directory?.role || professor.reportedRole || 'Role unknown';
   return {
     group, geography, role, year, topic, methods, weightedInputs, recentTopic,
     score: Math.round(weightedInputs.reduce((sum, row) => sum + row.weightedContribution, 0)),

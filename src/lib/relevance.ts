@@ -1,4 +1,5 @@
 import type { Professor, Publication, StudentProfile } from '../types.js';
+import { fresh, reviews, reviewed } from './appointments.js';
 import { terms } from './research-intent.js';
 
 // A concept can be expressed by any one of its contiguous phrases.
@@ -48,7 +49,12 @@ export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'
 
 export function doctoral(p:Professor) {
   const row=p.directory;
-  return Boolean(row?.confirmed && !row.grant && !p.claims?.some(c=>c.conflict) &&
-    !p.identityResolution?.possibleDuplicateIds.length && Date.parse(row.checked)<=Date.now() && Date.now()-Date.parse(row.checked)<180*86400000 &&
+  const key=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  if (!row || key(row.institution)!==key(p.institution) || key(row.name)!==key(p.fullName) ||
+      (p.countryCode && row.country!==p.countryCode) || !fresh(row.checked)) return false;
+  const indexed=reviews.find(r=>r.institution===row.institution && r.name===row.name);
+  if (indexed && (!indexed.doctoral || (p.identityResolution?.identifiers.openAlexId && !reviewed(p)))) return false;
+  return Boolean(row.confirmed && !row.grant && !p.claims?.some(c=>c.conflict) &&
+    !p.identityResolution?.possibleDuplicateIds.length &&
     (!row.expiry || Date.now()<Date.parse(row.expiry)));
 }
