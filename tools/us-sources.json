@@ -1,0 +1,322 @@
+{
+  "checked": "2026-12-21",
+  "files": {
+    "xHD2024.zip": {
+      "url": "https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip",
+      "sha256": "d98425c123d7c0e872aec6e83960dfb501884818bf17385c340790f3d1f28345"
+    },
+    "xIC2024.zip": {
+      "url": "https://nces.ed.gov/ipeds/datacenter/data/IC2024.zip",
+      "sha256": "924f04f0afd953633a34bbc2ad1beaa65fdbf2a7ba25ebe364bac7469a976288"
+    },
+    "C2024_A.zip": {
+      "url": "https://nces.ed.gov/ipeds/datacenter/data/C2024_A.zip",
+      "sha256": "03234cc27fe4e7eb835a66d4f37aaec11bdac8dfa278f971584e1b20d03e1159"
+    },
+    "C2024_A_Dict.zip": {
+      "url": "https://nces.ed.gov/ipeds/datacenter/data/C2024_A_Dict.zip",
+      "sha256": "a586396973828cd09fefdfe0f33432df300248189343e7e6b796ba931e998921"
+    },
+    "S2023_IS.zip": {
+      "url": "https://nces.ed.gov/ipeds/datacenter/data/S2023_IS.zip",
+      "sha256": "ad32dfa87dd498dc4b6d0cd6bd64059473a43c87dcc7b04059e0888e9b1bcda2"
+    },
+    "coastal": {
+      "unit": "218724",
+      "url": "https://www.coastal.edu/academics/colleges/graduate-school/graduate-faculty/",
+      "sha256": "7d3c8f8cbee27caf9740b4b13897e8774693805294c922dee25e4448a984ef83"
+    },
+    "mines": {
+      "unit": "126775",
+      "url": "https://graduatestudies.mines.edu/graduate-faculty/",
+      "sha256": "7179f1c6abbedad8d1e3f61a84cea4100c576764a219ff97aa32dbe062ed88d7"
+    },
+    "mtsu": {
+      "unit": "220978",
+      "url": "https://www.mtsu.edu/graduate/faculty/",
+      "sha256": "306fcae2424d9ed78ef84be5c85c61add861e9160755a8957f39e66c36fbbe28"
+    },
+    "mem0": {
+      "unit": "220862",
+      "field": "Anthropology",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/anth.php",
+      "sha256": "413675db0602cbc93f0b059e69e6bea2e1a77a103330656fad1bfb08c78cec61"
+    },
+    "mem1": {
+      "unit": "220862",
+      "field": "Biological Sciences",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/biol.php",
+      "sha256": "b3a21c9226267b4e984629dc5452bcb587a5aad39b7433f3c62f659e72403a01"
+    },
+    "mem2": {
+      "unit": "220862",
+      "field": "CERI (Geophysics)",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/ceri.php",
+      "sha256": "5e02fc8410720dd9b1ad66ddaa15f3c8e7bab2a7e449315882bd4b6ffff8f294"
+    },
+    "mem3": {
+      "unit": "220862",
+      "field": "Chemistry",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/chem.php",
+      "sha256": "ab06a9de4b96617e5cdd9ee6f56bfe032045a2e972c81ba3252479c600fcbfe7"
+    },
+    "mem4": {
+      "unit": "220862",
+      "field": "Computer Science",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/comp.php",
+      "sha256": "2e8af137e38434d8c3cfb02e3fe5c8743b4bbf5ddd5c2421e7cd9b23900737b5"
+    },
+    "mem5": {
+      "unit": "220862",
+      "field": "Data Science",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/data_science.php",
+      "sha256": "c0b8ef994057fe20762334cec9f654ac041c34481203d2d2097015bffcad0936"
+    },
+    "mem6": {
+      "unit": "220862",
+      "field": "Earth Sciences",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/ersc.php",
+      "sha256": "2226e4fbe8ebe226c13f64d5ac2ba2bedec28efb2c552bdf85f18692296c7548"
+    },
+    "mem7": {
+      "unit": "220862",
+      "field": "English",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/engl.php",
+      "sha256": "619d8d82f672f3ec01637d6d7fc5ae31144f2422745dcf238b3600d81f90726f"
+    },
+    "mem8": {
+      "unit": "220862",
+      "field": "History",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/hist.php",
+      "sha256": "b35eacf8021808f7c45333a85089a73c2bf0b00c1625df6ff91e66e39ded64f1"
+    },
+    "mem9": {
+      "unit": "220862",
+      "field": "Mathematical Sciences",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/math.php",
+      "sha256": "186b7075ca62f726d96b4e0759a26c5c6f0121bab236f06fff522ace9e00837f"
+    },
+    "mem10": {
+      "unit": "220862",
+      "field": "Philosophy",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/phil.php",
+      "sha256": "3236842135999af8adbb46dcc376fa91cf7568fe98b14df4ee6a7015866cfc28"
+    },
+    "mem11": {
+      "unit": "220862",
+      "field": "Physics and Materials Science",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/phys.php",
+      "sha256": "0a262b02694ccb9adbdeee27a8332d326b92a5dff62e9d35fbb79699630de155"
+    },
+    "mem12": {
+      "unit": "220862",
+      "field": "Political Science",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/pols.php",
+      "sha256": "15818ea2709a074f0a2d0f46aa41d71129b4ed4850c5ebb4e5fe49134b587c7b"
+    },
+    "mem13": {
+      "unit": "220862",
+      "field": "Psychology",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/psyc.php",
+      "sha256": "b8659a76f14c5dfd988da1cc437838a06e3b37779faccb71410275d190615af5"
+    },
+    "mem14": {
+      "unit": "220862",
+      "field": "Sociology",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/soci.php",
+      "sha256": "2bec0f11c72faa1740c5c7b4cab4e7804b08c895ca98b39929b7853ddc42182b"
+    },
+    "mem15": {
+      "unit": "220862",
+      "field": "World Languages and Literatures",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/cas/wll.php",
+      "sha256": "7f05ec474f5997682d7ef2b789ffa69b66dae8469faca85005e62d1eb142ad15"
+    },
+    "mem16": {
+      "unit": "220862",
+      "field": "City and Regional Planning",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/suapp/plan.php",
+      "sha256": "762af910187e57b162361b006be6b8abd386ee320397eae4695fd944f76b0aa9"
+    },
+    "mem17": {
+      "unit": "220862",
+      "field": "Criminology and Criminal Justice",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/suapp/cjus.php",
+      "sha256": "e8c07bbb3aaed92e4335aa26f85791e9ae7c0320f59fb3bb2ec1374d43bcef4d"
+    },
+    "mem18": {
+      "unit": "220862",
+      "field": "Public and Nonprofit Administration",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/suapp/padm.php",
+      "sha256": "66a6b89631d51389ae7c6ba923541ae41a399248d393b7d241985690c214ee9f"
+    },
+    "mem19": {
+      "unit": "220862",
+      "field": "Social Work",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/suapp/swrk.php",
+      "sha256": "9c07b84ecbb8d887917e37044582b5a4d10bdcdd876623ecb5cc571f90d6c816"
+    },
+    "mem20": {
+      "unit": "220862",
+      "field": "Crews School of Accountancy",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/fcbe/acct.php",
+      "sha256": "2925fb52c69fa77bf5c01ed3fcbdd4a548fccec2e5d3cbb96ae2dee834e57956"
+    },
+    "mem21": {
+      "unit": "220862",
+      "field": "Economics",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/fcbe/econ.php",
+      "sha256": "7d2ae3a73e09fd5687f0029b4eda912a78e951a3fcac81b49432b37f0c2f9ee8"
+    },
+    "mem22": {
+      "unit": "220862",
+      "field": "Finance",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/fcbe/fin.php",
+      "sha256": "d6260135b38fc2c605c4b48ad6f7d08ce479bec77dd5fea9f7700f0ae25fc4e4"
+    },
+    "mem23": {
+      "unit": "220862",
+      "field": "Management",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/fcbe/mgmt.php",
+      "sha256": "5576348ffd315d44618f329573f66727157cf85883e2068839b636151271b1bf"
+    },
+    "mem24": {
+      "unit": "220862",
+      "field": "Management Information Systems",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/fcbe/bit.php",
+      "sha256": "5075e4af591893d0bc26c9bf0cd169d11c6ae92b8ae1be44a31ef9aa976f9c2c"
+    },
+    "mem25": {
+      "unit": "220862",
+      "field": "Marketing",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/fcbe/mktg.php",
+      "sha256": "a50e9bb82ee3ae4f000a2e9f2884d1c5f44039f352cb75860173867128eec5ac"
+    },
+    "mem26": {
+      "unit": "220862",
+      "field": "Supply Chain Management",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/fcbe/supplychainmgmt.php",
+      "sha256": "de54462ec447e148981624c3647a7fecb37590ecb84138c4726a6a4fd8d69814"
+    },
+    "mem27": {
+      "unit": "220862",
+      "field": "Architecture",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/ccfa/arch.php",
+      "sha256": "9751ca90b4d28e49499d78169db8f6d77b1c6851fce216866ab370e2ba8cd3da"
+    },
+    "mem28": {
+      "unit": "220862",
+      "field": "Art and Design",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/ccfa/art.php",
+      "sha256": "9044d84275e8225e505f800b928b8ce88986f8e5d406b4a4a6661de38572a1c1"
+    },
+    "mem29": {
+      "unit": "220862",
+      "field": "Communication",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/ccfa/comm.php",
+      "sha256": "9fc93d28585048737a1ed20b8b257544a8d519fd38ce5cb78492fc05c0d97aed"
+    },
+    "mem30": {
+      "unit": "220862",
+      "field": "Journalism\u00a0and Strategic Media",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/ccfa/jour.php",
+      "sha256": "a4bf66f5c19afd9a7c454ff54b2ba6cf1bb608375b41ebbdfef4dfc0d9e2a72e"
+    },
+    "mem31": {
+      "unit": "220862",
+      "field": "Rudi E. Scheidt School of Music",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/ccfa/music.php",
+      "sha256": "94b7ac25ff9198c09b53535ec083608dc2d2d876eded58ea596ef191db966e43"
+    },
+    "mem32": {
+      "unit": "220862",
+      "field": "Theatre and Dance",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/ccfa/thea.php",
+      "sha256": "f74adf62544f67d8899464d0338fa587c34db62ed0f5da3fa79a7d07b6e185dd"
+    },
+    "mem33": {
+      "unit": "220862",
+      "field": "Counseling, Educational Psychology and Research",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/education/cepr.php",
+      "sha256": "848e83e7974724b600c343e739b9bddd66d1f109c849d5fdcdcec592b2632cb6"
+    },
+    "mem34": {
+      "unit": "220862",
+      "field": "Instruction and Curriculum Leadership",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/education/icl.php",
+      "sha256": "13ea82cbf13ab19baf3a5ce2acd08e1bab882ff293dd5c1184e37f871ef0108c"
+    },
+    "mem35": {
+      "unit": "220862",
+      "field": "Leadership",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/education/lead.php",
+      "sha256": "a7e112650b87c2c2e2818e17b5ceb61ceaa9ee90f85e3112fc947cba5608fd08"
+    },
+    "mem36": {
+      "unit": "220862",
+      "field": "Biomedical Engineering",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/engineering/biom.php",
+      "sha256": "d19e420312157c00021ba8433286dbe663951c38cd201d428556c4654a494bc8"
+    },
+    "mem37": {
+      "unit": "220862",
+      "field": "Civil, Construction, and Environmental Engineering",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/engineering/civl.php",
+      "sha256": "78a4ae5ec0aa47ae23e358c234847c54d49741823ca8ab32918e1e3622ca157b"
+    },
+    "mem38": {
+      "unit": "220862",
+      "field": "Electrical and Computer Engineering",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/engineering/eece.php",
+      "sha256": "24571d91a2caa3c2946d1286aa652357e9728e819dd851c22be7aa793d11aa91"
+    },
+    "mem39": {
+      "unit": "220862",
+      "field": "Engineering Technology",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/engineering/enth.php",
+      "sha256": "ecb369cbe513b843e8246e31bbd084a8948b91c1f7788ed2d381894e7890b012"
+    },
+    "mem40": {
+      "unit": "220862",
+      "field": "Mechanical Engineering",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/engineering/mech.php",
+      "sha256": "4b3a121078db7dac44211a5c4faf345df1da739ff1696c5301198c7703fe0a63"
+    },
+    "mem41": {
+      "unit": "220862",
+      "field": "Loewenberg College of Nursing",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/nurse.php",
+      "sha256": "b83b60a0e9073ee98cde8c4491ea42ef791631d0884fd2c3db3726fc2dd2f9aa"
+    },
+    "mem42": {
+      "unit": "220862",
+      "field": "School of Communication Sciences and Disorders",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/scsd.php",
+      "sha256": "b699d69a4410a9981f9962310bc66f16389f14b262fd2f726cc8aafe2fdad83e"
+    },
+    "mem43": {
+      "unit": "220862",
+      "field": "College of Health and Human Sciences",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/chs.php",
+      "sha256": "0a3bca3b4665e38dbcfa1969738bcc115c268e2e1778eb04f9ac4b82164d8f63"
+    },
+    "mem44": {
+      "unit": "220862",
+      "field": "School of Public Health",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/sph.php",
+      "sha256": "5c9b2eececb9847f6e786913e10d20e9333dbf3fec3b27b5aec50aae91a23cf4"
+    },
+    "mem45": {
+      "unit": "220862",
+      "field": "College of Professional & Liberal Studies",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/univ_coll.php",
+      "sha256": "b52d8bfb639bf6afc5be74f7b816519eecf701e7d9f4afaaebb55b76698615db"
+    },
+    "mem46": {
+      "unit": "220862",
+      "field": "University Library",
+      "url": "https://www.memphis.edu/graduateschool/resources/graduate_faculty/library.php",
+      "sha256": "7848d648c332f68121621087c6d78bedee6918b11c73968cb1c67a1458301561"
+    }
+  }
+}
