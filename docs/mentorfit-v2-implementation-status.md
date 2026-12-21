@@ -6,7 +6,7 @@
 
 **Phases 8A and 8B are on the feature branch only.** See [release preservation](#phase-8a--release-preservation) and [account isolation](#phase-8b--account-isolation-on-the-feature-branch) for the latest checks.
 
-**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical Brazilian identities and [12,365 four-country listings](#us-institution-coverage), including 6,083 with explicit doctoral role evidence. Current openings remain unverified.
+**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical Brazilian identities and [17,118 four-country listings](#us-individual-faculty-acquisition), including 6,239 with explicit doctoral role evidence. Current openings remain unverified.
 
 ## Review map
 
@@ -360,3 +360,13 @@ All 891 IPEDS research or scholarship doctorate institutions are searchable. Fac
 - The full run passed 82 Chromium cases across both themes. After the empty-result fix, type checking, 45 unit tests, baseline evaluation, build, 18 API tests and six directory browser cases passed. Disabled mode passed four cases and skipped two enabled-only cases. Disposable PostgreSQL passed 14 table checks, smoke and 18 API cases. Phase 3 evaluation and the performance check completed. npm audit reported zero vulnerabilities.
 - No changes to ranking or deployment. Production auth still reported accounts, Google sign-in and billing disabled. The guest handler denied workspace access. No push or deployment.
 - Next prioritize institutions with doctoral awards and no reviewed roster. Require source-specific eligibility and review dates before increasing the strict count. The four-country goal of 100,000 verified supervisors remains open.
+
+## US individual faculty acquisition
+
+21 December 2026 UTC · Partial local coverage · [Source criteria](faculty-index.md#us-faculty-acquisition--21-december-2026) · [Institution tracker](us-doctoral-institutions-2024.csv)
+
+- `9943c7e` adds 4,753 university-sourced profiles across 102 of the 884 previously unrepresented institutions. Of those, 156 have explicit PhD role evidence. US totals are 9,064 faculty listings at 109 institutions, including 3,999 with doctoral role evidence at nine institutions. Current employment and open places have not been independently verified.
+- `e87c371` adds a reproducible coverage report. The 2,393 optional NSF leads span 194 institutions, including nine already represented in the faculty count. Among the remaining 782 institutions, 185 have award leads only and 597 have no matched records. No blanket coverage claim follows from an IPEDS entry, external search link or award.
+- Regression checks passed type checking, 46 unit tests, baseline ranking separation, build, 18 API cases and 84 browser cases in both themes. After adding 63 Saint Mary records, local verification and all eight directory browser cases passed again. With the feature disabled four cases passed and four enabled-only cases skipped. Phase 3 evaluation and performance checks passed. Disposable PostgreSQL passed 14 table checks, smoke and 18 API cases. The dependency audit reported zero vulnerabilities. The CSV reproduced byte-for-byte.
+- Existing scoring remains active. No push or deployment. Production reported accounts, Google OAuth and billing disabled.
+- Next review the grant-only campuses against official program rosters, obtain source feeds for the remaining institutions, review errors in automated extraction and check reuse permissions before distribution. The 100,000 verified supervisor goal remains open.

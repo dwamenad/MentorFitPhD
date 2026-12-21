@@ -108,3 +108,23 @@ These rules cover institutional eligibility. Confirm program fit, current appoin
 ### Reproduction
 
 Keep the [pinned inputs](../tools/us-sources.json) in a private cache named by manifest key. Using the same offline Python environment as the international importer, run `python3 tools/import-us.py "$CACHE" "$OUTPUT"`. Compare both JSON outputs with the committed files under server/faculty. Review role definitions, dates, coverage deltas and site terms before accepting refreshes. Update the tracking CSV and regression counts alongside changes. Do not commit raw HTML or federal extracts.
+
+## US faculty acquisition · 21 December 2026
+
+The [supplemental snapshot](../server/faculty/us-discovery.json) stores rows of IPEDS ID, name, field or title, evidence type, source URL and optional exclusive expiry. Each profile links to the underlying department, university list or award. This collection is a point-in-time extraction. No automated crawl runs in the application. The 180-day maximum age also applies to this snapshot.
+
+| Evidence | Records | Treatment |
+| --- | ---: | --- |
+| Faculty directory title | 4,095 | Faculty only. No doctoral inference from rank, degree or department |
+| [Boise State](https://www.boisestate.edu/graduatecollege/faculty-staff-resources/graduate-faculty/) committee chair endorsement | 463 | Graduate chair only. The table does not distinguish master's from doctoral authorization. Exclude at the start of the listed expiration year |
+| [Penn State](https://psych.la.psu.edu/graduate/prospective-students/psychology-faculty-accepting-new-graduate-students/) and [Milwaukee](https://uwm.edu/psychology/students/graduate/faculty-accepting-new-students/) | 32 | Graduate mentoring leads |
+| [Case Western Reserve](https://psychsciences.case.edu/graduate/clinical-psych/admissions-information/accepting-students/) | 7 | Potential clinical mentors |
+| [NYU Computer Science](https://cs.nyu.edu/dynamic/people/faculty/type/21/) | 128 | Named PhD advisors. Exclude future starts and emeritus mentions |
+| [Arizona State](https://psychology.clas.asu.edu/admissions/doctoral-admissions/requirements) and [Texas A&M](https://artsci.tamu.edu/psychological-brain-sciences/academics/graduate/phd-program/training-areas/clinical-psychology-phd/prospective-students.html) | 28 | Named mentors on fall 2027 doctoral admissions pages. No claim about open deadlines or current recruitment |
+| [NSF award search](https://www.nsf.gov/funding/award-search) | 2,393 | Investigator leads only. Exclude from faculty and doctoral counts |
+
+The acquisition pass used IPEDS domains, public directory links and program lists. Shared domains, inaccessible pages, incomplete staff listings and inconsistent name formats limited coverage. Automated name and title extraction was spot checked. Recheck the source before outreach. Matching uses institution and normalized name. Homonyms and name variants can still cause omissions or duplicates. Faculty at two schools may count twice.
+
+The award sample used active CAREER awards with a CAREER title prefix, program reference 1045 and an in-range award date, matched to IPEDS by normalized name and state or selected aliases checked against city and state. An award associates a person with an awardee, without verifying a faculty appointment. The search defaults to university listings. Select the explicit NSF option or the combined profiles and leads button to see investigators. The strict filter always excludes these records. The API accepts `grants: true` for US searches only.
+
+The earlier offline importer covers only the initial four additional US rosters. Refresh the supplemental snapshot separately by rechecking each source and role, reviewing ambiguous matches, updating the snapshot date in coverage.ts and testing the result. Regenerate the coverage inventory with `npx tsx tools/us-coverage.ts YYYY-MM-DD > candidate.csv` using the review date. Verify the candidate against the previous tracker before replacing it. The tool reads the tracker, so use a separate output path.
