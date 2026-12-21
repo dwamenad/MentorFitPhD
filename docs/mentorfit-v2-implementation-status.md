@@ -1,5 +1,11 @@
 # MentorFit 2.0 implementation status
 
+## Primary production domain · 21 December 2026 UTC
+
+[mentorfit-phd.vercel.app](https://mentorfit-phd.vercel.app/) is the primary production URL. The Vercel project’s Domains settings now redirect `mentorfit-inky.vercel.app` to it with HTTP 308. The deployment remains `dpl_GKxtjkQHvSq6TkVGAFjAMR3Rhx74`, with the same baseline ranking model.
+
+Live checks confirmed a single redirect for the homepage, a nested path with an encoded query, and API routes. The destination preserved paths and query strings. Health reported guest mode, accounts, Google OAuth and Stripe were disabled, and the workspace API returned HTTP 503 with `GUEST_ONLY`. Browser storage remains separate by origin.
+
 ## Production release · 21 December 2026 UTC
 
 [Production](https://mentorfit-phd.vercel.app) runs the merged [master commit e6aa7dd](https://github.com/dwamenad/MentorFitPhD/commit/e6aa7dd). [GitHub verification](https://github.com/dwamenad/MentorFitPhD/actions/runs/50728301476) passed before the [Vercel deployment](https://vercel.com/dwamenads-projects/mentorfit/GKxtjkQHvSq6TkVGAFjAMR3Rhx74). Previous deployment ID for rollback is `dpl_8oaJtnMobcus6jzsjc4bdx5hcPkJ`.

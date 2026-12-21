@@ -2,7 +2,11 @@
 
 Find potential PhD advisors, check their research and compare up to four people side by side. Start with a question, a faculty name or a university.
 
-[Run locally](#run-it-locally) · [Directory sources](docs/faculty-index.md) · [US institution tracker](docs/us-doctoral-institutions-2024.csv) · [Implementation status](docs/mentorfit-v2-implementation-status.md)
+[Open MentorFit](https://mentorfit-phd.vercel.app/) · [Run locally](#run-it-locally) · [Directory sources](docs/faculty-index.md) · [US institution tracker](docs/us-doctoral-institutions-2024.csv) · [Implementation status](docs/mentorfit-v2-implementation-status.md)
+
+Use [mentorfit-phd.vercel.app](https://mentorfit-phd.vercel.app/) for public links. Vercel permanently redirects `mentorfit-inky.vercel.app` to this primary domain (HTTP 308), preserving paths and query strings. The redirect is configured in the project's Domains settings.
+
+Production uses guest mode and the existing ranking model. Guest data stays in the browser and is specific to each hostname. The redirect does not transfer workspaces saved under the old hostname.
 
 ## Choose a starting point
 
