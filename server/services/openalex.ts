@@ -1,3 +1,4 @@
+import { canonical, directoryMatch } from '../faculty/supervisors.js';
 import { intent, terms } from '../../src/lib/research-intent.js';
 import { ANY_DISCIPLINE } from '../../src/lib/profile-config.js';
 import { isSupportedCountryCode, normalizePreferredCountries } from '../../src/lib/countries.js';
@@ -142,7 +143,8 @@ function buildOpenAlexUrl(pathname: string, query?: Record<string, string | numb
 export function buildDiscoveryQueries(profile: StudentProfile, expanded = false) {
   const { topics, related, tags, methods } = intent(profile);
   const discipline = profile.field.toLowerCase() === ANY_DISCIPLINE.toLowerCase() ? [] : terms(profile.field);
-  const primary = topics.slice(0, 4);
+  const priority=terms(profile.primaryTopic ?? '');
+  const primary = priority.length ? priority : topics.slice(0, 4);
   const facets = [
     primary, [...topics.slice(0, 2), ...methods.slice(0, 3)],
     [...topics.slice(0, 2), ...discipline.slice(0, 2)],
@@ -249,6 +251,12 @@ export async function searchCandidateAuthors(profile: StudentProfile, expanded =
     });
   }
 
+  // Include university matches before applying the bounded author sample.
+  for (const candidate of candidates.values()) {
+    const eligible=candidate.countryHints.some(country=>candidate.institutionHints.some(institution=>
+      directoryMatch(candidate.displayName,institution,country)?.confirmed));
+    if (eligible) candidate.score+=5;
+  }
   return { candidates: diversify([...candidates.values()]), queryCount: queries.length, partial };
 }
 
@@ -264,16 +272,16 @@ export async function fetchOpenAlexAuthor(authorId: string) {
   });
 }
 
-export async function fetchOpenAlexAuthorWorks(authorId: string) {
+export async function fetchOpenAlexAuthorWorks(authorId: string, query='') {
   return readThroughCache({
-    namespace: 'openalex-author-works-v2',
-    key: authorId,
+    namespace: 'openalex-author-works-v3',
+    key: authorId+'|'+query,
     ttlMs: WORKS_TTL_MS,
     loader: async () => {
       const response = await fetchJsonWithPolicy<OpenAlexListResponse<OpenAlexWork>>(
         buildOpenAlexUrl('/works', {
           filter: `author.id:https://openalex.org/${authorId},${OPENALEX_WORK_FILTER}`,
-          sort: 'publication_year:desc',
+          ...(query ? {search:query} : {sort: 'publication_year:desc'}),
           'per-page': MAX_PUBLICATIONS_PER_PROFESSOR,
         }),
       );
@@ -283,4 +291,18 @@ export async function fetchOpenAlexAuthorWorks(authorId: string) {
     },
     shouldCache: rows => rows.length > 0,
   });
+}
+
+export async function resolveAuthor(name:string, institution?:string, orcid?:string) {
+
+  if (!name || (!institution && !orcid)) return;
+  const response = await fetchJsonWithPolicy<OpenAlexListResponse<OpenAlexAuthor>>(
+    buildOpenAlexUrl('/authors',orcid ? {filter:'orcid:https://orcid.org/'+orcid} : {search:name,'per-page':20}));
+  const hits=response.results.filter(author=>canonical(author.display_name || '')===canonical(name) &&
+    (!orcid || normalizeOrcid(author.orcid)===orcid) &&
+    (!institution || author.last_known_institutions?.some(i=>canonical(i.display_name || '')===canonical(institution))));
+  if (hits.length!==1) return;
+  const authorId=extractOpenAlexId(hits[0].id);
+  if (/^A\d+$/i.test(authorId)) return {authorId,displayName:name,orcid,matchedWorks:[],score:0,
+    institutionHints:institution?[institution]:[],countryHints:[]} satisfies CandidateAuthor;
 }

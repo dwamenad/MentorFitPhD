@@ -19,7 +19,7 @@ export function AdvisorAwards({ professor, onUpdate }: { professor: Professor; o
 
   if (professor.claims?.some(c => c.conflict) || professor.identityResolution?.possibleDuplicateIds?.length)
     return <p>Resolve conflicting affiliations or identities before attributing awards.</p>;
-  if (profileOrigin !== 'discovery' || (countryCode && countryCode.toUpperCase() !== 'US') ||
+  if ((profileOrigin !== 'discovery' && !professor.directory && !professor.identityResolution?.identifiers.openAlexId) || (countryCode && countryCode.toUpperCase() !== 'US') ||
     !institution || /^(unknown|unaffiliated|not (available|listed|verified)|independent)/i.test(institution)) return <p>US award lookup needs a discovered researcher and a known US institution. Check the institution’s public project records.</p>;
 
   async function loadAwards() {

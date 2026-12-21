@@ -1,0 +1,29 @@
+# MentorFit 3.0 · Guest release
+
+[Discovery](screenshots/v3-discovery.png) and [researcher profile](screenshots/v3-profile.png) use illustrative data from a local browser session. The examples make no claims about real people.
+
+## Discovery quality
+
+OpenAlex supplies candidate authors and publications. The US, UK, Australian and Canadian indexes influence which authors enter the sample. The final role check requires a unique normalized name and last-known institution in the same country. A university role expires after 180 days or at an earlier recorded cutoff. Shared names, conflicting affiliations and ambiguous records need review. An award or a historical CAPES listing cannot establish eligibility.
+
+The default order places current results before retained ones, separates results with topic scores of at least 55, then prioritizes documented doctoral roles within each group and sorts by fit. Use **Doctoral faculty only** to exclude leads. A documented role says nothing about the availability of places.
+
+The local scorer uses words, contiguous phrases and a curated set of equivalent or related concepts. It can recognize sports betting for gambling, for example. The optional primary topic requires that phrase or a recognized variant. Review the matched terms because words can have different meanings across fields. No external embedding service receives applicant profiles.
+
+The strongest paper carries most of the score. Papers more than five years old receive 75% credit. Papers more than ten years old and undated records receive 45%. Up to two supporting papers can add credit once a paper clears 55. At 75 topic points, recorded methods on relevant papers can contribute up to one quarter of fit, scaled by the applicant’s relative method preference. Activity, network, career, grants and advising indicators do not increase fit. Current direction shows the best topic score from this year and the preceding two calendar years.
+
+## Evidence and applications
+
+- In Discover, open **Browse graduate faculty** to evaluate, save or compare a current university listing. The server checks the selected row against the index. If a unique OpenAlex identity cannot be resolved, the directory evidence stays visible without attributed papers.
+- Public ORCID previews use the public name and matching identifier. A faculty page with one linked ORCID can use the same path if its extracted name matches. Other pages retain metadata only. Imported identifiers are distinguished from retrieved records.
+- Each researcher has a workspace-local route under `#researcher/`. Reloading works where the record is saved. Sharing the URL does not transfer private records.
+- Profile sections expose paper records, lab information, NIH and NSF lookups, dated admissions records and evidence. The admissions pilot still covers four Fall 2027 examples. An institutional listing can predate a passed deadline.
+- Expanding a sample preserves earlier results. A fresh search can replace unsaved results. **Research profiles** stores reusable search settings on this device. Profiles share one shortlist. Reset clears saved settings for the current workspace.
+- Compare up to four researchers, move a criterion to the top, inspect differences and remove individual people. Rows with no known values are hidden in the application table.
+- Saved advisors have stages, contact history, follow-up dates, deadlines, private notes, a reading list and separate document and personal verification checklists. CSV and text exports include personal records. Outreach drafts require a topical paper with a supported link. Draft edits are temporary and no messages are sent.
+
+## Release checks
+
+Run `npm run verify` on Node 22.23.4. This includes the six-field regression suite in `tests/relevance.test.ts`, API tests, ranking evaluation, build and browser tests. The regression cases use synthetic data, including distractors with matching methods. They cover decision neuroscience, computational psychiatry, molecular pharmacology, computer science, economics and education.
+
+Before making performance claims, collect independent relevance judgments for live top-five results, check the referenced university sources, and track successful lookups, duplicate identities and unsupported opportunity claims. The proposed thresholds remain targets. No expert judgments or live-provider success rates are inferred from the fixtures.

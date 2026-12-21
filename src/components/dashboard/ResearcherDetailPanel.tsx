@@ -1,3 +1,5 @@
+import { getAdmissionRecord,formatApplication } from '@/lib/admissions-evidence';
+import { doctoral } from '@/lib/relevance';
 import { readUsage, recordUsage } from '@/lib/usage';
 import { buildDecisionBrief, publicProfile } from '@/lib/decision-brief';
 import { SourceLine } from '../ProfessorCard';
@@ -53,6 +55,8 @@ export function ResearcherDetailPanel({
     inspected.current = true;
   }, []);
   const entry = directoryEntry(professor);
+  const admission=getAdmissionRecord(professor);
+  const [section,setSection]=useState('Overview');
   const brief = buildDecisionBrief(professor, match, profile);
   const source = publicProfile(professor);
   const confidence = getConfidenceMeta(match);
@@ -61,16 +65,31 @@ export function ResearcherDetailPanel({
   const provenanceBadges = getProvenanceBadges(professor);
 
   return (
-    <div className="mf-panel-strong flex min-w-0 flex-col gap-5 rounded-[28px] p-3 sm:p-5">
-      <nav aria-label="Researcher sections" className="flex flex-wrap items-center gap-x-3 text-xs">
+    <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <div data-section="Overview" className="flex items-start justify-between gap-4 py-5 md:col-span-2">
+        <div>
+          <SectionLabel>Evidence dossier</SectionLabel>
+          <h3 className="mt-2 text-2xl font-bold">{professor.fullName}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">{[professor.institution, professor.department, professor.country].filter(Boolean).join(' • ')}</p>
+        </div>
+        <div className="shrink-0 rounded-2xl bg-accent/10 px-4 py-3 text-center">
+          <p className="text-4xl font-bold text-accent">{professor.publications.length ? match.overallScore : '—'}</p>
+          <p className="text-xs font-semibold text-muted-foreground">Research fit</p>
+        </div>
+      </div>
+
+
+      <nav aria-label="Researcher sections" className="sticky top-0 z-10 flex flex-wrap gap-x-3 border-b bg-background py-1 text-left text-xs md:flex-col md:border-0 md:text-sm [&_button]:text-left">
         <button className="min-h-11 font-semibold text-accent underline" onClick={onReturn}>← Back to results</button>
         {['Overview', 'Publications', 'Funding & Projects', 'Lab & Students', 'Admissions & Recruiting', 'Evidence & Methodology'].map(label =>
-          <button key={label} className="min-h-11 hover:underline" onClick={event => {
+          <button key={label} aria-current={section===label?'location':undefined} className={`min-h-11 rounded-lg px-2 hover:underline ${section===label?'bg-accent/10 font-semibold':''}`} onClick={event => {
+            setSection(label);
             if (label === 'Funding & Projects') recordUsage('fundingOpened');
-            const node = (event.currentTarget as HTMLElement).closest('[role=dialog]')?.querySelector<HTMLElement>('[data-section="' + label + '"]');
+            const node = (event.currentTarget as HTMLElement).closest('main')?.querySelector<HTMLElement>('[data-section="' + label + '"]');
             if (node) { node.tabIndex = -1; node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'start' }); }
           }}>{label}</button>)}
       </nav>
+      <div className="mf-panel flex min-w-0 flex-col gap-5 rounded-xl p-4 sm:p-6 [&_[data-section]]:scroll-mt-40 md:[&_[data-section]]:scroll-mt-6">
       {enabled && <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Optional match feedback">
         {rating === null ? <>
           <span>Is this a useful research match?</span>
@@ -81,26 +100,26 @@ export function ResearcherDetailPanel({
           <span className="text-muted-foreground">Local feedback only. Rankings stay the same.</span>
         </> : <span role="status">Thanks for rating this match.</span>}
       </div>}
-      <div data-section="Overview" className="flex items-start justify-between gap-4">
-        <div>
-          <SectionLabel>Evidence dossier</SectionLabel>
-          <h3 className="mt-2 text-2xl font-bold">{professor.fullName}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{[professor.institution, professor.department, professor.country].filter(Boolean).join(' • ')}</p>
-        </div>
-        <div className="shrink-0 text-right">
-          <p className="text-4xl font-bold text-accent">{match.overallScore}</p>
-          <p className="text-xs font-semibold text-muted-foreground">Overall</p>
-        </div>
-      </div>
-
+      <section className="space-y-4 border-b pb-5">
+        <h2 className="text-2xl font-semibold">Research alignment</h2>
+        {([['Topics',match.subscores.topic],['Methods',match.assessment?.methods],['Current direction',match.subscores.trajectory]] as const).map(([label,value])=>
+          <div key={label}><div className="flex justify-between text-sm"><span>{label}</span>{value==null || !professor.publications.length ? 'Unknown' : value+'/100'}</div>
+          {value!=null && !!professor.publications.length && <div className="mt-2 h-2 rounded-full bg-muted"><div className="h-full rounded-full bg-[#279777]" style={{width:value+'%'}}/></div>}</div>)}
+        <h2 className="border-t pt-5 text-xl font-semibold">Application essentials</h2>
+        <p className="text-sm">Supervisor eligibility · {doctoral(professor)?'Doctoral role documented':'Unverified'}</p>
+        {professor.directory && <a className="block text-sm text-accent underline" target="_blank" rel="noreferrer" href={professor.directory.source}>{professor.directory.role} · checked {professor.directory.checked}</a>}
+        {admission ? <p className="text-sm"><a className="text-accent underline" href={admission.recruitingUrl} target="_blank" rel="noreferrer">{admission.cycle} · {admission.recruiting==='listed'?'Listed as recruiting':'Not recruiting'} when checked {admission.checked}</a> · {formatApplication(admission).label}</p> : <p className="text-sm">Recruiting · Unknown</p>}
+        {professor.awardRecords?.some(s=>s.awards.length>0) && <p className="text-sm">Public research awards on file. Confirm student support separately.</p>}
+        <p className="text-sm">Program funding · Check with the program</p>
+      </section>
       <div>
         <SourceLine professor={professor} />
         {source && <a href={source.url} target="_blank" rel="noreferrer" className="font-medium text-accent underline">{source.label}</a>}
       </div>
       <div className="space-y-2 text-sm">
         <p>{brief.reasons}</p>
-        <p>{entry ? <a className="text-accent underline" target="_blank" rel="noreferrer" href={entry.faculty}>{entry.role} · faculty directory</a> : professor.reportedRole ? professor.reportedRole + ' · reported on ORCID' : 'Role and supervision unverified.'}</p>
-        <p>{match.assessment?.opportunity ?? 'Recruiting and student funding unverified.'}</p>
+        <p>{professor.directory ? professor.directory.field : entry ? <a className="text-accent underline" target="_blank" rel="noreferrer" href={entry.faculty}>{entry.role} · faculty directory</a> : professor.reportedRole ? professor.reportedRole + ' · reported on ORCID' : null}</p>
+
         <p className="font-semibold">{brief.nextQuestion}</p>
       </div>
       <div role="group" aria-label="Advisor actions" className="grid min-w-0 gap-2 sm:grid-cols-3">
@@ -173,7 +192,7 @@ export function ResearcherDetailPanel({
       <div className="rounded-2xl border border-border bg-background/45 p-4">
         <SectionLabel muted>Summary</SectionLabel>
         {match.assessment && <div className="mt-2 space-y-1 text-sm">
-          <p>{match.assessment.geography} · {match.assessment.role} · Supervision unconfirmed</p>
+          <p>{match.assessment.geography} · {match.assessment.role} · {doctoral(professor)?'Doctoral role documented':'Supervision unconfirmed'}</p>
           <p>{match.assessment.opportunity}</p>
           <p>{match.assessment.group} · {match.assessment.methods === null ? 'Methods unknown or unspecified' : 'Requested methods covered ' + match.assessment.methods + '%'}</p>
         </div>}
@@ -229,7 +248,7 @@ export function ResearcherDetailPanel({
       ) : null}
 
 
-    </div>
+    </div></div>
   );
 }
 

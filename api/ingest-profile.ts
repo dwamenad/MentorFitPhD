@@ -18,7 +18,7 @@ export async function fetch(request: Request): Promise<Response> {
     return reply({ error: 'Provide a public URL and a valid student profile.' }, 400);
   }
   try {
-    const result = await manualPreview(body.url, body.studentProfile);
+    const result = await manualPreview(body.url, body.studentProfile, undefined, body.selection);
     return reply(result.body, result.status);
   } catch {
     return reply({ error: 'Preview unavailable. Try again later.' }, 503);

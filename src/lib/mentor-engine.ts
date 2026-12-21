@@ -3,6 +3,7 @@ import type { CareerGoal, MatchDimensionKey, MatchResult, Professor, ProfessorSo
 import { buildIdentityResolution, identityConfidenceToScore } from './identity-resolution.js';
 
 export type SourcePreview = {
+  linkedOrcid?: string;
   retrievedAt?: string;
   title?: string;
   description?: string;
@@ -353,10 +354,11 @@ function scoreOverall(profile: StudentProfile, subscores: MatchResult['subscores
 function buildLimitation(professor: Professor, preview?: SourcePreview) {
   const sourceFetched = preview?.fetched ?? professor.sourceFetched ?? false;
 
+  if (professor.directory) return 'Check the dated university role against the current admissions cycle. A listed role does not confirm recruitment.';
   if (professor.profileOrigin === 'discovery') {
     return sourceFetched
-      ? `This profile is assembled from OpenAlex, ORCID, Semantic Scholar, and faculty or lab page metadata. ${ADVISING_EVIDENCE_CAVEAT}`
-      : 'This profile is assembled from OpenAlex, ORCID, and other public metadata, but no readable faculty or lab page was available during ingest.';
+      ? `OpenAlex publication records and public metadata support this profile. ${ADVISING_EVIDENCE_CAVEAT}`
+      : 'Publication evidence comes from OpenAlex. Confirm current affiliation and supervision with the university.';
   }
 
   if (!sourceFetched) {
@@ -854,11 +856,9 @@ export function buildProfessorProfile(urlInput: string, preview: SourcePreview |
   };
 }
 
-const hybridEnabled = (typeof window === 'undefined'
-  ? process.env.VITE_MENTORFIT_HYBRID
-  : (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_MENTORFIT_HYBRID) === 'true';
+// Explicit booleans replay the legacy and Phase 3 models for offline comparisons.
 
-export function computeMatch(studentProfile: StudentProfile, inputProfessor: Professor, preview?: SourcePreview, hybrid = hybridEnabled): MatchResult {
+export function computeMatch(studentProfile: StudentProfile, inputProfessor: Professor, preview?: SourcePreview, hybrid?: boolean): MatchResult {
   const professor: Professor = {
     ...inputProfessor,
     identityResolution: buildIdentityResolution(inputProfessor),
@@ -976,12 +976,14 @@ export function computeMatch(studentProfile: StudentProfile, inputProfessor: Pro
     scoreAudit,
   };
 
-  const { weightedInputs, score, ...assessment } = assess(studentProfile, professor, CURRENT_YEAR);
+  const gated = hybrid === undefined;
+  const { weightedInputs, score, recentTopic, ...assessment } = assess(studentProfile, professor, new Date().getFullYear(), gated);
   match.assessment = assessment;
   match.explanation = buildExplanation(professor, match);
-  if (hybrid) {
+  if (hybrid !== false) {
     match.fitScore = match.overallScore = score;
     match.subscores.topic = assessment.topic;
+    if (gated) match.subscores.trajectory = recentTopic;
     match.subscores.methods = assessment.methods ?? 0;
     match.displayBand = buildDisplayBand(score, evidenceConfidenceScore);
     match.strongestSignals = weightedInputs.filter(row => row.weightedContribution > 0)
@@ -989,8 +991,8 @@ export function computeMatch(studentProfile: StudentProfile, inputProfessor: Pro
     match.weakestSignal = assessment.methods !== null && assessment.methods < assessment.topic ? 'methods' : 'topic';
     match.evidence = weightedInputs.flatMap(row => row.evidence);
     match.explanation = assessment.group + ' · ' + (match.evidence[0] ?? 'No matching publication evidence.');
-    match.scoreAudit = { ...scoreAudit, scoreVersion: HYBRID_VERSION, weightedInputs,
-      finalReason: 'Experimental local publication alignment for ' + CURRENT_YEAR + '. Only topics and recorded methods contribute. ' + match.explanation };
+    match.scoreAudit = { ...scoreAudit, scoreVersion: gated ? 'topic-gated-3' : HYBRID_VERSION, weightedInputs: [...weightedInputs,...scoreAudit.weightedInputs.filter(row=>['sourceConfidence','identityConfidence'].includes(row.dimension))],
+      finalReason: 'Publication alignment for ' + assessment.year + '. Only topics and recorded methods contribute. ' + match.explanation };
   }
   return match;
 }

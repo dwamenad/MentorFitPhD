@@ -44,7 +44,7 @@ function inferMatchedSources(professor: Professor, explicitSources: IdentitySour
     sources.push('openalex');
   }
 
-  if (professor.urls.orcid || summary.includes('orcid')) {
+  if (professor.sourceType === 'ORCID' && professor.profileOrigin === 'user' && professor.sourceFetched && !professor.id.startsWith('openalex-')) {
     sources.push('orcid');
   }
 
@@ -60,7 +60,7 @@ function inferMatchedSources(professor: Professor, explicitSources: IdentitySour
     sources.push('manual_url');
   }
 
-  return unique(sources);
+  return unique(sources).filter(source=>source!=='orcid' || !professor.claims?.some(c=>c.label==='ORCID' && c.extraction==='Imported identifier only'));
 }
 
 function inferIdentityConfidence({

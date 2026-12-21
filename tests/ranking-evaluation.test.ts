@@ -9,11 +9,11 @@ import { getPersistenceDriverName } from '../server/services/store';
 import type { Professor, StudentProfile } from '../src/types';
 import { allFixtureProfessors, RANKING_EVALUATION_FIXTURES } from './fixtures/ranking-evaluation';
 
-function rank(profile: StudentProfile, professors: Professor[]) {
+function rank(profile: StudentProfile, professors: Professor[], version?:boolean) {
   return professors
     .map((professor) => ({
       professor,
-      match: computeMatch(profile, professor),
+      match: computeMatch(profile, professor, undefined, version),
     }))
     .sort((left, right) => right.match.overallScore - left.match.overallScore);
 }
@@ -73,7 +73,8 @@ test('method matches affect ranking when method weight is high', () => {
   };
 
   const rankings = rank(profile, [methodsFirst, topicOnly]);
-  assert.equal(rankings[0].professor.id, methodsFirst.id);
+  assert.equal(rankings[0].professor.id, topicOnly.id);
+  assert.equal(rank(profile,[methodsFirst,topicOnly],false)[0].professor.id,methodsFirst.id);
 });
 
 test('topic matches affect ranking when topic weight is high', () => {
@@ -262,7 +263,8 @@ test('changing scoring weights changes rankings predictably', () => {
   };
 
   assert.equal(rank(topicProfile, [topicCandidate, methodCandidate])[0].professor.id, topicCandidate.id);
-  assert.equal(rank(methodProfile, [topicCandidate, methodCandidate])[0].professor.id, methodCandidate.id);
+  assert.equal(rank(methodProfile, [topicCandidate, methodCandidate])[0].professor.id, topicCandidate.id);
+  assert.equal(rank(methodProfile, [topicCandidate, methodCandidate],false)[0].professor.id, methodCandidate.id);
 });
 
 test('manual profile ingestion rejects local and private network URLs', async () => {

@@ -1,5 +1,5 @@
 import { recordUsage } from '@/lib/usage';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
 
@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionLabel } from '@/components/ui/metric-card';
-import { Progress, ProgressLabel, ProgressValue } from '@/components/ui/progress';
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
@@ -77,7 +77,7 @@ export function Onboarding({
     draft?.profile ?? (initialData
       ? {
           ...initialData,
-          interestTags: initialData.interestTags ?? [],
+          interestTags: [...new Map((initialData.interestTags ?? []).map(t=>[t.trim().toLowerCase(),t.trim()])).values()],
           preferencePreset: initialData.preferencePreset ?? 'balanced',
           preferredCountries: normalizePreferredCountries(initialData.preferredCountries),
         }
@@ -108,15 +108,10 @@ export function Onboarding({
   }
 
   function addTag() {
-    const value = tag.trim();
+    const value = tag.trim().replace(/\s+/g,' ');
     if (value && !profile.interestTags?.some(t => t.toLowerCase() === value.toLowerCase())) toggleInterestTag(value);
     setTag('');
   }
-
-  const totalWeight = useMemo(
-    () => (Object.values(profile.preferences) as number[]).reduce((total, weight) => total + weight, 0),
-    [profile.preferences],
-  );
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -223,7 +218,7 @@ export function Onboarding({
                 <section className="grid gap-5 md:grid-cols-2">
                   <Field label="Name (optional)">
                     <Input
-                      value={profile.name}
+                      value={['Guest researcher','Example search'].includes(profile.name)?'':profile.name}
                       aria-label="Name"
                       onChange={(event) => setProfile((current) => ({ ...current, name: event.target.value }))}
                       placeholder="Alex Chen"
@@ -253,10 +248,11 @@ export function Onboarding({
                   <Field label="Entry year (optional)">
                     <Input aria-label="Entry year" placeholder="2028" type="number" min={2000} max={2200} value={profile.entryYear ?? ''} onChange={e => setProfile({ ...profile, entryYear: e.target.value ? Number(e.target.value) : undefined })} />
                   </Field>
+                  {profile.entryYear != null && (!Number.isInteger(profile.entryYear) || profile.entryYear < 2000 || profile.entryYear > 2200) && <p role="alert">Enter a four-digit year between 2000 and 2200 or leave it blank.</p>}
                 </section>
 
                 <section>
-                  <Field label="Career goal" description="Choose the direction you want the ranking to respect most.">
+                  <Field label="Career goal" description="Optional context for reviewing your plans.">
                     <div className="grid gap-3 md:grid-cols-2">
                       {CAREER_GOAL_OPTIONS.map((option) => (
                         <button
@@ -352,9 +348,12 @@ export function Onboarding({
                 </section>
 
                 <section>
+                  <Field label="Primary topic (optional)" description="Papers must address this phrase or a recognized synonym to qualify as a match.">
+                    <Input aria-label="Primary topic" placeholder="e.g. gambling" maxLength={80} value={profile.primaryTopic ?? ''} onChange={e=>setProfile({...profile,primaryTopic:e.target.value})}/>
+                  </Field>
                   <Field label="Research focus tags" description="Pick the research areas that should be visible in your fit profile.">
                     <div className="flex flex-wrap gap-2">
-                      {[...new Set([...INTEREST_TAGS, ...(profile.interestTags ?? [])])].map((tag) => (
+                      {[...new Map([...INTEREST_TAGS, ...(profile.interestTags ?? [])].map(t=>[t.toLowerCase(),t])).values()].map((tag) => (
                         <Badge
                           key={tag}
                           render={<button type="button" />}
@@ -442,14 +441,14 @@ export function Onboarding({
                 <div>
                   <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">What matters most?</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    Not sure yet? Keep Balanced and adjust your priorities after exploring your results.
+                    Topics come first. Methods can contribute up to 25% when the papers show strong topic alignment.
                   </p>
                 </div>
 
                 <section>
                   <Field label="Preference preset" description="Select one starting point. You can change it later.">
                     <div className="grid gap-3 md:grid-cols-2">
-                      {PREFERENCE_PRESETS.map((preset) => (
+                      {PREFERENCE_PRESETS.filter(p=>['balanced','topic-first','methods-first','custom'].includes(p.id)).map((preset) => (
                         <button
                           key={preset.id}
                           type="button"
@@ -462,7 +461,7 @@ export function Onboarding({
                           }`}
                         >
                           <p className="text-sm font-semibold">{preset.label}</p>
-                          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{preset.description}</p>
+                          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{preset.id==='balanced'?'Use the default mix of topics and methods.':preset.id==='custom'?'Choose your topic and method priorities.':preset.description}</p>
                         </button>
                       ))}
                     </div>
@@ -475,11 +474,6 @@ export function Onboarding({
                     [
                       ['topicOverlap', WEIGHT_COPY.topic],
                       ['methodsOverlap', WEIGHT_COPY.methods],
-                      ['trajectory', WEIGHT_COPY.trajectory],
-                      ['activity', WEIGHT_COPY.activity],
-                      ['network', WEIGHT_COPY.network],
-                      ['mentorship', WEIGHT_COPY.mentorship],
-                      ['careerAlignment', WEIGHT_COPY.careerAlignment],
                     ] as const
                   ).map(([key, copy]) => (
                     <div key={key}>
@@ -491,18 +485,6 @@ export function Onboarding({
                       />
                     </div>
                   ))}
-                <section className="mf-subpanel rounded-2xl p-5">
-                  <Progress value={Math.min(totalWeight, 100)}>
-                    <ProgressLabel>Total allocation</ProgressLabel>
-                    <ProgressValue>{() => `${totalWeight}%`}</ProgressValue>
-                  </Progress>
-                  <p className={`mt-3 text-xs ${totalWeight === 100 ? 'text-success' : 'text-destructive'}`}>
-                    {totalWeight === 100
-                      ? 'Your ranking profile is ready.'
-                      : 'Weights will scale to 100%. All zeroes restore Balanced.'}
-                  </p>
-                </section>
-
                 </details>
                 <div className="mf-step-footer flex items-center justify-between">
                   <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-6">

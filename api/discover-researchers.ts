@@ -17,6 +17,7 @@ function sanitizeProfile(input: unknown): StudentProfile | null {
     || value.field.length > 120 || value.researchInterests.length > 4000) return null;
 
   return {
+    primaryTopic:typeof value.primaryTopic==='string'?value.primaryTopic.trim().slice(0,80):undefined,
     id: 'guest',
     name: 'Guest',
     field: value.field.trim(),

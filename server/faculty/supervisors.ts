@@ -1,3 +1,4 @@
+import { hasFacultyIndex } from './location.js';
 import schools from './us-schools.json' with { type: 'json' };
 import { countries, pageSize, type FacultyPage } from '../../src/lib/faculty-index.js';
 import { fold } from './index.js';
@@ -12,7 +13,7 @@ function current(reviewed: number, now: number, expiry?:string) {
   return age >= 0 && age < 180 * 86400000 && (!expiry || now < Date.parse(expiry));
 }
 
-// Keep the directory separate from advisor fit scoring.
+// Use the same reviewed roles for browsing and discovery.
 function countryIndex(country: string) {
   return Array.from(faculty(country)).map(({subjects, acronym, ...person}) => {
     const school = words(person.institution + ' ' + acronym);
@@ -87,4 +88,32 @@ export function supervisors(input: Record<string,unknown>, now = Date.now()): Fa
     records.push({...person, field:hit.field, source:hit.source});
   }
   return { records, more:total > offset+pageSize, profiles, latest:profiles, built, total, confirmed };
+}
+
+export const canonical = (value:string) => words(value).join(' ');
+const lookups = new Map<string,Map<string,ReturnType<typeof countryIndex>>>();
+function directoryKey(name:string,institution:string) {
+  return canonical(name)+'|'+canonical(institution);
+}
+
+export function directoryMatch(name:string, institution:string, country:string, source?:string) {
+  if (!hasFacultyIndex() || !Object.hasOwn(countries,country) || !institution || words(name).length<2) return;
+  let lookup=lookups.get(country);
+  if (!lookup) {
+    const index = cache.get(country) ?? countryIndex(country);
+    cache.set(country,index);
+    lookup=new Map();
+    for (const row of index) {
+      if (row.person.grant) continue;
+      const key=directoryKey(row.person.name,row.person.institution);
+      lookup.set(key,[...(lookup.get(key)??[]),row]);
+    }
+    lookups.set(country,lookup);
+  }
+  const matches=(lookup.get(directoryKey(name,institution))??[]).filter(({person,reviewed,evidence})=>
+    current(reviewed,Date.now(),person.expiry) && (!source || evidence.some(e=>e.source===source)));
+  if (matches.length!==1) return;
+  const {person,evidence}=matches[0];
+  const {field,source:url}=evidence.find(e=>e.source===source) ?? evidence[0];
+  return {...person,field,source:url};
 }

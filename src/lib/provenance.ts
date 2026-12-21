@@ -9,16 +9,18 @@ export type ProvenanceBadge = {
 export function getProvenanceBadges(professor: Professor): ProvenanceBadge[] {
   const badges: ProvenanceBadge[] = [];
 
-  if (professor.profileOrigin === 'discovery') {
+  if (professor.profileOrigin === 'discovery' || professor.identityResolution?.identifiers.openAlexId) {
     badges.push({ label: 'OpenAlex-backed', tone: 'default' });
   }
 
   if (professor.profileOrigin === 'user') {
-    badges.push({ label: 'Manual URL profile', tone: 'warning' });
+    badges.push({ label: professor.directory?'Directory record':'Manual URL profile', tone: 'warning' });
   }
 
-  if (professor.urls.orcid || professor.sourceSummary?.includes('ORCID')) {
-    badges.push({ label: 'ORCID-enriched', tone: 'success' });
+  if (professor.identityResolution?.matchedSources.includes('orcid')) {
+    badges.push({ label: 'ORCID record retrieved', tone: 'success' });
+  } else if (professor.urls.orcid) {
+    badges.push({ label: 'ORCID identifier only', tone: 'muted' });
   }
 
   if (professor.fundingEvidence) {

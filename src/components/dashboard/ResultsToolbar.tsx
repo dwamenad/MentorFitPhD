@@ -66,8 +66,8 @@ export function ResultsToolbar({
               </select>
             </label>
           ) : null)}
-          {(filters.funding || professors.some(p => p.fundingEvidence?.activeProjectCount)) && (
-            <label className="flex gap-2"><input type="checkbox" checked={!!filters.funding} onChange={e => onFilters({ ...filters, funding: e.target.checked ? 'matched' : '' })} />Matched NIH project on file</label>
+          {(filters.funding || professors.some(p => p.fundingEvidence?.activeProjectCount || p.awardRecords?.some(s=>s.awards.length))) && (
+            <label className="flex gap-2"><input type="checkbox" checked={!!filters.funding} onChange={e => onFilters({ ...filters, funding: e.target.checked ? 'matched' : '' })} />Documented NIH or NSF award</label>
           )}
           <SortSelect value={sortMode} onValueChange={onSortModeChange} />
           <div className="sticky bottom-0 flex gap-2 bg-popover py-2">

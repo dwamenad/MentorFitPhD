@@ -6,6 +6,7 @@ test('guest manual preview handles ORCID, unsafe URLs, missing records and malfo
   process.env.VERCEL = '1';
   mock.module('node:dns/promises', { namedExports: { lookup: async () => [{ address: '8.8.8.8', family: 4 }] } });
   const upstream = mock.method(globalThis, 'fetch', async (url: string) => {
+    if (new URL(url).hostname==='api.openalex.org') return Response.json({results:[]});
     assert.equal(new URL(url).hostname, 'pub.orcid.org');
     return url.includes('7114') ? Response.json({ name: { 'credit-name': { value: 'Test Researcher' } } })
       : new Response('private upstream diagnostic', { status: 404 });
@@ -28,7 +29,7 @@ test('guest manual preview handles ORCID, unsafe URLs, missing records and malfo
   const missing = await run('https://orcid.org/0000-0000-0000-0000');
   assert.equal(missing.status, 404);
   assert.doesNotMatch(await missing.text(), /diagnostic/);
-  assert.equal(upstream.mock.callCount(), 2);
+  assert.equal(upstream.mock.callCount(), 3);
   assert.equal((await preview(new Request('https://localhost/api/ingest-profile', { method: 'POST', body: '{' }))).status, 400);
 });
 
@@ -40,4 +41,22 @@ test('public page extraction rejects binary and oversized streams', async () => 
   }
   await assert.rejects(readPageBody(body(), 'text/html'), /limit/);
   await assert.rejects(readPageBody(body(), 'application/octet-stream'), /format/);
+});
+
+test('public ORCID name plus matching OpenAlex author links only authored publications',async()=>{
+  const id='0000-0002-7114-9000';
+  const author={id:'https://openalex.org/A56789',display_name:'Test Researcher',orcid:'https://orcid.org/'+id};
+  const work={id:'https://openalex.org/W9123',display_name:'Gambling disorder',publication_year:2026,authorships:[{author}]};
+  mock.method(globalThis,'fetch',async(url:string)=>{
+    const address=new URL(url);
+    if(address.hostname==='pub.orcid.org') return Response.json({name:{'credit-name':{value:author.display_name}}});
+    if(address.pathname==='/authors') return Response.json({results:[author]});
+    if(address.pathname==='/authors/A56789') return Response.json(author);
+    return Response.json({results:[work,{...work,id:'W123',authorships:[]}]});
+  });
+  const {manualPreview}=await import('../server/services/manual-preview.js');
+  const {body}=await manualPreview(author.orcid,{...RANKING_EVALUATION_FIXTURES[0].profile,researchInterests:'Gambling'});
+  assert.ok('professor' in body);
+  assert.deepEqual(body.professor.publications.map(p=>p.id),[work.id]);
+  assert.ok(body.professor.identityResolution?.matchedSources.includes('orcid'));
 });

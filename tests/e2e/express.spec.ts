@@ -12,7 +12,7 @@ test('built SPA and Express share an origin without browser route mocks', async 
   const cards = page.getByRole('article').filter({ hasText: 'API Fixture' });
   await expect(cards).toHaveCount(10);
   await cards.first().getByRole('button', { name: 'View evidence' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('main',{name:/researcher profile/})).toBeVisible();
   await page.keyboard.press('Escape');
   await cards.first().getByRole('button', { name: 'Save', exact: true }).click();
   for (let i = 0; i < 4; i++) await cards.nth(i).getByRole('button', { name: 'Compare', exact: true }).click();
@@ -66,4 +66,16 @@ test('real sessions keep guest, A and B separate on a shared browser', async ({p
   await page.reload();
   await expect(button('Saved')).toHaveCount(1);
   expect((await workspace()).shortlistIds).toHaveLength(1);
+});
+
+test('directory selection saves the indexed identity without inventing publications', async ({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:/try an example/i}).click();
+  await page.getByRole('button',{name:/browse graduate faculty/i}).click();
+  const first=page.getByRole('dialog').getByRole('article').first();
+  const name=await first.getByRole('heading').innerText();
+  await first.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(page.getByRole('main')).toHaveAccessibleName(name+' researcher profile');
+  await expect(page.getByRole('button',{name:'Remove from shortlist'})).toBeVisible();
+  await expect(page.getByText(/No publications verified/)).toBeVisible();
 });

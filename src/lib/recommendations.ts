@@ -79,7 +79,7 @@ function detectDuplicateStrength(left: Professor, right: Professor): DuplicateSt
     return 'medium';
   }
 
-  if (sameName || titleOverlap >= 0.5) {
+  if (sameName) {
     return 'low';
   }
 
@@ -112,6 +112,7 @@ function mergePublications(left: Professor['publications'], right: Professor['pu
 function mergeHighConfidenceDuplicate(existing: Professor, incoming: Professor): Professor {
   const merged: Professor = {
     ...existing,
+    directory: incoming.directory ?? existing.directory,
     application: existing.application ?? incoming.application,
     awardRecords: existing.awardRecords ?? incoming.awardRecords,
     profileOrigin: existing.profileOrigin === 'discovery' || incoming.profileOrigin === 'discovery' ? 'discovery' : existing.profileOrigin,

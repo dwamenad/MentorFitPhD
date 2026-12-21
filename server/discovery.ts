@@ -1,3 +1,5 @@
+import { directoryMatch } from './faculty/supervisors.js';
+import { relevance } from '../src/lib/relevance.js';
 import { getCountryLabel, normalizePreferredCountries } from '../src/lib/countries.js';
 import { buildIdentityResolution } from '../src/lib/identity-resolution.js';
 import type { DiscoveryMeta, DiscoverySourceMeta, Professor, Publication, StudentProfile } from '../src/types.js';
@@ -9,7 +11,7 @@ import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './servic
 import { fetchNihFundingEvidence } from './services/nih-reporter.js';
 
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const DISCOVERY_CACHE_NAMESPACE = 'discovery-v5-facets';
+const DISCOVERY_CACHE_NAMESPACE = 'discovery-v6-topical';
 const DISCOVERY_ENRICHMENT_CONCURRENCY = 4;
 
 type DiscoveryBuildResult = {
@@ -99,6 +101,7 @@ export function inferMethods(text: string) {
 
 function buildDiscoveryCacheKey(profile: StudentProfile) {
   return JSON.stringify({
+    primaryTopic:profile.primaryTopic?.trim(),
     field: profile.field.trim().toLowerCase(),
     interests: profile.researchInterests.trim().toLowerCase(),
     interestTags: [...(profile.interestTags ?? [])].sort(),
@@ -251,7 +254,7 @@ function buildBio(name: string, institution: string, department: string, author:
   ].filter(Boolean).join(' '));
 }
 
-async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[], publicGuest = false): Promise<DiscoveryBuildResult | null> {
+export async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[], publicGuest = false): Promise<DiscoveryBuildResult | null> {
   const [author, recent] = await Promise.all([
     fetchOpenAlexAuthor(candidate.authorId),
     fetchOpenAlexAuthorWorks(candidate.authorId),
@@ -327,8 +330,14 @@ async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCou
     label: 'Reported role', value: reportedRole, source: 'https://orcid.org/' + orcidId,
     retrievedAt, extraction: 'ORCID employment without end date', confidence: 'medium', conflict,
   });
+  const directory = !orcidConflict && !conflict && affiliation?.display_name && countryCode
+    ? directoryMatch(author.display_name || '',affiliation.display_name,countryCode) : undefined;
+  if (directory) claims.push({label:'University role',value:directory.role,source:directory.source,
+    retrievedAt:directory.checked,extraction:'Exact name and last known institution match',confidence:'medium',conflict:false});
+  if (orcidId) claims.push({label:'ORCID',value:orcidId,source:author.id,retrievedAt,
+    extraction:orcidRecord ? 'Public ORCID record retrieved' : 'Imported identifier only',confidence:orcidRecord?'medium':'low',conflict:false});
   const professor: Professor = {
-      claims, retrievedAt, reportedRole,
+      directory, claims, retrievedAt, reportedRole,
       institutionId: affiliation?.ror ?? affiliation?.id,
       aliases: author.display_name_alternatives?.slice(0, 8),
       affiliationHistory: author.affiliations?.slice(0, 8).map(item => ({
@@ -472,7 +481,12 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile,
     ttlMs: DISCOVERY_CACHE_TTL_MS,
     loader: async () => {
       const search = await searchCandidateAuthors(studentProfile, expanded);
-      const foundCandidates = search.candidates;
+      const foundCandidates = search.candidates.map(candidate=>{
+        const topical=Math.max(0,...candidate.matchedWorks.map(work=>relevance(studentProfile,mapOpenAlexWorkToPublication(work,candidate.displayName)).score));
+        const eligible=candidate.countryHints.some(code=>candidate.institutionHints.some(school=>
+          directoryMatch(candidate.displayName,school,code)?.confirmed));
+        return {candidate,priority:topical + (eligible && topical>=55 ? 25 : 0)};
+      }).sort((a,b)=>b.priority-a.priority).map(row=>row.candidate);
       const candidates = publicGuest ? foundCandidates.slice(0, expanded ? 20 : 12) : foundCandidates;
       const results = await mapWithConcurrency(
         candidates,
@@ -537,7 +551,7 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile,
         discoveryMeta.sources = [{
           ...primary,
           status: partial ? 'degraded' : 'success',
-          detail: partial ? 'Some OpenAlex researcher records did not load.' : 'Guest discovery uses OpenAlex; other sources are not queried.',
+          detail: partial ? 'Some OpenAlex researcher records did not load.' : 'OpenAlex authors checked against current university directory records.',
         }];
       }
       return { professors, discoveryMeta, partial };

@@ -1,3 +1,4 @@
+import { relevance } from './relevance.js';
 import type { Professor, Publication, StudentProfile } from '../types';
 import { paperUrl, publicProfile, rankedReadings } from './decision-brief';
 import { directoryEntry } from './opportunities';
@@ -7,6 +8,9 @@ export type Application = {
   stage: typeof stages[number];
   tags: string;
   notes: string;
+  contacts?: string;
+  followUp?: string;
+  checks?: string[];
   next: string;
   deadline: string;
   program: string;
@@ -26,7 +30,7 @@ export function addPaper(p: Professor, paper: Publication, rationale: string): A
 }
 
 export function draft(p: Professor, profile: StudentProfile) {
-  const reading = rankedReadings(p, profile).find(item => paperUrl(item.publication.id));
+  const reading = rankedReadings(p, profile).find(item => relevance(profile,item.publication).score >= 55 && paperUrl(item.publication.id));
   if (!reading) return '';
   return [
     'Dear ' + p.fullName + ',', '',
@@ -48,7 +52,7 @@ function fields(p: Professor) {
   return {
     Researcher: p.fullName, ID: p.id, Institution: p.institution, Country: p.country || 'Unknown',
     Source: publicProfile(p)?.url || '', Retrieved: p.retrievedAt || '', Stage: a.stage, Tags: a.tags,
-    Notes: a.notes, 'Next action': a.next, 'Personal deadline': a.deadline, 'Program link': a.program || directoryEntry(p)?.notice.url || '',
+    Notes: a.notes, Contacts: a.contacts || '', 'Follow up': a.followUp || '', 'Verified by me': a.checks?.join(', ') || '', 'Next action': a.next, 'Personal deadline': a.deadline, 'Program link': a.program || directoryEntry(p)?.notice.url || '',
     Checklist: a.documents.map(d => (d.done ? '[x] ' : '[ ] ') + d.name).join('\n'),
     Reading: a.papers.map(item => [item.read ? 'Read' : 'Unread', item.title, item.year || 'Undated', paperUrl(item.id) || item.id, item.rationale].join(' · ')).join('\n'),
     'Award records (student funding unconfirmed)': grants(p),

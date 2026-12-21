@@ -74,7 +74,7 @@ test('core product flow persists through refresh', async ({ page }) => {
   await page.getByRole('button', { name: /build profile/i }).click();
   await expect(page.getByText('Ranked researchers')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
-  await expect(page.getByText('Research fit:', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Research fit', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Evidence confidence:', { exact: true }).first()).toBeVisible();
 
   const firstCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Dr. Ada Memory' }) });
@@ -128,6 +128,8 @@ test('core product flow persists through refresh', async ({ page }) => {
   expect(download.suggestedFilename()).toContain('mentorfit');
 
   await page.reload();
+  await expect(page.getByRole('main',{name:/Ada Memory researcher profile/})).toBeVisible();
+  await page.getByRole('button',{name:/Back to results/}).click();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
   await expect(page.getByText('1/40', { exact: true }).first()).toBeVisible();
 });
@@ -344,15 +346,15 @@ for (const width of [375, 1440]) {
     for (const i of [0, 1]) {
       const trigger = triggers.nth(i);
       await trigger.click();
-      const dialog = page.getByRole('dialog');
+      const dialog = page.getByRole('main');
       if (!i && process.env.CAPTURE) {
         await page.waitForTimeout(500);
         await page.screenshot({ path: `docs/screenshots/v2-${process.env.CAPTURE}-${width}.jpg` });
       }
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('heading', { name: /evidence dossier/i }).first()).toBeInViewport();
+      await expect(dialog.getByRole('heading', { name: 'Research alignment',exact:true })).toBeInViewport();
       expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
-      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
       await expect(dialog.locator(':focus')).toHaveCount(1);
       await expect(dialog).toHaveAccessibleName(i ? /Ben Attention/ : /Ada Memory/);
       await expect(page.locator('button').filter({ hasText: /download report/i })).toHaveCount(1);
@@ -565,7 +567,7 @@ for (const width of [375, 768, 1440]) {
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(cards).toHaveCount(2);
     await cards.first().getByRole('button', { name: 'View evidence' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('main')).toBeVisible();
     await check('evidence');
     await page.keyboard.press('Escape');
     for (let i = 0; i < 2; i++) await cards.nth(i).getByRole('button', { name: 'Compare', exact: true }).click();
@@ -630,6 +632,7 @@ test('guest expands a limited sample and inspects the new source record on mobil
   await page.getByRole('button', { name: /try an example/i }).click();
   await page.getByRole('button', { name: /expand discovery/i }).click();
   await expect(page.getByText('Dr. Ben Attention').first()).toBeVisible();
+  await expect(page.getByText('Dr. Ada Memory').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.getByRole('button', { name: 'View evidence' }).first().click();
   await page.getByText('Identity and source records').click();
@@ -644,7 +647,7 @@ test('profile deep link restores the researcher and preserves the filtered resul
   await openWorkspace(page);
   await page.getByLabel('Search researchers').fill('Ada');
   await page.getByRole('button', { name: 'View evidence' }).first().click();
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('main');
   await expect(page).toHaveURL(/#researcher\/openalex-e2e-ada$/);
   await dialog.getByRole('button', { name: 'Publications', exact: true }).click();
   await dialog.getByRole('button', { name: 'Recent', exact: true }).click();
@@ -664,7 +667,7 @@ for (const width of [375, 1440]) {
     await openWorkspace(page);
     const saved = page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: /^Saved/ });
     await page.getByRole('button', { name: 'View evidence' }).first().click();
-    const dialog = page.getByRole('dialog');
+    const dialog = page.getByRole('main');
     await dialog.getByRole('button', { name: 'Add to shortlist' }).click();
     await dialog.getByRole('button', { name: 'Save paper', exact: true }).first().click();
     await dialog.getByRole('button', { name: 'Add to compare' }).click();
@@ -678,6 +681,9 @@ for (const width of [375, 1440]) {
     await page.getByLabel('Tags', { exact: true }).fill('priority');
     await page.getByLabel('My deadline').fill('2028-10-12');
     await page.getByLabel('Private notes').fill('Attend lab meeting');
+    await page.getByLabel('Contact history').fill('Sent project question');
+    await page.getByLabel('Follow up on').fill('2027-01-08');
+    await page.getByLabel('Funding terms',{exact:true}).check();
     await page.getByLabel('Next action').fill('Prepare CV');
     await page.getByLabel('Program link').fill('https://example.edu/program');
     await page.getByLabel('CV', { exact: true }).check();
@@ -694,6 +700,8 @@ for (const width of [375, 1440]) {
       const file = await (await pending).path();
       const data = await (await import('node:fs/promises')).readFile(file, 'utf8');
       expect(data).toContain('Attend lab meeting');
+      expect(data).toContain('Sent project question');
+      expect(data).toContain('Funding terms');
       expect(data).toContain('Read before meeting');
       expect(data).toContain('https://openalex.org/W10');
     }
@@ -767,9 +775,9 @@ test('AA scan and keyboard navigation', async ({page}) => {
   await expect(page.locator('main')).toBeFocused();
   await scan();
   await page.getByRole('button',{name:'View evidence'}).first().click();
-  await expect(dialog).toBeVisible();
-  await dialog.getByText('Research alignment chart scores').click();
-  await expect(dialog.getByText(/out of 100/).first()).toBeVisible();
+  await expect(page.getByRole('main')).toBeVisible();
+  await page.getByRole('main').getByText('Research alignment chart scores').click();
+  await expect(page.getByRole('main').getByText(/out of 100/).first()).toBeVisible();
   await scan();
 });
 
@@ -852,8 +860,8 @@ test('guest plans and optional feedback disclose only local counts', async ({pag
   await consent.check();
   await page.getByRole('button',{name:'Try an example'}).click();
   await page.getByRole('button',{name:'View evidence'}).first().click();
-  await dialog.getByRole('button',{name:'Yes',exact:true}).click();
-  await dialog.getByRole('button',{name:'Funding & Projects'}).click();
+  await page.getByRole('main').getByRole('button',{name:'Yes',exact:true}).click();
+  await page.getByRole('main').getByRole('button',{name:'Funding & Projects'}).click();
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Save',exact:true}).first().click();
   const data = await stats();
@@ -877,7 +885,7 @@ test('guest plans and optional feedback disclose only local counts', async ({pag
   expect(await stats()).toBeNull();
   await page.reload();
   await page.getByRole('button',{name:'View evidence'}).first().click();
-  await expect(dialog.getByText(/useful research match/)).toHaveCount(0);
+  await expect(page.getByRole('main').getByText(/useful research match/)).toHaveCount(0);
   expect(await stats()).toBeNull();
 });
 
@@ -979,4 +987,17 @@ test('failed logout retains A and a tab change invalidates delayed saves', async
   await expect(page.getByText('B',{exact:true})).toBeVisible();
   await page.waitForTimeout(900);
   expect(writes).toEqual(['A']);
+});
+
+test('saved research profiles persist and can be reused or forgotten', async ({page})=>{
+  await openWorkspace(page);
+  await page.getByText(/Research profiles \(0\)/).click();
+  await page.getByRole('button',{name:'Save current profile'}).click();
+  await page.reload();
+  await page.getByText(/Research profiles \(1\)/).click();
+  const request = page.waitForRequest('**/api/discover-researchers');
+  await page.getByRole('button',{name:/memory consolidation attention.*Psychology/}).click();
+  expect((await request).postDataJSON().studentProfile.researchInterests).toBe(studentProfile.researchInterests);
+  await page.getByRole('button',{name:'Forget'}).click();
+  await expect(page.getByText(/Research profiles \(0\)/)).toBeVisible();
 });

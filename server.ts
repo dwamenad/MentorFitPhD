@@ -529,7 +529,7 @@ async function startServer() {
         sourceType: 'Faculty Page' as const,
         sourceReliability: 0.78,
       } : undefined;
-      const result = await manualPreview(url, studentProfile, fixture);
+      const result = await manualPreview(url, studentProfile, fixture, req.body.selection);
       await logEvent('manual_ingest.completed', { status: result.status, requestId: res.getHeader('X-Request-Id') });
       res.status(result.status).json(result.body);
     } catch (error) {

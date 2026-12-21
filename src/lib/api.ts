@@ -109,12 +109,12 @@ export async function discoverResearchers(studentProfile: StudentProfile, signal
   return payload;
 }
 
-export async function ingestProfessorUrl(url: string, studentProfile: StudentProfile, signal?: AbortSignal) {
+export async function ingestProfessorUrl(url: string, studentProfile: StudentProfile, signal?: AbortSignal, selection?: import('./faculty-index').Supervisor) {
   const payload = await request<IngestResponse>('/api/ingest-profile', {
     signal,
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ url, studentProfile }),
+    body: JSON.stringify({ url, studentProfile, selection }),
   });
   if (!payload.professor || !payload.match) {
     throw new Error(payload.error ?? 'Unable to evaluate that professor URL.');

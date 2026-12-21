@@ -46,7 +46,7 @@ export const mentorToneClasses: Record<
   review: {
     border: 'border-amber-500/30',
     surface: 'bg-amber-500/10',
-    text: 'text-amber-600 dark:text-amber-300',
+    text: 'text-amber-800 dark:text-amber-300',
     fill: 'mf-amber-fill',
   },
   neutral: {

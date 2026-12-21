@@ -29,6 +29,7 @@ export type ScoreAuditDimension =
   | 'identityConfidence';
 
 export interface StudentProfile {
+  primaryTopic?: string;
   entryTerm?: string;
   entryYear?: number;
   degree?: 'PhD';
@@ -63,6 +64,7 @@ export interface EvidenceClaim {
 }
 
 export interface Professor {
+  directory?: import('./lib/faculty-index').Supervisor & { expiry?: string };
   application?: import('./lib/applications').Application;
   awardRecords?: import('./lib/award-records').AwardResult[];
   claims?: EvidenceClaim[];

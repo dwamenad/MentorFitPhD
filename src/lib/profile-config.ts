@@ -24,6 +24,11 @@ export const ANY_DISCIPLINE = 'Any discipline';
 export const TARGET_DISCIPLINES = [
   ANY_DISCIPLINE,
   'Psychology',
+  'Neuroscience',
+  'Computational Psychiatry',
+  'Molecular Pharmacology',
+  'Computer Science',
+  'Education',
   'Economics',
   'Political Science',
   'Sociology',

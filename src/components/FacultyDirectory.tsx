@@ -12,19 +12,21 @@ const link = 'inline-flex min-h-10 items-center gap-1 font-semibold text-accent 
 const tab = 'flex items-center gap-2 border-b-2 border-transparent px-2 py-3 font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-accent aria-pressed:text-accent';
 const check = 'flex min-h-9 items-center gap-2 text-sm [&_input]:size-4 [&_input]:shrink-0 [&_input]:accent-current';
 
-export function FacultyDirectory({brazilIndex}: {brazilIndex?:boolean}) {
-  return <Dialog>
+type Action = (person:import('@/lib/faculty-index').Supervisor, action:string)=>Promise<void>;
+export function FacultyDirectory({brazilIndex,onAdvisor}: {brazilIndex?:boolean;onAdvisor?:Action}) {
+  const [open,setOpen]=useState(false);
+  return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 text-sm font-semibold text-accent transition-colors hover:bg-accent/10">
       <BookOpen className="size-4" /> Browse graduate faculty <ArrowRight className="size-4"/>
     </DialogTrigger>
     <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
-      <Directory brazilIndex={brazilIndex} />
+      <Directory onAdvisor={onAdvisor && (async (p,a)=>{await onAdvisor(p,a);setOpen(false)})} brazilIndex={brazilIndex} />
     </DialogContent>
   </Dialog>;
 
 }
 
-function Directory({brazilIndex}:{brazilIndex?:boolean}) {
+function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor?:Action}) {
     const [country,setCountry] = useState('US');
     const [schools,setSchools] = useState(false);
     const [selected,setSelected] = useState<School>();
@@ -58,15 +60,18 @@ function Directory({brazilIndex}:{brazilIndex?:boolean}) {
             <button className={tab} aria-label="Browse US doctoral institutions" aria-pressed={schools} onClick={()=>switchView(true)}><Landmark className="size-4"/>US institutions</button>
           </div>)}
       </div>
-      <DirectorySearch key={country+(selected?.id ?? String(schools))} country={country} schools={schools && !selected}
+      <DirectorySearch onAdvisor={onAdvisor} key={country+(selected?.id ?? String(schools))} country={country} schools={schools && !selected}
         selected={selected} initial={selected ? {...empty,grants:Boolean(selected.leads)} : previous.current}
         onSelect={(school,search)=>{previous.current=search;setSelected(school);}} />
     </>;
 }
 
-function DirectorySearch({country, schools, selected, initial, onSelect}: {
+function DirectorySearch({country, schools, selected, initial, onSelect,onAdvisor}: {
+  onAdvisor?:Action;
   country:string; schools:boolean; selected?:School; initial:typeof empty; onSelect:(school:School,search:typeof empty)=>void;
 }) {
+  const [evaluating,setEvaluating]=useState('');
+  const [failure,setFailure]=useState('');
   const brazil = country === 'BR';
   const [fields,setFields] = useState(initial);
   const [submitted,setSubmitted] = useState(initial);
@@ -177,6 +182,14 @@ function DirectorySearch({country, schools, selected, initial, onSelect}: {
         </p>
         <a className={link} target="_blank" rel="noreferrer" href={person.source}>{person.grant ? 'NSF award' : 'University source'} <ArrowUpRight className="size-4"/></a>
         <span className="ml-2 text-xs text-muted-foreground">Checked {person.checked}</span>
+        {onAdvisor && !person.grant && <div className="flex flex-wrap gap-2 pt-2">
+          {['Evaluate','Save','Compare'].map(action=><Button variant="outline" key={action} disabled={!!evaluating}
+            onClick={async()=>{setEvaluating(person.name);setFailure('');
+              try {await onAdvisor(person,action)} catch {setFailure(person.name)} finally {setEvaluating('')}
+            }}>{action}</Button>)}
+          {evaluating===person.name && <span role="status">Checking publication records…</span>}
+          {failure===person.name && <span role="alert">Could not evaluate this listing. Try again.</span>}
+        </div>}
       </div>
     </article> : <article className="space-y-1 px-4 py-5 sm:px-7 [overflow-wrap:anywhere]" key={i}>
       <h3 className="font-serif text-lg">{person.name}</h3>

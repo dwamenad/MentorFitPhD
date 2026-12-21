@@ -19,7 +19,7 @@ export function ProfileSummaryHeader({
   const manualCount = professors.filter((professor) => professor.profileOrigin === 'user').length;
   const preset = getPreferencePreset(studentProfile.preferencePreset);
   const careerGoalLabel = CAREER_GOAL_OPTIONS.find((option) => option.id === studentProfile.careerGoal)?.title ?? studentProfile.careerGoal;
-  const focusTags = [...(studentProfile.interestTags ?? []), ...studentProfile.methods].slice(0, 6);
+  const focusTags = [...new Map([studentProfile.primaryTopic || '',...(studentProfile.interestTags ?? []), ...studentProfile.methods].filter(Boolean).map(t=>[t.toLowerCase(),t])).values()].slice(0,6);
 
   return (
     <section className="mf-profile-strip">

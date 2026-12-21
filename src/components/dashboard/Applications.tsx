@@ -59,6 +59,7 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
     <summary className="cursor-pointer font-semibold text-accent">
       <span className="mr-2 text-foreground">{professor.fullName}</span>
       <span>Application · {a.stage}</span>{a.deadline && ' · ' + a.deadline}
+      {a.followUp && <span className="ml-2">Follow up · {a.followUp}</span>}
       {a.tags && <span className="ml-3 font-normal text-muted-foreground">{a.tags}</span>}
       {a.next && <p className="mt-1 font-normal text-foreground">Next · {a.next}</p>}
     </summary>
@@ -75,6 +76,12 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
         {/^https:\/\/[^\s]+$/i.test(a.program) && <a className={action} href={a.program} target="_blank" rel="noreferrer">Visit my program link</a>}
         <label className={label}>Next action<input className={input} maxLength={300} value={a.next} onChange={e => patch({ next: e.target.value })}/></label>
         <label className={label}>Private notes<textarea className={input} rows={4} maxLength={5000} value={a.notes} onChange={e => patch({ notes: e.target.value })}/></label>
+        <label className={label}>Contact history<textarea className={input} maxLength={5000} placeholder="Date, channel and response" value={a.contacts ?? ''} onChange={e=>patch({contacts:e.target.value})}/></label>
+        <label className={label}>Follow up on<input type="date" className={input} value={a.followUp ?? ''} onChange={e=>patch({followUp:e.target.value})}/></label>
+        <h3 className="font-serif text-xl">Verified by me</h3>
+        {['Supervisor eligibility','Recruiting for my cycle','Funding terms','Application deadline'].map(check=>
+          <label className="flex items-center gap-2" key={check}><input type="checkbox" checked={a.checks?.includes(check) ?? false}
+            onChange={e=>patch({checks:e.target.checked?[...(a.checks ?? []),check]:a.checks?.filter(c=>c!==check)})}/>{check}</label>)}
         <h3 className="font-serif text-xl">Document checklist</h3>
         {a.documents.map((doc, index) => <label key={index} className="flex items-center gap-2">
           <input type="checkbox" checked={doc.done} onChange={e => patch({ documents: a.documents.map((d,i) => i === index ? { ...d, done: e.target.checked } : d) })}/>{doc.name}
@@ -100,7 +107,7 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
                   try { await navigator.clipboard.writeText(message); toast.success('Draft copied.'); }
                   catch { toast.error('Select the draft text and copy it manually.'); }
                 }}>Copy draft</Button></>}
-          </> : <p>A linked publication is needed for a draft.</p>}
+          </> : <p>A linked paper with topic overlap is needed for a draft.</p>}
         </section>
         {professor.application && <button className={action + ' text-destructive'} onClick={() => {
           if (window.confirm('Delete this application and its reading list? The advisor will stay saved.')) {

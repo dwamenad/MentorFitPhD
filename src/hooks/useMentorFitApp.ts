@@ -26,7 +26,7 @@ function normalizeStudentProfile(profile: StudentProfile | null) {
 
   return {
     ...profile,
-    interestTags: profile.interestTags ?? [],
+    interestTags: [...new Map((profile.interestTags ?? []).map(t=>t.trim().replace(/\s+/g,' ')).filter(Boolean).map(t=>[t.toLowerCase(),t])).values()],
     preferencePreset: profile.preferencePreset ?? 'balanced',
     preferredCountries: normalizePreferredCountries((profile as Partial<StudentProfile>).preferredCountries),
   };
@@ -325,7 +325,7 @@ export function useMentorFitApp() {
   protectedIds.current = [...shortlistIds, ...comparisonIds];
   const applyDiscovery = (payload: Awaited<ReturnType<typeof discoverResearchers>>) => {
     const discovered = payload.professors ?? [];
-    setProfessors((current) => mergeDiscoveredProfessors(current, discovered, protectedIds.current, payload.discoveryMeta?.generatedAt));
+    setProfessors((current) => mergeDiscoveredProfessors(current, payload.discoveryMeta?.expanded ? [...discovered, ...current.filter(p => p.profileOrigin === 'discovery' && !discovered.some(d => d.id === p.id))] : discovered, protectedIds.current, payload.discoveryMeta?.generatedAt));
     setDiscoveryMeta(payload.discoveryMeta ?? null);
     const degraded = payload.discoveryMeta?.sources.some(source => source.source === 'openAlex' && source.status === 'degraded');
     setDiscoveryState(payload.partial || degraded ? 'partial' : discovered.length ? 'ready' : 'empty');
@@ -540,6 +540,7 @@ export function useMentorFitApp() {
     if (!disableUsage()) toast.error('Could not clear usage statistics. Check your browser site data.');
     applyWorkspace(emptyWorkspace);
     try {
+      localStorage.removeItem(draftPrefix+"saved");
       for (const key of Object.keys(sessionStorage)) {
         if (key.startsWith(draftPrefix)) sessionStorage.removeItem(key);
       }

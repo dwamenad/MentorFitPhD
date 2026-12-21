@@ -1,10 +1,9 @@
+import { relevance as scorePaper } from './relevance.js';
 import type { MatchResult, Professor, Publication, StudentProfile } from '../types.js';
 
-const ignored = new Set(['about', 'and', 'are', 'for', 'from', 'have', 'how', 'into', 'more', 'people', 'research', 'study', 'that', 'the', 'their', 'these', 'this', 'use', 'using', 'want', 'what', 'when', 'with', 'work', 'would']);
-const tokens = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/g).filter(word => word.length >= 3 && !ignored.has(word));
 const normal = (text: string) => text.trim().toLowerCase();
 
-type Reading = { publication: Publication; url?: string; sharedTerms: string[]; sharedMethods: string[] };
+type Reading = { score:number; publication: Publication; url?: string; sharedTerms: string[]; sharedMethods: string[] };
 
 export function paperUrl(id: string) {
   if (/^https:\/\/openalex\.org\/W\d+$/i.test(id)) return id;
@@ -30,15 +29,17 @@ export function publicProfile(professor: Professor) {
 }
 
 function readingsFor(professor: Professor, profile: StudentProfile) {
-  const focus = new Set(tokens([...(profile.interestTags ?? []), profile.researchInterests].join(' ')));
   const methods = new Set(profile.methods.map(normal));
-  const papers: Reading[] = professor.publications.map(publication => ({
+  const papers: Reading[] = professor.publications.map(publication => {
+    const {score,shared}=scorePaper(profile,publication);
+    return {
     publication,
     url: paperUrl(publication.id),
-    sharedTerms: [...new Set(tokens([publication.title, publication.abstract, ...publication.keywords].join(' ')))].filter(word => focus.has(word)),
+    score, sharedTerms:shared,
     sharedMethods: publication.methods.filter(method => methods.has(normal(method))),
-  }));
-  const relevance = (p: Reading) => 2 * p.sharedMethods.length + p.sharedTerms.length;
+    };
+  });
+  const relevance = (p: Reading) => p.score;
   papers.sort((a, b) => relevance(b) - relevance(a) || b.publication.year - a.publication.year || a.publication.title.localeCompare(b.publication.title));
   return { papers, relevance };
 }
@@ -51,18 +52,17 @@ export function buildDecisionBrief(professor: Professor, match: MatchResult, pro
   const { papers, relevance } = readingsFor(professor, profile);
   const reading = papers[0];
   const profileSource = publicProfile(professor);
-  const grounded = reading && relevance(reading) > 0;
-  const topicEvidence = match.scoreAudit.weightedInputs.find(value => value.dimension === 'topic')?.evidence[0];
+  const grounded = reading && relevance(reading) >= 55;
   const reasons = grounded ? [
     reading.sharedTerms.length ? `Shared topics in the paper record: ${reading.sharedTerms.slice(0, 3).join(', ')}.` : '',
     reading.sharedMethods.length ? `Possible method overlap: ${reading.sharedMethods.slice(0, 2).join(', ')}.` : '',
-  ].filter(Boolean).join(' ') : topicEvidence || 'No direct overlap was identified in the available paper records. Check the lab’s current research before shortlisting.';
+  ].filter(Boolean).join(' ') : 'The available papers do not establish a current topic match. Check the lab’s current research before shortlisting.';
 
   return {
     reasons,
-    reading,
+    reading: grounded ? reading : undefined,
     profileSource,
-    nextQuestion: reading?.sharedMethods.length
+    nextQuestion: grounded ? `How could a doctoral student extend your work on “${reading.publication.title}” in your current projects?` : reading?.sharedMethods.length
       ? `Are doctoral students using ${reading.sharedMethods[0]} on current projects in this lab?`
       : reading?.sharedTerms.length
         ? 'Are doctoral students still working on the questions in this paper, or has the lab changed direction?'

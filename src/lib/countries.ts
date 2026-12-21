@@ -1,4 +1,5 @@
 export const SUPPORTED_COUNTRIES = [
+  { code: 'AU', label: 'Australia', shortLabel: 'AU' },
   { code: 'US', label: 'United States', shortLabel: 'US' },
   { code: 'GB', label: 'United Kingdom', shortLabel: 'UK' },
   { code: 'FR', label: 'France', shortLabel: 'France' },

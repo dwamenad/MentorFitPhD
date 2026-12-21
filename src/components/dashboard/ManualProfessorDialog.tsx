@@ -143,7 +143,7 @@ export function ManualProfessorDialog({
                   </p>
                 </div>
 
-                <p>Unverified public metadata. Check the source before relying on these claims.</p>
+                {preview.professor.publications.length ? <p>{preview.professor.publications.length} publication records. Verify the author and current role before outreach.</p> : <p>Unverified public metadata. Check the source before relying on these claims.</p>}
                 <SourceBadgeRow badges={badges} />
 
                 <div className="grid gap-3 md:grid-cols-3">
@@ -156,7 +156,7 @@ export function ManualProfessorDialog({
                   />
                   <MetricCard
                     label="Overall fit"
-                    value={preview.match.overallScore}
+                    value={preview.professor.publications.length?preview.match.overallScore:'Unknown'}
                     detail={preview.match.explanation}
                     tone={scoreToTone(preview.match.overallScore)}
                     barValue={preview.match.overallScore}

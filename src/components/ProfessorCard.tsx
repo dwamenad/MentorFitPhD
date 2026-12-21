@@ -1,3 +1,5 @@
+import { getAdmissionRecord } from '@/lib/admissions-evidence';
+import { doctoral } from '@/lib/relevance';
 import { useId, useState, type MouseEvent } from 'react';
 import { Bookmark, BookmarkCheck, ChevronDown, GitCompareArrows, Trash2 } from 'lucide-react';
 import { getConfidenceMeta, getProvenanceBadges } from '@/lib/provenance';
@@ -24,6 +26,7 @@ export function ProfessorCard({ professor, match, profile, rank, isCompared, isS
   const auditPanelId = useId();
   const fit = match.displayBand === 'insufficient_evidence' || !professor.publications.length
     ? 'Unknown' : match.fitScore >= 75 ? 'High' : match.fitScore >= 55 ? 'Moderate' : 'Limited';
+  const admission=getAdmissionRecord(professor);
   const topCaveat = match.scoreAudit.missingEvidence[0] ?? match.caveats[0];
 
   return (
@@ -31,24 +34,27 @@ export function ProfessorCard({ professor, match, profile, rank, isCompared, isS
       <div className="flex items-start gap-3">
         <span className="mt-1 font-serif text-xl text-accent">{String(rank).padStart(2, '0')}</span>
         <div className="min-w-0 flex-1">
+          {professor.retainedFromPreviousSearch && <strong className="text-xs">Previous search</strong>}
           <h3 className="font-serif text-2xl font-semibold leading-tight [overflow-wrap:anywhere]">{professor.fullName}</h3>
           <p className="mt-1 text-sm [overflow-wrap:anywhere]">{[professor.institution, professor.country].filter(Boolean).join(' · ')}</p>
-          <SourceLine professor={professor} />
+          <p className="mt-1 text-sm text-muted-foreground">{professor.directory?.field ?? professor.department}</p>
         </div>
+        <div className="text-center text-xs text-muted-foreground"><strong className="block text-3xl text-accent">{professor.publications.length ? match.fitScore : '—'}</strong><span>Research fit</span></div>
         <button type="button" onClick={onDelete} className="grid size-10 place-items-center text-muted-foreground hover:text-destructive" aria-label={`Remove ${professor.fullName} from workspace`}>
           <Trash2 className="size-4" />
         </button>
       </div>
-      <div className="my-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-        <span><strong className="text-accent">Research fit:</strong> {fit}</span>
+      <div className="my-3 flex flex-wrap items-center border-b pb-3 gap-x-5 gap-y-1 text-xs text-muted-foreground">
+        <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">{doctoral(professor)?'Doctoral faculty evidence':'Research lead · supervision unverified'}</span>
+        <span className="self-center">{fit} fit</span>
         <span><strong className="text-foreground">Evidence confidence:</strong> {getConfidenceMeta(match).label.replace(' evidence confidence','')}</span>
-        {match.assessment && <span>{match.assessment.group} · {match.assessment.role}</span>}
+        <span className="rounded-full bg-amber-500/10 px-3 py-1 font-medium text-amber-900 dark:text-amber-200">{admission ? admission.cycle+' · '+(admission.recruiting==='listed'?'Listed when checked':'Not recruiting'):'Recruiting unknown'}</span>
         {Boolean(professor.identityResolution?.possibleDuplicateIds.length) && <span>Possible duplicate · check identity</span>}
-        <span>Funding: {professor.fundingEvidence?.activeProjectCount ? 'NIH project on file' : 'Unverified'}</span>
+        {(professor.fundingEvidence?.activeProjectCount || professor.awardRecords?.some(s=>s.awards.length)) ? <span>Research awards · student funding unverified</span> : null}
       </div>
       <DecisionBrief professor={professor} match={match} profile={profile} />
       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
-        <button type="button" onClick={onOpenDetails} className={`${secondary} border-accent bg-accent text-accent-foreground hover:bg-accent/90`}>View evidence</button>
+        <button id={'view-'+professor.id} type="button" onClick={onOpenDetails} className={`${secondary} flex-1 justify-center border-accent bg-accent text-accent-foreground hover:bg-accent/90`}>View evidence</button>
         <button type="button" onClick={onToggleShortlist} aria-pressed={isShortlisted} className={secondary}>
           {isShortlisted ? <BookmarkCheck aria-hidden="true" className="size-4 text-accent" /> : <Bookmark aria-hidden="true" className="size-4" />}
           {isShortlisted ? 'Saved' : 'Save'}

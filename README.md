@@ -6,7 +6,9 @@ Find potential PhD advisors, check their research and compare up to four people 
 
 Use [mentorfit-phd.vercel.app](https://mentorfit-phd.vercel.app/) for public links. Vercel permanently redirects `mentorfit-inky.vercel.app` to this primary domain (HTTP 308), preserving paths and query strings. The redirect is configured in the project's Domains settings.
 
-Production uses guest mode and the existing ranking model. Guest data stays in the browser and is specific to each hostname. The redirect does not transfer workspaces saved under the old hostname.
+The Vercel production configuration uses guest mode. Guest data stays in the browser and is specific to each hostname. The redirect does not transfer workspaces saved under the old hostname.
+
+See the [3.0 implementation and verification guide](docs/mentorfit-v3.md) for the new discovery model and application workspace.
 
 ## Choose a starting point
 
@@ -37,7 +39,7 @@ Brazil is a separate, optional collection of 103,139 historical CAPES identities
 
 ## How discovery works
 
-Live OpenAlex search ranks a sample against your research interests using the existing deterministic model. Directory browsing is independent of fit scores and starts with documented doctoral roles. Neither surface predicts admission or confirms that someone is accepting students. Check current program requirements and ask the lab about availability.
+This checkout checks OpenAlex candidates against current university records and ranks publication evidence against your question. Use the optional primary topic to require a specific concept. From Discover, you can evaluate a directory entry, save it or add it to comparison. Verify openings and funding with the program.
 
 The Vercel guest configuration stores your workspace in the browser. Account sync, Google sign-in and billing require a separately configured Express host. A GitHub merge does not establish which version is running on a hosted site.
 
@@ -96,28 +98,9 @@ Google Scholar remains optional. It is used as a manual input or supporting URL,
 <details>
 <summary><strong>Scoring Model</strong></summary>
 
-MentorFit uses a deterministic heuristic scorer. It is transparent and adjustable, not an opaque learned ranking model.
+The default local model scores publication topics first. Methods can contribute up to 25% once topical alignment reaches 75. The [model guide](docs/mentorfit-v3.md) describes the evidence thresholds, age adjustments and role checks.
 
-The app now separates two trust concepts:
-
-- **Fit score**: topic, methods, trajectory, activity, network, public advising/activity evidence, and career alignment weighted by the student profile.
-- **Evidence confidence score**: source confidence, OpenAlex presence, ORCID confirmation, Semantic Scholar confirmation, faculty/lab/manual URL evidence, NIH funding corroboration where available, publication recency, affiliation confidence, and identity ambiguity.
-
-`overallScore` remains for compatibility and currently tracks the deterministic fit score. Evidence confidence is shown separately so a researcher can be a strong topical fit while still requiring manual source verification.
-
-Current subscores:
-
-- Topic overlap
-- Methods fit
-- Trajectory
-- Activity
-- Network
-- Advising evidence
-- Career alignment
-
-The overall score is a weighted average using the student's own preference sliders.
-
-Advising evidence is not a mentorship quality score. It reflects public evidence related to advising activity, lab visibility, and academic activity. It does not measure mentorship quality directly.
+Evidence confidence, identity, academic activity and opportunity information remain separate. The compatibility field `overallScore` equals research fit. Neither score measures mentoring quality or the likelihood of admission.
 </details>
 
 <details>
@@ -131,7 +114,7 @@ Every professor profile can carry `identityResolution` metadata:
 - Evidence and warnings
 - Possible duplicate IDs
 
-High-confidence duplicates are merged when identifiers or strong publication/name/institution evidence agree. Medium/low-confidence duplicates are not silently merged; they stay visible with warnings.
+Shared identifiers can merge records when other identifiers agree. Ambiguous name matches stay separate with review warnings.
 </details>
 
 <details>

@@ -26,7 +26,8 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
           ].filter(Boolean).join(' · ')}</p>
         )}
       </div>
-      <div className="flex min-w-0 gap-2.5 rounded-xl border border-border bg-muted/25 px-3 py-2.5">
+      {reading && <div className="flex flex-wrap gap-2">{reading.sharedTerms.slice(0,3).map(term=><span key={term} className="rounded-full bg-muted px-3 py-1 text-xs">{term}</span>)}</div>}
+      <div className="flex min-w-0 gap-2.5 rounded-xl border border-border bg-accent/5 px-3 py-2.5">
         <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
         <div className="min-w-0">
           <p className="mb-1 text-xs font-bold text-foreground">{compare ? 'Paper to read' : 'Paper to check'}</p>
@@ -35,7 +36,7 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
               <span className="[overflow-wrap:anywhere]">{readingLabel}</span><ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
             </a>
           ) : reading ? <p className="leading-relaxed text-muted-foreground">{readingLabel} <span className="text-xs">(no direct paper link)</span></p>
-            : <p className="text-muted-foreground">No paper record available.</p>}
+            : <p className="text-muted-foreground">No directly relevant paper identified.</p>}
           {profileSource && (compare || !reading?.url) ? (
             <a className={`${linkClass} ${reading ? 'mt-2' : 'mt-1'}`} href={profileSource.url} target="_blank" rel="noreferrer">
               {profileSource.label}<ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />

@@ -1,3 +1,7 @@
+import { getCountryLabel } from '@/lib/countries';
+import { doctoral } from '@/lib/relevance';
+import { ResearchProfiles } from './ResearchProfiles';
+import { ingestProfessorUrl } from '@/lib/api';
 import { FacultyDirectory } from './FacultyDirectory';
 import { UsageControls } from './UsageControls';
 import { recordUsage } from '@/lib/usage';
@@ -24,7 +28,7 @@ import { ResultsToolbar, type ConfidenceFilter, type SortMode, type SourceFilter
 
 
 export function Dashboard({
-  facultyIndex, brazilIndex,
+  facultyIndex, brazilIndex, profileKey,onRunProfile,
   studentProfile,
   professors,
   setProfessors,
@@ -51,6 +55,7 @@ export function Dashboard({
   onSignOut,
   onDownloadReport,
 }: {
+  profileKey:string; onRunProfile:(p:StudentProfile)=>void;
   facultyIndex?: boolean;
   brazilIndex?: boolean;
   studentProfile: StudentProfile;
@@ -96,13 +101,15 @@ export function Dashboard({
   const [sortMode, setSortMode] = useState<SortMode>('overall');
   const [manualDialogOpen, setManualDialogOpen] = useState(false);
   const [activeProfessorId, setActiveProfessorId] = useState<string | null>(null);
+  const trigger=useRef<string | null>(null);
+  const [doctoralOnly,setDoctoralOnly]=useState(false);
   const dossierHeading = useRef<HTMLHeadingElement>(null);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
-  const hasFilters = Boolean((activeTab === 'shortlist' && (stage || reading)) || Object.values(filters).some(Boolean) || search || sourceFilter !== 'all' || confidenceFilter !== 'all');
+  const hasFilters = Boolean(doctoralOnly || (activeTab === 'shortlist' && (stage || reading)) || Object.values(filters).some(Boolean) || search || sourceFilter !== 'all' || confidenceFilter !== 'all');
   const clearFilters = () => {
-    setStage(''); setReading(false);
+    setDoctoralOnly(false); setStage(''); setReading(false);
     setFilters({ alignment: '', country: '', method: '', department: '', funding: '' });
     setSearch('');
     setSourceFilter('all');
@@ -137,12 +144,13 @@ export function Dashboard({
         if (stage && plan.stage !== stage) return false;
         if (reading && !plan.papers.length) return false;
       }
+      if (doctoralOnly && !doctoral(professor)) return false;
       if (filters.alignment && match.assessment?.group !== filters.alignment) return false;
       if (activeTab === 'ranked' && match.assessment?.geography === 'Outside selected region' && professor.profileOrigin === 'discovery') return false;
       if (filters.country && professor.country !== filters.country) return false;
       if (filters.department && professor.department !== filters.department) return false;
       if (filters.method && !professor.publications.some(p => p.methods.includes(filters.method))) return false;
-      if (filters.funding && !professor.fundingEvidence?.activeProjectCount) return false;
+      if (filters.funding && !professor.fundingEvidence?.activeProjectCount && !professor.awardRecords?.some(s=>s.awards.length)) return false;
 
       if (sourceFilter === 'discovery' && professor.profileOrigin !== 'discovery') {
         return false;
@@ -174,7 +182,7 @@ export function Dashboard({
         professor.department,
         professor.country,
         professor.bio,
-        ...(activeTab === 'shortlist' ? [professor.application?.tags, professor.application?.notes,
+        ...(activeTab === 'shortlist' ? [professor.application?.tags, professor.application?.notes, professor.application?.contacts,
           professor.application?.next, professor.application?.papers.map(p => p.title).join(' ')] : []),
         professor.publications.flatMap((publication) => publication.keywords).join(' '),
         professor.publications.flatMap((publication) => publication.methods).join(' '),
@@ -208,10 +216,11 @@ export function Dashboard({
           return leftProfessor.fullName.localeCompare(rightProfessor.fullName);
         case 'overall':
         default:
-          return Number(!!leftProfessor.retainedFromPreviousSearch) - Number(!!rightProfessor.retainedFromPreviousSearch) || right.overallScore - left.overallScore;
+          return Number(!!leftProfessor.retainedFromPreviousSearch) - Number(!!rightProfessor.retainedFromPreviousSearch) || Number(right.subscores.topic>=55)-Number(left.subscores.topic>=55)
+            || Number(doctoral(rightProfessor))-Number(doctoral(leftProfessor)) || right.overallScore - left.overallScore;
       }
     });
-  }, [stage, reading, filters, activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
+  }, [doctoralOnly,stage, reading, filters, activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
 
   // Fragment IDs resolve only against the local workspace. Never fetch a profile from a URL.
   useEffect(() => {
@@ -267,10 +276,44 @@ export function Dashboard({
     toast.success(`Added ${addedProfessor.fullName} to your ranking pool.`);
   };
 
+  useEffect(()=>{
+    if (!detailDialogOpen) return;
+    dossierHeading.current?.focus();
+    const escape=(event:KeyboardEvent)=>{if(event.key==='Escape') closeProfile()};
+    window.addEventListener('keydown',escape);
+    return ()=>{window.removeEventListener('keydown',escape);
+      requestAnimationFrame(()=>{
+        if (trigger.current) document.getElementById(trigger.current)?.focus();
+      })};
+  },[detailDialogOpen]);
+  if (detailDialogOpen && detailProfessor && detailMatch) return (
+    <main className="mf-shell h-dvh overflow-auto bg-background [overflow-wrap:anywhere]" aria-label={detailProfessor.fullName+' researcher profile'}>
+      <header className="bg-[#123c37] text-white"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+        <button className="text-xl font-semibold" onClick={closeProfile}>MentorFit</button>
+        <span className="text-sm">Researcher profile</span>
+      </div></header>
+      <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6">
+        <h1 className="sr-only" ref={dossierHeading} tabIndex={-1}>{detailProfessor.fullName} evidence dossier</h1>
+            <div key={detailProfessor.id} className="min-w-0"><ResearcherDetailPanel profile={studentProfile} onReturn={closeProfile}
+              onUpdate={changes => updateProfessor(detailProfessor.id, changes)}
+              professor={detailProfessor}
+              match={detailMatch}
+              isShortlisted={shortlistedIds.has(detailProfessor.id)}
+              isCompared={comparisonIdSet.has(detailProfessor.id)}
+              canToggleShortlist={shortlistIds.length < getShortlistLimit(authUser) || shortlistedIds.has(detailProfessor.id)}
+              canToggleComparison={comparisonIds.length < MAX_COMPARISON_SIZE || comparisonIdSet.has(detailProfessor.id)}
+              onToggleShortlist={() => onToggleShortlist(detailProfessor.id)}
+              onToggleComparison={() => onToggleComparison(detailProfessor.id)}
+              onDownloadReport={() => onDownloadReport(detailProfessor, detailMatch)}
+            /></div>
+      </div>
+    </main>
+  );
+
   return (
     <div className="mf-shell flex h-dvh flex-col overflow-hidden bg-background">
       <a className="sr-only focus:not-sr-only focus:p-2" href="#workspace-content">Skip to workspace</a>
-      <header className="shrink-0 border-b border-border bg-card">
+      <header className="shrink-0 bg-[#123c37] text-white [&_nav_button]:text-white [&_svg]:text-current">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:px-6">
           <div className="mr-auto flex items-center gap-2 font-serif text-xl font-semibold md:mr-4"><GraduationCap className="text-accent" />MentorFit</div>
           <nav aria-label="Workspace" className="order-last flex flex-wrap w-full justify-between gap-1 md:order-none md:mr-auto md:w-auto">
@@ -279,7 +322,7 @@ export function Dashboard({
             <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
           </nav>
           <Button variant="ghost" onClick={() => setBriefOpen(true)} className="hidden lg:inline-flex">My research profile</Button>
-          <Button variant="outline" onClick={() => setManualDialogOpen(true)} className="text-xs">Evaluate professor</Button>
+          <Button variant="outline" onClick={() => setManualDialogOpen(true)} className="text-xs text-foreground">Evaluate professor</Button>
           <Button variant="ghost" size="icon" aria-label="Workspace menu" onClick={() => setMobileMenuOpen(true)}><Menu /></Button>
         </div>
       </header>
@@ -289,7 +332,7 @@ export function Dashboard({
               {activeTab === 'compare' ? (
                 <motion.div key="compare" initial={false}>
                   <Button variant="outline" className="mb-4" onClick={returnToDiscovery}>Return to discovery</Button>
-                  <ComparisonView
+                  <ComparisonView onRemove={onToggleComparison}
                     profile={studentProfile}
                     professors={professors.filter((professor) => comparisonIdSet.has(professor.id))}
                     matches={matches.filter((match) => comparisonIdSet.has(match.professorId))}
@@ -299,7 +342,7 @@ export function Dashboard({
                 <motion.div key={activeTab} initial={false} className="space-y-3">
                   <section className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h1 className="text-2xl tracking-tight sm:text-4xl">{activeTab === 'shortlist' ? 'Saved advisors' : 'Ranked researchers'}</h1>
+                      <h1 className="text-2xl tracking-tight sm:text-4xl">{activeTab === 'shortlist' ? 'Saved advisors' : 'Find your future advisor.'}</h1>
                       <div className="flex items-center gap-1 text-xs">
                         <Button variant="ghost" onClick={onEditProfile} disabled={isDiscoveringRecommendations}>Edit profile</Button>
                         <Button variant="outline" onClick={() => onRefreshRecommendations()} disabled={isDiscoveringRecommendations}>
@@ -308,17 +351,41 @@ export function Dashboard({
                         </Button>
                       </div>
                     </div>
-                    {activeTab === 'ranked' && facultyIndex && <FacultyDirectory brazilIndex={brazilIndex} />}
+                    {activeTab==='ranked' && <>
+                      <div className="rounded-2xl border bg-card px-5 py-3">
+                        <button className="w-full text-left text-lg font-medium [overflow-wrap:anywhere]" onClick={onEditProfile}>{studentProfile.researchInterests}</button>
+                        <div className="my-2 flex flex-wrap gap-2 text-xs">
+                          {[studentProfile.primaryTopic,...(studentProfile.preferredCountries ?? []).map(code=>getCountryLabel(code)),[studentProfile.entryTerm,studentProfile.entryYear].filter(Boolean).join(' '),...studentProfile.methods].filter(Boolean).map((v,i)=><span key={i} className="rounded-full bg-muted px-3 py-1">{v}</span>)}
+                          <button aria-pressed={doctoralOnly} className="rounded-full border px-3 py-1 aria-pressed:bg-accent aria-pressed:text-accent-foreground" onClick={()=>setDoctoralOnly(!doctoralOnly)}>Doctoral faculty only</button>
+                        </div>
+                        <ResearchProfiles profile={studentProfile} storageKey={profileKey} disabled={isDiscoveringRecommendations} onRun={onRunProfile}/>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-xl font-semibold">Ranked researchers</h2>
+                        {facultyIndex && <FacultyDirectory brazilIndex={brazilIndex} onAdvisor={async(person,action)=>{
+                          const {professor:p}=await ingestProfessorUrl(person.source,studentProfile,undefined,person);
+                          const pool=mergeProfessorPool(professors.filter(old=>old.id!==p.id),{...professors.find(old=>old.id===p.id),...p});
+                          const record=pool.find(item=>item.id===p.id) ?? pool.find(item=>item.identityResolution?.identifiers.openAlexId && item.identityResolution.identifiers.openAlexId===p.identityResolution?.identifiers.openAlexId);
+                          if (!record) throw Error('Ambiguous identity');
+                          setProfessors(pool);
+                          if(action==='Save' && !shortlistedIds.has(record.id)) onToggleShortlist(record.id);
+                          if(action==='Compare' && !comparisonIdSet.has(record.id)) onToggleComparison(record.id);
+                          location.hash='researcher/'+encodeURIComponent(record.id);
+                        }}/>}
+                      </div>
+                      {!isDiscoveringRecommendations && rankedMatches.length>0 && !rankedMatches.some(m=>m.fitScore>=75 && m.subscores.topic>=75) &&
+                        <p className="text-sm text-muted-foreground">No strong topic matches in this sample. Review the leads below or expand discovery.</p>}
+                    </>}
                     {activeTab === 'ranked' && discoveryMeta?.queryCount !== undefined && (
                       <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                         <span>Limited sample · {discoveryMeta.queryCount} searches · {discoveryMeta.poolSize} candidates found</span>
                         <button className="min-h-11 font-semibold text-accent" disabled={isDiscoveringRecommendations}
                           onClick={() => onRefreshRecommendations(!discoveryMeta.expanded)}>
-                          {discoveryMeta.expanded ? 'Return to initial sample' : 'Expand discovery · replace sample'}
+                          {discoveryMeta.expanded ? 'Return to initial sample' : 'Expand discovery · keep results'}
                         </button>
                       </div>
                     )}
-                    {activeTab === 'ranked' && <p className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{studentProfile.researchInterests}</p>}
+
                     <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                       <span aria-live="polite">{rankedMatches.length} shown · {activeTab === 'shortlist' ? 'Compare up to ' + MAX_COMPARISON_SIZE : (discoveryMeta?.candidateCount ?? professors.length) + ' considered'}</span>
                       <button className="font-semibold text-accent underline-offset-4 hover:underline" onClick={() => setBriefOpen(true)}>Sources &amp; limits</button>
@@ -388,6 +455,7 @@ export function Dashboard({
                                 isCompared={comparisonIdSet.has(professor.id)}
                                 isShortlisted={shortlistedIds.has(professor.id)}
                                 onOpenDetails={() => {
+                                  trigger.current='view-'+professor.id;
                                   setActiveProfessorId(professor.id);
                                   location.hash = 'researcher/' + encodeURIComponent(professor.id);
                                   setDetailDialogOpen(true);
@@ -432,29 +500,6 @@ export function Dashboard({
         onClose={() => setManualDialogOpen(false)}
         onAddProfessor={handleManualProfessorAdd}
       />
-
-      <Dialog open={detailDialogOpen} onOpenChange={open => open ? setDetailDialogOpen(true) : closeProfile()}>
-        <DialogContent initialFocus={dossierHeading} className="max-h-[92svh] grid-cols-1 overflow-y-auto p-4 [overflow-wrap:anywhere] max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-full max-sm:rounded-none sm:max-w-3xl">
-          <DialogHeader className="pr-10">
-            <DialogTitle ref={dossierHeading} tabIndex={-1}>{detailProfessor ? `${detailProfessor.fullName} evidence dossier` : 'Researcher evidence dossier'}</DialogTitle>
-            <DialogDescription>Review fit, source confidence, public evidence, and the checks still needed before outreach.</DialogDescription>
-          </DialogHeader>
-          {detailMatch && detailProfessor ? (
-            <div key={detailProfessor.id} className="min-w-0"><ResearcherDetailPanel profile={studentProfile} onReturn={closeProfile}
-              onUpdate={changes => updateProfessor(detailProfessor.id, changes)}
-              professor={detailProfessor}
-              match={detailMatch}
-              isShortlisted={shortlistedIds.has(detailProfessor.id)}
-              isCompared={comparisonIdSet.has(detailProfessor.id)}
-              canToggleShortlist={shortlistIds.length < getShortlistLimit(authUser) || shortlistedIds.has(detailProfessor.id)}
-              canToggleComparison={comparisonIds.length < MAX_COMPARISON_SIZE || comparisonIdSet.has(detailProfessor.id)}
-              onToggleShortlist={() => onToggleShortlist(detailProfessor.id)}
-              onToggleComparison={() => onToggleComparison(detailProfessor.id)}
-              onDownloadReport={() => onDownloadReport(detailProfessor, detailMatch)}
-            /></div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <DialogContent className="max-h-[90dvh] overflow-auto sm:max-w-md">
@@ -582,7 +627,7 @@ function WorkspaceTab({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={`inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs sm:px-3 sm:text-sm font-semibold transition ${
-        active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-white/[0.06] hover:text-foreground'
+        active ? 'bg-white/20' : 'hover:bg-white/10'
       }`}
     >
       {label}

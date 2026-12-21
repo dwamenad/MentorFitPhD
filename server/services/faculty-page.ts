@@ -79,7 +79,8 @@ export async function fetchSourcePreview(rawUrl: string): Promise<SourcePreview>
           matchFirst(body, /<meta[^>]+property=["']og:description["'][^>]+content=["']([\s\S]*?)["'][^>]*>/i);
 
         if (!title && !description && !headings.length) throw new Error('No readable metadata.');
-        return { title, retrievedAt: new Date().toISOString(), description, headings, fetched: true, sourceType, sourceReliability: 0.78 };
+        const ids = new Set(Array.from(body.matchAll(/https?:\/\/orcid\.org\/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])/gi),m=>m[1]));
+        return { title, linkedOrcid:ids.size===1?[...ids][0]:undefined, retrievedAt: new Date().toISOString(), description, headings, fetched: true, sourceType, sourceReliability: 0.78 };
       } catch (error) {
         const status = (error as { status?: number })?.status;
         const timeout = error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name);
