@@ -6,7 +6,7 @@ export async function queryFaculty(input: unknown) {
   if (input && typeof input === 'object' && 'country' in input && input.country !== 'BR') {
     const body = supervisors(input as Record<string,unknown>);
     if (!body) return { status:400, body:{ error:'Check the country and use up to ten search terms.' } };
-    if (!hasFacultyIndex() || !body.profiles) return { status:503, body:{ error:'Supervisor roster unavailable.' } };
+    if (!hasFacultyIndex() || (!body.profiles && !('unit' in input))) return { status:503, body:{ error:'Supervisor roster unavailable.' } };
     return { status:200, body };
   }
   const params = parseSearch(input);

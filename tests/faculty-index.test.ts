@@ -154,3 +154,13 @@ test('US campus search reconciles all research institutions and separates facult
   assert.equal(supervisors({...input,mode:'people',unit:'220862'},Date.parse('2027-06-20'))?.total,0);
   assert.ok(supervisors({...input,mode:'people',unit:'220862'},Date.parse('2027-01-02'))!.total! < 422);
 });
+
+test('guest API distinguishes an unreviewed US institution from an invalid ID',async ()=>{
+  const lookup=(unit:string)=>guest(new Request('https://example.test/api/faculty-index',{
+    method:'POST',body:JSON.stringify({country:'US',query:'',unit}),
+  }));
+  const result=await lookup('222178');
+  assert.equal(result.status,200);
+  assert.equal((await result.json()).total,0);
+  assert.equal((await lookup('000000')).status,400);
+});
