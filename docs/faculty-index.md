@@ -84,3 +84,27 @@ Of the original sources only Tasmania and West Virginia meet the strict filter. 
 This is a local build. Git-only deployments include the small supervisor rosters and omit the Brazilian SQLite file. Before a guest preview, package the same reviewed snapshot for both capability detection and query execution, verify Node SQLite support, and check function size, memory, cold starts and latency under simultaneous searches. Keep the database out of public assets. The read-only query is synchronous. Evaluate moving it to an isolated worker or the existing PostgreSQL service under sustained load. Add shared request limits and a correction/removal process before public distribution.
 
 An international index of current appointments requires additional official sources with a defined freshness interval, documented use permissions and cross-source identity review. Require current institutional evidence for each active role. Verify doctoral eligibility and recruitment separately for the selected cycle. Preserve historical labels when current evidence is absent.
+
+## US doctoral institutions
+
+Select **Browse graduate faculty → United States → Browse US doctoral institutions**. Search by field, location, IPEDS UNITID or school. The browser shows local profile counts separately from historical staffing. Use **View faculty** for reviewed schools. The optional external search sends the school domain, name and submitted field to Google when clicked. It does not add search results to the index.
+
+The [federal source](https://nces.ed.gov/ipeds/datacenter/DataFiles.aspx?gotoReportId=7&year=2024) is the 2024 IPEDS directory joined with institutional characteristics by UNITID. Include active graduate degree-granting institutions in the 50 states and DC with LEVEL17 equal to 1. These are 891 institutional records, including specialized schools and separately reporting campuses. A research or scholarship doctorate can be a degree other than a PhD.
+
+- The 2024 completions file contributes first-major research doctorate fields with positive award counts (AWLEVEL 17, six-digit CIP). 764 schools have such fields. The absence of a reported award does not establish the absence of a program.
+- The 2023 instructional staff file supplies full-time instructional faculty totals (SISCAT 100) for 814 schools. Neither personnel totals nor program awards are individual supervisory evidence.
+- The [tracking CSV](us-doctoral-institutions-2024.csv) includes 371 additional doctorate institutions outside this scope. Its counts are snapshots. Live directory counts exclude expired records.
+- POST to the faculty endpoint with `{"country":"US","mode":"schools","query":"psychology","institution":"CA"}` for school discovery. Use `{"country":"US","unit":"126775","query":""}` for scoped people. Valid units with no reviewed faculty return zero matches. Unknown units return 400. The doctoral filter in school mode requires at least one qualifying individual.
+
+### New roster evidence
+
+- [Colorado School of Mines](https://graduatestudies.mines.edu/graduate-faculty/) lists full graduate members who may advise research. See [doctoral committee requirements](https://catalog.mines.edu/graduate/general-requirements/doctor-philosophy/).
+- [Coastal Carolina](https://www.coastal.edu/academics/colleges/graduate-school/graduate-faculty/) identifies full members permitted to direct dissertations. Department codes retain source abbreviations.
+- [Memphis](https://www.memphis.edu/graduateschool/resources/graduate_faculty/index.php) lists members by department. Include only full members with unambiguous future expiration years. Stop showing them at the start of the stated year because the exact date is unknown.
+- [Middle Tennessee State](https://www.mtsu.edu/graduate/faculty/) full members with valid term dates are leads only. [Additional approval](https://www.mtsu.edu/graduate/gfmember/) is required to chair dissertations.
+
+These rules cover institutional eligibility. Confirm program fit, current appointment, acceptance and funding separately. All individual records retain the 180-day review limit and any earlier source expiry. Ambiguous matching names within a new institution are excluded. No cross-institution identity merge is assumed.
+
+### Reproduction
+
+Keep the [pinned inputs](../tools/us-sources.json) in a private cache named by manifest key. Using the same offline Python environment as the international importer, run `python3 tools/import-us.py "$CACHE" "$OUTPUT"`. Compare both JSON outputs with the committed files under server/faculty. Review role definitions, dates, coverage deltas and site terms before accepting refreshes. Update the tracking CSV and regression counts alongside changes. Do not commit raw HTML or federal extracts.

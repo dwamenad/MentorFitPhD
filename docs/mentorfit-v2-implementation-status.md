@@ -6,7 +6,7 @@
 
 **Phases 8A and 8B are on the feature branch only.** See [release preservation](#phase-8a--release-preservation) and [account isolation](#phase-8b--account-isolation-on-the-feature-branch) for the latest checks.
 
-**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical Brazilian identities and [10,972 four-country listings](#multi-university-supervisor-expansion), including 5,158 with explicit doctoral role evidence. Current openings remain unverified.
+**Local faculty directory** · [Index scope and validation](#faculty-directory--local-build) · 103,139 historical Brazilian identities and [12,365 four-country listings](#us-institution-coverage), including 6,083 with explicit doctoral role evidence. Current openings remain unverified.
 
 ## Review map
 
@@ -348,3 +348,15 @@ Keep authentication and billing off in production. The next gate is a separate H
 - The local guest handler returned the reported totals with and without the strict filter in every country. Workspace access returned 503. At 375 px Chromium returned ten results per page for Duke, UBC, Sheffield and Queensland with no horizontal overflow.
 - Type checks, 43 unit tests, baseline ranking separation, production build and 18 API checks passed. Disposable PostgreSQL passed 14/14 table checks, smoke and 18 API checks.
 - All 80 light and dark browser cases passed. The Phase 3 evaluation, performance check and four directory-disabled browser cases completed successfully. npm audit found no vulnerabilities.
+
+## US institution coverage
+
+21 December 2026 UTC · Local feature branch · [Sources, evidence rules and refresh instructions](faculty-index.md#us-doctoral-institutions)
+
+All 891 IPEDS research or scholarship doctorate institutions are searchable. Faculty acquisition is partial. Seven institutions have 4,311 named faculty records. Six account for 3,843 with explicit doctoral role evidence. The remaining 884 schools need individual rosters. There are 10,071 school and field combinations at 764 schools and historical faculty headcounts at 814. Neither is counted as named profiles.
+
+- `2eb9c5b` imports 298 full graduate faculty at Mines, 205 at Coastal Carolina, 422 at Memphis and 468 at Middle Tennessee State. The latter need additional approval and stay outside the strict filter. Both JSON snapshots rebuilt byte-for-byte.
+- `c937f15` adds institution browsing, program and location search, scope by UNITID, evidence filtering and expiry dates. `3637fff` returns an empty page for an unreviewed school. All 891 IDs reconciled to the source CSV and faculty counts.
+- The full run passed 82 Chromium cases across both themes. After the empty-result fix, type checking, 45 unit tests, baseline evaluation, build, 18 API tests and six directory browser cases passed. Disabled mode passed four cases and skipped two enabled-only cases. Disposable PostgreSQL passed 14 table checks, smoke and 18 API cases. Phase 3 evaluation and the performance check completed. npm audit reported zero vulnerabilities.
+- No changes to ranking or deployment. Production auth still reported accounts, Google sign-in and billing disabled. The guest handler denied workspace access. No push or deployment.
+- Next prioritize institutions with doctoral awards and no reviewed roster. Require source-specific eligibility and review dates before increasing the strict count. The four-country goal of 100,000 verified supervisors remains open.
