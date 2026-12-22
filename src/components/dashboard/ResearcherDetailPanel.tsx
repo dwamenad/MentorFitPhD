@@ -86,7 +86,7 @@ export function ResearcherDetailPanel({
       </div>}
       <section className="space-y-4 border-b pb-5">
         <h2 className="text-2xl font-semibold">Research alignment</h2>
-        <MatchStatus professor={professor} match={match} profile={profile}/>
+        <MatchStatus overview professor={professor} match={match} profile={profile}/>
         {bio && <p className="text-sm leading-relaxed">{bio}</p>}
         <p>{brief.reasons}</p>
         <h2 className="border-t pt-5 text-xl font-semibold">Application essentials</h2>

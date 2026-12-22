@@ -110,3 +110,9 @@ test('Strong recommendations require an applicant topic, faculty evidence and di
   const old={...p,publications:[{...a,year:year-6}]};
   assert.equal(resultGroup(computeMatch(input,old),old),2);
 });
+
+test('Interleaved concepts count when the title contains all requested terms',()=>{
+  const input={...profile,researchInterests:'Reading instruction and reading comprehension',interestTags:[]};
+  const p={...strong,publications:[paper('Reading comprehension instruction in schools')]};
+  assert.equal(computeMatch(input,p).assessment?.recentDirect,1);
+});

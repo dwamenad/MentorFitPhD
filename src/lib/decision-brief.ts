@@ -71,18 +71,22 @@ export function buildDecisionBrief(professor: Professor, match: MatchResult, pro
 
 // Describe only what the linked publication supports. Avoid inferring a lab agenda from one paper.
 function describeResearch({publication:p,sharedTerms,sharedMethods}:Reading,recent:number) {
-  const title=p.title.replace(/[.?!]+$/,'').trim();
-  const terms=sharedTerms.filter(t=>t.length>3).slice(0,2);
-  const subject=terms.join(' and ') || 'your research question';
-  const method=sharedMethods.filter(m=>title.toLowerCase().includes(m.toLowerCase()))[0];
-  const lead=recent>=2 ? recent+' recent papers address '+subject+'. ' :
-    recent===0 ? 'Only older work overlaps your interests. ' : 'One recent paper overlaps your interests. ';
-  const sentence=p.abstract?.split(/(?<=[.!?])\s+/).find(t=>t.length>48 && t.length<195 &&
+  const title=p.title.toLowerCase();
+  const terms=sharedTerms.filter(t=>t.length>3).sort((a,b)=>b.length-a.length);
+  const term=terms.find(t=>title.includes(t)) ?? terms[0];
+  const subject=term || 'your topic';
+  const lead=recent>=2 ? recent+' recent papers address '+subject+'.' :
+    recent===0 ? 'Only older work overlaps your interests.' : 'One recent paper addresses '+subject+'.';
+  // Quote a short, specific subject from the title. Never turn the paper's conclusion into a lab claim.
+  const namedTask=p.title.match(/\b(?:[A-Z][a-z]+ ){1,3}(?:Task|Scale|Inventory|Test)\b/)?.[0];
+  const technique=p.title.match(/\b(?:fMRI|EEG|SEEG|[A-Z]{2}-tDCS|MEG|PET|TMS|MRI)\b/)?.[0] ??
+    sharedMethods.find(m=>title.includes(m.toLowerCase()));
+  if (namedTask) return lead+' The linked study focuses on the '+namedTask+(technique?' and '+technique:'')+'.';
+  const focus=title.match(/\b(?:decision[- ]making|learning|memory|attention|performance|behavior|behaviour|processing|responses?) (?:under|during|in|among|with|to) [^:.?!]{5,72}(?=[:.?!]|$)/)?.[0];
+  if (focus) return lead+' The authors examine '+focus+'.';
+  if (technique) return lead+' The research includes work with '+technique+'.';
+  const sentence=p.abstract?.split(/(?<=[.!?])\s+/).find(t=>t.length>48 && t.length<158 &&
     /\b(examined|investigated|tested|explored|measured|assessed|analyzed|analysed)\b/i.test(t) &&
     terms.some(term=>t.toLowerCase().includes(term)) && !/https?:|copyright/i.test(t));
-  if (sentence) return lead+'From the abstract — “'+sentence.trim()+'”';
-  const topic=title.split(/[:?]/)[0];
-  if (topic.length<=115 && !/^(how|is|why|what|can|does|are|do|when|where|which)\b/i.test(topic))
-    return lead+'The linked paper examines '+topic.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())+'.';
-  return lead+'The study addresses '+subject+(method?' using '+method:'')+'.';
+  return sentence ? lead+' From the abstract — “'+sentence.trim()+'”' : lead;
 }

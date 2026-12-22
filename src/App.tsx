@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { Toaster } from 'sonner';
 
@@ -49,7 +49,6 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <Suspense fallback={<p role="status" className="p-6">Loading workspace…</p>}>
           <div className="min-h-screen bg-background font-sans text-foreground selection:bg-accent/15">
-            <AnimatePresence initial={false}>
               {app.view === 'landing' ? (
                 <motion.div key="landing" initial={false} animate={{ opacity: 1 }}>
                   <Landing onAdvisor={app.actions.selectAdvisor}
@@ -67,7 +66,7 @@ export default function App() {
               ) : null}
 
               {app.view === 'onboarding' ? (
-                <motion.div key="onboarding" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
+                <motion.div key="onboarding" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
                   <Onboarding draftPrefix={app.draftPrefix} onCancel={() => app.actions.setView(app.studentProfile ? 'dashboard' : 'landing')} onComplete={app.actions.handleOnboardingComplete} initialData={app.studentProfile} />
                 </motion.div>
               ) : null}
@@ -104,7 +103,6 @@ export default function App() {
                   />
                 </motion.div>
               ) : null}
-            </AnimatePresence>
 
             <Suspense fallback={<p role="status">Loading dialog…</p>}>
               {app.authDialogOpen && <AuthDialog

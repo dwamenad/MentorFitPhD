@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { searchFaculty } from '@/lib/api';
 import { countries, pageSize, type Supervisor } from '@/lib/faculty-index';
@@ -18,28 +18,32 @@ export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,dis
   const [offset,setOffset]=useState(0);
   const [more,setMore]=useState(false);
   const [focused,setFocused]=useState(false);
+  const last=useRef('');
   const term=value.trim();
+  const key=JSON.stringify([country,term,offset]);
   const eligible=!!onAdvisor && term.length>=2 && term.length<=120 &&
     term.split(/\s+/).length<=10 && (!country || Object.hasOwn(countries,country));
   useEffect(()=>{
-    if (!focused) return;
-    if (!focused || !eligible) return;
+    if (!focused || last.current===key) return;
+    setRows([]);setMore(false);setError('');
+    if (!eligible) return;
     const controller=new AbortController();
     const timer=setTimeout(async()=>{
       try {
         const data=await searchFaculty({mode:'suggest',country,query:term,institution:'',historical:false,doctoral:false,offset},controller.signal);
         if (!controller.signal.aborted) {
+          last.current=key;
           setRows(data.records.filter((p):p is Supervisor=>'confirmed' in p));
           setMore(data.more);
         }
       } catch {if(!controller.signal.aborted)setError('Faculty suggestions unavailable. Topic search is still available.')}
     },320);
     return ()=>{clearTimeout(timer);controller.abort()};
-  },[term,eligible,focused,country,offset]);
+  },[key,term,eligible,focused,country,offset]);
   async function choose(person:Supervisor,action:string) {
     if(!onAdvisor || busy)return;
     setBusy(true);
-    try {await onAdvisor(person,action);setValue('');setFocused(false)}
+    try {await onAdvisor(person,action);setValue('');setRows([]);last.current='';setFocused(false)}
     catch {setError('Could not open that profile. Try again.')}
     finally {setBusy(false)}
   }
@@ -55,6 +59,7 @@ export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,dis
         const exact=matches.filter(r=>personKey(r.name)===personKey(term));
         if (exact.length===1) return await choose(exact[0],'View profile');
         if (matches.length) {
+          last.current=JSON.stringify([country,term,0]);
           setOffset(0);setFocused(true);setRows(matches);setMore(data.more);
           return;
         }
@@ -70,9 +75,9 @@ export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,dis
       <Search aria-hidden className="ml-2 size-4 shrink-0 text-muted-foreground"/>
       <input type="text" disabled={busy||disabled} id={landing?'quick-search-topic':'discover-query'}
         aria-label={landing?'Topic, professor, university or department':'Search researchers'}
-        placeholder={landing?'Topic, name, university or department':'Topic, name, university or department'}
+        placeholder="Topic, name, school or field"
         value={value} maxLength={800} autoComplete="off" onFocus={()=>setFocused(true)}
-        onChange={e=>{setRows([]);setMore(false);setError('');setValue(e.target.value);setOffset(0);setFocused(true)}}
+        onChange={e=>{last.current='';setRows([]);setMore(false);setError('');setValue(e.target.value);setOffset(0);setFocused(true)}}
         onKeyDown={e=>{if(e.key==='Enter' && !e.nativeEvent.isComposing){e.preventDefault();submit()}}}
         className="min-h-10 min-w-0 flex-1 bg-transparent text-base outline-none"/>
       <Button type="button" disabled={disabled||busy} className="min-h-10 bg-accent px-3 text-accent-foreground" onClick={submit}>{landing?'Find advisors':'Search'}</Button>

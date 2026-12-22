@@ -314,7 +314,10 @@ export function Dashboard({
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:px-6">
           <div className="mr-auto flex items-center gap-2 font-serif text-xl font-semibold md:mr-4"><GraduationCap className="text-accent" />MentorFit</div>
           <nav aria-label="Workspace" className="order-last flex w-full justify-between gap-0 md:order-none md:mr-auto md:w-auto">
-            <WorkspaceTab label="Discover" count={matches.length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
+            <WorkspaceTab label="Discover" count={matches.filter(m=>{
+              const p=professorMap.get(m.professorId);
+              return p && resultGroup(m,p)!==2 && m.assessment?.geography!=='Outside selected region';
+            }).length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
             <WorkspaceTab label="Shortlist" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { clearFilters(); setActiveTab('shortlist'); }} />
             <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
             <button className="min-h-10 rounded-lg px-1 text-xs font-semibold aria-[current=page]:bg-white/20 sm:px-3 sm:text-sm" aria-current={activeTab==='profile'?'page':undefined} disabled={isDiscoveringRecommendations} onClick={onEditProfile}>My Profile</button>
@@ -341,7 +344,7 @@ export function Dashboard({
                     <div className="flex items-center justify-between gap-2">
                       <h1 className="font-serif text-xl font-semibold sm:text-3xl">{activeTab==='shortlist'?'Shortlist':'Discover'}</h1>
                       <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                        <span>{shortlistIds.length}/{getShortlistLimit(authUser)}</span>
+                        <span title="Shortlist capacity">{shortlistIds.length}/{getShortlistLimit(authUser)}</span>
                         <button className="min-h-10 text-accent hover:underline" onClick={()=>setBriefOpen(true)}>Help &amp; sources</button>
                       </div>
                     </div>
@@ -353,15 +356,15 @@ export function Dashboard({
                           clearFilters();
                           onRunProfile({...studentProfile,researchInterests:term,primaryTopic:undefined,interestTags:[],browseOnly:false});
                         }}/>
-                      <div className="flex flex-wrap items-center gap-x-3 text-sm">
+                      <div className="relative flex flex-wrap items-center gap-x-3 pr-10 text-sm">
                         <button className="max-w-full truncate font-semibold text-accent underline-offset-4 hover:underline" onClick={onEditProfile}>
                           {studentProfile.researchInterests || 'Add your research interests'}
                         </button>
                         <span className="text-xs text-muted-foreground">{[studentProfile.primaryTopic,...studentProfile.preferredCountries,[studentProfile.entryTerm,studentProfile.entryYear].filter(Boolean).join(' '),...studentProfile.methods].filter(Boolean).join(' · ')}</span>
-                        {!studentProfile.browseOnly && <button aria-label="Refresh search" title="Refresh search" className="ml-auto grid size-10 place-items-center" onClick={()=>onRefreshRecommendations(!!discoveryMeta?.expanded)} disabled={isDiscoveringRecommendations}><RefreshCw className={isDiscoveringRecommendations?'size-4 animate-spin':'size-4'}/></button>}
+                        {!studentProfile.browseOnly && <button aria-label="Refresh search" title="Refresh search" className="absolute right-0 grid size-10 place-items-center" onClick={()=>onRefreshRecommendations(!!discoveryMeta?.expanded)} disabled={isDiscoveringRecommendations}><RefreshCw className={isDiscoveringRecommendations?'size-4 animate-spin':'size-4'}/></button>}
                       </div>
                     </>}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm sm:gap-x-3">
                       <ResultsToolbar hideInput={activeTab==='ranked'}
                     professors={professors} filters={filters} onFilters={setFilters} onClear={clearFilters}
                     search={search}
@@ -373,14 +376,14 @@ export function Dashboard({
                   />
                       {activeTab==='ranked' && <>
                         <button aria-pressed={doctoralOnly} className="min-h-10 rounded-lg border px-2 text-xs font-semibold aria-pressed:bg-accent aria-pressed:text-accent-foreground" onClick={()=>setDoctoralOnly(!doctoralOnly)}>Doctoral faculty only</button>
-                        <button className="min-h-10 text-xs font-semibold text-accent" onClick={()=>setManualDialogOpen(true)}>Evaluate professor</button>
+                        <button className="min-h-10 text-xs font-semibold text-accent" onClick={()=>setManualDialogOpen(true)}>Evaluate<span className="sr-only sm:not-sr-only"> professor</span></button>
                       </>}
                     </div>
-                    {activeTab==='ranked' && <div className="flex flex-wrap items-center gap-x-4 text-xs text-muted-foreground">
+                    {activeTab==='ranked' && <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                       <span aria-live="polite">{rankedMatches.length} shown</span>
                       {discoveryMeta?.queryCount!==undefined && !discoveryMeta.expanded &&
-                        <button className="min-h-10 font-semibold text-accent" disabled={isDiscoveringRecommendations} onClick={()=>onRefreshRecommendations(true)}>Expand discovery · keep results</button>}
-                      {hasHiddenLeads && <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={includeWeak} onChange={e=>setIncludeWeak(e.target.checked)}/>Include weak matches and older affiliations</label>}
+                        <button className="min-h-10 font-semibold text-accent" disabled={isDiscoveringRecommendations} onClick={()=>onRefreshRecommendations(true)}>Expand discovery<span className="sr-only sm:not-sr-only"> · keep results</span></button>}
+                      {hasHiddenLeads && <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={includeWeak} onChange={e=>setIncludeWeak(e.target.checked)}/>Include weak matches<span className="sr-only sm:not-sr-only"> and older affiliations</span></label>}
                       {facultyIndex && <SearchOptions brazilIndex={brazilIndex} onAdvisor={onAdvisor}/>}
                     </div>}
                   </section>
@@ -578,7 +581,7 @@ function ComparisonTray({
     <section aria-label="Comparison selection" className="shrink-0 border-t border-border bg-card px-3 py-2 shadow-sm">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold" aria-live="polite">{selectedCount}/{limit} selected</span>
-        <div className="order-last flex flex-wrap w-full gap-1 overflow-x-auto md:order-none md:w-auto md:min-w-0 md:flex-1">
+        <div className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:min-w-0 md:flex-1">
           {professors.map(p => <button key={p.id} onClick={() => onRemove(p.id)} aria-label={`Remove ${p.fullName} from comparison`}
             className="flex shrink-0 items-center gap-1 rounded-lg bg-muted px-2 py-1.5 text-xs">
             <span className="max-w-32 truncate">{p.fullName}</span><X className="size-3" />

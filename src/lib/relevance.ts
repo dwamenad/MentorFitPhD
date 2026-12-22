@@ -41,7 +41,11 @@ export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'
   const semantic = Math.min(1,related.length / Math.max(1,groups.length));
   let score = Math.max(coverage * 90,semantic * 86,phrases.length ? 65 : 0);
   if (groups.length && !related.length) score = Math.min(35,score);
-  if (groups.length && !priority) score=groups[0].some(found)?Math.max(74,score):Math.min(score,32);
+  if (groups.length && !priority) {
+    // A full title can interleave two requested concepts, e.g. reading comprehension instruction.
+    const titleCoverage=requested.length>=2 && requested.every(term=>has(text[0],term));
+    score=groups[0].some(found) || titleCoverage ? Math.max(74,score) : Math.min(score,32);
+  }
   if (shared.some(term=>has(text[0],term))) score+=6;
   if (tags.some(tag=>tokens(tag).length && found(tag.trim()))) score+=4;
   const age = paper.year ? year-paper.year : Infinity;
