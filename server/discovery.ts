@@ -1,4 +1,4 @@
-import { appointment, reconcile, campusKey } from '../src/lib/appointments.js';
+import { appointment, reconcile, campusKey, memorial } from '../src/lib/appointments.js';
 import { directoryMatch } from './faculty/supervisors.js';
 import { relevance } from '../src/lib/relevance.js';
 import { getCountryLabel, normalizePreferredCountries } from '../src/lib/countries.js';
@@ -12,7 +12,7 @@ import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './servic
 import { fetchNihFundingEvidence } from './services/nih-reporter.js';
 
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const DISCOVERY_CACHE_NAMESPACE = 'discovery-v9-recurrence';
+const DISCOVERY_CACHE_NAMESPACE = 'discovery-v10-recurrence';
 const DISCOVERY_ENRICHMENT_CONCURRENCY = 4;
 
 type DiscoveryBuildResult = {
@@ -497,7 +497,7 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile,
         DISCOVERY_ENRICHMENT_CONCURRENCY,
         (candidate) => buildDiscoveredProfessor(candidate, preferredCountries, publicGuest,leaders.has(candidate)?topicQuery:''),
       );
-      const builtResults = results.flatMap((result) => (result.status === 'fulfilled' && result.value ? [result.value] : []));
+      const builtResults = results.flatMap((result) => (result.status === 'fulfilled' && result.value && !memorial(result.value.professor) ? [result.value] : []));
       const fundingEvidence = publicGuest ? new Map() : await fetchNihFundingEvidence(
         builtResults.map((result) => ({ id: result.professor.id, fullName: result.professor.fullName })),
       ).catch(() => new Map());

@@ -45,3 +45,14 @@ test('cross-country affiliations require corroboration and an award is not count
   assert.equal(rows.length,1);
   assert.ok('confirmed' in rows[0] && rows[0].confirmed && !rows[0].grant);
 });
+
+test('historical records cannot qualify as current faculty or prospective supervisors',()=>{
+  for(const id of ['openalex-a5002137622','openalex-a5086892529']){
+    const p={...person('A5079215020'),id};
+    assert.equal(affiliationLabel(p),'Historical record · deceased');
+    assert.equal(doctoral(p),false);
+  }
+  const duke=reconcile(person('A5079215020'));
+  assert.equal(duke.institution,'University of Michigan');
+  assert.equal(doctoral(duke),false);
+});

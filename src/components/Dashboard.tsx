@@ -1,3 +1,4 @@
+import { memorial } from '@/lib/appointments';
 import { AdmissionsExamples } from './dashboard/AdmissionsEvidence';
 import { resultGroup } from '@/lib/relevance';
 import { getCountryLabel } from '@/lib/countries';
@@ -134,7 +135,7 @@ export function Dashboard({
 
   const hasHiddenLeads=matches.some(m=>{
     const p=professorMap.get(m.professorId);
-    return p && resultGroup(m,p)===2 && m.assessment?.geography!=='Outside selected region';
+    return p && !memorial(p) && resultGroup(m,p)===2 && m.assessment?.geography!=='Outside selected region';
   });
   const rankedMatches = useMemo(() => {
     const baseMatches = activeTab === 'shortlist'
@@ -152,6 +153,7 @@ export function Dashboard({
         if (stage && plan.stage !== stage) return false;
         if (reading && !plan.papers.length) return false;
       }
+      if (activeTab==='ranked' && memorial(professor)) return false;
       if (activeTab==='ranked' && !includeWeak && resultGroup(match,professor)===2) return false;
       if (doctoralOnly && !doctoral(professor)) return false;
       if (filters.alignment && match.assessment?.group !== filters.alignment) return false;
@@ -316,7 +318,7 @@ export function Dashboard({
           <nav aria-label="Workspace" className="order-last flex w-full justify-between gap-0 md:order-none md:mr-auto md:w-auto">
             <WorkspaceTab label="Discover" count={matches.filter(m=>{
               const p=professorMap.get(m.professorId);
-              return p && resultGroup(m,p)!==2 && m.assessment?.geography!=='Outside selected region';
+              return p && !memorial(p) && resultGroup(m,p)!==2 && m.assessment?.geography!=='Outside selected region';
             }).length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
             <WorkspaceTab label="Shortlist" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { clearFilters(); setActiveTab('shortlist'); }} />
             <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />

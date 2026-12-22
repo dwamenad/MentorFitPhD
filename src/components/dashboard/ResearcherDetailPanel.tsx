@@ -1,4 +1,4 @@
-import { affiliationLabel, reviewed, validDirectory } from '@/lib/appointments';
+import { affiliationLabel, memorial, reviewed, validDirectory } from '@/lib/appointments';
 import { MatchStatus } from './MatchStatus';
 import { doctoral } from '@/lib/relevance';
 import { readUsage, recordUsage } from '@/lib/usage';
@@ -88,7 +88,7 @@ export function ResearcherDetailPanel({
         <h2 className="text-2xl font-semibold">Research alignment</h2>
         <MatchStatus overview professor={professor} match={match} profile={profile}/>
         {bio && <p className="text-sm leading-relaxed">{bio}</p>}
-        <p>{brief.reasons}</p>
+        {memorial(professor) ? <a href={memorial(professor)} className="underline">Memorial · unavailable for supervision</a> : <p>{brief.reasons}</p>}
         <h2 className="border-t pt-5 text-xl font-semibold">Application essentials</h2>
         <p className="text-sm">{affiliationLabel(professor)} · {review ? <a className="text-accent underline" href={review.faculty} target="_blank" rel="noreferrer">{professor.institution} · checked {review.checked}</a> : professor.institution}</p>
         <p className="text-sm">Supervisor eligibility · {doctoral(professor)?(review?'Potential PhD mentor listed':'Doctoral role documented'):'Unverified'}</p>

@@ -13,7 +13,21 @@ type Review = {
 };
 
 const checked = '2026-12-21';
+// Historical records remain available for reading, never as prospective advisors.
+// These source-backed exclusions do not expire with annual appointment reviews.
+const memorials=new Map([
+  ['A5002137622','https://bse.berkeley.edu/node/1551'],
+  ['A5086892529','https://literacyresearchassociation.org/wp-content/uploads/2024/04/LRA-2020-Conf-PROGRAM-11-24-2020-Interactive.pdf#page=7'],
+]);
+export function memorial(p:Professor) {
+  const id=p.identityResolution?.identifiers.openAlexId ?? p.id;
+  return memorials.get(id.split('/').pop()!.replace(/^openalex-/i,'').toUpperCase());
+}
+
 export const reviews: Review[] = [
+  {id:'A5079215020',name:'Nell K. Duke',unit:'170976',orcid:'0000-0001-5392-4627',institution:'University of Michigan',
+    country:'US',field:'Marsal Family School of Education',faculty:'https://marsal.umich.edu/directory/faculty-staff/nell-k-duke',
+    role:'Professor, Marsal Family School of Education',doctoral:false,checked:'2026-12-22'},
   {id:'A5036357902',name:'Philip S. Yu',orcid:'0000-0002-3491-5968',institution:'University of Illinois Chicago',unit:'145600',
     country:'US',field:'Computer Science',faculty:'https://cs.uic.edu/profiles/philip-yu/',
     role:'Distinguished Professor of Computer Science',doctoral:false,checked:'2026-12-22'},
@@ -155,7 +169,7 @@ export const personKey=(s:string)=>key(s).replace(/^(dr|prof|professor) /,'');
 
 export function validDirectory(p:Professor) {
   const d=p.directory, identity=p.identityResolution;
-  if (!d || d.grant || !fresh(d.checked) || (d.expiry && !(Date.now()<Date.parse(d.expiry))) ||
+  if (memorial(p) || !d || d.grant || !fresh(d.checked) || (d.expiry && !(Date.now()<Date.parse(d.expiry))) ||
       !/^https:\/\//i.test(d.source) || personKey(d.name)!==personKey(p.fullName) || campusKey(d.institution)!==campusKey(p.institution) ||
       (p.countryCode && d.country!==p.countryCode) || p.claims?.some(c=>c.conflict) ||
       identity?.possibleDuplicateIds.length || identity?.warnings.some(w=>w.includes('Conflicting ORCID'))) return false;
@@ -175,6 +189,7 @@ export function lastPublicationYear(p:Professor) {
 }
 
 export function affiliationLabel(p:Professor) {
+  if (memorial(p)) return 'Historical record · deceased';
   if (reviewed(p)?.emeritus) return 'Emeritus · supervision unverified';
   if (verifiedFaculty(p)) return reviewed(p) ? 'Institutional listing' : 'University directory';
   const year=lastPublicationYear(p);

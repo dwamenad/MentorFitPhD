@@ -1,5 +1,5 @@
 import type { Professor, Publication, StudentProfile } from '../types.js';
-import { reviewed, reviews, validDirectory, verifiedFaculty, lastPublicationYear } from './appointments.js';
+import { reviewed, reviews, memorial, validDirectory, verifiedFaculty, lastPublicationYear } from './appointments.js';
 import { terms } from './research-intent.js';
 
 // A concept can be expressed by any one of its contiguous phrases.
@@ -60,7 +60,7 @@ export function doctoral(p:Professor) {
 }
 
 export function alignmentLabel(match:import('../types.js').MatchResult, p:Professor) {
-  if (match.assessment?.unassessed || !p.publications.length) return 'Unknown';
+  if (memorial(p) || match.assessment?.unassessed || !p.publications.length) return 'Unknown';
   if (match.subscores.topic<55 || match.assessment?.recentDirect===0 || reviewed(p)?.emeritus) return 'Weak match';
   return match.assessment?.sustained && verifiedFaculty(p) ? 'Strong match' : 'Potential match';
 }

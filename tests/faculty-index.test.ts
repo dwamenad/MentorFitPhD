@@ -150,7 +150,7 @@ test('US campus search reconciles all research institutions and separates facult
       assert.equal(supervisors({country:'US',query:'',unit:row.id},now)?.total,row.listed);
     }
   }
-  assert.deepEqual([ids.size,populated,listed,eligible],[891,117,9094,4023]);
+  assert.deepEqual([ids.size,populated,listed,eligible],[891,118,9095,4023]);
   assert.equal(supervisors({...input,doctoral:true},now)?.total,12);
   assert.equal(supervisors({...input,institution:'198419',query:'Computer Science'},now)?.total,1);
   assert.equal(supervisors({...input,country:'AU'},now),undefined);
