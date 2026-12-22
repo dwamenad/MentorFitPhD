@@ -1,4 +1,4 @@
-import { reviewed } from '@/lib/appointments';
+import { reviewed, programTerms } from '@/lib/appointments';
 import { AdmissionsPanel } from './AdmissionsEvidence';
 import { useState } from 'react';
 import type { Professor, StudentProfile } from '@/types';
@@ -21,14 +21,19 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
   const review = reviewed(professor);
   const source = publicProfile(professor);
   const cycle = [profile.entryTerm, profile.entryYear].filter(Boolean).join(' ') || 'unspecified cycle';
+  const terms=programTerms(professor,profile);
   const notice = entry?.notice;
   const today = new Date().toISOString().slice(0, 10);
+  const projects=professor.awardRecords?.flatMap(r=>r.awards).filter(a=>a.startDate && a.startDate<=today && a.endDate && a.endDate>=today) ?? [];
+  const methods=[...new Set(readings.flatMap(r=>r.publication.methods))];
   const lab = entry?.lab ?? professor.urls.lab;
   const check = source ? <a className={link} href={source.url} target="_blank" rel="noreferrer">Check the researcher record</a> :
     <a className={link} href={'https://www.google.com/search?q=' + encodeURIComponent(professor.fullName + ' ' + professor.institution + ' faculty directory')} target="_blank" rel="noreferrer">Find the official directory</a>;
   return <>
     <section className={box} data-section="Research">
-      <h3 className="font-serif text-2xl">Publications</h3>
+      <h3 className="font-serif text-2xl">Research</h3>
+      {methods.length>0 && <p>Methods mentioned in the papers · {methods.join(', ')}</p>}
+      <h4 className="font-semibold">Publications</h4>
       {readings.length ? <>
         <div className="flex gap-2">
           {['Relevant', 'Recent'].map((label, i) => <button key={label} aria-pressed={recent === Boolean(i)}
@@ -52,25 +57,30 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
       </> : <p>No publications verified for this record. {check}</p>}
     </section>
     <section className={box} data-section="Lab & Students">
-      <h3 className="font-serif text-2xl">Lab &amp; Students</h3>
+      <h3 className="font-serif text-xl">Lab and current projects</h3>
       {lab?.startsWith('https://') ? <a className={link} href={lab} target="_blank" rel="noreferrer">Visit lab website</a> : check}
-      <p>No verified doctoral roster or lab project list on file. Check current projects and supervision directly with the lab.</p>
+      {projects.length ? projects.map(a=><p key={a.id}><a className={link} href={a.url} target="_blank" rel="noreferrer">{a.title}</a> · award through {a.endDate}</p>) :
+        <p>No active project dates on file. Check public awards in Opportunities or visit the lab for current projects.</p>}
       {entry && <p>Lab listed by the <a href={entry.faculty} className={link} target="_blank" rel="noreferrer">faculty directory</a> · checked {entry.notice.checked}</p>}
     </section>
     <section className="space-y-3" data-section="Opportunities">
-      <h3 className="font-serif text-2xl">Funding &amp; Projects</h3>
+      <h3 className="font-serif text-2xl">Opportunities</h3>
       <AdvisorAwards professor={professor} onUpdate={onUpdate} />
     </section>
     <section className={box} data-section="Admissions & Recruiting">
       <h3 className="font-serif text-2xl">Admissions &amp; Recruiting</h3>
 
+      {terms ? <div>
+        <p><a href={terms.url} className={link} target="_blank" rel="noreferrer">{cycle} application deadline</a> · {terms.deadline}</p>
+        <p><a href={terms.funding||terms.url} className={link} target="_blank" rel="noreferrer">Program funding</a> · {terms.support}</p>
+      </div> : <p>Confirm the deadline and stipend with the program for {cycle}.</p>}
       <p>Program admissions · {cycleStatus(notice, 'program', cycle, today)} for {cycle}</p>
       {entry && notice ? <>
         <a className={link} href={entry.roster} target="_blank" rel="noreferrer">{entry.program} faculty</a>
         <p>Department notice · {notice.cycle} · {notice.status} · checked {notice.checked}</p>
         <p>{entry.requirements}</p>
         <a className={link} href={notice.url} target="_blank" rel="noreferrer">Verify the current program requirements</a>
-      </> : review?.program ? <p><a className={link} href={review.program} target="_blank" rel="noreferrer">{review.field} · checked {review.checked}</a> · {review.role}</p> : <p>No verified program record. {check}</p>}
+      </> : review?.program ? <a className={link} href={review.program} target="_blank" rel="noreferrer">Program information</a> : <p>No verified program record.</p>}
       <AdmissionsPanel professor={professor} />
       <p>Check whether admission is department-wide or requires a supervisor first.</p>
     </section>

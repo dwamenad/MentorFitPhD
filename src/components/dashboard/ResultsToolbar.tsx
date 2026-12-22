@@ -13,7 +13,7 @@ export type SourceFilter = 'all' | 'discovery' | 'manual';
 type Filters = Record<'alignment' | 'country' | 'method' | 'department' | 'funding', string>;
 
 export function ResultsToolbar({
-  professors, filters, onFilters, onClear,
+  hideInput, professors, filters, onFilters, onClear,
   search,
   sourceFilter,
   sortMode,
@@ -21,7 +21,7 @@ export function ResultsToolbar({
   onSourceFilterChange,
   onSortModeChange,
 }: {
-  professors: Professor[];
+  hideInput?:boolean; professors: Professor[];
   filters: Filters;
   onFilters: (filters: Filters) => void;
   onClear: () => void;
@@ -44,7 +44,7 @@ export function ResultsToolbar({
   ];
   return (
     <div className="flex items-end gap-2">
-      <div className="min-w-0 flex-1"><SearchInput search={search} onSearchChange={onSearchChange} /></div>
+      {!hideInput && <div className="min-w-0 flex-1"><SearchInput search={search} onSearchChange={onSearchChange} /></div>}
       <Dialog open={open} onOpenChange={setOpen}>
         <Button variant="outline" className="h-10" onClick={() => setOpen(true)}><SlidersHorizontal />Filters{count ? ` (${count})` : ''}</Button>
         <DialogContent className="left-auto right-0 h-dvh max-h-dvh translate-x-0 auto-rows-min grid-cols-1 overflow-y-auto rounded-none p-6 sm:max-w-md">

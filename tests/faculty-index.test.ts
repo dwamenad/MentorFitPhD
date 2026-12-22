@@ -77,13 +77,13 @@ test('guest directory bounds input and fails closed when disabled',async()=>{
 });
 
 test('reviewed PhD sources are country scoped, paged and distinct',()=>{
-  const now=Date.parse('2026-12-21');
+  const now=Date.parse('2026-12-22');
   const keys = new Set<string>();
   const hosts = new Set(['hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
     'projects.gradschool.duke.edu','academiccatalog.umd.edu','www.grad.ubc.ca',
     'staffprofiles.bournemouth.ac.uk','www.sheffield.ac.uk','business-school.exeter.ac.uk',
     'comp.anu.edu.au','about.uq.edu.au','www.memphis.edu','www.coastal.edu',
-    'graduatestudies.mines.edu','www.mtsu.edu']);
+    'graduatestudies.mines.edu','www.mtsu.edu','www.bucknell.edu','www.uwlax.edu']);
   for (const person of faculty()) {
     assert.ok(Date.parse(person.checked)<=now && person.name.trim() && !person.name.includes('@'));
     const key=person.institution+'|'+person.name.toLowerCase();
@@ -127,13 +127,13 @@ test('reviewed PhD sources are country scoped, paged and distinct',()=>{
   assert.equal(supervisors({country:'US',query:'Brundage'},now)?.records.length,0);
   assert.equal(supervisors({country:'AU',query:'',institution:'WVU'},now)?.records.length,0);
   assert.equal(supervisors({country:'GB',query:''},now+180*86400000)?.profiles,0);
-  assert.equal(supervisors({country:'GB',query:''},now-86400001)?.profiles,0);
+  assert.equal(supervisors({country:'GB',query:''},now-2*86400000-1)?.profiles,0);
   for(const country of ['UK','__proto__',null,[]]) assert.equal(supervisors({country,query:''}),undefined);
 
 });
 
 test('US campus search reconciles all research institutions and separates faculty from headcounts',()=>{
-  const now=Date.parse('2026-12-21');
+  const now=Date.parse('2026-12-22');
   const input={country:'US',query:'',mode:'schools'};
   const ids = new Set<string>();
   let listed=0, eligible=0, populated=0;
@@ -150,8 +150,8 @@ test('US campus search reconciles all research institutions and separates facult
       assert.equal(supervisors({country:'US',query:'',unit:row.id},now)?.total,row.listed);
     }
   }
-  assert.deepEqual([ids.size,populated,listed,eligible],[891,114,9070,4001]);
-  assert.equal(supervisors({...input,doctoral:true},now)?.total,11);
+  assert.deepEqual([ids.size,populated,listed,eligible],[891,117,9094,4023]);
+  assert.equal(supervisors({...input,doctoral:true},now)?.total,12);
   assert.equal(supervisors({...input,institution:'198419',query:'Computer Science'},now)?.total,1);
   assert.equal(supervisors({...input,country:'AU'},now),undefined);
   assert.equal(supervisors({...input,mode:'people',unit:'bogus'},now),undefined);
@@ -171,12 +171,12 @@ test('guest API distinguishes an unreviewed US institution from an invalid ID',a
 });
 
 test('award leads require opt-in and never qualify as doctoral supervision',()=>{
-  const now=Date.parse('2026-12-21');
+  const now=Date.parse('2026-12-22');
   const input={country:'US',query:''};
   const count=supervisors(input,now)!.total!;
   const expanded=supervisors({...input,grants:true,offset:count},now)!;
   assert.ok(expanded.total!>count && expanded.records.every(r=>'grant' in r && r.grant && !r.confirmed));
-  assert.equal(supervisors({...input,grants:true,doctoral:true},now)?.total,4001);
+  assert.equal(supervisors({...input,grants:true,doctoral:true},now)?.total,4023);
   assert.equal(supervisors({...input,grants:'true'},now),undefined);
   assert.equal(supervisors({...input,grants:true,country:'GB'},now),undefined);
   assert.equal(supervisors({...input,unit:'142115',doctoral:true},now)?.total,0);

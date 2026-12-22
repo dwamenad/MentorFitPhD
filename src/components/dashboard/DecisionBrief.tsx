@@ -17,10 +17,10 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
   return (
     <div className="min-w-0 space-y-2 text-sm [overflow-wrap:anywhere]">
       <div>
-        <p className="inline text-sm font-semibold text-foreground">Why it might fit</p>
-        <p className="inline text-muted-foreground"> · {reasons}</p>
+        <p className="sr-only">Why it might fit</p>
+        <p className="leading-relaxed text-foreground">{reasons}</p>
       </div>
-      <div className="flex min-w-0 gap-2.5 rounded-xl border border-border bg-accent/5 px-3 py-2.5">
+      {reading && <div className="flex min-w-0 gap-2.5 rounded-xl border border-border bg-accent/5 px-3 py-2.5">
         <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
         <div className="min-w-0">
           <p className="mb-1 text-xs font-bold text-foreground">{compare ? 'Paper to read' : 'Relevant publication'}</p>
@@ -36,7 +36,7 @@ export function DecisionBrief({ professor, match, profile, compare = false }: {
             </a>
           ) : null}
         </div>
-      </div>
+      </div>}
       {compare ? (
         <div className="space-y-3 border-t border-border pt-4">
           <AdmissionsEvidence professor={professor} />

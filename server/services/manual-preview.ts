@@ -10,7 +10,8 @@ import { assertSafeExternalUrl } from './http.js';
 export function validProfile(value: unknown): value is StudentProfile {
   const p = value as Partial<StudentProfile> | null;
   const strings = (items: unknown) => Array.isArray(items) && items.every(item => typeof item === 'string');
-  return Boolean(p && [p.id, p.name, p.field, p.researchInterests].every(v => typeof v === 'string' && v.trim())
+  return Boolean(p && [p.id, p.name, p.field].every(v => typeof v === 'string' && v.trim())
+    && typeof p.researchInterests==='string' && (p.researchInterests.trim() || p.browseOnly===true)
     && (p.primaryTopic==null || typeof p.primaryTopic==='string') && strings(p.methods) && (p.interestTags == null || strings(p.interestTags))
     && (p.preferredCountries == null || strings(p.preferredCountries))
     && p.preferences && typeof p.preferences === 'object' && !Array.isArray(p.preferences)
@@ -45,7 +46,7 @@ export async function manualPreview(url: string, profile: StudentProfile, fixtur
     const name=row?.name ?? (preview.sourceType==='ORCID'?preview.title:professor.fullName) ?? '';
     const candidate=await resolveAuthor(name,row?.institution,orcid).catch(()=>undefined);
     if (candidate) {
-      const query=buildDiscoveryQueries(profile)[0];
+      const query=profile.browseOnly ? undefined : buildDiscoveryQueries(profile)[0];
       if (query) candidate.matchedWorks.push(...await fetchOpenAlexAuthorWorks(candidate.authorId,query).catch(()=>[]));
       const result=await buildDiscoveredProfessor(candidate,[],true).catch(()=>null);
       const p=result?.professor;

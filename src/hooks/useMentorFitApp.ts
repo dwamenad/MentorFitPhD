@@ -411,7 +411,7 @@ export function useMentorFitApp() {
   }, [hasHydratedSession, authUser?.id, studentProfile, professors, discoveryMeta, shortlistIds, comparisonIds]);
 
   useEffect(() => {
-    if (!bootstrapProfile) return;
+    if (!bootstrapProfile?.researchInterests.trim() || bootstrapProfile.browseOnly) return;
     void refreshRecommendations(bootstrapProfile);
     const current = search.current;
     return () => current?.abort();
@@ -466,7 +466,7 @@ export function useMentorFitApp() {
   };
 
   const handleOnboardingComplete = (profile: StudentProfile) => {
-    const normalizedProfile = normalizeStudentProfile(profile);
+    const normalizedProfile = normalizeStudentProfile({...profile,browseOnly:false});
     if (!normalizedProfile) {
       return;
     }
@@ -484,7 +484,7 @@ export function useMentorFitApp() {
     }
 
     setBootstrapProfile(null);
-    void refreshRecommendations(studentProfile, expanded, true);
+    if (studentProfile.researchInterests.trim()) void refreshRecommendations(studentProfile, expanded, true);
   };
 
   const handleSignup = async (name: string, email: string, password: string) => {
@@ -618,18 +618,20 @@ export function useMentorFitApp() {
     toast.success('Report downloaded.');
   };
 
-  // A first visit through a faculty listing starts with its public research field.
+  // A listing provides identity evidence only. Never infer applicant interests from it.
   const selectAdvisor:AdvisorAction = async (person,action) => {
-    const profile=studentProfile ?? guestProfile(person.field,'',false);
+    const profile=studentProfile ?? {...guestProfile('','',false),browseOnly:true};
     const {professor:p}=await ingestProfessorUrl(person.source,profile,undefined,person);
-    const pool=mergeProfessorPool(professors.filter(old=>old.id!==p.id),{...professors.find(old=>old.id===p.id),...p});
+    const prior=professors.find(old=>old.id===p.id);
+    const publications=[...new Map([...p.publications,...(prior?.publications??[])].map(item=>[item.id,item])).values()];
+    const pool=mergeProfessorPool(professors.filter(old=>old.id!==p.id),{...prior,...p,publications});
     const record=pool.find(item=>item.id===p.id) ?? pool.find(item=>item.identityResolution?.identifiers.openAlexId &&
       item.identityResolution.identifiers.openAlexId===p.identityResolution?.identifiers.openAlexId);
     if (!record || staleTab.current) throw Error('Refresh the workspace before selecting this advisor.');
     if (!studentProfile) {
       setStudentProfile(profile);
       setBootstrapProfile(null);
-      toast.message('Using '+person.field+' as your search topic. Change it in My Profile.');
+      toast.message('Add your interests in My Profile to assess research alignment.');
     }
     setProfessors(pool);
     if(action==='Save' && !shortlistIds.includes(record.id)) handleToggleShortlist(record.id);

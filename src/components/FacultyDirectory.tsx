@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Landmark, Search, Users } from 'lucide-react';
 import { searchFaculty } from '@/lib/api';
 import { capesSource, latestYear, pageSize, countries, type FacultyPage, type School } from '@/lib/faculty-index';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
@@ -13,17 +12,18 @@ const tab = 'flex items-center gap-2 border-b-2 border-transparent px-2 py-3 fon
 const check = 'flex min-h-9 items-center gap-2 text-sm [&_input]:size-4 [&_input]:shrink-0 [&_input]:accent-current';
 
 export type AdvisorAction = (person:import('@/lib/faculty-index').Supervisor, action:string)=>Promise<void>;
-export function FacultyDirectory({brazilIndex,onAdvisor}: {brazilIndex?:boolean;onAdvisor:AdvisorAction}) {
+export function SearchOptions({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor:AdvisorAction}) {
   const [open,setOpen]=useState(false);
-  return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 text-sm font-semibold text-accent transition-colors hover:bg-accent/10">
-      <BookOpen className="size-4" /> Find by name, university or department <ArrowRight className="size-4"/>
-    </DialogTrigger>
-    <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
-      <Directory onAdvisor={(async (p,a)=>{await onAdvisor(p,a);setOpen(false)})} brazilIndex={brazilIndex} />
-    </DialogContent>
-  </Dialog>;
-
+  const trigger=useRef<HTMLButtonElement>(null);
+  return <div className="min-w-0" onKeyDown={e=>{
+    if(e.key==='Escape' && open){setOpen(false);trigger.current?.focus()}
+  }}>
+    <button ref={trigger} type="button" aria-expanded={open} onClick={()=>setOpen(!open)}
+      className="min-h-10 text-sm font-medium text-accent hover:underline">Advanced filters</button>
+    {open && <section aria-label="Advanced filters" className="rounded-xl border bg-card text-sm">
+      <Directory onAdvisor={async(p,a)=>{await onAdvisor(p,a);setOpen(false)}} brazilIndex={brazilIndex}/>
+    </section>}
+  </div>
 }
 
 function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor:AdvisorAction}) {
@@ -39,18 +39,18 @@ function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor:Advis
     return <>
       <div className="border-b px-4 pt-4 sm:px-7 sm:pt-6">
         <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
-          <DialogTitle className="font-serif text-2xl sm:text-3xl">Discover researchers</DialogTitle>
+          <h2 className="font-serif text-xl">Filter faculty listings</h2>
           <select aria-label="Country" className="h-10 rounded-lg border bg-background px-3 font-medium" value={country}
             onChange={e=>{ setCountry(e.target.value); switchView(false); }}>
             {Object.entries(countries).map(([code,name])=><option key={code} value={code}>{name}</option>)}
             {brazilIndex && <option value="BR">Brazil</option>}
           </select>
         </div>
-        <DialogDescription className="my-2 text-sm text-muted-foreground">
+        <p className="my-2 text-sm text-muted-foreground">
           {country==='BR' ? 'Historical CAPES appointments through 2024. Confirm current roles with the institution.'
             : schools && !selected ? 'Search US research doctorate institutions. A school may have no indexed faculty yet.'
-            : 'Doctoral mentors appear first. Check openings and funding directly with the university.'}
-        </DialogDescription>
+            : 'Doctoral mentors appear first.'}
+        </p>
         {country==='US' && (selected ?
           <button className="flex min-h-11 items-center gap-2 text-left font-semibold text-accent" onClick={()=>setSelected(undefined)}>
             <ArrowLeft className="size-4 shrink-0"/> Back to US institutions

@@ -70,11 +70,33 @@ test('real sessions keep guest, A and B separate on a shared browser', async ({p
 
 test('directory selection saves the indexed identity without inventing publications', async ({page})=>{
   await page.goto('/');
-  await page.getByRole('button',{name:/find by name/i}).click();
-  const first=page.getByRole('dialog').getByRole('article').first();
+  await page.getByRole('button',{name:/advanced filters/i}).click();
+  const first=page.getByRole('region',{name:'Advanced filters'}).getByRole('article').first();
   const name=await first.getByRole('heading').innerText();
   await first.getByRole('button',{name:'Save',exact:true}).click();
   await expect(page.getByRole('main')).toHaveAccessibleName(name+' researcher profile');
   await expect(page.getByRole('button',{name:'Remove from shortlist'})).toBeVisible();
   await expect(page.getByText(/No publications verified/)).toBeVisible();
+});
+
+test('Discover accepts a university, department and immediate name submission without inferring interests',async({page})=>{
+  await page.goto('/');
+  const search=page.getByLabel('Topic, professor, university or department');
+  for (const query of ['University of Southern California','Department of Psychology']) {
+    await search.fill(query);
+    await search.press('Enter');
+    await expect(page.getByRole('region',{name:'Matching faculty'})).toBeVisible();
+  }
+  await search.fill('Payam Piray');
+  await search.press('Enter');
+  await expect(page.getByRole('main',{name:/researcher profile/})).toBeVisible();
+  await expect(page.getByText(/Add your own research interests/).first()).toBeVisible();
+  await page.reload();
+  await page.getByRole('button',{name:/Back to results/}).click();
+  await expect(page.getByText('Strong match')).toHaveCount(0);
+  await page.getByRole('button',{name:'My Profile'}).click();
+  await expect(page.getByLabel('Research interests')).toHaveValue('');
+  await page.getByLabel('Research interests').fill('Gambling and decision neuroscience');
+  await page.getByRole('button',{name:'Save and search'}).click();
+  await expect(page.getByRole('article').filter({hasText:'API Fixture'}).first()).toBeVisible();
 });

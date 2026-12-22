@@ -2,7 +2,7 @@ import { affiliationLabel, verifiedFaculty } from '@/lib/appointments';
 import { MatchStatus } from './dashboard/MatchStatus';
 import { doctoral } from '@/lib/relevance';
 import { type MouseEvent } from 'react';
-import { Bookmark, BookmarkCheck, GitCompareArrows, Trash2 } from 'lucide-react';
+import { Bookmark, BookmarkCheck, GitCompareArrows, Ellipsis } from 'lucide-react';
 import type { MatchResult, Professor, StudentProfile } from '@/types';
 import { DecisionBrief } from './dashboard/DecisionBrief';
 const secondary = 'inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-2 text-xs sm:px-3 sm:text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
@@ -29,11 +29,12 @@ export function ProfessorCard({ professor, match, profile, isCompared, isShortli
           <p className="mt-1 text-sm [overflow-wrap:anywhere]">{[professor.institution, professor.country].filter(Boolean).join(' · ')}</p>
           <p className="mt-1 text-sm text-muted-foreground">{professor.directory?.field ?? professor.department}{!verifiedFaculty(professor) && ' · '+affiliationLabel(professor)}</p>
         </div>
-        <button type="button" onClick={onDelete} className="grid size-10 place-items-center text-muted-foreground hover:text-destructive" aria-label={`Remove ${professor.fullName} from workspace`}>
-          <Trash2 className="size-4" />
-        </button>
+        <details className="relative">
+          <summary className="grid size-10 cursor-pointer list-none place-items-center rounded-lg hover:bg-muted" aria-label={`More actions for ${professor.fullName}`}><Ellipsis size={18}/></summary>
+          <button type="button" onClick={onDelete} className="absolute right-0 z-10 w-48 rounded-lg border bg-card p-3 text-sm text-destructive shadow-md">Remove from workspace</button>
+        </details>
       </div>
-      <div className="my-3 flex flex-wrap items-center border-b pb-3 gap-x-5 gap-y-1 text-xs text-muted-foreground">
+      <div className="my-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
         <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">{doctoral(professor)?'Doctoral advisor listed':'Supervision unverified'}</span>
         {Boolean(professor.identityResolution?.possibleDuplicateIds.length) && <span>Possible duplicate · check identity</span>}
       </div>

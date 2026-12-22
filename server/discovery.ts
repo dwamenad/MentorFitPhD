@@ -6,13 +6,13 @@ import { buildIdentityResolution } from '../src/lib/identity-resolution.js';
 import type { DiscoveryMeta, DiscoverySourceMeta, Professor, Publication, StudentProfile } from '../src/types.js';
 import { readThroughCache } from './services/cache.js';
 import { fetchSourcePreview, inferSourceTypeFromUrl } from './services/faculty-page.js';
-import { type CandidateAuthor, type OpenAlexAuthor, type OpenAlexWork, fetchOpenAlexAuthor, fetchOpenAlexAuthorWorks, searchCandidateAuthors } from './services/openalex.js';
+import { buildDiscoveryQueries, type CandidateAuthor, type OpenAlexAuthor, type OpenAlexWork, fetchOpenAlexAuthor, fetchOpenAlexAuthorWorks, searchCandidateAuthors } from './services/openalex.js';
 import { fetchOrcidRecord, getCurrentEmployment, getResearcherUrls, normalizeOrcid, type OrcidEmploymentSummary, type OrcidRecord } from './services/orcid.js';
 import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './services/semantic-scholar.js';
 import { fetchNihFundingEvidence } from './services/nih-reporter.js';
 
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const DISCOVERY_CACHE_NAMESPACE = 'discovery-v8-rosters';
+const DISCOVERY_CACHE_NAMESPACE = 'discovery-v9-recurrence';
 const DISCOVERY_ENRICHMENT_CONCURRENCY = 4;
 
 type DiscoveryBuildResult = {
@@ -247,16 +247,17 @@ function buildBio(name: string, institution: string, department: string, author:
   ].filter(Boolean).join(' '));
 }
 
-export async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[], publicGuest = false): Promise<DiscoveryBuildResult | null> {
-  const [author, recent] = await Promise.all([
+export async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[], publicGuest = false, topicQuery=''): Promise<DiscoveryBuildResult | null> {
+  const [author, recent,related] = await Promise.all([
     fetchOpenAlexAuthor(candidate.authorId),
     fetchOpenAlexAuthorWorks(candidate.authorId),
+    topicQuery ? fetchOpenAlexAuthorWorks(candidate.authorId,topicQuery).catch(()=>[]) : [],
   ]);
 
   if (author.id.split('/').pop()?.toLowerCase() !== candidate.authorId.toLowerCase()) {
     throw new Error('Mismatched author record');
   }
-  const works = [...new Map([...candidate.matchedWorks, ...recent]
+  const works = [...new Map([...candidate.matchedWorks, ...related,...recent]
     .filter(work => work.authorships?.some(a => a.author?.id?.split('/').pop() === candidate.authorId))
     .map(work => [work.id, work])).values()];
   if (works.length === 0) {
@@ -488,10 +489,13 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile,
         return {candidate,priority:topical + (eligible && topical>=55 ? 25 : 0)};
       }).sort((a,b)=>b.priority-a.priority).map(row=>row.candidate);
       const candidates = publicGuest ? foundCandidates.slice(0, expanded ? 20 : 12) : foundCandidates;
+      // Check for repeat publications among leading candidates, bounded per search.
+      const topicQuery=buildDiscoveryQueries(studentProfile)[0] ?? '';
+      const leaders=new Set(candidates.slice(0,6));
       const results = await mapWithConcurrency(
         candidates,
         DISCOVERY_ENRICHMENT_CONCURRENCY,
-        (candidate) => buildDiscoveredProfessor(candidate, preferredCountries, publicGuest),
+        (candidate) => buildDiscoveredProfessor(candidate, preferredCountries, publicGuest,leaders.has(candidate)?topicQuery:''),
       );
       const builtResults = results.flatMap((result) => (result.status === 'fulfilled' && result.value ? [result.value] : []));
       const fundingEvidence = publicGuest ? new Map() : await fetchNihFundingEvidence(

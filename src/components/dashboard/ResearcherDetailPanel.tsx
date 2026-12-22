@@ -47,6 +47,8 @@ export function ResearcherDetailPanel({
   }, []);
 
   const review=reviewed(professor);
+  const bio=review?.biography || (professor.bio && !professor.bio.includes('Last reported affiliation') ? professor.bio :
+    validDirectory(professor) && professor.directory ? professor.fullName+' is listed in '+professor.directory.field+' at '+professor.institution+'.' : undefined);
   const [section,setSection]=useState('Overview');
   const brief = buildDecisionBrief(professor, match, profile);
   const source = publicProfile(professor);
@@ -85,7 +87,7 @@ export function ResearcherDetailPanel({
       <section className="space-y-4 border-b pb-5">
         <h2 className="text-2xl font-semibold">Research alignment</h2>
         <MatchStatus professor={professor} match={match} profile={profile}/>
-        {professor.bio && <p className="text-sm leading-relaxed">{professor.bio}</p>}
+        {bio && <p className="text-sm leading-relaxed">{bio}</p>}
         <p>{brief.reasons}</p>
         <h2 className="border-t pt-5 text-xl font-semibold">Application essentials</h2>
         <p className="text-sm">{affiliationLabel(professor)} · {review ? <a className="text-accent underline" href={review.faculty} target="_blank" rel="noreferrer">{professor.institution} · checked {review.checked}</a> : professor.institution}</p>
@@ -115,12 +117,14 @@ export function ResearcherDetailPanel({
         {source && <a href={source.url} target="_blank" rel="noreferrer" className="font-medium text-accent underline">{source.label}</a>}
         <details className="mt-3 text-sm [overflow-wrap:anywhere]">
           <summary className="cursor-pointer font-semibold">Identity and source records</summary>
+          <h4 className="mt-3 font-semibold">Verification history</h4>
+          {professor.directory && <p>{professor.directory.checked} · {professor.directory.role}</p>}
           {professor.identityResolution?.warnings.map(warning => <p key={warning}>{warning}</p>)}
           {professor.aliases?.length ? <p>Also listed as {professor.aliases.join(', ')}</p> : null}
           {professor.institutionId && <p>{professor.institutionId}</p>}
           {professor.affiliationHistory?.map((item, i) => <p key={i}>{item.institution} · {item.years.join(', ')}</p>)}
           {!professor.claims?.length && <p>No dated source records available.</p>}
-          {professor.claims?.map((claim, i) => <div className="mt-2" key={i}>
+          {professor.claims?.slice().sort((a,b)=>Date.parse(b.retrievedAt)-Date.parse(a.retrievedAt)).map((claim, i) => <div className="mt-2" key={i}>
             <p>{claim.label} · {claim.value}</p>
             <p>{claim.extraction} · {claim.retrievedAt}{claim.conflict && ' · Conflicting records'}</p>
             {/^https:\/\//i.test(claim.source) ? <a className="underline" href={claim.source} target="_blank" rel="noreferrer">{claim.source}</a> : claim.source}
@@ -128,7 +132,7 @@ export function ResearcherDetailPanel({
         </details>
         <details className="mt-4">
           <summary className="cursor-pointer font-semibold">How matching works</summary>
-          <p className="my-3 text-sm">Topics come first. Recorded methods can strengthen a direct match. Faculty status and recruiting are checked separately.</p>
+          <p className="my-3 text-sm">Topics come first. A strong match requires a verified institutional listing and two distinct relevant papers in five years, including one within three years. A single paper is a lead. Methods alone cannot establish fit.</p>
           <p className="text-sm">We look for direct terms and related phrases in papers, giving older work less weight. A verified listing confirms institutional evidence. Only a separate doctoral listing establishes supervision. Recruiting requires evidence for the selected cycle.</p>
         </details>
       </div>

@@ -38,7 +38,7 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
   const text = draft(professor, profile);
   const papers = <section className="space-y-3">
     <h3 className="font-serif text-xl">Reading list</h3>
-    {!a.papers.length && <p className="text-sm text-muted-foreground">Open View evidence, then Publications to save papers here.</p>}
+    {!a.papers.length && <p className="text-sm text-muted-foreground">Open View profile, then Research to save papers here.</p>}
     {a.papers.map((paper, index) => {
       const url = paperUrl(paper.id);
       const update = (changes: Partial<typeof paper>) => patch({ papers: a.papers.map((p,i) => i === index ? { ...p, ...changes } : p) });
@@ -57,11 +57,7 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
   </article>;
   return <details className="rounded-xl border bg-card p-3 text-sm [overflow-wrap:anywhere]">
     <summary className="cursor-pointer font-semibold text-accent">
-      <span className="mr-2 text-foreground">{professor.fullName}</span>
-      <span>Application · {a.stage}</span>{a.deadline && ' · ' + a.deadline}
-      {a.followUp && <span className="ml-2">Follow up · {a.followUp}</span>}
-      {a.tags && <span className="ml-3 font-normal text-muted-foreground">{a.tags}</span>}
-      {a.next && <p className="mt-1 font-normal text-foreground">Next · {a.next}</p>}
+      <span>Manage application · {a.stage}</span>{a.deadline && ' · ' + a.deadline}
     </summary>
     <div className="mt-4 grid min-w-0 gap-5 md:grid-cols-2">
       <section className="min-w-0 space-y-3">

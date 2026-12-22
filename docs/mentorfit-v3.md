@@ -6,7 +6,7 @@ Earlier [Discovery](screenshots/v3-discovery.png) and [researcher profile](scree
 
 OpenAlex supplies candidate authors and publications. The US, UK, Australian and Canadian indexes influence which authors enter the sample. The final role check requires a unique normalized name and last-known institution in the same country. A university role expires after 180 days or at an earlier recorded cutoff. Shared names, conflicting affiliations and ambiguous records need review. An award or a historical CAPES listing cannot establish eligibility.
 
-Recommended researchers need a direct topic match (at least 55) and current institutional evidence. Potential matches include direct leads awaiting verification and explicitly added profiles. Discover hides weak publication matches and unconfirmed affiliations last seen before the previous calendar year. Use **Include weak matches and older affiliations** to inspect them. Shortlist remains independent. Affiliation dates come from the author’s institution-specific publication history and cannot establish employment. The default order prioritizes current results and documented doctoral roles within groups. Use **Doctoral faculty only** to exclude leads. A documented role says nothing about the availability of places.
+Recommended researchers require current faculty evidence and two distinct relevant publications (55 or higher) within five years, including one within three years. Duplicate titles and IDs count once. This is evidence of recurring work, not proof of authorship contribution. A single recent paper or missing verification can support a potential match. Weak, older and emeritus discoveries are opt-in. Explicit selections remain accessible.
 
 The local scorer uses words, contiguous phrases and a curated set of equivalent or related concepts. It can recognize sports betting for gambling, for example. The optional primary topic requires that phrase or a recognized variant. Review the matched terms because words can have different meanings across fields. No external embedding service receives applicant profiles.
 
@@ -18,13 +18,13 @@ The three labels summarize research alignment, evidence quality and recruiting. 
 
 ## Evidence and applications
 
-- On the start page or in Discover, open **Find by name, university or department** to evaluate, save or compare a current university listing. A first selection without an existing profile uses the listing’s field as an editable search topic. The server checks the selected row against the index. If a unique OpenAlex identity cannot be resolved, the directory evidence stays visible without attributed papers.
+- Search by interest, name, institution or department in Discover. A directory selection alone has unknown alignment until the applicant provides interests. Advanced filters retain specialist datasets.
 - Public ORCID previews use the public name and matching identifier. A faculty page with one linked ORCID can use the same path if its extracted name matches. Other pages retain metadata only. Imported identifiers are distinguished from retrieved records.
 - Each researcher has a workspace-local route under `#researcher/`. Reloading works where the record is saved. Sharing the URL does not transfer private records.
 - Overview, Research, Opportunities and Sources expose paper records, lab information, NIH and NSF lookups, dated admissions records and evidence. Help & sources contains four dated Fall 2027 examples. An institutional listing can predate a passed deadline.
-- Refreshing or expanding the same search preserves earlier results. Changing research profiles can replace unsaved results. **Research profiles** stores reusable search settings on this device. Profiles share one shortlist. Reset clears saved settings for the current workspace.
+- Refreshing or expanding the same search preserves earlier results. Changing research profiles can replace unsaved results. **My Profile** stores reusable search settings on this device. Profiles share one shortlist. Reset clears saved settings for the current workspace.
 - Compare up to four researchers, move a criterion to the top, inspect differences and remove individual people. Rows with no known values are hidden in the application table.
-- Saved advisors have stages, contact history, follow-up dates, deadlines, private notes, a reading list and separate document and personal verification checklists. CSV and text exports include personal records. Outreach drafts require a topical paper with a supported link. Draft edits are temporary and no messages are sent.
+- Open **Manage application** in Shortlist for stages, contact history, follow-up dates, deadlines, private notes, a reading list and separate document and personal verification checklists. CSV and text exports include personal records. Outreach drafts require a topical paper with a supported link. Draft edits are temporary and no messages are sent.
 
 ## Release checks
 
@@ -37,3 +37,8 @@ Before making performance claims, collect independent relevance judgments for li
 Discovery cross-checks the full set of last-known affiliations against the current directory before choosing a country. Conflicting countries without a unique directory match are excluded from country-specific searches unless a reviewed appointment resolves the discrepancy. Publication affiliations alone remain unverified. Saved records are reconciled on load, preserving application notes and clearing awards tied to displaced institutions.
 
 The [review register](../src/lib/appointments.ts) contains eight source-linked decisions from the gambling and decision neuroscience sample. Each decision requires a matching OpenAlex ID and name, a consistent ORCID when present, and a review less than 180 days old. Six US listings span five institutions. The USC listing supersedes an NSF-only lead. Two sources explicitly identify potential PhD mentors. General program membership and administrative advising do not pass that filter. Neither role guarantees a vacancy, funding or an open application deadline.
+
+
+## Simplification release
+
+Discover, Shortlist, Compare and My Profile share one guest workspace. The review register also covers computer science, education and economics. A roster-only entry can use a reviewed biography and program terms when the current listing matches the exact name, institution, country and source. Fall 2027 deadlines and support for USC Psychology, USC Neuroscience and Johns Hopkins Biomedical Engineering are cycle-specific. They do not imply individual funding or an opening.

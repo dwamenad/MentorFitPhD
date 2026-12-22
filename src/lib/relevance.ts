@@ -1,5 +1,5 @@
 import type { Professor, Publication, StudentProfile } from '../types.js';
-import { reviews, validDirectory, verifiedFaculty, lastPublicationYear } from './appointments.js';
+import { reviewed, reviews, validDirectory, verifiedFaculty, lastPublicationYear } from './appointments.js';
 import { terms } from './research-intent.js';
 
 // A concept can be expressed by any one of its contiguous phrases.
@@ -20,6 +20,7 @@ const normalize = (s:string) => ' '+s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'
 const has = (s:string,phrase:string) => s.includes(' '+phrase+' ');
 
 export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'|'keywords'|'abstract'|'year'>, year=new Date().getFullYear()) {
+  if (profile.browseOnly || !profile.researchInterests.trim()) return {score:0,shared:[] as string[]};
   const priority=normalize(profile.primaryTopic || '').trim();
   const question = normalize(priority+' '+profile.researchInterests);
   const tags = (profile.interestTags ?? []).map(normalize);
@@ -55,15 +56,16 @@ export function doctoral(p:Professor) {
 }
 
 export function alignmentLabel(match:import('../types.js').MatchResult, p:Professor) {
-  if (!p.publications.length) return 'Alignment unknown';
-  if (match.subscores.topic<55) return 'Weak match';
-  return match.fitScore>=75 ? 'Strong match' : 'Potential match';
+  if (match.assessment?.unassessed || !p.publications.length) return 'Unknown';
+  if (match.subscores.topic<55 || match.assessment?.recentDirect===0 || reviewed(p)?.emeritus) return 'Weak match';
+  return match.assessment?.sustained && verifiedFaculty(p) ? 'Strong match' : 'Potential match';
 }
 
 export function resultGroup(match:import('../types.js').MatchResult, p:Professor) {
   const year=lastPublicationYear(p);
   const verified=verifiedFaculty(p);
-  if (p.profileOrigin==='discovery' && (match.subscores.topic<55 || !p.publications.length ||
+  if (match.assessment?.unassessed) return 1;
+  if (p.profileOrigin==='discovery' && (reviewed(p)?.emeritus || match.assessment?.recentDirect===0 || match.subscores.topic<55 || !p.publications.length ||
       (!verified && year && year<new Date().getFullYear()-1))) return 2;
-  return verified && match.subscores.topic>=55 ? 0 : 1;
+  return verified && match.assessment?.sustained && match.subscores.topic>=55 ? 0 : 1;
 }

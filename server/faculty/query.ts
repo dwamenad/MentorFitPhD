@@ -1,8 +1,24 @@
+import { countries } from '../../src/lib/faculty-index.js';
+import { personKey } from '../../src/lib/appointments.js';
 import { supervisors } from './supervisors.js';
 import { hasBrazilIndex, hasFacultyIndex, indexFile } from './location.js';
 import { parseSearch, search } from './index.js';
 
 export async function queryFaculty(input: unknown) {
+  if (input && typeof input==='object' && 'mode' in input && input.mode==='suggest') {
+    const {query,country,offset=0}=input as Record<string,unknown>;
+    if (typeof query!=='string' || query.length>120 || typeof country!=='string' ||
+      (country && !Object.hasOwn(countries,country)) || typeof offset!=='number' ||
+      !Number.isSafeInteger(offset) || offset<0 || offset>10000) return {status:400,body:{error:'Invalid search'}};
+    const term=personKey(query).replace(/^(department|school|college) of /,'');
+    if (term.length<2 || term.split(' ').length>10) return {status:400,body:{error:'Use a shorter name or field'}};
+    const pages=(country?[country]:Object.keys(countries)).map(code=>supervisors({country:code,query:term,offset}));
+    const records=pages.flatMap(page=>page?.records ?? []).filter((row):row is import('../../src/lib/faculty-index.js').Supervisor=>'confirmed' in row && !row.grant);
+    records.sort((a,b)=>Number(personKey(b.name)===term)-Number(personKey(a.name)===term) ||
+      Number(b.confirmed)-Number(a.confirmed));
+    return {status:200,body:{records,more:pages.some(page=>page?.more),total:pages.reduce((n,v)=>n+(v?.total??0),0),
+      profiles:pages.reduce((n,v)=>n+(v?.profiles??0),0),latest:0,built:''}};
+  }
   if (input && typeof input === 'object' && 'country' in input && input.country !== 'BR') {
     const body = supervisors(input as Record<string,unknown>);
     if (!body) return { status:400, body:{ error:'Check the country and use up to ten search terms.' } };

@@ -95,7 +95,6 @@ export default function App() {
                     onToggleShortlist={app.actions.handleToggleShortlist}
                     onToggleComparison={app.actions.handleToggleComparison}
                     onRefreshRecommendations={app.actions.handleRefreshRecommendations}
-                    onEditProfile={() => app.actions.setView('onboarding')}
                     onResetWorkspace={app.actions.handleResetWorkspace}
                     onOpenAuth={() => app.setAuthDialogOpen(true)}
                     onOpenPricing={() => app.setPricingDialogOpen(true)}

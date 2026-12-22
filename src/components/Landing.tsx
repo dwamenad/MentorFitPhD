@@ -1,4 +1,4 @@
-import { FacultyDirectory } from './FacultyDirectory';
+import { SearchOptions } from './FacultyDirectory';
 import { UsageControls } from './UsageControls';
 import { Activity, BookOpen, GraduationCap, Scale, Search } from 'lucide-react';
 import { ResearchLandscape } from './ResearchLandscape';
@@ -49,8 +49,8 @@ export function Landing({
             <h1 className="mt-4 text-[clamp(2.45rem,4.8vw,4.6rem)] font-normal leading-[1.05] tracking-tight">Find advisors who<br/><em className="text-accent">share your questions.</em></h1>
             <p className="my-5 max-w-lg text-base text-muted-foreground">Planning a PhD? Find researchers publishing on your topic, read their papers and compare potential advisors for free.</p>
             {hasSavedProfile && <Button onClick={onStart}>Return to workspace</Button>}
-            <QuickAdvisorSearch onSearch={onQuickSearch} onAdvanced={onStart} />
-            {authConfig.facultyIndex && <FacultyDirectory onAdvisor={onAdvisor} brazilIndex={authConfig.brazilIndex} />}
+            <QuickAdvisorSearch onAdvisor={authConfig.facultyIndex?onAdvisor:undefined} onSearch={onQuickSearch} onAdvanced={onStart} />
+            {authConfig.facultyIndex && <SearchOptions onAdvisor={onAdvisor} brazilIndex={authConfig.brazilIndex} />}
           </div>
           <div className="mx-auto w-full max-w-md md:max-w-none"><ResearchLandscape /></div>
         </section>

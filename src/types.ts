@@ -29,6 +29,7 @@ export type ScoreAuditDimension =
   | 'identityConfidence';
 
 export interface StudentProfile {
+  browseOnly?: boolean;
   primaryTopic?: string;
   entryTerm?: string;
   entryYear?: number;
@@ -122,7 +123,7 @@ export interface Publication {
 }
 
 export interface MatchResult {
-  assessment?: Pick<ReturnType<typeof import('./lib/alignment').assess>, 'group' | 'role' | 'geography' | 'opportunity' | 'year' | 'methods' | 'topic'>;
+  assessment?: Pick<ReturnType<typeof import('./lib/alignment').assess>, 'group' | 'role' | 'geography' | 'opportunity' | 'year' | 'methods' | 'topic' | 'sustained' | 'recentDirect' | 'directCount' | 'unassessed'>;
   professorId: string;
   overallScore: number;
   fitScore: number;

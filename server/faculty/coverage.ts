@@ -49,11 +49,25 @@ export function* faculty(country?: string): Generator<Entry> {
   if (!country || country === 'US') {
     const reviewed = new Set<string>();
     for (const row of reviews) {
-      if (row.country!=='US' || !row.unit) continue;
+      if (row.country!=='US' || row.emeritus) continue;
       reviewed.add(row.unit+'|'+row.name);
       yield {unit:row.unit, country:'US', name:row.name, institution:row.institution,
         acronym:'', checked:row.checked, role:row.role, confirmed:row.doctoral,
         subjects:[[row.field,row.program ?? row.faculty]]};
+    }
+    // UC Davis Psychology Fall 2027 roster. Exclude future appointments.
+    const areas = {
+      'Biological Psychology':['Karen Bales','Eliza Bliss-Moreau','Andrew Fox','Brian Trainor','Brian Wiltgen'],
+      'Developmental Psychology':['Amanda Guyer','Yuko Munakata','Luis Parra','Meagan Talbott'],
+      'Perception, Cognition and Cognitive Neuroscience':['Kirsten Adam','Xiaomo Chen','Joy Geng','Andrew Yonelinas'],
+      'Quantitative Psychology':['Philippe Rast','Jeff Schank'],
+      'Social and Personality Psychology':['Emorie Beck','Paul Eastwick','Ariel Mosley','Jeff Sherman','Andrew Todd','Dulce Westberg'],
+    };
+    for (const [area,names] of Object.entries(areas)) for (const name of names) {
+      reviewed.add('110644|'+name);
+      yield {unit:'110644',country:'US',name,institution:'University of California, Davis',acronym:'UCD',
+        checked:'2026-12-22',role:'Listed Fall 2027 Psychology PhD mentor',confirmed:true,
+        subjects:[[area,'https://psychology.ucdavis.edu/graduate/how-to-apply']]};
     }
     for (const [unit,name,field,kind,source,expiry] of discovery) {
       if (kind==='career' && reviewed.has(unit+'|'+name)) continue;

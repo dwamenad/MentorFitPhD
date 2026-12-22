@@ -78,7 +78,7 @@ export function AdvisorAwards({ professor, onUpdate }: { professor: Professor; o
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">Project amounts do not indicate money available to the PI or a student.</p>
+
       <Button variant="outline" disabled={busy} onClick={() => void loadAwards()}>
           {error || results?.some(r => r.status === 'unavailable') ? 'Retry award lookup' : results ? 'Refresh awards' : 'Check public awards'}
         </Button>

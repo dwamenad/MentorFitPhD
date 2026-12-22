@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computeMatch } from '../src/lib/mentor-engine';
 import { buildDecisionBrief } from '../src/lib/decision-brief';
 import { draft } from '../src/lib/applications';
-import { doctoral } from '../src/lib/relevance';
+import { doctoral, alignmentLabel } from '../src/lib/relevance';
 import { directoryMatch, supervisors } from '../server/faculty/supervisors';
 import { RANKING_EVALUATION_FIXTURES } from './fixtures/ranking-evaluation';
 
@@ -90,4 +90,23 @@ test('all scoring modes ignore legacy career, network and activity preferences',
     assert.equal(result.subscores.careerAlignment,0);
     assert.ok(result.scoreAudit.weightedInputs.every(i=>!i.weight || ['topic','methods'].includes(i.dimension)));
   }
+});
+
+test('Strong recommendations require an applicant topic, faculty evidence and distinct recent work',()=>{
+  const entry=supervisors({country:'US',query:'',doctoral:true})?.records.find(row=>'confirmed' in row);
+  assert.ok(entry && 'confirmed' in entry);
+  const input={...profile,researchInterests:'Gambling and decision neuroscience',interestTags:[]};
+  const a=paper('Gambling and decision neuroscience');
+  const b={...paper('Decision neuroscience of gambling behavior'),id:'https://openalex.org/W456'};
+  const p={...strong,profileOrigin:'discovery' as const,fullName:entry.name,institution:entry.institution,countryCode:entry.country,directory:entry,identityResolution:undefined,claims:[],publications:[a,b]};
+  assert.equal(resultGroup(computeMatch(input,p),p),0);
+  for(const publications of [[a],[a,{...b,title:a.title}],[a,{...b,year:year-6}],[a,{...b,id:a.id}]]) {
+    const candidate={...p,publications};
+    assert.equal(resultGroup(computeMatch(input,candidate),candidate),1);
+  }
+  const lead={...p,directory:undefined};
+  assert.equal(resultGroup(computeMatch(input,lead),lead),1);
+  assert.equal(alignmentLabel(computeMatch({...input,researchInterests:'',browseOnly:true},p),p),'Unknown');
+  const old={...p,publications:[{...a,year:year-6}]};
+  assert.equal(resultGroup(computeMatch(input,old),old),2);
 });

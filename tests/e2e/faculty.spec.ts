@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { indexFile } from '../../server/faculty/location';
 
-test('faculty directory is optional, paged and independent from ranked discovery',async ({page})=>{
+test('inline advanced discovery filters support paging without creating a profile',async ({page})=>{
   await page.setViewportSize({width:375,height:845});
-  const button = page.getByRole('button',{name:/Find by name/});
+  const button = page.getByRole('button',{name:/Advanced filters/});
   await page.route('**/api/auth/me',r=>r.fulfill({json:{user:null,workspace:null,authConfig:{accountsEnabled:false,facultyIndex:true,brazilIndex:true}}}));
   const offsets:number[]=[];
   await page.route('**/api/faculty-index',r=>{
@@ -18,7 +18,7 @@ test('faculty directory is optional, paged and independent from ranked discovery
   });
   await page.goto('/');
   await button.click();
-  const dialog=page.getByRole('dialog');
+  const dialog=page.getByRole('region',{name:'Advanced filters'});
   await dialog.getByLabel("Country").selectOption("BR");
   await dialog.getByLabel(/Name or field/).fill('psicologia');
   await dialog.getByLabel(/University or acronym/).fill('USP');
@@ -40,7 +40,7 @@ test('faculty directory is optional, paged and independent from ranked discovery
 test('supervisor rosters work independently of the optional Brazil artifact', async ({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:'Try an example'}).waitFor();
-  const button=page.getByRole('button',{name:/Find by name/});
+  const button=page.getByRole('button',{name:/Advanced filters/});
   if (process.env.FACULTY_INDEX_ENABLED==='false') {
     await expect(button).toHaveCount(0);
     return;
@@ -50,7 +50,7 @@ test('supervisor rosters work independently of the optional Brazil artifact', as
   for (const [code,role] of [['US','eligible to direct'],['CA','Full supervisory privileges'],['GB','University-listed PhD supervisor'],['AU','Primary PhD project supervisor']]) {
     await country.selectOption(code);
 
-    const cards=page.getByRole('dialog').getByRole('article');
+    const cards=page.getByRole('region',{name:'Advanced filters'}).getByRole('article');
     await expect(cards).toHaveCount(10);
     await expect(cards.first()).toContainText(role);
     await expect(cards.first().getByRole('link')).toHaveAttribute('href',/^https:/);
@@ -61,7 +61,7 @@ test('supervisor rosters work independently of the optional Brazil artifact', as
   await expect(page.getByText(/PhD eligibility unconfirmed/).first()).toBeVisible();
   await page.getByLabel(/Only named PhD supervisors/).check();
   await submit.click();
-  await expect(page.getByRole('dialog').getByRole('status')).toContainText('No matches');
+  await expect(page.getByRole('region',{name:'Advanced filters'}).getByRole('status')).toContainText('No matches');
   if (!existsSync(indexFile)) {
     await expect(country.locator('option[value="BR"]')).toHaveCount(0);
     return;
@@ -69,7 +69,7 @@ test('supervisor rosters work independently of the optional Brazil artifact', as
   await country.selectOption('BR');
   await page.getByLabel(/Name or field/).fill('psicologia');
   await page.getByRole('button',{name:'Search faculty'}).click();
-  await expect(page.getByRole('dialog').getByRole('article')).toHaveCount(10);
+  await expect(page.getByRole('region',{name:'Advanced filters'}).getByRole('article')).toHaveCount(10);
   await expect(page.getByText(/last listed 2024/).first()).toBeVisible();
 });
 
@@ -77,8 +77,8 @@ test('US institution search distinguishes school records and scoped faculty',asy
   test.skip(process.env.FACULTY_INDEX_ENABLED==='false');
   await page.setViewportSize({width:375,height:845});
   await page.goto('/');
-  await page.getByRole('button',{name:/Find by name/}).click();
-  const dialog=page.getByRole('dialog');
+  await page.getByRole('button',{name:/Advanced filters/}).click();
+  const dialog=page.getByRole('region',{name:'Advanced filters'});
   await dialog.getByRole('button',{name:'Browse US doctoral institutions'}).click();
   await expect(dialog.getByRole('status')).toContainText('891 matching institutions');
   const location=dialog.getByLabel(/Institution, city/);
@@ -103,8 +103,8 @@ test('US institution search distinguishes school records and scoped faculty',asy
 test('award evidence is separate from faculty roles in the US directory', async ({page})=>{
   test.skip(process.env.FACULTY_INDEX_ENABLED==='false');
   await page.goto('/');
-  await page.getByRole('button',{name:/Find by name/}).click();
-  const dialog=page.getByRole('dialog');
+  await page.getByRole('button',{name:/Advanced filters/}).click();
+  const dialog=page.getByRole('region',{name:'Advanced filters'});
   await dialog.getByLabel(/University or acronym/).fill('Alabama Birmingham');
   const submit=dialog.getByRole('button',{name:'Search faculty'});
   await submit.click();

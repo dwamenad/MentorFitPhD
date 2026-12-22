@@ -32,6 +32,18 @@ export function assess(profile: StudentProfile, professor: Professor, year: numb
 
     return { paper, direct, indirect, methods, score: Math.min(1, coverage) * freshness };
   }).sort((a, b) => b.score - a.score);
+  // Count distinct dated papers, not versions, repeated keywords or coauthor totals.
+  const directPapers=paperScores.filter(({score,paper})=>score>=.55 && paper.year>0 && paper.year<=year);
+  const titles=new Set<string>(), ids=new Set<string>();
+  const independent=directPapers.filter(({paper})=>{
+    const title=paper.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+    if (!title || titles.has(title) || ids.has(paper.id)) return false;
+    titles.add(title); ids.add(paper.id);
+    return true;
+  });
+  const recentDirect=independent.filter(({paper})=>year-paper.year<=5).length;
+  const sustained=recentDirect>=2 && independent.some(({paper})=>year-paper.year<=3);
+  const unassessed=!!profile.browseOnly || !profile.researchInterests.trim();
   const supporting = paperScores.filter(item => item.score > 0).slice(0, 3);
   const combined = Math.round(100 * (supporting[0]?.score ?? 0) +
     (100 - 100 * (supporting[0]?.score ?? 0)) * supporting.slice(1).reduce((sum, p) => sum + 0.1 * p.score, 0));
@@ -61,6 +73,7 @@ export function assess(profile: StudentProfile, professor: Professor, year: numb
   const role = (validDirectory(professor) && professor.directory?.role) || professor.reportedRole || 'Role unknown';
   return {
     group, geography, role, year, topic, methods, weightedInputs, recentTopic,
+    sustained, recentDirect, directCount:independent.length, unassessed,
     score: Math.round(weightedInputs.reduce((sum, row) => sum + row.weightedContribution, 0)),
     opportunity: [
       admission ? admission.cycle+' recruiting record checked '+admission.checked : 'Recruiting ' + [profile.entryTerm, profile.entryYear].filter(Boolean).join(' ') + ' unverified',

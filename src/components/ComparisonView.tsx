@@ -1,4 +1,4 @@
-import { affiliationLabel } from '@/lib/appointments';
+import { affiliationLabel, programTerms } from '@/lib/appointments';
 import { MatchStatus } from './dashboard/MatchStatus';
 import { useState } from 'react';
 import { doctoral } from '@/lib/relevance';
@@ -48,6 +48,8 @@ export function ComparisonView({
       'Program': directoryEntry(p)?.program || (p.application?.program ? 'My link · ' + p.application.program : 'Unknown'),
       'Affiliation source':affiliationLabel(p),
       'Location': [p.institution, p.country].filter(Boolean).join(' · ') || 'Unknown',
+      'Program deadline': programTerms(p,profile)?.deadline || 'Unknown',
+      'Program funding': programTerms(p,profile)?.support || 'Unknown',
       'My deadline': p.application?.deadline || 'Unknown',
       'Unresolved checks': match?.scoreAudit.manualVerificationSuggestions[0] || 'Confirm supervision and funding',
     };

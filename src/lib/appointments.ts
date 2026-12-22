@@ -6,12 +6,35 @@ import type { Supervisor } from './faculty-index.js';
 type Review = {
   id: string; name: string; orcid: string; institution: string;
   country: 'US' | 'NL' | 'DE'; field: string; faculty: string;
+  biography?:string;
+  admissions?: { deadline:string; support:string; url:string; funding?:string };
   unit?: string; role: string; program?: string; policy?: string;
-  doctoral: boolean; checked: string;
+  doctoral: boolean; checked: string; emeritus?:boolean;
 };
 
 const checked = '2026-12-21';
 export const reviews: Review[] = [
+  {id:'A5036357902',name:'Philip S. Yu',orcid:'0000-0002-3491-5968',institution:'University of Illinois Chicago',unit:'145600',
+    country:'US',field:'Computer Science',faculty:'https://cs.uic.edu/profiles/philip-yu/',
+    role:'Distinguished Professor of Computer Science',doctoral:false,checked:'2026-12-22'},
+  {id:'A5021331681',name:'Lisa A. Giddings',orcid:'0000-0002-2816-6446',institution:'University of Wisconsin–La Crosse',
+    country:'US',field:'Economics',faculty:'https://www.uwlax.edu/profile/lgiddings/',
+    role:'Professor of Economics',doctoral:false,checked:'2026-12-22'},
+  {id:'A5082537412',name:'Stephan Lefebvre',orcid:'0000-0003-2490-4445',institution:'Bucknell University',
+    country:'US',field:'Economics',faculty:'https://www.bucknell.edu/fac-staff/stephan-lefebvre',
+    role:'Assistant Professor of Economics',doctoral:false,checked:'2026-12-22'},
+  {id:'A5078597198',name:'Sharon R. Vaughn',orcid:'0000-0001-8305-5549',institution:'The University of Texas at Austin',unit:'228778',
+    country:'US',field:'Education',faculty:'https://education.utexas.edu/faculty/sharon_vaughn/',
+    role:'Endowed Chair in Education',doctoral:false,checked:'2026-12-22'},
+  {id:'A5079024960',name:'Shelley A. Blozis',orcid:'0000-0002-8272-3258',institution:'University of California, Davis',unit:'110644',
+    country:'US',field:'Quantitative Psychology',faculty:'https://psychology.ucdavis.edu/graduate/how-to-apply',
+    role:'Listed Fall 2027 Psychology PhD mentor',doctoral:true,checked:'2026-12-22'},
+  {id:'A5048203690',name:'Timothy Shanahan',orcid:'0000-0001-5806-7804',institution:'University of Illinois Chicago',
+    country:'US',field:'Education',faculty:'https://education.uic.edu/profiles/shanahan-timothy/',
+    role:'Distinguished Professor Emeritus',emeritus:true,doctoral:false,checked:'2026-12-22'},
+  {id:'A5075273256',name:'John T. Guthrie',orcid:'',institution:'University of Maryland, College Park',
+    country:'US',field:'Literacy',faculty:'https://education.umd.edu/directory/john-guthrie',
+    role:'Professor of Literacy Emeritus',emeritus:true,doctoral:false,checked:'2026-12-22'},
   {
     id:'A5070022287', name:'Ruth Janke van Holst', orcid:'0000-0002-1184-9355',
     institution:'Amsterdam UMC, University of Amsterdam', country:'NL', field:'Psychiatry',
@@ -25,6 +48,8 @@ export const reviews: Review[] = [
     role:'Department head', doctoral:false, checked,
   },
   {
+    admissions:{deadline:'December 1, 2026, 11:59 pm Pacific',support:'Stipend and health benefits',url:'https://dornsife.usc.edu/psyc/doctoral-program/',funding:''},
+    biography:'Payam Piray is an assistant professor of psychology at USC. He uses computational models to study how people learn from mistakes and make decisions under uncertainty.',
     id:'A5081297044', name:'Payam Piray', orcid:'0000-0002-8100-6628',
     institution:'University of Southern California', unit:'123961', country:'US', field:'Brain and Cognitive Science · Psychology',
     faculty:'https://dornsife.usc.edu/profile/payam-piray/',
@@ -33,6 +58,8 @@ export const reviews: Review[] = [
     role:'USC lists a potential Fall 2027 Psychology PhD mentor. Confirm openings directly.', doctoral:true, checked,
   },
   {
+    admissions:{deadline:'December 1, 2026',support:'Tuition and stipend',url:'https://ngp.usc.edu/admissions-overview/',funding:'https://ngp.usc.edu/faqs/'},
+    biography:'Antoine Bechara is a member of USC’s Neuroscience Graduate Program research faculty.',
     id:'A5002353808', name:'Antoine Bechara', orcid:'0000-0001-5127-2549',
     institution:'University of Southern California', unit:'123961', country:'US', field:'Neuroscience Graduate Program',
     faculty:'https://dornsife.usc.edu/profile/antoine-bechara/',
@@ -55,6 +82,8 @@ export const reviews: Review[] = [
     role:'Graduate program advisor · individual PhD supervision needs confirmation', doctoral:false, checked,
   },
   {
+    admissions:{deadline:'December 3, 2026, 11:59 pm Eastern',support:'Stipend, full tuition and medical and dental insurance',url:'https://www.bme.jhu.edu/academics/graduate/phd-program/apply-to-the-phd-program/',funding:''},
+    biography:'Sridevi Sarma directs the Neuromedical Control Systems Lab at Johns Hopkins. Her biomedical engineering research applies computational models to epilepsy and chronic pain.',
     id:'A5088809750', name:'Sridevi V. Sarma', orcid:'0000-0002-4817-6625',
     institution:'Johns Hopkins University', unit:'162928', country:'US', field:'Biomedical Engineering',
     faculty:'https://engineering.jhu.edu/faculty/sridevi-sarma/',
@@ -81,7 +110,7 @@ export function appointment(id:string, name:string, orcid?:string, now=Date.now(
 }
 
 export function listing(r:Review):Supervisor|undefined {
-  if (r.country!=='US') return;
+  if (r.country!=='US' || r.emeritus) return;
   return {name:r.name,institution:r.institution,country:r.country,role:r.role,confirmed:r.doctoral,
     field:r.field,checked:r.checked,source:r.program ?? r.faculty};
 }
@@ -93,6 +122,12 @@ export function reviewed(p: Professor) {
   if (identity?.identifiers.orcidId && p.urls.orcid && identity.identifiers.orcidId!==p.urls.orcid.replace(/\/$/,'').split('/').pop()) return;
   const id=identity?.identifiers.openAlexId ?? p.id;
   if (p.id.startsWith('openalex-') && p.id.toLowerCase()!=='openalex-'+id.toLowerCase() && id!==p.id) return;
+  if (p.id.startsWith('roster-') && !identity?.identifiers.openAlexId && !p.urls.orcid) {
+    const d=p.directory;
+    return reviews.find(r=>d && d.name===r.name && d.institution===r.institution && d.country===r.country &&
+      d.source===(r.program??r.faculty) && fresh(d.checked) && (!d.expiry || Date.now()<Date.parse(d.expiry)) &&
+      p.fullName===r.name && p.institution===r.institution && fresh(r.checked));
+  }
   return appointment(id,p.fullName,identity?.identifiers.orcidId ?? p.urls.orcid);
 }
 
@@ -131,7 +166,7 @@ export function validDirectory(p:Professor) {
 
 export function verifiedFaculty(p:Professor) {
   const row=reviewed(p);
-  return row ? row.institution===p.institution && row.country===p.countryCode : validDirectory(p);
+  return row ? !row.emeritus && row.institution===p.institution && row.country===p.countryCode : validDirectory(p);
 }
 
 export function lastPublicationYear(p:Professor) {
@@ -140,7 +175,13 @@ export function lastPublicationYear(p:Professor) {
 }
 
 export function affiliationLabel(p:Professor) {
+  if (reviewed(p)?.emeritus) return 'Emeritus · supervision unverified';
   if (verifiedFaculty(p)) return reviewed(p) ? 'Institutional listing' : 'University directory';
   const year=lastPublicationYear(p);
   return year ? 'Publication affiliation ('+year+') · current role unverified' : 'Current affiliation unverified';
+}
+
+export function programTerms(p:Professor, profile:import('../types.js').StudentProfile) {
+  if (profile.entryTerm?.toLowerCase()!=='fall' || Number(profile.entryYear)!==2027 || !verifiedFaculty(p)) return;
+  return reviewed(p)?.admissions;
 }
