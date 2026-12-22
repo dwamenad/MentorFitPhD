@@ -19,7 +19,7 @@ test('guest performance sample', async ({ browser, baseURL }, info) => {
     const res = await response;
     await res.finished();
     expect(res.ok()).toBeTruthy();
-    await page.getByRole('button', { name: 'View evidence' }).first().waitFor();
+    await page.getByRole('button', { name: 'View profile' }).first().waitFor();
     samples.discovery.push(performance.now() - start);
     const timing = res.request().timing();
     samples.api.push(timing.responseEnd - timing.requestStart);

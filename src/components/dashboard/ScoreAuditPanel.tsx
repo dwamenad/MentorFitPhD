@@ -12,18 +12,12 @@ export function ScoreAuditPanel({ match, compact = false }: { match: MatchResult
     <div className="space-y-4 rounded-2xl border border-border bg-background/55 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <SectionLabel muted>Why this score?</SectionLabel>
+          <SectionLabel muted>Research alignment methodology</SectionLabel>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{match.scoreAudit.finalReason}</p>
         </div>
         <Badge variant="outline" className="rounded-full border-accent/20 bg-accent/10 text-accent">
           {match.scoreAudit.scoreVersion}
         </Badge>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        <MetricCard label="Fit score" value={match.fitScore} tone={scoreToTone(match.fitScore)} barValue={match.fitScore} />
-        <MetricCard label="Evidence" value={match.evidenceConfidenceScore} tone={confidenceToTone(match.evidenceConfidenceScore)} barValue={match.evidenceConfidenceScore} />
-        <MetricCard label="Overall" value={match.overallScore} tone={scoreToTone(match.overallScore)} barValue={match.overallScore} />
       </div>
 
       <div className="overflow-hidden rounded-xl border border-border bg-card/45">
@@ -37,7 +31,7 @@ export function ScoreAuditPanel({ match, compact = false }: { match: MatchResult
             </TableRow>
           </TableHeader>
           <TableBody>
-            {match.scoreAudit.weightedInputs.map((input) => (
+            {match.scoreAudit.weightedInputs.filter(input=>input.dimension==="topic" || input.dimension==="methods").map((input) => (
               <TableRow key={input.dimension} className="border-border">
                 <TableCell className="text-xs font-semibold">{formatAuditDimension(input.dimension)}</TableCell>
                 <TableCell className="text-right text-xs">

@@ -1,7 +1,8 @@
+import { resultGroup } from '@/lib/relevance';
 import { getCountryLabel } from '@/lib/countries';
 import { doctoral } from '@/lib/relevance';
 import { ResearchProfiles } from './ResearchProfiles';
-import { ingestProfessorUrl } from '@/lib/api';
+
 import { FacultyDirectory } from './FacultyDirectory';
 import { UsageControls } from './UsageControls';
 import { recordUsage } from '@/lib/usage';
@@ -23,12 +24,12 @@ import { ThemeToggle } from './ThemeToggle';
 import { ManualProfessorDialog } from './dashboard/ManualProfessorDialog';
 import { ProfileSummaryHeader } from './dashboard/ProfileSummaryHeader';
 import { ResearcherDetailPanel } from './dashboard/ResearcherDetailPanel';
-import { ResultsToolbar, type ConfidenceFilter, type SortMode, type SourceFilter } from './dashboard/ResultsToolbar';
+import { ResultsToolbar, type SortMode, type SourceFilter } from './dashboard/ResultsToolbar';
 
 
 
 export function Dashboard({
-  facultyIndex, brazilIndex, profileKey,onRunProfile,
+  onAdvisor, facultyIndex, brazilIndex, profileKey,onRunProfile,
   studentProfile,
   professors,
   setProfessors,
@@ -55,6 +56,7 @@ export function Dashboard({
   onSignOut,
   onDownloadReport,
 }: {
+  onAdvisor: import('./FacultyDirectory').AdvisorAction;
   profileKey:string; onRunProfile:(p:StudentProfile)=>void;
   facultyIndex?: boolean;
   brazilIndex?: boolean;
@@ -84,6 +86,7 @@ export function Dashboard({
   onSignOut: () => void;
   onDownloadReport: (professor: Professor, match: MatchResult) => void;
 }) {
+  const [includeWeak,setIncludeWeak]=useState(false);
   const [filters, setFilters] = useState({ alignment: '', country: '', method: '', department: '', funding: '' });
   const [briefOpen, setBriefOpen] = useState(false);
   const [stage, setStage] = useState('');
@@ -97,7 +100,6 @@ export function Dashboard({
   const [activeTab, setActiveTab] = useState<'ranked' | 'shortlist' | 'compare'>('ranked');
   const [search, setSearch] = useState('');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
-  const [confidenceFilter, setConfidenceFilter] = useState<ConfidenceFilter>('all');
   const [sortMode, setSortMode] = useState<SortMode>('overall');
   const [manualDialogOpen, setManualDialogOpen] = useState(false);
   const [activeProfessorId, setActiveProfessorId] = useState<string | null>(null);
@@ -107,19 +109,19 @@ export function Dashboard({
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
-  const hasFilters = Boolean(doctoralOnly || (activeTab === 'shortlist' && (stage || reading)) || Object.values(filters).some(Boolean) || search || sourceFilter !== 'all' || confidenceFilter !== 'all');
+  const hasFilters = Boolean(doctoralOnly || (activeTab === 'shortlist' && (stage || reading)) || Object.values(filters).some(Boolean) || search || sourceFilter !== 'all');
   const clearFilters = () => {
-    setDoctoralOnly(false); setStage(''); setReading(false);
+    setIncludeWeak(false); setDoctoralOnly(false); setStage(''); setReading(false);
     setFilters({ alignment: '', country: '', method: '', department: '', funding: '' });
     setSearch('');
     setSourceFilter('all');
-    setConfidenceFilter('all');
   };
   const returnToDiscovery = () => {
     clearFilters();
     setActiveTab('ranked');
   };
 
+  useEffect(()=>setIncludeWeak(false),[studentProfile.researchInterests,studentProfile.primaryTopic]);
   const deferredSearch = useDeferredValue(search.trim().toLowerCase());
   const shortlistedIds = new Set(shortlistIds);
   const comparisonIdSet = new Set(comparisonIds);
@@ -128,6 +130,10 @@ export function Dashboard({
     [professors],
   );
 
+  const hasHiddenLeads=matches.some(m=>{
+    const p=professorMap.get(m.professorId);
+    return p && resultGroup(m,p)===2 && m.assessment?.geography!=='Outside selected region';
+  });
   const rankedMatches = useMemo(() => {
     const baseMatches = activeTab === 'shortlist'
       ? matches.filter((match) => shortlistedIds.has(match.professorId))
@@ -144,6 +150,7 @@ export function Dashboard({
         if (stage && plan.stage !== stage) return false;
         if (reading && !plan.papers.length) return false;
       }
+      if (activeTab==='ranked' && !includeWeak && resultGroup(match,professor)===2) return false;
       if (doctoralOnly && !doctoral(professor)) return false;
       if (filters.alignment && match.assessment?.group !== filters.alignment) return false;
       if (activeTab === 'ranked' && match.assessment?.geography === 'Outside selected region' && professor.profileOrigin === 'discovery') return false;
@@ -157,18 +164,6 @@ export function Dashboard({
       }
 
       if (sourceFilter === 'manual' && professor.profileOrigin !== 'user') {
-        return false;
-      }
-
-      if (confidenceFilter === 'high' && match.evidenceConfidenceScore < 75) {
-        return false;
-      }
-
-      if (confidenceFilter === 'moderate' && (match.evidenceConfidenceScore < 55 || match.evidenceConfidenceScore >= 75)) {
-        return false;
-      }
-
-      if (confidenceFilter === 'review' && match.evidenceConfidenceScore >= 55) {
         return false;
       }
 
@@ -203,15 +198,15 @@ export function Dashboard({
         return 0;
       }
 
+      if (activeTab==='ranked') {
+        const difference=resultGroup(left,leftProfessor)-resultGroup(right,rightProfessor);
+        if (difference) return difference;
+      }
       switch (sortMode) {
-        case 'confidence':
-          return right.evidenceConfidenceScore - left.evidenceConfidenceScore;
         case 'topic':
           return right.subscores.topic - left.subscores.topic;
         case 'methods':
           return right.subscores.methods - left.subscores.methods;
-        case 'activity':
-          return right.subscores.activity - left.subscores.activity;
         case 'name':
           return leftProfessor.fullName.localeCompare(rightProfessor.fullName);
         case 'overall':
@@ -220,7 +215,7 @@ export function Dashboard({
             || Number(doctoral(rightProfessor))-Number(doctoral(leftProfessor)) || right.overallScore - left.overallScore;
       }
     });
-  }, [doctoralOnly,stage, reading, filters, activeTab, confidenceFilter, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
+  }, [includeWeak,doctoralOnly,stage, reading, filters, activeTab, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
 
   // Fragment IDs resolve only against the local workspace. Never fetch a profile from a URL.
   useEffect(() => {
@@ -273,7 +268,7 @@ export function Dashboard({
     }
     returnToDiscovery();
     setActiveProfessorId(addedProfessor.id);
-    toast.success(`Added ${addedProfessor.fullName} to your ranking pool.`);
+    toast.success(`Added ${addedProfessor.fullName} to Discover.`);
   };
 
   useEffect(()=>{
@@ -318,11 +313,10 @@ export function Dashboard({
           <div className="mr-auto flex items-center gap-2 font-serif text-xl font-semibold md:mr-4"><GraduationCap className="text-accent" />MentorFit</div>
           <nav aria-label="Workspace" className="order-last flex flex-wrap w-full justify-between gap-1 md:order-none md:mr-auto md:w-auto">
             <WorkspaceTab label="Discover" count={matches.length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
-            <WorkspaceTab label="Saved" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { clearFilters(); setActiveTab('shortlist'); }} />
+            <WorkspaceTab label="Shortlist" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { clearFilters(); setActiveTab('shortlist'); }} />
             <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
+            <button className="min-h-11 px-1 text-sm font-semibold" disabled={isDiscoveringRecommendations} onClick={onEditProfile}>My Profile</button>
           </nav>
-          <Button variant="ghost" onClick={() => setBriefOpen(true)} className="hidden lg:inline-flex">My research profile</Button>
-          <Button variant="outline" onClick={() => setManualDialogOpen(true)} className="text-xs text-foreground">Evaluate professor</Button>
           <Button variant="ghost" size="icon" aria-label="Workspace menu" onClick={() => setMobileMenuOpen(true)}><Menu /></Button>
         </div>
       </header>
@@ -342,10 +336,9 @@ export function Dashboard({
                 <motion.div key={activeTab} initial={false} className="space-y-3">
                   <section className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h1 className="text-2xl tracking-tight sm:text-4xl">{activeTab === 'shortlist' ? 'Saved advisors' : 'Find your future advisor.'}</h1>
+                      <h1 className="text-2xl tracking-tight sm:text-4xl">{activeTab === 'shortlist' ? 'Shortlisted advisors' : 'Find your future advisor.'}</h1>
                       <div className="flex items-center gap-1 text-xs">
-                        <Button variant="ghost" onClick={onEditProfile} disabled={isDiscoveringRecommendations}>Edit profile</Button>
-                        <Button variant="outline" onClick={() => onRefreshRecommendations()} disabled={isDiscoveringRecommendations}>
+                        <Button variant="outline" onClick={() => onRefreshRecommendations(!!discoveryMeta?.expanded)} disabled={isDiscoveringRecommendations}>
                           <RefreshCw className={isDiscoveringRecommendations ? 'animate-spin' : ''} />
                           {isDiscoveringRecommendations ? 'Searching' : 'Refresh search'}
                         </Button>
@@ -353,7 +346,7 @@ export function Dashboard({
                     </div>
                     {activeTab==='ranked' && <>
                       <div className="rounded-2xl border bg-card px-5 py-3">
-                        <button className="w-full text-left text-lg font-medium [overflow-wrap:anywhere]" onClick={onEditProfile}>{studentProfile.researchInterests}</button>
+                        <p className="w-full text-lg font-medium [overflow-wrap:anywhere]">{studentProfile.researchInterests}</p>
                         <div className="my-2 flex flex-wrap gap-2 text-xs">
                           {[studentProfile.primaryTopic,...(studentProfile.preferredCountries ?? []).map(code=>getCountryLabel(code)),[studentProfile.entryTerm,studentProfile.entryYear].filter(Boolean).join(' '),...studentProfile.methods].filter(Boolean).map((v,i)=><span key={i} className="rounded-full bg-muted px-3 py-1">{v}</span>)}
                           <button aria-pressed={doctoralOnly} className="rounded-full border px-3 py-1 aria-pressed:bg-accent aria-pressed:text-accent-foreground" onClick={()=>setDoctoralOnly(!doctoralOnly)}>Doctoral faculty only</button>
@@ -361,27 +354,18 @@ export function Dashboard({
                         <ResearchProfiles profile={studentProfile} storageKey={profileKey} disabled={isDiscoveringRecommendations} onRun={onRunProfile}/>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-xl font-semibold">Ranked researchers</h2>
-                        {facultyIndex && <FacultyDirectory brazilIndex={brazilIndex} onAdvisor={async(person,action)=>{
-                          const {professor:p}=await ingestProfessorUrl(person.source,studentProfile,undefined,person);
-                          const pool=mergeProfessorPool(professors.filter(old=>old.id!==p.id),{...professors.find(old=>old.id===p.id),...p});
-                          const record=pool.find(item=>item.id===p.id) ?? pool.find(item=>item.identityResolution?.identifiers.openAlexId && item.identityResolution.identifiers.openAlexId===p.identityResolution?.identifiers.openAlexId);
-                          if (!record) throw Error('Ambiguous identity');
-                          setProfessors(pool);
-                          if(action==='Save' && !shortlistedIds.has(record.id)) onToggleShortlist(record.id);
-                          if(action==='Compare' && !comparisonIdSet.has(record.id)) onToggleComparison(record.id);
-                          location.hash='researcher/'+encodeURIComponent(record.id);
-                        }}/>}
+                        <Button variant="outline" onClick={() => setManualDialogOpen(true)}>Evaluate professor</Button>
+                        {facultyIndex && <FacultyDirectory brazilIndex={brazilIndex} onAdvisor={onAdvisor}/>}
                       </div>
-                      {!isDiscoveringRecommendations && rankedMatches.length>0 && !rankedMatches.some(m=>m.fitScore>=75 && m.subscores.topic>=75) &&
-                        <p className="text-sm text-muted-foreground">No strong topic matches in this sample. Review the leads below or expand discovery.</p>}
+                      {hasHiddenLeads &&
+                        <label className="flex gap-2 text-sm"><input type="checkbox" checked={includeWeak} onChange={e=>setIncludeWeak(e.target.checked)}/>Include weak matches and older affiliations</label>}
                     </>}
                     {activeTab === 'ranked' && discoveryMeta?.queryCount !== undefined && (
                       <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                         <span>Limited sample · {discoveryMeta.queryCount} searches · {discoveryMeta.poolSize} candidates found</span>
                         <button className="min-h-11 font-semibold text-accent" disabled={isDiscoveringRecommendations}
-                          onClick={() => onRefreshRecommendations(!discoveryMeta.expanded)}>
-                          {discoveryMeta.expanded ? 'Return to initial sample' : 'Expand discovery · keep results'}
+                          onClick={() => onRefreshRecommendations(true)}>
+                          {discoveryMeta.expanded ? 'Refresh expanded results' : 'Expand discovery · keep results'}
                         </button>
                       </div>
                     )}
@@ -402,11 +386,9 @@ export function Dashboard({
                     professors={professors} filters={filters} onFilters={setFilters} onClear={clearFilters}
                     search={search}
                     sourceFilter={sourceFilter}
-                    confidenceFilter={confidenceFilter}
                     sortMode={sortMode}
                     onSearchChange={setSearch}
                     onSourceFilterChange={setSourceFilter}
-                    onConfidenceFilterChange={setConfidenceFilter}
                     onSortModeChange={setSortMode}
                   />
 
@@ -424,10 +406,12 @@ export function Dashboard({
                           <p className="mt-1 text-sm text-muted-foreground">
                             {discoveryState === 'error' ? 'Your profile and saved researchers are still here. Try again in a moment.' : 'Any available results are shown below. Try again to check for more.'}
                           </p>
-                          <Button className="mt-3" onClick={() => onRefreshRecommendations()}>Try search again</Button>
+                          <Button className="mt-3" onClick={() => onRefreshRecommendations(!!discoveryMeta?.expanded)}>Try search again</Button>
                         </section>
                       )}
-                      {rankedMatches.length === 0 ? (
+                      {!rankedMatches.length && !isDiscoveringRecommendations && activeTab==='ranked' && !hasFilters && !includeWeak && hasHiddenLeads ?
+                        <p role="status">No direct matches with recent affiliations. Expand your search or include weak matches and older affiliations.</p> :
+                        rankedMatches.length === 0 ? (
                         (activeTab === 'shortlist' || isDiscoveringRecommendations || !['error','partial'].includes(discoveryState)) && (
                         <EmptyState
                           isDiscoveringRecommendations={isDiscoveringRecommendations}
@@ -445,13 +429,15 @@ export function Dashboard({
 
                           return (
                             <div key={professor.id} className="min-w-0 space-y-2">
+                              {activeTab==='ranked' && (index===0 || resultGroup(match,professor)!==resultGroup(rankedMatches[index-1],professorMap.get(rankedMatches[index-1].professorId)!)) &&
+                                <h2 className="pt-2 text-xl font-semibold">{['Recommended researchers','Potential matches','Weak matches or older affiliations'][resultGroup(match,professor)]}</h2>}
                               {activeTab === 'shortlist' && <ApplicationEditor professor={professor} profile={studentProfile}
                                 reading={reading} onChange={value => updateProfessor(professor.id, { application: value })} />}
                               {!(activeTab === 'shortlist' && reading) && <ProfessorCard
                                 profile={studentProfile}
                                 professor={professor}
                                 match={match}
-                                rank={index + 1}
+
                                 isCompared={comparisonIdSet.has(professor.id)}
                                 isShortlisted={shortlistedIds.has(professor.id)}
                                 onOpenDetails={() => {
@@ -483,12 +469,8 @@ export function Dashboard({
         onRemove={onToggleComparison} onCompare={() => setActiveTab('compare')} onClear={() => onSetComparisonIds([])} />}
       <Dialog open={briefOpen} onOpenChange={setBriefOpen}>
         <DialogContent className="max-h-[90dvh] grid-cols-1 overflow-auto sm:max-w-2xl">
-          <DialogTitle>My research profile</DialogTitle>
-          <p>PhD · {[studentProfile.entryTerm, studentProfile.entryYear].filter(Boolean).join(' ') || 'Entry date undecided'}</p>
-          <Button onClick={() => { setBriefOpen(false); onEditProfile(); }} disabled={isDiscoveringRecommendations}>Revise profile</Button>
-          <DialogDescription>These results cover a limited pool. Revise your profile to search a different topic or region. Filtering only changes what you see here.</DialogDescription>
-          <p>Research fit measures alignment with your priorities. Evidence confidence reflects record coverage and identity checks. Neither measures admission chances or mentoring quality.</p>
-          <p>Fit and evidence are high at 75 or above and moderate at 55–74. Below 55, fit is limited and evidence needs review. Unknown indicates insufficient data.</p>
+          <DialogTitle>Sources and limits</DialogTitle>
+          <DialogDescription>Recommendations require a relevant publication and a current institutional listing. Potential matches need further checks. Confirm supervision and openings separately.</DialogDescription>
           <ProfileSummaryHeader studentProfile={studentProfile} professors={professors} shortlistCount={shortlistIds.length}
             shortlistLimit={getShortlistLimit(authUser)} discoveryMeta={discoveryMeta} />
         </DialogContent>
@@ -509,8 +491,7 @@ export function Dashboard({
           </DialogHeader>
           <div className="grid gap-2">
             <div className="flex items-center justify-between">Appearance <ThemeToggle /></div>
-            <MobileMenuAction label="My research profile" icon={<Settings className="size-4" />} onClick={() => { setMobileMenuOpen(false); onEditProfile(); }} disabled={isDiscoveringRecommendations} />
-            <MobileMenuAction label="Refresh researcher pool" icon={isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} onClick={() => { setMobileMenuOpen(false); onRefreshRecommendations(); }} disabled={isDiscoveringRecommendations} />
+            <MobileMenuAction label="Refresh researcher pool" icon={isDiscoveringRecommendations ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} onClick={() => { setMobileMenuOpen(false); onRefreshRecommendations(!!discoveryMeta?.expanded); }} disabled={isDiscoveringRecommendations} />
             <UsageControls />
             <MobileMenuAction label="Service status" icon={<Activity className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenBuildStatus(); }} />
             <MobileMenuAction label={authUser?.plan === 'pro' ? 'Current plan' : 'Plans and pricing'} icon={<Sparkles className="size-4" />} onClick={() => { setMobileMenuOpen(false); onOpenPricing(); }} />

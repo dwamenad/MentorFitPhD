@@ -1,4 +1,5 @@
-import { relevance } from './relevance.js';
+import { affiliationLabel } from './appointments.js';
+import { doctoral, relevance } from './relevance.js';
 import type { Professor, Publication, StudentProfile } from '../types';
 import { paperUrl, publicProfile, rankedReadings } from './decision-brief';
 import { directoryEntry } from './opportunities';
@@ -51,6 +52,7 @@ function fields(p: Professor) {
   const a = application(p);
   return {
     Researcher: p.fullName, ID: p.id, Institution: p.institution, Country: p.country || 'Unknown',
+    'Affiliation evidence': affiliationLabel(p), 'Doctoral advisor': doctoral(p)?'Listed':'Unverified',
     Source: publicProfile(p)?.url || '', Retrieved: p.retrievedAt || '', Stage: a.stage, Tags: a.tags,
     Notes: a.notes, Contacts: a.contacts || '', 'Follow up': a.followUp || '', 'Verified by me': a.checks?.join(', ') || '', 'Next action': a.next, 'Personal deadline': a.deadline, 'Program link': a.program || directoryEntry(p)?.notice.url || '',
     Checklist: a.documents.map(d => (d.done ? '[x] ' : '[ ] ') + d.name).join('\n'),

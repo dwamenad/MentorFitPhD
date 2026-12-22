@@ -1,4 +1,4 @@
-import { appointment, reconcile } from '../src/lib/appointments.js';
+import { appointment, reconcile, campusKey } from '../src/lib/appointments.js';
 import { directoryMatch } from './faculty/supervisors.js';
 import { relevance } from '../src/lib/relevance.js';
 import { getCountryLabel, normalizePreferredCountries } from '../src/lib/countries.js';
@@ -12,7 +12,7 @@ import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './servic
 import { fetchNihFundingEvidence } from './services/nih-reporter.js';
 
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const DISCOVERY_CACHE_NAMESPACE = 'discovery-v7-appointments';
+const DISCOVERY_CACHE_NAMESPACE = 'discovery-v8-rosters';
 const DISCOVERY_ENRICHMENT_CONCURRENCY = 4;
 
 type DiscoveryBuildResult = {
@@ -128,6 +128,7 @@ export function resolveInstitution(author: OpenAlexAuthor) {
   const indexed = entries.filter(i => i.display_name && i.country_code &&
     directoryMatch(author.display_name ?? '', i.display_name, i.country_code.toUpperCase()));
   if (indexed.length === 1) return indexed[0];
+  if (indexed.length > 1) return;
   if (new Set(entries.map(i => i.country_code?.toUpperCase()).filter(Boolean)).size > 1) return;
   return entries.find(i=>i.type==='education') ?? entries.find(i=>i.type==='healthcare') ?? entries[0];
 }
@@ -303,7 +304,7 @@ export async function buildDiscoveredProfessor(candidate: CandidateAuthor, prefe
 
   const reportedRole = employment?.['role-title'];
   const conflict = Boolean(employment?.organization?.name && affiliation?.display_name &&
-    employment.organization.name.toLowerCase() !== affiliation.display_name.toLowerCase());
+    campusKey(employment.organization.name) !== campusKey(affiliation.display_name));
   const claims: NonNullable<Professor['claims']> = [{
     label: 'Last known affiliation', value: institution, source: author.id, retrievedAt,
     extraction: affiliation?.display_name ? 'OpenAlex last known' : 'Unverified fallback',
@@ -327,14 +328,16 @@ export async function buildDiscoveredProfessor(candidate: CandidateAuthor, prefe
   const directory = !orcidConflict && !conflict && affiliation?.display_name && countryCode
     ? directoryMatch(author.display_name || '',affiliation.display_name,countryCode) : undefined;
   if (directory) claims.push({label:'University role',value:directory.role,source:directory.source,
-    retrievedAt:directory.checked,extraction:'Exact name and last known institution match',confidence:'medium',conflict:false});
+    retrievedAt:directory.checked,extraction:'Normalized name and campus match',confidence:'medium',conflict:false});
   if (orcidId) claims.push({label:'ORCID',value:orcidId,source:author.id,retrievedAt,
     extraction:orcidRecord ? 'Public ORCID record retrieved' : 'Imported identifier only',confidence:orcidRecord?'medium':'low',conflict:false});
   const professor: Professor = {
       directory, claims, retrievedAt, reportedRole,
       institutionId: affiliation?.ror ?? affiliation?.id,
       aliases: author.display_name_alternatives?.slice(0, 8),
-      affiliationHistory: author.affiliations?.slice(0, 8).map(item => ({
+      affiliationHistory: author.affiliations?.slice().sort((a,b)=>
+        Number(campusKey(b.institution.display_name ?? '')===campusKey(institution))-
+        Number(campusKey(a.institution.display_name ?? '')===campusKey(institution))).slice(0, 8).map(item => ({
         institution: item.institution.display_name ?? 'Unknown', years: item.years ?? [],
       })),
       id: `openalex-${candidate.authorId.toLowerCase()}`,

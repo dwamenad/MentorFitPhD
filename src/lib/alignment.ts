@@ -1,3 +1,4 @@
+import { validDirectory } from './appointments.js';
 import type { Professor, ScoreAuditInput, StudentProfile } from '../types.js';
 import { getAdmissionRecord } from './admissions-evidence.js';
 import { relevance } from './relevance.js';
@@ -57,7 +58,7 @@ export function assess(profile: StudentProfile, professor: Professor, year: numb
   const geography = !countries.length ? 'Unrestricted' : !professor.countryCode ? 'Location unknown'
     : countries.some(code => code === professor.countryCode) ? 'Within region' : 'Outside selected region';
   const admission=getAdmissionRecord(professor);
-  const role = professor.directory?.role || professor.reportedRole || 'Role unknown';
+  const role = (validDirectory(professor) && professor.directory?.role) || professor.reportedRole || 'Role unknown';
   return {
     group, geography, role, year, topic, methods, weightedInputs, recentTopic,
     score: Math.round(weightedInputs.reduce((sum, row) => sum + row.weightedContribution, 0)),

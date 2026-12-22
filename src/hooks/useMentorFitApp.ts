@@ -1,3 +1,5 @@
+import { guestProfile } from '@/components/QuickAdvisorSearch';
+import type { AdvisorAction } from '@/components/FacultyDirectory';
 import { disableUsage, recordUsage } from '@/lib/usage';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -5,9 +7,9 @@ import { toast } from 'sonner';
 import type { AuthConfig, AuthUser, DiscoveryMeta, MatchResult, Professor, StudentProfile, WorkspaceState } from '@/types';
 import { clearStored, readStored, STORAGE_KEYS, writeStored } from '@/lib/persistence';
 import { downloadProfessorReport } from '@/lib/report';
-import { hasDiscoveryPool, mergeDiscoveredProfessors, recomputeMatches, sanitizePersistedProfessors } from '@/lib/recommendations';
+import { mergeProfessorPool, hasDiscoveryPool, mergeDiscoveredProfessors, recomputeMatches, sanitizePersistedProfessors } from '@/lib/recommendations';
 import { getShortlistLimit, MAX_SHORTLIST_SIZE, MAX_COMPARISON_SIZE, buildWorkspaceState, createEmptyWorkspaceState, isWorkspaceEmpty, normalizeWorkspaceState } from '@/lib/workspace';
-import { createCheckoutSession, discoverResearchers, fetchSession, login, logout, readCheckoutStatus, saveWorkspace, signup, type SessionResponse } from '@/lib/api';
+import { ingestProfessorUrl, createCheckoutSession, discoverResearchers, fetchSession, login, logout, readCheckoutStatus, saveWorkspace, signup, type SessionResponse } from '@/lib/api';
 import { normalizePreferredCountries } from '@/lib/countries';
 
 const DEFAULT_AUTH_CONFIG: AuthConfig = {
@@ -613,6 +615,26 @@ export function useMentorFitApp() {
     toast.success('Report downloaded.');
   };
 
+  // A first visit through a faculty listing starts with its public research field.
+  const selectAdvisor:AdvisorAction = async (person,action) => {
+    const profile=studentProfile ?? guestProfile(person.field,'',false);
+    const {professor:p}=await ingestProfessorUrl(person.source,profile,undefined,person);
+    const pool=mergeProfessorPool(professors.filter(old=>old.id!==p.id),{...professors.find(old=>old.id===p.id),...p});
+    const record=pool.find(item=>item.id===p.id) ?? pool.find(item=>item.identityResolution?.identifiers.openAlexId &&
+      item.identityResolution.identifiers.openAlexId===p.identityResolution?.identifiers.openAlexId);
+    if (!record || staleTab.current) throw Error('Refresh the workspace before selecting this advisor.');
+    if (!studentProfile) {
+      setStudentProfile(profile);
+      setBootstrapProfile(null);
+      toast.message('Using '+person.field+' as your search topic. Change it in My Profile.');
+    }
+    setProfessors(pool);
+    if(action==='Save' && !shortlistIds.includes(record.id)) handleToggleShortlist(record.id);
+    if(action==='Compare' && !comparisonIds.includes(record.id)) handleToggleComparison(record.id);
+    location.hash='researcher/'+encodeURIComponent(record.id);
+    setView('dashboard');
+  };
+
   return {
     view,
     studentProfile,
@@ -637,7 +659,7 @@ export function useMentorFitApp() {
     setAuthDialogOpen,
     setPricingDialogOpen,
     actions: {
-      handleStart,
+      selectAdvisor, handleStart,
       handleOnboardingComplete,
       handleRefreshRecommendations,
       handleSignup,

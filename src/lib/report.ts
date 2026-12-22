@@ -1,3 +1,5 @@
+import { alignmentLabel, doctoral } from './relevance';
+import { affiliationLabel } from './appointments';
 import type { MatchResult, Professor, StudentProfile } from '../types';
 
 function escapeHtml(value: string) {
@@ -193,9 +195,9 @@ export function downloadProfessorReport({
           <span>${escapeHtml([professor.institution, professor.department, professor.country].filter(Boolean).join(' • ') || 'Affiliation pending')}</span>
           <span>${escapeHtml(professor.profileOrigin === 'discovery' ? 'Academic discovery profile' : 'User-added profile')}</span>
           <span>${escapeHtml(professor.sourceType || 'Mixed sources')}</span>
-          <span>Fit ${match.fitScore}</span>
-          <span>Evidence confidence ${match.evidenceConfidenceScore}</span>
-          <span>Identity ${escapeHtml(professor.identityResolution?.confidence ?? 'low')}</span>
+          <span>${alignmentLabel(match,professor)}</span>
+          <span>${escapeHtml(affiliationLabel(professor))}</span>
+          <span>${doctoral(professor)?'Doctoral advisor listed':'Supervision unverified'}</span>
         </div>
       </section>
 
@@ -215,19 +217,8 @@ export function downloadProfessorReport({
         </div>
 
         <div class="card">
-          <h2>Score Breakdown</h2>
-          <div class="scores">
-            <div class="score"><strong>${match.overallScore}</strong><span>Overall Fit</span></div>
-            <div class="score"><strong>${match.fitScore}</strong><span>Fit Score</span></div>
-            <div class="score"><strong>${match.evidenceConfidenceScore}</strong><span>Evidence Confidence</span></div>
-            <div class="score"><strong>${match.subscores.topic}</strong><span>Topic</span></div>
-            <div class="score"><strong>${match.subscores.methods}</strong><span>Methods</span></div>
-            <div class="score"><strong>${match.subscores.mentorship}</strong><span>Advising Evidence</span></div>
-            <div class="score"><strong>${match.subscores.trajectory}</strong><span>Trajectory</span></div>
-            <div class="score"><strong>${match.subscores.activity}</strong><span>Activity</span></div>
-            <div class="score"><strong>${match.subscores.network}</strong><span>Network</span></div>
-            <div class="score"><strong>${match.subscores.careerAlignment}</strong><span>Career Alignment</span></div>
-          </div>
+          <h2>Research alignment</h2>
+          <p>Topics and recorded methods determine alignment. Confirm availability with the program.</p>
         </div>
 
         <div class="grid">

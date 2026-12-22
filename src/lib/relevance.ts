@@ -1,5 +1,5 @@
 import type { Professor, Publication, StudentProfile } from '../types.js';
-import { fresh, reviews, reviewed } from './appointments.js';
+import { reviews, validDirectory, verifiedFaculty, lastPublicationYear } from './appointments.js';
 import { terms } from './research-intent.js';
 
 // A concept can be expressed by any one of its contiguous phrases.
@@ -49,12 +49,21 @@ export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'
 
 export function doctoral(p:Professor) {
   const row=p.directory;
-  const key=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  if (!row || key(row.institution)!==key(p.institution) || key(row.name)!==key(p.fullName) ||
-      (p.countryCode && row.country!==p.countryCode) || !fresh(row.checked)) return false;
+  if (!row || !validDirectory(p)) return false;
   const indexed=reviews.find(r=>r.institution===row.institution && r.name===row.name);
-  if (indexed && (!indexed.doctoral || (p.identityResolution?.identifiers.openAlexId && !reviewed(p)))) return false;
-  return Boolean(row.confirmed && !row.grant && !p.claims?.some(c=>c.conflict) &&
-    !p.identityResolution?.possibleDuplicateIds.length &&
-    (!row.expiry || Date.now()<Date.parse(row.expiry)));
+  return Boolean(row.confirmed && (!indexed || indexed.doctoral));
+}
+
+export function alignmentLabel(match:import('../types.js').MatchResult, p:Professor) {
+  if (!p.publications.length) return 'Alignment unknown';
+  if (match.subscores.topic<55) return 'Weak match';
+  return match.fitScore>=75 ? 'Strong match' : 'Potential match';
+}
+
+export function resultGroup(match:import('../types.js').MatchResult, p:Professor) {
+  const year=lastPublicationYear(p);
+  const verified=verifiedFaculty(p);
+  if (p.profileOrigin==='discovery' && (match.subscores.topic<55 || !p.publications.length ||
+      (!verified && year && year<new Date().getFullYear()-1))) return 2;
+  return verified && match.subscores.topic>=55 ? 0 : 1;
 }

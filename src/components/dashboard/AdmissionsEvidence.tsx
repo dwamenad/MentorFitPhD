@@ -56,9 +56,10 @@ export function AdmissionsExamples() {
 }
 
 export function AdmissionsPanel({ professor }: { professor: Professor }) {
+  if (!getAdmissionRecord(professor)) return null;
   return <section aria-label="Can I still apply?" className="min-w-0 space-y-3 rounded-2xl border border-border bg-background/45 p-4">
     <SectionLabel muted>Can I still apply?</SectionLabel>
     {getAdmissionRecord(professor) && <AdmissionsEvidence professor={professor} />}
-    <AdmissionsExamples />
+
   </section>;
 }

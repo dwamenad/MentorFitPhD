@@ -112,9 +112,35 @@ export function reconcile(p:Professor):Professor {
         evidence:p.identityResolution.evidence.filter(e=>!e.includes(p.institution))}} : {})};
 }
 
+const key=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+
+// Keep campus and locality qualifiers. Never match on a university acronym alone.
+export const campusKey=(s:string)=>key(s.replace(/&/g,' and ')).replace(/^the /,'');
+export const personKey=(s:string)=>key(s).replace(/^(dr|prof|professor) /,'');
+
+export function validDirectory(p:Professor) {
+  const d=p.directory, identity=p.identityResolution;
+  if (!d || d.grant || !fresh(d.checked) || (d.expiry && !(Date.now()<Date.parse(d.expiry))) ||
+      !/^https:\/\//i.test(d.source) || personKey(d.name)!==personKey(p.fullName) || campusKey(d.institution)!==campusKey(p.institution) ||
+      (p.countryCode && d.country!==p.countryCode) || p.claims?.some(c=>c.conflict) ||
+      identity?.possibleDuplicateIds.length || identity?.warnings.some(w=>w.includes('Conflicting ORCID'))) return false;
+  if (identity?.identifiers.orcidId && p.urls.orcid && identity.identifiers.orcidId!==p.urls.orcid.replace(/\/$/,'').split('/').pop()) return false;
+  const indexed=reviews.find(r=>key(r.name)===key(d.name) && key(r.institution)===key(d.institution));
+  return !indexed || (!(identity?.identifiers.openAlexId || p.id.startsWith('openalex-') || p.urls.orcid) || reviewed(p)===indexed);
+}
+
+export function verifiedFaculty(p:Professor) {
+  const row=reviewed(p);
+  return row ? row.institution===p.institution && row.country===p.countryCode : validDirectory(p);
+}
+
+export function lastPublicationYear(p:Professor) {
+  const years=p.affiliationHistory?.filter(h=>campusKey(h.institution)===campusKey(p.institution)).flatMap(h=>h.years) ?? [];
+  return years.length ? Math.max(...years) : undefined;
+}
+
 export function affiliationLabel(p:Professor) {
-  if (reviewed(p)) return 'Institutional listing';
-  if (p.directory && fresh(p.directory.checked) && (!p.directory.expiry || Date.parse(p.directory.expiry)>Date.now())
-    && p.directory.institution===p.institution && !p.claims?.some(c=>c.conflict) && !p.identityResolution?.possibleDuplicateIds.length) return 'University directory';
-  return 'Current affiliation unverified';
+  if (verifiedFaculty(p)) return reviewed(p) ? 'Institutional listing' : 'University directory';
+  const year=lastPublicationYear(p);
+  return year ? 'Publication affiliation ('+year+') · current role unverified' : 'Current affiliation unverified';
 }

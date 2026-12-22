@@ -9,43 +9,11 @@ import { Input } from '@/components/ui/input';
 import { SectionLabel } from '@/components/ui/metric-card';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { ThemeToggle } from './ThemeToggle';
-import { CAREER_GOAL_OPTIONS, getPreferencePreset, normalizeWeights, INTEREST_TAGS, METHOD_GROUPS, PREFERENCE_PRESETS, TARGET_DISCIPLINES } from '@/lib/profile-config';
+import { CAREER_GOAL_OPTIONS, getPreferencePreset, normalizeWeights, INTEREST_TAGS, METHOD_GROUPS, TARGET_DISCIPLINES } from '@/lib/profile-config';
 import { getCountryLabel, normalizePreferredCountries, SUPPORTED_COUNTRIES, type SupportedCountryCode } from '@/lib/countries';
-import type { MatchDimensionKey, PreferencePresetId, StudentProfile } from '@/types';
-
-const WEIGHT_COPY: Record<MatchDimensionKey, { label: string; description: string }> = {
-  topic: {
-    label: 'Topic overlap',
-    description: 'How closely the researcher’s public work maps to your stated interests.',
-  },
-  methods: {
-    label: 'Methods fit',
-    description: 'How much their visible methods line up with how you want to work.',
-  },
-  trajectory: {
-    label: 'Research trajectory',
-    description: 'Whether their recent work suggests a program moving in the direction you want.',
-  },
-  activity: {
-    label: 'Activity',
-    description: 'A public signal based on recent publication activity, not quality alone.',
-  },
-  network: {
-    label: 'Network',
-    description: 'A public signal based on visible co-authorship and venue spread.',
-  },
-  mentorship: {
-    label: 'Advising evidence',
-    description: 'Public advising/activity signals from lab visibility, profile richness, and academic activity. This does not measure mentorship quality directly.',
-  },
-  careerAlignment: {
-    label: 'Career alignment',
-    description: 'A heuristic guess about how well the visible profile supports your long-term path.',
-  },
-};
+import type { StudentProfile } from '@/types';
 
 export function Onboarding({
   onCancel,
@@ -103,7 +71,7 @@ export function Onboarding({
   function finish(save: boolean) {
     try { sessionStorage.removeItem(draftKey); } catch { /* Storage may be disabled. */ }
     if (!save) return onCancel();
-    onComplete({ ...profile, degree: 'PhD', name: profile.name.trim() || 'Guest researcher',
+    onComplete({ ...profile, field:profile.field.trim() || 'Any discipline', degree: 'PhD', name: profile.name.trim() || 'Guest researcher',
       preferences: normalizeWeights(profile.preferences) });
   }
 
@@ -148,26 +116,6 @@ export function Onboarding({
     }));
   };
 
-  const applyPreset = (presetId: PreferencePresetId) => {
-    const preset = getPreferencePreset(presetId);
-    setProfile((current) => ({
-      ...current,
-      preferencePreset: presetId,
-      preferences: { ...preset.weights },
-    }));
-  };
-
-  const updateWeight = (key: keyof StudentProfile['preferences'], value: number) => {
-    setProfile((current) => ({
-      ...current,
-      preferencePreset: 'custom',
-      preferences: {
-        ...current.preferences,
-        [key]: value,
-      },
-    }));
-  };
-
   return (
     <div className="mf-shell min-h-screen px-4 py-8 lg:px-6 lg:py-10">
       <div className="mx-auto max-w-6xl">
@@ -195,7 +143,7 @@ export function Onboarding({
                 <div key={index} className={`h-1 flex-1 rounded-full transition-colors ${index <= step ? 'bg-accent' : 'bg-border'}`} />
               ))}
             </div>
-            <p role="status" className="text-sm text-muted-foreground">PhD · Step {step} of 3 · {['Academic goal', 'Research interests', 'Priorities'][step - 1]}</p>
+            <p role="status" className="text-sm text-muted-foreground">PhD · Step {step} of 3 · {['Academic goal', 'Research interests', 'Review'][step - 1]}</p>
             {draftError && <p role="alert">Draft storage unavailable. Keep this page open while editing.</p>}
           </div>
 
@@ -305,7 +253,7 @@ export function Onboarding({
                 <div className="mf-step-footer flex justify-end">
                   <Button
                     onClick={next}
-                    disabled={!profile.field.trim() || (profile.entryYear != null && (!Number.isInteger(profile.entryYear) || profile.entryYear < 2000 || profile.entryYear > 2200))}
+                    disabled={(profile.entryYear != null && (!Number.isInteger(profile.entryYear) || profile.entryYear < 2000 || profile.entryYear > 2200))}
                     className="h-11 rounded-xl px-6 font-semibold"
                   >
                     Continue
@@ -439,53 +387,13 @@ export function Onboarding({
                 className="space-y-8"
               >
                 <div>
-                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">What matters most?</h1>
+                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Review your search</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                     Topics come first. Methods can contribute up to 25% when the papers show strong topic alignment.
                   </p>
                 </div>
 
-                <section>
-                  <Field label="Preference preset" description="Select one starting point. You can change it later.">
-                    <div className="grid gap-3 md:grid-cols-2">
-                      {PREFERENCE_PRESETS.filter(p=>['balanced','topic-first','methods-first','custom'].includes(p.id)).map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          aria-pressed={profile.preferencePreset === preset.id}
-                          onClick={() => applyPreset(preset.id)}
-                          className={`mf-card-hover rounded-2xl border p-4 text-left transition-colors ${
-                            profile.preferencePreset === preset.id
-                              ? 'border-accent bg-accent/5'
-                              : 'border-border bg-background/45 hover:border-accent/40'
-                          }`}
-                        >
-                          <p className="text-sm font-semibold">{preset.label}</p>
-                          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{preset.id==='balanced'?'Use the default mix of topics and methods.':preset.id==='custom'?'Choose your topic and method priorities.':preset.description}</p>
-                        </button>
-                      ))}
-                    </div>
-                  </Field>
-                </section>
-
-                <details open={profile.preferencePreset === 'custom'} className="space-y-5">
-                  <summary className="cursor-pointer font-semibold text-accent">Advanced weights</summary>
-                  {(
-                    [
-                      ['topicOverlap', WEIGHT_COPY.topic],
-                      ['methodsOverlap', WEIGHT_COPY.methods],
-                    ] as const
-                  ).map(([key, copy]) => (
-                    <div key={key}>
-                      <WeightSlider
-                        label={copy.label}
-                        description={copy.description}
-                        value={profile.preferences[key]}
-                        onChange={(value) => updateWeight(key, value)}
-                      />
-                    </div>
-                  ))}
-                </details>
+                <p className="rounded-xl border p-4">{profile.researchInterests}</p>
                 <div className="mf-step-footer flex items-center justify-between">
                   <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-6">
                     <ChevronLeft className="mr-2 size-4" />
@@ -544,38 +452,6 @@ function Field({
         {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {children}
-    </div>
-  );
-}
-
-function WeightSlider({
-  label,
-  description,
-  value,
-  onChange,
-}: {
-  label: string;
-  description: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <div className="mf-subpanel rounded-2xl p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-semibold">{label}</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
-        </div>
-        <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent">{value}%</span>
-      </div>
-      <Slider
-        aria-label={`${label} weight`}
-        value={value}
-        onValueChange={(nextValue) => onChange(nextValue)}
-        max={100}
-        step={5}
-        className="mt-5 [&_[role=slider]]:bg-accent"
-      />
     </div>
   );
 }

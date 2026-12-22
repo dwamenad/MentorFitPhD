@@ -12,21 +12,21 @@ const link = 'inline-flex min-h-10 items-center gap-1 font-semibold text-accent 
 const tab = 'flex items-center gap-2 border-b-2 border-transparent px-2 py-3 font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-accent aria-pressed:text-accent';
 const check = 'flex min-h-9 items-center gap-2 text-sm [&_input]:size-4 [&_input]:shrink-0 [&_input]:accent-current';
 
-type Action = (person:import('@/lib/faculty-index').Supervisor, action:string)=>Promise<void>;
-export function FacultyDirectory({brazilIndex,onAdvisor}: {brazilIndex?:boolean;onAdvisor?:Action}) {
+export type AdvisorAction = (person:import('@/lib/faculty-index').Supervisor, action:string)=>Promise<void>;
+export function FacultyDirectory({brazilIndex,onAdvisor}: {brazilIndex?:boolean;onAdvisor:AdvisorAction}) {
   const [open,setOpen]=useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 text-sm font-semibold text-accent transition-colors hover:bg-accent/10">
-      <BookOpen className="size-4" /> Browse graduate faculty <ArrowRight className="size-4"/>
+      <BookOpen className="size-4" /> Find by name, university or department <ArrowRight className="size-4"/>
     </DialogTrigger>
     <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
-      <Directory onAdvisor={onAdvisor && (async (p,a)=>{await onAdvisor(p,a);setOpen(false)})} brazilIndex={brazilIndex} />
+      <Directory onAdvisor={(async (p,a)=>{await onAdvisor(p,a);setOpen(false)})} brazilIndex={brazilIndex} />
     </DialogContent>
   </Dialog>;
 
 }
 
-function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor?:Action}) {
+function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor:AdvisorAction}) {
     const [country,setCountry] = useState('US');
     const [schools,setSchools] = useState(false);
     const [selected,setSelected] = useState<School>();
@@ -39,7 +39,7 @@ function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor?:Acti
     return <>
       <div className="border-b px-4 pt-4 sm:px-7 sm:pt-6">
         <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
-          <DialogTitle className="font-serif text-2xl sm:text-3xl">Faculty directory</DialogTitle>
+          <DialogTitle className="font-serif text-2xl sm:text-3xl">Discover researchers</DialogTitle>
           <select aria-label="Country" className="h-10 rounded-lg border bg-background px-3 font-medium" value={country}
             onChange={e=>{ setCountry(e.target.value); switchView(false); }}>
             {Object.entries(countries).map(([code,name])=><option key={code} value={code}>{name}</option>)}
@@ -67,7 +67,7 @@ function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor?:Acti
 }
 
 function DirectorySearch({country, schools, selected, initial, onSelect,onAdvisor}: {
-  onAdvisor?:Action;
+  onAdvisor:AdvisorAction;
   country:string; schools:boolean; selected?:School; initial:typeof empty; onSelect:(school:School,search:typeof empty)=>void;
 }) {
   const [evaluating,setEvaluating]=useState('');
@@ -118,7 +118,7 @@ function DirectorySearch({country, schools, selected, initial, onSelect,onAdviso
     <form className="space-y-2 bg-muted/25 px-4 py-4 sm:px-7" onSubmit={e=>{e.preventDefault();void run({...fields,offset:0});}}>
       {selected && <h3 className="font-serif text-xl">{selected.name}</h3>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <label className="min-w-0 flex-1 space-y-1 font-medium">{schools ? 'Doctoral field' : 'Name or field'}{brazil && ' in Portuguese'}
+        <label className="min-w-0 flex-1 space-y-1 font-medium">{schools ? 'Doctoral field' : 'Name or field / department'}{brazil && ' in Portuguese'}
           <Input className="h-11 bg-background" maxLength={80} placeholder={brazil?'Psicologia':schools?'e.g. Computer science':'e.g. Psychology'} value={fields.query} onChange={e=>setFields({...fields,query:e.target.value})}/>
         </label>
         {!selected && <label className="min-w-0 flex-1 space-y-1 font-medium">{schools ? 'Institution, city, state code or IPEDS ID' : 'University or acronym'}
@@ -182,8 +182,8 @@ function DirectorySearch({country, schools, selected, initial, onSelect,onAdviso
         </p>
         <a className={link} target="_blank" rel="noreferrer" href={person.source}>{person.grant ? 'NSF award' : 'University source'} <ArrowUpRight className="size-4"/></a>
         <span className="ml-2 text-xs text-muted-foreground">Checked {person.checked}</span>
-        {onAdvisor && !person.grant && <div className="flex flex-wrap gap-2 pt-2">
-          {['Evaluate','Save','Compare'].map(action=><Button variant="outline" key={action} disabled={!!evaluating}
+        {!person.grant && <div className="flex flex-wrap gap-2 pt-2">
+          {['View profile','Save','Compare'].map(action=><Button variant="outline" key={action} disabled={!!evaluating}
             onClick={async()=>{setEvaluating(person.name);setFailure('');
               try {await onAdvisor(person,action)} catch {setFailure(person.name)} finally {setEvaluating('')}
             }}>{action}</Button>)}

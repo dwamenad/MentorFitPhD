@@ -1,15 +1,13 @@
+import { alignmentLabel } from '@/lib/relevance';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { AlertTriangle, Loader2, Link as LinkIcon, SearchCheck } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { MetricCard, SectionLabel } from '@/components/ui/metric-card';
+import { SectionLabel } from '@/components/ui/metric-card';
 import { ingestProfessorUrl, type IngestResponse } from '@/lib/api';
-import { confidenceToTone, scoreToTone } from '@/lib/design-tokens';
-import { getConfidenceMeta, getProvenanceBadges } from '@/lib/provenance';
 import type { MatchResult, Professor, StudentProfile } from '@/types';
-import { SourceBadgeRow } from './SourceBadgeRow';
 
 type PreviewState = Required<Pick<IngestResponse, 'professor' | 'match'>> & IngestResponse;
 
@@ -85,8 +83,6 @@ export function ManualProfessorDialog({
     onClose();
   };
 
-  const confidence = preview ? getConfidenceMeta(preview.match) : null;
-  const badges = preview ? getProvenanceBadges(preview.professor) : [];
 
   return (
     <Dialog open={open} onOpenChange={next => { if (!next) handleClose(); }}>
@@ -96,7 +92,7 @@ export function ManualProfessorDialog({
             <SectionLabel>Manual Evaluation</SectionLabel>
             <DialogTitle className="mt-2 text-3xl font-bold">Evaluate a professor before adding them</DialogTitle>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Paste a public faculty, lab, ORCID, Google Scholar, or personal site URL. MentorFit will show the extracted profile, expected confidence, and visible limitations before it joins your ranking pool.
+              Paste a public faculty, lab, ORCID, Google Scholar, or personal site URL. MentorFit will show the profile and any limitations before it joins your results.
             </p>
           </div>
           <Button variant="ghost" size="sm" onClick={handleClose}>
@@ -144,31 +140,7 @@ export function ManualProfessorDialog({
                 </div>
 
                 {preview.professor.publications.length ? <p>{preview.professor.publications.length} publication records. Verify the author and current role before outreach.</p> : <p>Unverified public metadata. Check the source before relying on these claims.</p>}
-                <SourceBadgeRow badges={badges} />
-
-                <div className="grid gap-3 md:grid-cols-3">
-                  <MetricCard
-                    label="Confidence"
-                    value={confidence?.label ?? 'Unknown'}
-                    detail={confidence?.summary}
-                    tone={confidenceToTone(preview.match.evidenceConfidenceScore)}
-                    barValue={preview.match.evidenceConfidenceScore}
-                  />
-                  <MetricCard
-                    label="Overall fit"
-                    value={preview.professor.publications.length?preview.match.overallScore:'Unknown'}
-                    detail={preview.match.explanation}
-                    tone={scoreToTone(preview.match.overallScore)}
-                    barValue={preview.match.overallScore}
-                  />
-                  <MetricCard
-                    label="Source type"
-                    value={preview.professor.sourceType ?? detectedSource}
-                    detail={preview.preview?.fetchNote ?? 'Public metadata preview'}
-                    tone={preview.professor.sourceFetched === false ? 'review' : 'steady'}
-                  />
-                </div>
-
+                <p className="font-semibold text-accent">{alignmentLabel(preview.match,preview.professor)}</p>
                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3">
                   <SectionLabel muted>Expected limitations</SectionLabel>
                   <div className="mt-3 space-y-2">
@@ -202,7 +174,7 @@ export function ManualProfessorDialog({
                     handleClose();
                   }}
                 >
-                  Add evaluated professor to ranking pool
+                  Add evaluated professor to results
                 </Button>
               </div>
             ) : null}

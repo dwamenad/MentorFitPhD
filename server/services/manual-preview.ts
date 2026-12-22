@@ -1,4 +1,5 @@
-import { directoryMatch, canonical } from '../faculty/supervisors.js';
+import { campusKey, personKey } from '../../src/lib/appointments.js';
+import { directoryMatch } from '../faculty/supervisors.js';
 import { resolveAuthor, fetchOpenAlexAuthorWorks, buildDiscoveryQueries } from './openalex.js';
 import { buildDiscoveredProfessor } from '../discovery.js';
 import { buildProfessorProfile, computeMatch, type SourcePreview } from '../../src/lib/mentor-engine.js';
@@ -48,7 +49,7 @@ export async function manualPreview(url: string, profile: StudentProfile, fixtur
       if (query) candidate.matchedWorks.push(...await fetchOpenAlexAuthorWorks(candidate.authorId,query).catch(()=>[]));
       const result=await buildDiscoveredProfessor(candidate,[],true).catch(()=>null);
       const p=result?.professor;
-      if (p && canonical(p.fullName)===canonical(name) && (!row || canonical(p.institution)===canonical(row.institution)) &&
+      if (p && personKey(p.fullName)===personKey(name) && (!row || campusKey(p.institution)===campusKey(row.institution)) &&
           (!orcid || p.urls.orcid==='https://orcid.org/'+orcid)) {
         professor={...p,profileOrigin:'user',sourceType:preview.sourceType,directory:row ?? p.directory,sourceFetched:true,
           claims:[...(professor.claims ?? []),...(p.claims ?? []).map(c=>c.label==='ORCID' && preview.sourceType==='ORCID'

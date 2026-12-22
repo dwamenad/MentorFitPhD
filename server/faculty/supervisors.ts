@@ -1,3 +1,4 @@
+import { campusKey, personKey } from '../../src/lib/appointments.js';
 import { hasFacultyIndex } from './location.js';
 import schools from './us-schools.json' with { type: 'json' };
 import { countries, pageSize, type FacultyPage } from '../../src/lib/faculty-index.js';
@@ -93,7 +94,7 @@ export function supervisors(input: Record<string,unknown>, now = Date.now()): Fa
 export const canonical = (value:string) => words(value).join(' ');
 const lookups = new Map<string,Map<string,ReturnType<typeof countryIndex>>>();
 function directoryKey(name:string,institution:string) {
-  return canonical(name)+'|'+canonical(institution);
+  return personKey(name)+'|'+campusKey(institution);
 }
 
 export function directoryMatch(name:string, institution:string, country:string, source?:string) {

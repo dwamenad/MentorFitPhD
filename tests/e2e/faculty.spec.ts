@@ -4,7 +4,7 @@ import { indexFile } from '../../server/faculty/location';
 
 test('faculty directory is optional, paged and independent from ranked discovery',async ({page})=>{
   await page.setViewportSize({width:375,height:845});
-  const button = page.getByRole('button',{name:/Browse graduate faculty/});
+  const button = page.getByRole('button',{name:/Find by name/});
   await page.route('**/api/auth/me',r=>r.fulfill({json:{user:null,workspace:null,authConfig:{accountsEnabled:false,facultyIndex:true,brazilIndex:true}}}));
   const offsets:number[]=[];
   await page.route('**/api/faculty-index',r=>{
@@ -40,7 +40,7 @@ test('faculty directory is optional, paged and independent from ranked discovery
 test('supervisor rosters work independently of the optional Brazil artifact', async ({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:'Try an example'}).waitFor();
-  const button=page.getByRole('button',{name:/Browse graduate faculty/});
+  const button=page.getByRole('button',{name:/Find by name/});
   if (process.env.FACULTY_INDEX_ENABLED==='false') {
     await expect(button).toHaveCount(0);
     return;
@@ -77,7 +77,7 @@ test('US institution search distinguishes school records and scoped faculty',asy
   test.skip(process.env.FACULTY_INDEX_ENABLED==='false');
   await page.setViewportSize({width:375,height:845});
   await page.goto('/');
-  await page.getByRole('button',{name:/Browse graduate faculty/}).click();
+  await page.getByRole('button',{name:/Find by name/}).click();
   const dialog=page.getByRole('dialog');
   await dialog.getByRole('button',{name:'Browse US doctoral institutions'}).click();
   await expect(dialog.getByRole('status')).toContainText('891 matching institutions');
@@ -103,7 +103,7 @@ test('US institution search distinguishes school records and scoped faculty',asy
 test('award evidence is separate from faculty roles in the US directory', async ({page})=>{
   test.skip(process.env.FACULTY_INDEX_ENABLED==='false');
   await page.goto('/');
-  await page.getByRole('button',{name:/Browse graduate faculty/}).click();
+  await page.getByRole('button',{name:/Find by name/}).click();
   const dialog=page.getByRole('dialog');
   await dialog.getByLabel(/University or acronym/).fill('Alabama Birmingham');
   const submit=dialog.getByRole('button',{name:'Search faculty'});

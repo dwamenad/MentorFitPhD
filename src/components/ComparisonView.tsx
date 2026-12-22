@@ -1,46 +1,15 @@
 import { affiliationLabel } from '@/lib/appointments';
 import { getAdmissionRecord } from '@/lib/admissions-evidence';
 import { useState } from 'react';
-import { doctoral } from '@/lib/relevance';
+import { doctoral, alignmentLabel } from '@/lib/relevance';
 import { AdmissionsExamples } from './dashboard/AdmissionsEvidence';
 import { Scale } from 'lucide-react';
 
 import { grants } from '@/lib/applications';
 import { directoryEntry } from '@/lib/opportunities';
 import { rankedReadings } from '@/lib/decision-brief';
-import { EvidenceMeter } from '@/components/ui/metric-card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { scoreToTone } from '@/lib/design-tokens';
-import { identityConfidenceToScore } from '@/lib/identity-resolution';
-import type { MatchDimensionKey, MatchResult, Professor, StudentProfile } from '@/types';
+import type { MatchResult, Professor, StudentProfile } from '@/types';
 import { DecisionBrief } from './dashboard/DecisionBrief';
-
-type ComparisonMetricKey =
-  | MatchDimensionKey
-  | 'overallScore'
-  | 'fitScore'
-  | 'evidenceConfidenceScore'
-  | 'identityConfidence'
-  | 'sourceConfidence'
-  | 'strongestSignal'
-  | 'weakestSignal'
-  | 'verify';
-
-const DIMENSIONS: Array<{ key: ComparisonMetricKey; label: string }> = [
-  { key: 'overallScore', label: 'Overall score' },
-  { key: 'fitScore', label: 'Fit score' },
-  { key: 'evidenceConfidenceScore', label: 'Evidence confidence' },
-  { key: 'topic', label: 'Topic fit' },
-  { key: 'methods', label: 'Methods fit' },
-  { key: 'careerAlignment', label: 'Career alignment' },
-  { key: 'activity', label: 'Activity' },
-  { key: 'mentorship', label: 'Advising evidence' },
-  { key: 'identityConfidence', label: 'Identity confidence' },
-  { key: 'sourceConfidence', label: 'Source confidence' },
-  { key: 'strongestSignal', label: 'Strongest signal' },
-  { key: 'weakestSignal', label: 'Weakest signal' },
-  { key: 'verify', label: 'Verify before outreach' },
-];
 
 export function ComparisonView({
   professors,
@@ -108,8 +77,7 @@ export function ComparisonView({
               <p className="mt-1 text-sm text-muted-foreground">{[professor.institution, professor.country].filter(Boolean).join(' · ')}</p>
               <div className="mt-4"><DecisionBrief professor={professor} match={match} profile={profile} compare /></div>
               <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-                Research fit <strong className="mr-3 text-foreground">{professor.publications.length ? match.fitScore + "/100" : "Unknown"}</strong>
-                Evidence confidence <strong className="text-foreground">{match.evidenceConfidenceScore}/100</strong>
+                <strong>{alignmentLabel(match,professor)}</strong> · {affiliationLabel(professor)}
               </p>
             </article>
           );
@@ -130,125 +98,6 @@ export function ComparisonView({
             </tr>)}</tbody>
         </table>
       </div>
-      <details className="mf-panel overflow-hidden rounded-2xl border border-border">
-        <summary className="min-h-12 cursor-pointer px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent">Detailed scores and caveats</summary>
-        <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-border bg-muted/40 hover:bg-muted/40">
-              <TableHead className="w-56 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Dimension</TableHead>
-              {professors.map((professor) => (
-                <TableHead key={professor.id} className="text-center text-sm font-bold text-foreground">
-                  {professor.fullName}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {DIMENSIONS.map((dimension) => (
-              <TableRow key={dimension.key} className="border-border hover:bg-muted/20">
-                <TableCell className="text-xs font-semibold text-muted-foreground">{dimension.label}</TableCell>
-                {professors.map((professor) => {
-                  const match = matches.find((entry) => entry.professorId === professor.id);
-                  const numericValue = getNumericMetricValue(professor, match, dimension.key);
-                  const textValue = getTextMetricValue(professor, match, dimension.key);
-
-
-                  return (
-                    <TableCell key={professor.id} className="text-center">
-                      {typeof numericValue === 'number' ? (
-                        <div className="flex flex-col items-center gap-2">
-                          <span className="text-sm font-bold">{numericValue}%</span>
-                          <EvidenceMeter value={numericValue} tone={scoreToTone(numericValue)} className="w-24" />
-                        </div>
-                      ) : (
-                        <p className="mx-auto max-w-56 text-sm leading-relaxed text-muted-foreground">{textValue}</p>
-                      )}
-                    </TableCell>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        </div>
-      </details>
     </div>
   );
-}
-
-function getNumericMetricValue(professor: Professor, match: MatchResult | undefined, key: ComparisonMetricKey) {
-  if (!match) {
-    return undefined;
-  }
-
-  if (!professor.publications.length && ['overallScore','fitScore','topic','methods','careerAlignment','activity','mentorship'].includes(key)) return undefined;
-  if (key === 'methods' && match.assessment?.methods == null) return undefined;
-  if (key === 'sourceConfidence' && professor.sourceConfidence == null) return undefined;
-  if (key === 'overallScore') {
-    return match.overallScore;
-  }
-
-  if (key === 'fitScore') {
-    return match.fitScore;
-  }
-
-  if (key === 'evidenceConfidenceScore') {
-    return match.evidenceConfidenceScore;
-  }
-
-  if (key === 'identityConfidence') {
-    return identityConfidenceToScore(professor.identityResolution?.confidence ?? 'low');
-  }
-
-  if (key === 'sourceConfidence') {
-    return Math.round((professor.sourceConfidence ?? 0.5) * 100);
-  }
-
-  if (key === 'strongestSignal' || key === 'weakestSignal' || key === 'verify') {
-    return undefined;
-  }
-
-  return match.subscores[key];
-}
-
-function getTextMetricValue(_professor: Professor, match: MatchResult | undefined, key: ComparisonMetricKey) {
-  if (!match) {
-    return 'Unknown';
-  }
-
-  if (key === 'strongestSignal') {
-    return match.strongestSignals.map(formatSignalLabel).join(', ');
-  }
-
-  if (key === 'weakestSignal') {
-    return formatSignalLabel(match.weakestSignal);
-  }
-
-  if (key === 'verify') {
-    return match.scoreAudit.manualVerificationSuggestions[0] ?? match.scoreAudit.missingEvidence[0] ?? 'Review current work before outreach.';
-  }
-
-  return 'Unknown';
-}
-
-function formatSignalLabel(signal: MatchDimensionKey) {
-  switch (signal) {
-    case 'topic':
-      return 'topic fit';
-    case 'methods':
-      return 'methods fit';
-    case 'trajectory':
-      return 'trajectory';
-    case 'activity':
-      return 'activity';
-    case 'network':
-      return 'network';
-    case 'mentorship':
-      return 'advising evidence';
-    case 'careerAlignment':
-      return 'career alignment';
-    default:
-      return signal;
-  }
 }

@@ -6,7 +6,7 @@ import { SUPPORTED_COUNTRIES, isSupportedCountryCode, type SupportedCountryCode 
 import { ANY_DISCIPLINE, getPreferencePreset } from '@/lib/profile-config';
 import type { StudentProfile } from '@/types';
 
-function guestProfile(researchInterests: string, country: SupportedCountryCode | '', example: boolean): StudentProfile {
+export function guestProfile(researchInterests: string, country: SupportedCountryCode | '', example: boolean): StudentProfile {
   return {
     id: crypto.randomUUID(),
     name: example ? 'Example search' : 'Guest researcher',

@@ -52,7 +52,7 @@ export default function App() {
             <AnimatePresence initial={false}>
               {app.view === 'landing' ? (
                 <motion.div key="landing" initial={false} animate={{ opacity: 1 }}>
-                  <Landing
+                  <Landing onAdvisor={app.actions.selectAdvisor}
                     onSignOut={app.actions.handleSignOut}
                     onStart={app.actions.handleStart}
                     onQuickSearch={app.actions.handleOnboardingComplete}
@@ -74,7 +74,7 @@ export default function App() {
 
               {app.view === 'dashboard' && app.studentProfile ? (
                 <motion.div key={app.authUser?.id ?? "guest"} initial={false} animate={{ opacity: 1 }}>
-                  <Dashboard
+                  <Dashboard onAdvisor={app.actions.selectAdvisor}
                     onRunProfile={app.actions.handleOnboardingComplete} profileKey={app.draftPrefix+"saved"}
                     facultyIndex={app.authConfig.facultyIndex} brazilIndex={app.authConfig.brazilIndex}
                     accountsEnabled={app.authConfig.accountsEnabled !== false}

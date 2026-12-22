@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import { CAREER_GOAL_OPTIONS, getPreferencePreset } from '@/lib/profile-config';
+import { CAREER_GOAL_OPTIONS } from '@/lib/profile-config';
 import type { DiscoveryMeta, Professor, StudentProfile } from '@/types';
 
 export function ProfileSummaryHeader({
@@ -17,7 +17,7 @@ export function ProfileSummaryHeader({
 }) {
   const discoveredCount = professors.filter((professor) => professor.profileOrigin === 'discovery').length;
   const manualCount = professors.filter((professor) => professor.profileOrigin === 'user').length;
-  const preset = getPreferencePreset(studentProfile.preferencePreset);
+
   const careerGoalLabel = CAREER_GOAL_OPTIONS.find((option) => option.id === studentProfile.careerGoal)?.title ?? studentProfile.careerGoal;
   const focusTags = [...new Map([studentProfile.primaryTopic || '',...(studentProfile.interestTags ?? []), ...studentProfile.methods].filter(Boolean).map(t=>[t.toLowerCase(),t])).values()].slice(0,6);
 
@@ -51,7 +51,7 @@ export function ProfileSummaryHeader({
       <div className="mf-profile-metrics">
         <Metric value={discoveredCount} label="discovered" />
         <Metric value={`${shortlistCount}/${shortlistLimit}`} label="shortlisted" />
-        <Metric value={preset.label} label="ranking lens" text />
+
       </div>
 
       <details className="mf-source-details">

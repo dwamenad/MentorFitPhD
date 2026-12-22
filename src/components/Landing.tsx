@@ -9,7 +9,7 @@ import type { AuthConfig, AuthUser, StudentProfile } from '@/types';
 
 export function Landing({
   onStart, onSignOut,
-  onQuickSearch,
+  onQuickSearch, onAdvisor,
   hasSavedProfile,
   authUser,
   authConfig,
@@ -19,6 +19,7 @@ export function Landing({
 }: {
   onStart: () => void;
   onSignOut: () => void;
+  onAdvisor: import("./FacultyDirectory").AdvisorAction;
   onQuickSearch: (profile: StudentProfile) => void;
   hasSavedProfile: boolean;
   authUser: AuthUser | null;
@@ -49,13 +50,13 @@ export function Landing({
             <p className="my-5 max-w-lg text-base text-muted-foreground">Planning a PhD? Find researchers publishing on your topic, read their papers and compare potential advisors for free.</p>
             {hasSavedProfile && <Button onClick={onStart}>Return to workspace</Button>}
             <QuickAdvisorSearch onSearch={onQuickSearch} onAdvanced={onStart} />
-            {authConfig.facultyIndex && <FacultyDirectory brazilIndex={authConfig.brazilIndex} />}
+            {authConfig.facultyIndex && <FacultyDirectory onAdvisor={onAdvisor} brazilIndex={authConfig.brazilIndex} />}
           </div>
           <div className="mx-auto w-full max-w-md md:max-w-none"><ResearchLandscape /></div>
         </section>
         <section className="border-y border-border bg-secondary/50">
           <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 md:grid-cols-3 md:px-10">
-            <div><Search className="text-accent"/><h2 className="my-2 text-xl">Search public work</h2><p>MentorFit ranks a sample of OpenAlex researchers using your topic, methods and preferences. Missing records can affect the order.</p></div>
+            <div><Search className="text-accent"/><h2 className="my-2 text-xl">Search public work</h2><p>Find researchers by topic, name, university or department. Compare their papers with your interests.</p></div>
             <div><BookOpen className="text-accent"/><h2 className="my-2 text-xl">Check the evidence</h2><p>Check the author and paper. NIH and NSF awards do not confirm student funding or open positions.</p></div>
             <div><Scale className="text-accent"/><h2 className="my-2 text-xl">Compare your shortlist</h2><p>Review up to four advisors together. Research fit cannot predict mentorship quality or admission.</p></div>
           </div>

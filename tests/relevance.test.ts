@@ -50,3 +50,34 @@ test('a user priority excludes a different topic even with matching methods and 
   const on=computeMatch(student,{...strong,publications:[paper('Wagering and decision neuroscience')]});
   assert.ok(on.fitScore>=75);
 });
+
+import { resultGroup } from '../src/lib/relevance';
+import { affiliationLabel, verifiedFaculty } from '../src/lib/appointments';
+
+test('the same faculty and doctoral checks apply to every field and country',()=>{
+  for (const country of ['US','GB','CA','AU']) {
+    const entry=supervisors({country,query:'',doctoral:true})!.records.find(row=>'confirmed' in row);
+    assert.ok(entry && 'confirmed' in entry);
+    const name='Dr. '+entry.name;
+    const institution='The '+entry.institution;
+    const directory=directoryMatch(name,institution,country);
+    assert.ok(directory);
+    const p={...strong,fullName:name,institution,directory,countryCode:country,identityResolution:undefined,claims:[]};
+    assert.ok(verifiedFaculty(p) && doctoral(p));
+    for (const changed of [{fullName:'Other Person'},{institution:institution+' satellite campus'},
+      {directory:{...directory,grant:true}},{directory:{...directory,expiry:'2000-01-01'}}]) {
+      assert.equal(verifiedFaculty({...p,...changed}),false);
+      assert.equal(doctoral({...p,...changed}),false);
+    }
+  }
+});
+
+test('dated publication affiliations stay available without implying a current appointment',()=>{
+  for(const [fullName,institution,last] of [['Yingzhen Jia','Boston University',2024],['John T. Gale','Emory University',2021]] as const){
+    const p={...strong,fullName,institution,profileOrigin:'discovery' as const,directory:undefined,affiliationHistory:[{institution,years:[last]}]};
+    assert.equal(doctoral(p),false);
+    assert.ok(affiliationLabel(p).includes(String(last)));
+    const match=computeMatch(profile,p);
+    assert.equal(resultGroup({...match,subscores:{...match.subscores,topic:95}},p),2);
+  }
+});

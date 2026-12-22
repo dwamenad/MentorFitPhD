@@ -27,7 +27,7 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
   const check = source ? <a className={link} href={source.url} target="_blank" rel="noreferrer">Check the researcher record</a> :
     <a className={link} href={'https://www.google.com/search?q=' + encodeURIComponent(professor.fullName + ' ' + professor.institution + ' faculty directory')} target="_blank" rel="noreferrer">Find the official directory</a>;
   return <>
-    <section className={box} data-section="Publications">
+    <section className={box} data-section="Research">
       <h3 className="font-serif text-2xl">Publications</h3>
       {readings.length ? <>
         <div className="flex gap-2">
@@ -51,15 +51,15 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
           </li>)}</ol>
       </> : <p>No publications verified for this record. {check}</p>}
     </section>
-    <section className="space-y-3" data-section="Funding & Projects">
-      <h3 className="font-serif text-2xl">Funding &amp; Projects</h3>
-      <AdvisorAwards professor={professor} onUpdate={onUpdate} />
-    </section>
     <section className={box} data-section="Lab & Students">
       <h3 className="font-serif text-2xl">Lab &amp; Students</h3>
       {lab?.startsWith('https://') ? <a className={link} href={lab} target="_blank" rel="noreferrer">Visit lab website</a> : check}
       <p>No verified doctoral roster or lab project list on file. Check current projects and supervision directly with the lab.</p>
       {entry && <p>Lab listed by the <a href={entry.faculty} className={link} target="_blank" rel="noreferrer">faculty directory</a> · checked {entry.notice.checked}</p>}
+    </section>
+    <section className="space-y-3" data-section="Opportunities">
+      <h3 className="font-serif text-2xl">Funding &amp; Projects</h3>
+      <AdvisorAwards professor={professor} onUpdate={onUpdate} />
     </section>
     <section className={box} data-section="Admissions & Recruiting">
       <h3 className="font-serif text-2xl">Admissions &amp; Recruiting</h3>

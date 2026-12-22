@@ -11,7 +11,7 @@ test('built SPA and Express share an origin without browser route mocks', async 
   await page.getByRole('button', { name: /try an example/i }).click();
   const cards = page.getByRole('article').filter({ hasText: 'API Fixture' });
   await expect(cards).toHaveCount(10);
-  await cards.first().getByRole('button', { name: 'View evidence' }).click();
+  await cards.first().getByRole('button', { name: 'View profile' }).click();
   await expect(page.getByRole('main',{name:/researcher profile/})).toBeVisible();
   await page.keyboard.press('Escape');
   await cards.first().getByRole('button', { name: 'Save', exact: true }).click();
@@ -35,7 +35,7 @@ test('real sessions keep guest, A and B separate on a shared browser', async ({p
   const button = (name:string) => page.getByRole('button',{name,exact:true});
   await page.goto('/');
   await button('Try an example').click();
-  await button('View evidence').first().waitFor();
+  await button('View profile').first().waitFor();
   await button('Workspace menu').click();
   await button('Create account').click();
   const form = page.getByRole('dialog');
@@ -61,7 +61,7 @@ test('real sessions keep guest, A and B separate on a shared browser', async ({p
   await page.waitForTimeout(1000);
   expect((await workspace()).studentProfile).toBeNull();
   await button('Sign out').click();
-  await expect(button('View evidence').first()).toBeVisible();
+  await expect(button('View profile').first()).toBeVisible();
   expect((await page.request.post('/api/auth/login',{data:a})).ok()).toBe(true);
   await page.reload();
   await expect(button('Saved')).toHaveCount(1);
@@ -70,8 +70,7 @@ test('real sessions keep guest, A and B separate on a shared browser', async ({p
 
 test('directory selection saves the indexed identity without inventing publications', async ({page})=>{
   await page.goto('/');
-  await page.getByRole('button',{name:/try an example/i}).click();
-  await page.getByRole('button',{name:/browse graduate faculty/i}).click();
+  await page.getByRole('button',{name:/find by name/i}).click();
   const first=page.getByRole('dialog').getByRole('article').first();
   const name=await first.getByRole('heading').innerText();
   await first.getByRole('button',{name:'Save',exact:true}).click();

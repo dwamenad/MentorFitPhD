@@ -1,4 +1,5 @@
-import { canonical, directoryMatch } from '../faculty/supervisors.js';
+import { campusKey, personKey } from '../../src/lib/appointments.js';
+import { directoryMatch } from '../faculty/supervisors.js';
 import { intent, terms } from '../../src/lib/research-intent.js';
 import { ANY_DISCIPLINE } from '../../src/lib/profile-config.js';
 import { isSupportedCountryCode, normalizePreferredCountries } from '../../src/lib/countries.js';
@@ -298,9 +299,9 @@ export async function resolveAuthor(name:string, institution?:string, orcid?:str
   if (!name || (!institution && !orcid)) return;
   const response = await fetchJsonWithPolicy<OpenAlexListResponse<OpenAlexAuthor>>(
     buildOpenAlexUrl('/authors',orcid ? {filter:'orcid:https://orcid.org/'+orcid} : {search:name,'per-page':20}));
-  const hits=response.results.filter(author=>canonical(author.display_name || '')===canonical(name) &&
+  const hits=response.results.filter(author=>personKey(author.display_name || '')===personKey(name) &&
     (!orcid || normalizeOrcid(author.orcid)===orcid) &&
-    (!institution || author.last_known_institutions?.some(i=>canonical(i.display_name || '')===canonical(institution))));
+    (!institution || author.last_known_institutions?.some(i=>campusKey(i.display_name || '')===campusKey(institution))));
   if (hits.length!==1) return;
   const authorId=extractOpenAlexId(hits[0].id);
   if (/^A\d+$/i.test(authorId)) return {authorId,displayName:name,orcid,matchedWorks:[],score:0,
