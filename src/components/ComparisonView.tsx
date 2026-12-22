@@ -1,8 +1,8 @@
 import { affiliationLabel } from '@/lib/appointments';
-import { getAdmissionRecord } from '@/lib/admissions-evidence';
+import { MatchStatus } from './dashboard/MatchStatus';
 import { useState } from 'react';
-import { doctoral, alignmentLabel } from '@/lib/relevance';
-import { AdmissionsExamples } from './dashboard/AdmissionsEvidence';
+import { doctoral } from '@/lib/relevance';
+
 import { Scale } from 'lucide-react';
 
 import { grants } from '@/lib/applications';
@@ -26,7 +26,7 @@ export function ComparisonView({
     return (
       <div className="mf-panel rounded-2xl border-dashed py-20 text-center">
         <p className="text-sm text-muted-foreground">
-          Go back to Ranked Results, select at least two professors for comparison, then reopen the compare view.
+          Go back to Discover, select at least two professors for comparison, then reopen the compare view.
         </p>
       </div>
     );
@@ -34,7 +34,7 @@ export function ComparisonView({
 
   const rows = professors.map(p => {
     const match = matches.find(m => m.professorId === p.id);
-    const admission=getAdmissionRecord(p);
+
     const papers = rankedReadings(p, profile).filter(item=>item.score>=55);
     const terms = [...new Set(papers.flatMap(item => item.sharedTerms))];
     const methods = [...new Set(papers.flatMap(item => item.sharedMethods))];
@@ -44,7 +44,6 @@ export function ComparisonView({
       'Shared methods': !profile.methods.length ? 'No preference' : methods.join(', ') ||
         (p.publications.some(item => item.methods.length) ? 'No overlap found' : 'Unknown'),
       'Evidence': papers.length ? papers.length + ' papers · ' + (p.retrievedAt?.slice(0, 10) || 'date unknown') : 'Unknown',
-      'Recruiting': admission ? admission.cycle+' · '+admission.recruiting+' · checked '+admission.checked : 'Unknown · ' + ([profile.entryTerm, profile.entryYear].filter(Boolean).join(' ') || 'cycle unspecified'),
       'Documented grants': grants(p),
       'Program': directoryEntry(p)?.program || (p.application?.program ? 'My link · ' + p.application.program : 'Unknown'),
       'Affiliation source':affiliationLabel(p),
@@ -65,7 +64,7 @@ export function ComparisonView({
         {professors.length === 1 ? <p className="mt-3 text-sm text-muted-foreground">Add a second researcher to compare them.</p> : null}
       </section>
 
-      <AdmissionsExamples />
+
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
         {professors.map(professor => {
           const match = matches.find(entry => entry.professorId === professor.id);
@@ -76,9 +75,7 @@ export function ComparisonView({
               <h2 className="text-xl font-bold [overflow-wrap:anywhere]">{professor.fullName}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{[professor.institution, professor.country].filter(Boolean).join(' · ')}</p>
               <div className="mt-4"><DecisionBrief professor={professor} match={match} profile={profile} compare /></div>
-              <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-                <strong>{alignmentLabel(match,professor)}</strong> · {affiliationLabel(professor)}
-              </p>
+              <div className="mt-3"><MatchStatus professor={professor} match={match} profile={profile}/></div>
             </article>
           );
         })}

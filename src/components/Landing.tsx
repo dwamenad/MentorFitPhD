@@ -57,7 +57,7 @@ export function Landing({
         <section className="border-y border-border bg-secondary/50">
           <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 md:grid-cols-3 md:px-10">
             <div><Search className="text-accent"/><h2 className="my-2 text-xl">Search public work</h2><p>Find researchers by topic, name, university or department. Compare their papers with your interests.</p></div>
-            <div><BookOpen className="text-accent"/><h2 className="my-2 text-xl">Check the evidence</h2><p>Check the author and paper. NIH and NSF awards do not confirm student funding or open positions.</p></div>
+            <div><BookOpen className="text-accent"/><h2 className="my-2 text-xl">Check the evidence</h2><p>Check faculty roles, doctoral supervision and the papers behind each match.</p></div>
             <div><Scale className="text-accent"/><h2 className="my-2 text-xl">Compare your shortlist</h2><p>Review up to four advisors together. Research fit cannot predict mentorship quality or admission.</p></div>
           </div>
         </section>

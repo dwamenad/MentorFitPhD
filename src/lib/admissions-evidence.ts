@@ -1,3 +1,4 @@
+import { fresh } from './appointments.js';
 import type { Professor } from '../types.js';
 
 export interface AdmissionRecord {
@@ -49,4 +50,15 @@ export function formatApplication(record: AdmissionRecord, today = new Date().to
   const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
     .format(new Date(`${record.application.date}T00:00:00Z`));
   return { label: today > record.application.date ? 'Standard deadline passed' : 'Standard deadline listed', date };
+}
+
+// A historical listing or a program deadline alone cannot establish an open lab.
+export function recruitingStatus(record: AdmissionRecord | undefined, profile: Pick<import('../types.js').StudentProfile,'entryTerm'|'entryYear'>, now=Date.now()) {
+  if (!record || !fresh(record.checked,now)) return 'Unknown';
+  const [term,year]=record.cycle.split(' ');
+  if ((profile.entryYear && String(profile.entryYear)!==year) ||
+      (profile.entryTerm && profile.entryTerm.trim().toLowerCase()!==term.toLowerCase())) return 'Unknown';
+  if (record.recruiting==='not-recruiting') return 'Closed';
+  if (record.application.kind==='closed' || record.application.date<new Date(now).toISOString().slice(0,10)) return 'Unknown';
+  return 'Open';
 }

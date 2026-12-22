@@ -12,13 +12,17 @@ The local scorer uses words, contiguous phrases and a curated set of equivalent 
 
 The strongest paper carries most of the score. Papers more than five years old receive 75% credit. Papers more than ten years old and undated records receive 45%. Up to two supporting papers can add credit once a paper clears 55. At 75 topic points, recorded methods on relevant papers can contribute up to one quarter of fit, scaled by the applicant’s relative method preference. Activity, network, career, grants and advising indicators do not increase fit. The internal current direction indicator records the best topic score from this year and the preceding two calendar years.
 
+## Status labels
+
+The three labels summarize research alignment, evidence quality and recruiting. Verified refers to current institutional evidence. Doctoral supervision requires its own evidence. Recruiting is Open only for a current positive record with a matching cycle and a standard application deadline that has not passed. Closed requires explicit negative recruiting evidence. A past program deadline alone leaves lab availability Unknown. The Sources section explains the method, and the application retains diagnostics for evaluation.
+
 ## Evidence and applications
 
 - On the start page or in Discover, open **Find by name, university or department** to evaluate, save or compare a current university listing. A first selection without an existing profile uses the listing’s field as an editable search topic. The server checks the selected row against the index. If a unique OpenAlex identity cannot be resolved, the directory evidence stays visible without attributed papers.
 - Public ORCID previews use the public name and matching identifier. A faculty page with one linked ORCID can use the same path if its extracted name matches. Other pages retain metadata only. Imported identifiers are distinguished from retrieved records.
 - Each researcher has a workspace-local route under `#researcher/`. Reloading works where the record is saved. Sharing the URL does not transfer private records.
-- Overview, Research, Opportunities and Sources expose paper records, lab information, NIH and NSF lookups, dated admissions records and evidence. The admissions pilot still covers four Fall 2027 examples. An institutional listing can predate a passed deadline.
-- Expanding a sample preserves earlier results. A fresh search can replace unsaved results. **Research profiles** stores reusable search settings on this device. Profiles share one shortlist. Reset clears saved settings for the current workspace.
+- Overview, Research, Opportunities and Sources expose paper records, lab information, NIH and NSF lookups, dated admissions records and evidence. Help & sources contains four dated Fall 2027 examples. An institutional listing can predate a passed deadline.
+- Refreshing or expanding the same search preserves earlier results. Changing research profiles can replace unsaved results. **Research profiles** stores reusable search settings on this device. Profiles share one shortlist. Reset clears saved settings for the current workspace.
 - Compare up to four researchers, move a criterion to the top, inspect differences and remove individual people. Rows with no known values are hidden in the application table.
 - Saved advisors have stages, contact history, follow-up dates, deadlines, private notes, a reading list and separate document and personal verification checklists. CSV and text exports include personal records. Outreach drafts require a topical paper with a supported link. Draft edits are temporary and no messages are sent.
 

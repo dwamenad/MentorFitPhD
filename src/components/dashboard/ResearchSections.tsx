@@ -63,7 +63,7 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
     </section>
     <section className={box} data-section="Admissions & Recruiting">
       <h3 className="font-serif text-2xl">Admissions &amp; Recruiting</h3>
-      <p>Lab recruiting · {cycleStatus(notice, 'lab', cycle, today)} for {cycle}</p>
+
       <p>Program admissions · {cycleStatus(notice, 'program', cycle, today)} for {cycle}</p>
       {entry && notice ? <>
         <a className={link} href={entry.roster} target="_blank" rel="noreferrer">{entry.program} faculty</a>
@@ -72,7 +72,7 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
         <a className={link} href={notice.url} target="_blank" rel="noreferrer">Verify the current program requirements</a>
       </> : review?.program ? <p><a className={link} href={review.program} target="_blank" rel="noreferrer">{review.field} · checked {review.checked}</a> · {review.role}</p> : <p>No verified program record. {check}</p>}
       <AdmissionsPanel professor={professor} />
-      <p>Confirm deadlines, stipend and funding guarantees with the program. Check whether admission is department-wide or requires a supervisor first. Contacting a PI does not submit an application.</p>
+      <p>Check whether admission is department-wide or requires a supervisor first.</p>
     </section>
   </>;
 }

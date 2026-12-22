@@ -11,7 +11,7 @@ function RecordDetails({ record }: { record: AdmissionRecord }) {
     <div className="space-y-2 text-xs leading-relaxed">
       <p className="font-semibold">{record.track} · {record.cycle}</p>
       <dl className="grid gap-2 rounded-lg border border-border bg-background/40 p-3">
-        <div><dt className="text-muted-foreground">Advisor recruiting</dt>
+        <div><dt className="text-muted-foreground">Dated advisor notice</dt>
           <dd className="font-semibold">{record.recruiting === 'listed' ? 'Listed as recruiting when checked' : 'Not recruiting for this cycle'}</dd></div>
         <div><dt className="text-muted-foreground">Program applications</dt>
           <dd className="font-semibold">{application.label}{application.date ? ` · ${application.date}` : ''}</dd></div>
@@ -30,7 +30,7 @@ export function AdmissionsEvidence({ professor }: { professor: Professor }) {
   const record = getAdmissionRecord(professor);
   if (!record) return (
     <dl className="grid grid-cols-2 gap-3 text-xs">
-      <div><dt className="text-muted-foreground">Advisor recruiting</dt><dd className="mt-1 font-semibold">Not verified</dd></div>
+
       <div><dt className="text-muted-foreground">How to apply</dt><dd className="mt-1 font-semibold">Check program admissions</dd></div>
     </dl>
   );

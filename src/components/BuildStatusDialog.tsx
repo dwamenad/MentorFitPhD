@@ -7,8 +7,8 @@ import { SectionLabel, StatusPill } from '@/components/ui/metric-card';
 const capabilityItems = [
   {
     icon: Search,
-    label: 'Advisor ranking',
-    detail: 'Create a research profile and review ranked researchers with visible fit and evidence signals.',
+    label: 'Advisor discovery',
+    detail: 'Search by topic, then review research alignment, evidence quality and recruiting.',
     status: 'Available',
     tone: 'strong' as const,
   },

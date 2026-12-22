@@ -325,16 +325,19 @@ export function useMentorFitApp() {
 
   const protectedIds = useRef<string[]>([]);
   protectedIds.current = [...shortlistIds, ...comparisonIds];
-  const applyDiscovery = (payload: Awaited<ReturnType<typeof discoverResearchers>>) => {
+  const applyDiscovery = (keepPool:boolean, payload: Awaited<ReturnType<typeof discoverResearchers>>) => {
     const discovered = payload.professors ?? [];
-    setProfessors((current) => mergeDiscoveredProfessors(current, payload.discoveryMeta?.expanded ? [...discovered, ...current.filter(p => p.profileOrigin === 'discovery' && !discovered.some(d => d.id === p.id))] : discovered, protectedIds.current, payload.discoveryMeta?.generatedAt));
+    setProfessors(current => {
+      const retained=keepPool ? current.filter(p=>p.profileOrigin==='discovery').map(p=>p.id) : [];
+      return mergeDiscoveredProfessors(current,discovered,[...protectedIds.current,...retained],payload.discoveryMeta?.generatedAt);
+    });
     setDiscoveryMeta(payload.discoveryMeta ?? null);
     const degraded = payload.discoveryMeta?.sources.some(source => source.source === 'openAlex' && source.status === 'degraded');
     setDiscoveryState(payload.partial || degraded ? 'partial' : discovered.length ? 'ready' : 'empty');
     return discovered.length;
   };
 
-  const refreshRecommendations = async (profile: StudentProfile, expanded = false) => {
+  const refreshRecommendations = async (profile: StudentProfile, expanded = false, keepPool = false) => {
     search.current?.abort();
     const controller = new AbortController();
     search.current = controller;
@@ -344,7 +347,7 @@ export function useMentorFitApp() {
     try {
       const payload = await discoverResearchers(profile, controller.signal, expanded);
       if (controller.signal.aborted) return;
-      applyDiscovery(payload);
+      applyDiscovery(keepPool || expanded,payload);
       const sources = payload.discoveryMeta?.sources ?? [];
       const partial = payload.partial || sources.some(s => s.status === 'degraded');
       recordUsage(partial ? 'partial' : 'completed', performance.now() - started,
@@ -481,7 +484,7 @@ export function useMentorFitApp() {
     }
 
     setBootstrapProfile(null);
-    void refreshRecommendations(studentProfile, expanded);
+    void refreshRecommendations(studentProfile, expanded, true);
   };
 
   const handleSignup = async (name: string, email: string, password: string) => {

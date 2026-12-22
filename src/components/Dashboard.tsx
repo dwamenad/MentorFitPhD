@@ -1,3 +1,4 @@
+import { AdmissionsExamples } from './dashboard/AdmissionsEvidence';
 import { resultGroup } from '@/lib/relevance';
 import { getCountryLabel } from '@/lib/countries';
 import { doctoral } from '@/lib/relevance';
@@ -363,16 +364,16 @@ export function Dashboard({
                     {activeTab === 'ranked' && discoveryMeta?.queryCount !== undefined && (
                       <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                         <span>Limited sample · {discoveryMeta.queryCount} searches · {discoveryMeta.poolSize} candidates found</span>
-                        <button className="min-h-11 font-semibold text-accent" disabled={isDiscoveringRecommendations}
+                        {!discoveryMeta.expanded && <button className="min-h-11 font-semibold text-accent" disabled={isDiscoveringRecommendations}
                           onClick={() => onRefreshRecommendations(true)}>
-                          {discoveryMeta.expanded ? 'Refresh expanded results' : 'Expand discovery · keep results'}
-                        </button>
+                          Expand discovery · keep results
+                        </button>}
                       </div>
                     )}
 
                     <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                       <span aria-live="polite">{rankedMatches.length} shown · {activeTab === 'shortlist' ? 'Compare up to ' + MAX_COMPARISON_SIZE : (discoveryMeta?.candidateCount ?? professors.length) + ' considered'}</span>
-                      <button className="font-semibold text-accent underline-offset-4 hover:underline" onClick={() => setBriefOpen(true)}>Sources &amp; limits</button>
+                      <button className="font-semibold text-accent underline-offset-4 hover:underline" onClick={() => setBriefOpen(true)}>Help &amp; sources</button>
                       <span className="ml-auto">{isSyncingWorkspace ? 'Syncing' : <><span>{shortlistIds.length}/{getShortlistLimit(authUser)}</span> saved</>}</span>
                     </div>
                   </section>
@@ -469,8 +470,9 @@ export function Dashboard({
         onRemove={onToggleComparison} onCompare={() => setActiveTab('compare')} onClear={() => onSetComparisonIds([])} />}
       <Dialog open={briefOpen} onOpenChange={setBriefOpen}>
         <DialogContent className="max-h-[90dvh] grid-cols-1 overflow-auto sm:max-w-2xl">
-          <DialogTitle>Sources and limits</DialogTitle>
+          <DialogTitle>Help and sources</DialogTitle>
           <DialogDescription>Recommendations require a relevant publication and a current institutional listing. Potential matches need further checks. Confirm supervision and openings separately.</DialogDescription>
+          <AdmissionsExamples />
           <ProfileSummaryHeader studentProfile={studentProfile} professors={professors} shortlistCount={shortlistIds.length}
             shortlistLimit={getShortlistLimit(authUser)} discoveryMeta={discoveryMeta} />
         </DialogContent>

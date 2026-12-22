@@ -81,3 +81,13 @@ test('dated publication affiliations stay available without implying a current a
     assert.equal(resultGroup({...match,subscores:{...match.subscores,topic:95}},p),2);
   }
 });
+
+test('all scoring modes ignore legacy career, network and activity preferences',()=>{
+  const altered={...profile,careerGoal:'Industry' as const,preferences:{...profile.preferences,network:999,activity:999,careerAlignment:999}};
+  for(const mode of [undefined,true,false]){
+    const result=computeMatch(altered,strong,undefined,mode);
+    assert.equal(result.fitScore,computeMatch(profile,strong,undefined,mode).fitScore);
+    assert.equal(result.subscores.careerAlignment,0);
+    assert.ok(result.scoreAudit.weightedInputs.every(i=>!i.weight || ['topic','methods'].includes(i.dimension)));
+  }
+});

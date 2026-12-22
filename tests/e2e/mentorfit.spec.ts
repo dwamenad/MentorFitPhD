@@ -75,15 +75,15 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByText('Potential matches')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
   await expect(page.getByText(/^(Strong|Potential) match$/).first()).toBeVisible();
-  await expect(page.getByText(/Faculty evidence · Partial/).first()).toBeVisible();
+  await expect(page.getByText('Partial',{exact:true}).first()).toBeVisible();
 
   const firstCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Dr. Ada Memory' }) });
   await expect(firstCard.getByText('Why it might fit')).toBeVisible();
   await expect(firstCard.getByRole('link', { name: /\(20\d{2}\)/ })).toHaveAttribute('href', /https:\/\/openalex.org\/W/);
-  await expect(firstCard.getByText('Recruiting unknown')).toBeVisible();
+  await expect(firstCard.getByText('Unknown',{exact:true})).toBeVisible();
   await firstCard.getByRole('button',{name:'View profile'}).click();
   await page.getByText('How matching works').click();
-  await expect(page.getByRole('columnheader', { name: 'Contribution' }).first()).toBeVisible();
+  await expect(page.getByText(/We look for direct terms/)).toBeVisible();
 
   await page.getByRole('button',{name:/Back to results/}).click();
   await page.getByRole('button', { name: /evaluate professor/i }).click();
@@ -107,14 +107,16 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(page.getByText('Comparison Summary')).toBeVisible();
   await expect(page.getByText('Paper to read', { exact: true })).toHaveCount(2);
   await expect(page.getByText('How to apply')).toHaveCount(2);
-  await page.getByText('See four sourced admissions examples').click();
-  await expect(page.getByText(/Standard deadline passed/).first()).toBeVisible();
-  await page.getByText('See four sourced admissions examples').click();
-  await expect(page.getByText('Not verified', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('See four sourced admissions examples')).toHaveCount(0);
+  await expect(page.locator('article').getByText('Unknown', { exact: true })).toHaveCount(2);
   await expect(page.getByText('Question to ask:', { exact: true })).toHaveCount(2);
   await expect(page.getByRole('region',{name:'Application comparison'})).toBeVisible();
   await expect(page.getByText('Detailed scores and caveats')).toHaveCount(0);
   await page.getByRole('button', { name: /^Discover/ }).click();
+  await page.getByRole('button',{name:'Help & sources'}).click();
+  await page.getByText('See four sourced admissions examples').click();
+  await expect(page.getByText(/Standard deadline passed/).first()).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /view profile/i }).first().click();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /download report/i }).click();
@@ -632,7 +634,7 @@ test('guest expands a limited sample and inspects the new source record on mobil
   await page.getByText('Identity and source records').click();
   await expect(page.getByText(/Conflicting records/)).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Refresh expanded results' }).click();
+  await page.getByRole('button', { name: 'Refresh search' }).click();
   await expect(page.getByText('Dr. Ada Memory').first()).toBeVisible();
   await expect.poll(()=>requests).toEqual([false,true,true]);
   await expect(page.getByText('Dr. Ben Attention').first()).toBeVisible();
@@ -653,7 +655,7 @@ test('profile deep link restores the researcher and preserves the filtered resul
   await page.getByRole('button', { name: 'View profile' }).first().click();
   await page.reload();
   await expect(dialog).toHaveAccessibleName(/Ada Memory/);
-  await expect(dialog.getByText(/Lab recruiting · unknown/)).toBeVisible();
+  await expect(dialog.locator('dl').filter({hasText:'Evidence quality'}).getByText('Unknown',{exact:true})).toBeVisible();
 });
 
 for (const width of [375, 1440]) {

@@ -1,6 +1,6 @@
 import { affiliationLabel, reviewed, validDirectory } from '@/lib/appointments';
-import { getAdmissionRecord,formatApplication } from '@/lib/admissions-evidence';
-import { doctoral, alignmentLabel } from '@/lib/relevance';
+import { MatchStatus } from './MatchStatus';
+import { doctoral } from '@/lib/relevance';
 import { readUsage, recordUsage } from '@/lib/usage';
 import { buildDecisionBrief, publicProfile } from '@/lib/decision-brief';
 import { SourceLine } from '../ProfessorCard';
@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MatchResult, Professor } from '@/types';
 import { ResearchSections } from './ResearchSections';
 import type { StudentProfile } from '@/types';
-import { ScoreAuditPanel } from './ScoreAuditPanel';
+
 
 export function ResearcherDetailPanel({
   professor, profile, onReturn, onUpdate,
@@ -45,7 +45,7 @@ export function ResearcherDetailPanel({
     if (!inspected.current) recordUsage('resultInspected');
     inspected.current = true;
   }, []);
-  const admission=getAdmissionRecord(professor);
+
   const review=reviewed(professor);
   const [section,setSection]=useState('Overview');
   const brief = buildDecisionBrief(professor, match, profile);
@@ -54,13 +54,9 @@ export function ResearcherDetailPanel({
     <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
       <div data-section="Overview" className="flex items-start justify-between gap-4 py-5 md:col-span-2">
         <div>
-          <SectionLabel>Evidence dossier</SectionLabel>
+          <SectionLabel>Researcher profile</SectionLabel>
           <h3 className="mt-2 text-2xl font-bold">{professor.fullName}</h3>
           <p className="mt-2 text-sm text-muted-foreground">{[professor.institution, professor.department, professor.country].filter(Boolean).join(' • ')}</p>
-        </div>
-        <div className="shrink-0 rounded-2xl bg-accent/10 px-4 py-3 text-center">
-          <p className="text-base font-bold text-accent">{alignmentLabel(match,professor)}</p>
-          <p className="text-xs font-semibold text-muted-foreground">Research fit</p>
         </div>
       </div>
 
@@ -83,11 +79,12 @@ export function ResearcherDetailPanel({
             recordUsage(value ? 'useful' : 'notUseful');
             setRating(value);
           }}>{value ? 'Yes' : 'No'}</Button>)}
-          <span className="text-muted-foreground">Local feedback only. Rankings stay the same.</span>
+          <span className="text-muted-foreground">Feedback stays on this device.</span>
         </> : <span role="status">Thanks for rating this match.</span>}
       </div>}
       <section className="space-y-4 border-b pb-5">
         <h2 className="text-2xl font-semibold">Research alignment</h2>
+        <MatchStatus professor={professor} match={match} profile={profile}/>
         {professor.bio && <p className="text-sm leading-relaxed">{professor.bio}</p>}
         <p>{brief.reasons}</p>
         <h2 className="border-t pt-5 text-xl font-semibold">Application essentials</h2>
@@ -95,7 +92,6 @@ export function ResearcherDetailPanel({
         <p className="text-sm">Supervisor eligibility · {doctoral(professor)?(review?'Potential PhD mentor listed':'Doctoral role documented'):'Unverified'}</p>
         {validDirectory(professor) && professor.directory && <a className="block text-sm text-accent underline" target="_blank" rel="noreferrer" href={professor.directory.source}>{professor.directory.role} · checked {professor.directory.checked}</a>}
         {review?.policy && <a className="text-sm text-accent underline" href={review.policy} target="_blank" rel="noreferrer">Additional program evidence</a>}
-        {admission ? <p className="text-sm"><a className="text-accent underline" href={admission.recruitingUrl} target="_blank" rel="noreferrer">{admission.cycle} · {admission.recruiting==='listed'?'Listed as recruiting':'Not recruiting'} when checked {admission.checked}</a> · {formatApplication(admission).label}</p> : <p className="text-sm">Recruiting · Unknown</p>}
       </section>
       <div role="group" aria-label="Advisor actions" className="grid min-w-0 gap-2 sm:grid-cols-3">
         <Button className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onToggleShortlist} disabled={!canToggleShortlist}>
@@ -126,14 +122,14 @@ export function ResearcherDetailPanel({
           {!professor.claims?.length && <p>No dated source records available.</p>}
           {professor.claims?.map((claim, i) => <div className="mt-2" key={i}>
             <p>{claim.label} · {claim.value}</p>
-            <p>{claim.extraction} · {claim.confidence} confidence · {claim.retrievedAt}{claim.conflict && ' · Conflicting records'}</p>
+            <p>{claim.extraction} · {claim.retrievedAt}{claim.conflict && ' · Conflicting records'}</p>
             {/^https:\/\//i.test(claim.source) ? <a className="underline" href={claim.source} target="_blank" rel="noreferrer">{claim.source}</a> : claim.source}
           </div>)}
         </details>
         <details className="mt-4">
           <summary className="cursor-pointer font-semibold">How matching works</summary>
           <p className="my-3 text-sm">Topics come first. Recorded methods can strengthen a direct match. Faculty status and recruiting are checked separately.</p>
-          <ScoreAuditPanel match={match} />
+          <p className="text-sm">We look for direct terms and related phrases in papers, giving older work less weight. A verified listing confirms institutional evidence. Only a separate doctoral listing establishes supervision. Recruiting requires evidence for the selected cycle.</p>
         </details>
       </div>
       {professor.highlights?.length ? (

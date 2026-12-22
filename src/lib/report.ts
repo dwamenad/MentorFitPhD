@@ -1,5 +1,7 @@
+import { getAdmissionRecord, recruitingStatus } from './admissions-evidence';
+import { buildDecisionBrief } from './decision-brief';
 import { alignmentLabel, doctoral } from './relevance';
-import { affiliationLabel } from './appointments';
+import { affiliationLabel, verifiedFaculty } from './appointments';
 import type { MatchResult, Professor, StudentProfile } from '../types';
 
 function escapeHtml(value: string) {
@@ -134,29 +136,6 @@ export function downloadProfessorReport({
         margin: 10px 0 0;
         padding-left: 18px;
       }
-      .scores {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-      }
-      .score {
-        border-radius: 18px;
-        padding: 16px;
-        background: #f8fbf8;
-        border: 1px solid var(--line);
-      }
-      .score strong {
-        display: block;
-        font-size: 26px;
-        color: var(--accent);
-        margin-bottom: 4px;
-      }
-      .score span {
-        font-size: 11px;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-      }
       .meta {
         display: flex;
         flex-wrap: wrap;
@@ -190,12 +169,14 @@ export function downloadProfessorReport({
         <div class="pill">MentorFit Report</div>
         <div class="pill">${isShortlisted ? 'Shortlisted' : 'Not Shortlisted'}</div>
         <h1>${escapeHtml(professor.fullName)}</h1>
-        <p>${escapeHtml(match.explanation)}</p>
+        <p>${escapeHtml(buildDecisionBrief(professor,match,studentProfile).reasons)}</p>
         <div class="meta">
           <span>${escapeHtml([professor.institution, professor.department, professor.country].filter(Boolean).join(' • ') || 'Affiliation pending')}</span>
           <span>${escapeHtml(professor.profileOrigin === 'discovery' ? 'Academic discovery profile' : 'User-added profile')}</span>
           <span>${escapeHtml(professor.sourceType || 'Mixed sources')}</span>
-          <span>${alignmentLabel(match,professor)}</span>
+          <span>Research alignment · ${alignmentLabel(match,professor)}</span>
+          <span>Evidence quality · ${verifiedFaculty(professor)?'Verified':'Partial'}</span>
+          <span>Recruiting · ${recruitingStatus(getAdmissionRecord(professor),studentProfile)}</span>
           <span>${escapeHtml(affiliationLabel(professor))}</span>
           <span>${doctoral(professor)?'Doctoral advisor listed':'Supervision unverified'}</span>
         </div>
@@ -244,8 +225,7 @@ export function downloadProfessorReport({
         </div>
 
         <div class="card">
-          <h2>Score Audit</h2>
-          <p>${escapeHtml(match.scoreAudit.finalReason)}</p>
+          <h2>What to verify</h2>
           <ul>${formatList(match.scoreAudit.manualVerificationSuggestions)}</ul>
         </div>
 

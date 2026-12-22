@@ -1,5 +1,5 @@
 import { AdmissionsEvidence } from './AdmissionsEvidence';
-import { getAdmissionRecord } from '@/lib/admissions-evidence';
+
 import { ArrowUpRight, BookOpen, CircleHelp } from 'lucide-react';
 import { buildDecisionBrief } from '@/lib/decision-brief';
 import type { MatchResult, Professor, StudentProfile } from '@/types';

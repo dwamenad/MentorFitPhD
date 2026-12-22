@@ -1,4 +1,4 @@
-import { alignmentLabel } from '@/lib/relevance';
+import { MatchStatus } from './MatchStatus';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { AlertTriangle, Loader2, Link as LinkIcon, SearchCheck } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -140,7 +140,7 @@ export function ManualProfessorDialog({
                 </div>
 
                 {preview.professor.publications.length ? <p>{preview.professor.publications.length} publication records. Verify the author and current role before outreach.</p> : <p>Unverified public metadata. Check the source before relying on these claims.</p>}
-                <p className="font-semibold text-accent">{alignmentLabel(preview.match,preview.professor)}</p>
+                <MatchStatus professor={preview.professor} match={preview.match} profile={studentProfile}/>
                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3">
                   <SectionLabel muted>Expected limitations</SectionLabel>
                   <div className="mt-3 space-y-2">
@@ -183,7 +183,7 @@ export function ManualProfessorDialog({
           <aside className="mf-subpanel rounded-2xl p-4">
             <SectionLabel muted>What this workflow does</SectionLabel>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
-              <p>MentorFit first detects the public source type, then extracts lightweight metadata from the URL and scores the resulting profile with the same deterministic rubric used for discovered researchers.</p>
+              <p>MentorFit checks the public page and looks for work that matches your topics and methods.</p>
               <p>This is useful when you already have a professor in mind and want to compare them against the discovered pool before you shortlist them.</p>
               <p>Manual URL profiles can still be strong candidates, but they usually carry more uncertainty than OpenAlex-backed discovery profiles.</p>
             </div>

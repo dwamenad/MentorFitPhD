@@ -26,3 +26,17 @@ test('an exact OpenAlex ID and institution are required; homonyms stay unverifie
   assert.equal(getAdmissionRecord({...smith,identityResolution:{...smith.identityResolution!,possibleDuplicateIds:['other']}}),undefined);
   assert.equal(getAdmissionRecord({fullName:'David V. Smith', institution: 'Temple University' }), undefined);
 });
+
+import { recruitingStatus } from '../src/lib/admissions-evidence';
+
+test('recruiting labels require a current, cycle-specific record and avoid stale openings',()=>{
+  const now=Date.parse('2026-12-21');
+  const cycle={entryTerm:'Fall',entryYear:2027};
+  const open={...admissionRecords[0],application:{kind:'standard-deadline' as const,date:'2027-01-01'}};
+  assert.equal(recruitingStatus(open,cycle,now),'Open');
+  assert.equal(recruitingStatus(admissionRecords[1],cycle,now),'Closed');
+  assert.equal(recruitingStatus(open,{...cycle,entryYear:2028},now),'Unknown');
+  assert.equal(recruitingStatus({...open,checked:'2025-01-01'},cycle,now),'Unknown');
+  assert.equal(recruitingStatus(admissionRecords[0],cycle,now),'Unknown');
+  assert.equal(recruitingStatus(undefined,cycle,now),'Unknown');
+});

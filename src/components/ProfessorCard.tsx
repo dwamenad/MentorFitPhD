@@ -1,6 +1,5 @@
 import { affiliationLabel, verifiedFaculty } from '@/lib/appointments';
-import { alignmentLabel } from '@/lib/relevance';
-import { getAdmissionRecord } from '@/lib/admissions-evidence';
+import { MatchStatus } from './dashboard/MatchStatus';
 import { doctoral } from '@/lib/relevance';
 import { type MouseEvent } from 'react';
 import { Bookmark, BookmarkCheck, GitCompareArrows, Trash2 } from 'lucide-react';
@@ -20,7 +19,7 @@ export function ProfessorCard({ professor, match, profile, isCompared, isShortli
   onToggleShortlist: () => void;
   onDelete: (event: MouseEvent) => void;
 }) {
-  const admission=getAdmissionRecord(professor);
+
   return (
     <article className={`mf-panel min-w-0 rounded-2xl border p-4 sm:p-5 ${isCompared ? 'border-accent/60' : 'border-border'}`}>
       <div className="flex items-start gap-3">
@@ -30,17 +29,15 @@ export function ProfessorCard({ professor, match, profile, isCompared, isShortli
           <p className="mt-1 text-sm [overflow-wrap:anywhere]">{[professor.institution, professor.country].filter(Boolean).join(' · ')}</p>
           <p className="mt-1 text-sm text-muted-foreground">{professor.directory?.field ?? professor.department}{!verifiedFaculty(professor) && ' · '+affiliationLabel(professor)}</p>
         </div>
-        <strong className="max-w-24 text-sm text-accent sm:max-w-none">{alignmentLabel(match,professor)}</strong>
         <button type="button" onClick={onDelete} className="grid size-10 place-items-center text-muted-foreground hover:text-destructive" aria-label={`Remove ${professor.fullName} from workspace`}>
           <Trash2 className="size-4" />
         </button>
       </div>
       <div className="my-3 flex flex-wrap items-center border-b pb-3 gap-x-5 gap-y-1 text-xs text-muted-foreground">
         <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">{doctoral(professor)?'Doctoral advisor listed':'Supervision unverified'}</span>
-        <span>Faculty evidence · {verifiedFaculty(professor)?'Verified':'Partial'}</span>
-        <span className="rounded-full bg-amber-500/10 px-3 py-1 font-medium text-amber-900 dark:text-amber-200">{admission ? admission.cycle+' · '+(admission.recruiting==='listed'?'Listed when checked':'Not recruiting'):'Recruiting unknown'}</span>
         {Boolean(professor.identityResolution?.possibleDuplicateIds.length) && <span>Possible duplicate · check identity</span>}
       </div>
+      <div className="mb-3"><MatchStatus professor={professor} match={match} profile={profile}/></div>
       <DecisionBrief professor={professor} match={match} profile={profile} />
       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
         <button id={'view-'+professor.id} type="button" onClick={onOpenDetails} className={`${secondary} flex-1 justify-center border-accent bg-accent text-accent-foreground hover:bg-accent/90`}>View profile</button>

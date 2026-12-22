@@ -1,5 +1,5 @@
 import { assess, HYBRID_VERSION } from './alignment.js';
-import type { CareerGoal, MatchDimensionKey, MatchResult, Professor, ProfessorSourceType, Publication, ScoreAudit, ScoreAuditDimension, ScoreAuditInput, StudentProfile } from '../types.js';
+import type { MatchDimensionKey, MatchResult, Professor, ProfessorSourceType, Publication, ScoreAudit, ScoreAuditDimension, ScoreAuditInput, StudentProfile } from '../types.js';
 import { buildIdentityResolution, identityConfidenceToScore } from './identity-resolution.js';
 
 export type SourcePreview = {
@@ -123,16 +123,6 @@ export const RESEARCH_TRACKS: ResearchTrack[] = [
     mentorshipSignals: ['Often mentors students across economics, psychology, and neuroscience training paths.', 'Publishes collaborative work that links behavioral experiments with brain and computational measures.'],
   },
 ];
-
-const PREFERENCE_TO_SUBSCORE = {
-  topicOverlap: 'topic',
-  methodsOverlap: 'methods',
-  trajectory: 'trajectory',
-  activity: 'activity',
-  network: 'network',
-  mentorship: 'mentorship',
-  careerAlignment: 'careerAlignment',
-} as const;
 
 function unique<T>(values: T[]) {
   return [...new Set(values)];
@@ -289,54 +279,14 @@ function buildHighlights(track: ResearchTrack, preview?: SourcePreview) {
   return unique(highlights).slice(0, 3);
 }
 
-function scoreCareerAlignment(goal: CareerGoal, subscores: MatchResult['subscores']) {
-  if (goal === 'Academic') {
-    return Math.round(0.4 * subscores.mentorship + 0.35 * subscores.network + 0.25 * subscores.activity);
-  }
-  if (goal === 'Industry') {
-    return Math.round(0.45 * subscores.methods + 0.35 * subscores.network + 0.2 * subscores.topic);
-  }
-  if (goal === 'Policy') {
-    return Math.round(0.45 * subscores.topic + 0.3 * subscores.network + 0.25 * subscores.mentorship);
-  }
-  return Math.round(0.4 * subscores.topic + 0.35 * subscores.methods + 0.25 * subscores.mentorship);
-}
-
+// Keep the offline baseline on the same two dimensions as production.
 function buildEffectivePreferenceWeights(profile: StudentProfile) {
-  const preferenceEntries = Object.entries(profile.preferences) as Array<[keyof StudentProfile['preferences'], number]>;
-  const rawWeights = preferenceEntries.map(([key, weight]) => ({
-    key,
-    subscoreKey: PREFERENCE_TO_SUBSCORE[key],
-    rawWeight: Math.max(0, weight),
-  }));
-  const nonAdvisingWeight = rawWeights
-    .filter((entry) => entry.subscoreKey !== 'mentorship')
-    .reduce((sum, entry) => sum + entry.rawWeight, 0);
-
-  if (nonAdvisingWeight === 0) {
-    return rawWeights.map((entry) => {
-      if (entry.subscoreKey === 'topic') {
-        return { ...entry, effectiveWeight: 35 };
-      }
-      if (entry.subscoreKey === 'methods') {
-        return { ...entry, effectiveWeight: 35 };
-      }
-      if (entry.subscoreKey === 'careerAlignment') {
-        return { ...entry, effectiveWeight: 30 };
-      }
-
-      return { ...entry, effectiveWeight: 0 };
-    });
-  }
-
-  const maxAdvisingWeight = (nonAdvisingWeight / 0.85) * 0.15;
-
-  return rawWeights.map((entry) => ({
-    ...entry,
-    effectiveWeight: entry.subscoreKey === 'mentorship'
-      ? Math.min(entry.rawWeight, maxAdvisingWeight)
-      : entry.rawWeight,
-  }));
+  const topic = Math.max(0,profile.preferences.topicOverlap || 0);
+  const methods = Math.max(0,profile.preferences.methodsOverlap || 0);
+  return [
+    {subscoreKey:'topic' as const, effectiveWeight:topic || (methods ? 0 : 1)},
+    {subscoreKey:'methods' as const, effectiveWeight:methods},
+  ];
 }
 
 function dimensionFromSubscoreKey(key: MatchDimensionKey): ScoreAuditDimension {
@@ -476,23 +426,6 @@ function buildDimensionEvidence({
       return overlappingMethods.length > 0
         ? [`Overlapping methods: ${overlappingMethods.join(', ')}.`]
         : ['No direct method overlap was found in the current publication metadata.'];
-    case 'trajectory':
-      return recentPublications.length > 0
-        ? [`${recentPublications.length} recent publication${recentPublications.length === 1 ? '' : 's'} since ${CURRENT_YEAR - 2}.`]
-        : ['No recent publications were visible in the current public record.'];
-    case 'activity':
-      return [`${professor.publications.length} indexed publication${professor.publications.length === 1 ? '' : 's'} were available for scoring.`];
-    case 'network':
-      return [`${distinctCoauthors.length} visible co-author${distinctCoauthors.length === 1 ? '' : 's'} across ${distinctVenues.length} venue${distinctVenues.length === 1 ? '' : 's'}.`];
-    case 'advisingEvidence':
-      return [
-        professor.highlights?.length
-          ? `Public advising/activity signals include: ${professor.highlights.slice(0, 2).join(' ')}`
-          : 'No explicit public advising signal was available; score uses lab visibility and academic activity only.',
-        ADVISING_EVIDENCE_CAVEAT,
-      ];
-    case 'careerAlignment':
-      return [`Career goal "${studentProfile.careerGoal}" is scored from topic, methods, activity, network, and public advising/activity signals.`];
     case 'sourceConfidence':
       return [professor.sourceSummary ?? 'Source confidence uses profile origin, public URLs, and metadata fetch status.'];
     case 'identityConfidence':
@@ -911,7 +844,7 @@ export function computeMatch(studentProfile: StudentProfile, inputProfessor: Pro
     careerAlignment: 0,
   };
 
-  subscores.careerAlignment = scoreCareerAlignment(studentProfile.careerGoal, subscores);
+  // Preserve the legacy storage shape without predicting career outcomes.
 
   const fitScore = scoreOverall(studentProfile, subscores);
   const sourceConfidenceScore = Math.round((professor.sourceConfidence ?? 0.5) * 100);
@@ -926,7 +859,7 @@ export function computeMatch(studentProfile: StudentProfile, inputProfessor: Pro
   const confidence = evidenceConfidenceScore / 100;
   const displayBand = buildDisplayBand(fitScore, evidenceConfidenceScore);
   const limitation = buildLimitation(professor, preview);
-  const rankedSignals = (Object.entries(subscores) as Array<[MatchDimensionKey, number]>).sort((left, right) => right[1] - left[1]);
+  const rankedSignals = (Object.entries(subscores) as Array<[MatchDimensionKey, number]>).filter(([key])=>key==="topic" || key==="methods").sort((left, right) => right[1] - left[1]);
   const strongestSignals = rankedSignals.slice(0, 2).map(([key]) => key);
   const weakestSignal = rankedSignals[rankedSignals.length - 1]?.[0] ?? 'topic';
   const evidence = buildEvidence({
