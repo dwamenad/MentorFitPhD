@@ -1,6 +1,6 @@
 # MentorFit Simplified preview
 
-Review the [protected Vercel preview](https://mentorfit-4zk7ri013-dwamenads-projects.vercel.app) from 24 December 2026. The preview branch starts at 531a068. Production remains on its existing deployment.
+Review the [protected Vercel preview](https://mentorfit-gyluk0gq9-dwamenads-projects.vercel.app) from 24 December 2026. The preview branch starts at 531a068. Production remains on its existing deployment.
 
 ## Discovery
 
@@ -8,9 +8,14 @@ Search by topic, public profile URL, person, school or department. The directory
 
 The gambling focus options use query expansion and term matching. The scoring check discounts mentions of the Iowa or Cambridge Gambling Task without substantive gambling evidence. It does not classify all possible uses of experimental tasks. Identical normalized titles are grouped within a researcher, with alternate source links retained. Conflicting identifiers remain subject to review.
 
-## Verification
+## QA on December 24, 2026
 
-- Type checking, production build, 75 unit tests, 18 API tests and ranking separation checks passed.
-- 32 selected Playwright runs passed across light and dark themes. These included mobile and desktop navigation, scroll restoration, profile URLs, keyboard return, automated accessibility checks, awards, saving papers, application notes, exports and comparison.
-- On the deployed preview, gambling decision neuroscience returned eight visible matches. Doctoral advisors narrowed the results to Luke Clark and Sridevi V. Sarma. Clark had five relevant papers. Recruiting was unknown. At 375 CSS pixels, the document width was 375 pixels.
-- The full legacy browser suite still references retired workflows including the standalone faculty directory. Update those cases before promotion. Paid accounts and a manual assistive technology audit remain unverified. The cross-discipline ranking checks use fixtures.
+The protected deployment is `dpl_HQYn8pi1AbzwBRpepFLpgt9gwV5J`. Guest access is enabled and account billing is disabled. Production stayed on `dpl_63sFMYM5fiZYMeHLjVwXe2sqaQTo`. Wait for owner review before promotion.
+
+- Type checking, build, 75 unit tests, 18 API tests, ranking separation checks and all 116 Playwright tests passed. Reproduce with `npm run verify:local` and `npm run test:e2e`. Each theme has a separate local server and data store so a full run does not exhaust the other theme’s session limits.
+- The synthetic evaluation covered 7 disciplines and 42 records with zero identity errors across 14 pairs. This does not establish real-world accuracy.
+- The separate 15-run local performance sample measured 211,227 compressed initial JavaScript bytes and 82 ms median discovery with fixture data. Live academic services have additional latency.
+- Chromium and WebKit touch checks at 320 CSS pixels covered the homepage, discovery, overview, publications, four-way comparison and return to the fourth column. The focus target returned within the visible table. The installed Firefox process failed to start in both headless and windowed modes on this Mac.
+- Keyboard checks and axe scans covered both themes. Manual review of Guidepup virtual screen reader output covered search, researcher headings, profile navigation and comparison controls. Native VoiceOver was not verified. This is not a compliance certification.
+- Local signed Stripe fixtures covered pending payment, delayed payment success, paid access, the larger result pool, save limits, renewal status changes, unrelated cancellation and downgrade without losing saved records. No live payments or hosted Stripe checkout were exercised.
+- On the preview at 375 CSS pixels, searching for gambling decision neuroscience returned eight visible researchers. Doctoral advisors narrowed the list to Luke Clark and Sridevi V. Sarma. Opening Publications from the comparison table and returning preserved Recruiting as the priority, the original query and the doctoral filter. The page fit the viewport.

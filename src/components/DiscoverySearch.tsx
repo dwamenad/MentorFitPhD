@@ -106,7 +106,7 @@ export function DiscoverySearch({directoryQuery,directoryMore,directoryOffset=0,
     <div className="flex items-center gap-2 rounded-xl border border-input bg-card p-1.5 focus-within:ring-2 focus-within:ring-accent">
       <Search aria-hidden className="ml-2 size-4 shrink-0 text-muted-foreground"/>
       <input type="text" disabled={busy||disabled} id={landing?'quick-search-topic':'discover-query'}
-        aria-label={landing?'Topic, professor, university or department':'Search researchers'}
+        aria-label={landing?undefined:'Search researchers'}
         aria-invalid={validationError ? true : undefined}
         aria-describedby={landing ? (validationError ? 'quick-search-error quick-search-hint' : 'quick-search-hint') : undefined}
         placeholder={landing ? 'e.g. social cognition' : 'Topic, name, institution or profile URL'}

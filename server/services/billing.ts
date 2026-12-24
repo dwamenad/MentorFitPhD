@@ -108,16 +108,17 @@ export async function handleWebhookEvent(event: Stripe.Event) {
   }
 
   switch (event.type) {
+    case 'checkout.session.async_payment_succeeded':
     case 'checkout.session.completed': {
       const session = event.data.object as Stripe.Checkout.Session;
       const userId = session.metadata?.userId || session.client_reference_id;
 
-      if (!userId) {
+      if (!userId || session.mode !== 'subscription') {
         break;
       }
 
       await updateUserBilling(userId, {
-        plan: 'pro',
+        plan: session.payment_status === 'paid' ? 'pro' : undefined,
         subscriptionStatus: session.payment_status === 'paid' ? 'active' : 'checkout_pending',
         stripeCustomerId: typeof session.customer === 'string' ? session.customer : undefined,
         stripeSubscriptionId: typeof session.subscription === 'string' ? session.subscription : undefined,
@@ -134,7 +135,9 @@ export async function handleWebhookEvent(event: Stripe.Event) {
       }
 
       await updateUserByStripeCustomerId(customerId, (user) => {
-        user.plan = subscription.status === 'active' || subscription.status === 'trialing' ? 'pro' : user.plan;
+        if (user.stripeSubscriptionId && user.stripeSubscriptionId !== subscription.id && user.subscriptionStatus !== 'canceled') return;
+        if (subscription.status === 'active' || subscription.status === 'trialing') user.plan = 'pro';
+        else if (subscription.status !== 'past_due') user.plan = 'free';
         user.subscriptionStatus = mapStripeStatus(subscription.status);
         user.stripeSubscriptionId = subscription.id;
       });
@@ -149,6 +152,7 @@ export async function handleWebhookEvent(event: Stripe.Event) {
       }
 
       await updateUserByStripeCustomerId(customerId, (user) => {
+        if (user.stripeSubscriptionId && user.stripeSubscriptionId !== subscription.id) return;
         user.plan = 'free';
         user.subscriptionStatus = 'canceled';
         user.stripeSubscriptionId = subscription.id;
@@ -164,7 +168,7 @@ export async function handleWebhookEvent(event: Stripe.Event) {
   return { duplicate: false };
 }
 
-export async function readCheckoutSession(sessionId: string) {
+export async function readCheckoutSession(sessionId: string, userId: string) {
   const stripe = getStripeClient();
   if (!stripe) {
     throw new Error('Stripe billing is not configured.');
@@ -174,6 +178,7 @@ export async function readCheckoutSession(sessionId: string) {
     expand: ['subscription'],
   });
 
+  if ((session.metadata?.userId || session.client_reference_id) !== userId) throw new Error('Checkout unavailable.');
   const subscription =
     typeof session.subscription === 'object' && session.subscription
       ? session.subscription

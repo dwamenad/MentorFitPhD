@@ -50,14 +50,19 @@ export function ResearcherDetailPanel({
   const bio=review?.biography || (professor.bio && !professor.bio.includes('Last reported affiliation') ? professor.bio :
     validDirectory(professor) && professor.directory ? professor.fullName+' is listed in '+professor.directory.field+' at '+professor.institution+'.' : undefined);
   const [section,setSection]=useState('Overview');
+  const sectionContent=useRef<HTMLDivElement>(null);
+  const navigateSection=(label:string)=>{
+    setSection(label);
+    if (label==='Opportunities') recordUsage('fundingOpened');
+    requestAnimationFrame(()=>sectionContent.current?.focus());
+  };
   const brief = buildDecisionBrief(professor, match, profile);
   const source = publicProfile(professor);
   return (
     <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
       <div data-section="Overview" className="flex items-start justify-between gap-4 py-2 sm:py-4 md:col-span-2">
         <div>
-          <SectionLabel>Researcher profile</SectionLabel>
-          <h3 className="mt-2 font-serif text-2xl font-semibold sm:text-3xl">{professor.fullName}</h3>
+          <h1 id="researcher-name" tabIndex={-1} className="font-serif text-2xl font-semibold sm:text-3xl">{professor.fullName}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{[professor.institution, professor.department, professor.country].filter(Boolean).join(' • ')}</p>
         </div>
       </div>
@@ -66,13 +71,9 @@ export function ResearcherDetailPanel({
       <nav aria-label="Researcher sections" className="sticky top-0 z-10 [@media(max-height:480px)]:static flex flex-wrap gap-x-3 border-b bg-background py-1 text-left text-xs md:flex-col md:border-0 md:text-sm [&_button]:text-left">
         <button className="min-h-11 font-semibold text-accent underline" onClick={onReturn}>← Back to results</button>
         {['Overview','Publications','Opportunities','Sources'].map(label =>
-          <button key={label} aria-current={section===label?'location':undefined} className={`min-h-11 rounded-lg px-2 hover:underline ${section===label?'bg-accent/10 font-semibold':''}`} onClick={event => {
-            setSection(label);
-            if (label === 'Opportunities') recordUsage('fundingOpened');
-            window.scrollTo(0,0);
-          }}>{label}</button>)}
+          <button key={label} aria-current={section===label?'location':undefined} className={`min-h-11 rounded-lg px-2 hover:underline ${section===label?'bg-accent/10 font-semibold':''}`} onClick={()=>navigateSection(label)}>{label}</button>)}
       </nav>
-      <div className="mf-panel flex min-w-0 flex-col gap-5 rounded-xl p-4 sm:p-6 [&_[data-section]]:scroll-mt-40 md:[&_[data-section]]:scroll-mt-6">
+      <div role="region" aria-label={section} tabIndex={-1} ref={sectionContent} className="mf-panel flex min-w-0 flex-col gap-5 rounded-xl p-4 sm:p-6 [&_[data-section]]:scroll-mt-40 md:[&_[data-section]]:scroll-mt-6">
       <div hidden={section!=='Overview'} className="space-y-4">
       {enabled && <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Optional match feedback">
         {rating === null ? <>
@@ -114,10 +115,10 @@ export function ResearcherDetailPanel({
         </Button>
       </div>
       </div>
-      <ResearchSections section={section} onAll={()=>{setSection('Publications');window.scrollTo(0,0)}} professor={professor} profile={profile} onUpdate={onUpdate}
+      <ResearchSections section={section} onAll={()=>navigateSection('Publications')} professor={professor} profile={profile} onUpdate={onUpdate}
         saved={isShortlisted} canSave={canToggleShortlist} onSave={onToggleShortlist} />
       <div hidden={section!=='Sources'}>
-      <h3 className="font-serif text-2xl" data-section="Sources">Sources</h3>
+      <h2 className="font-serif text-2xl" data-section="Sources">Sources</h2>
       <div className="min-w-0">
         <SourceLine professor={professor} />
         {source && <a href={source.url} target="_blank" rel="noreferrer" className="font-medium text-accent underline">{source.label}</a>}

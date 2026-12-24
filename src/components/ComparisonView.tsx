@@ -1,7 +1,6 @@
 import { affiliationLabel, programTerms } from '@/lib/appointments';
 import { alignmentLabel } from '@/lib/relevance';
 import { getAdmissionRecord, recruitingStatus } from '@/lib/admissions-evidence';
-import { useState } from 'react';
 import { doctoral } from '@/lib/relevance';
 
 
@@ -14,15 +13,17 @@ import type { MatchResult, Professor, StudentProfile } from '@/types';
 export function ComparisonView({
   professors,
   matches,
-  profile,onRemove,
+  profile,onRemove,hide,setHide,priority,setPriority,
 }: {
+  hide:boolean;
+  setHide:(value:boolean)=>void;
+  priority:string;
+  setPriority:(value:string)=>void;
   onRemove:(id:string)=>void;
   professors: Professor[];
   matches: MatchResult[];
   profile: StudentProfile;
 }) {
-  const [hide,setHide]=useState(false);
-  const [priority,setPriority]=useState('Research fit');
   if (professors.length === 0) {
     return (
       <div className="mf-panel rounded-2xl border-dashed px-4 py-12 text-center">
@@ -70,14 +71,16 @@ export function ComparisonView({
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={hide} onChange={e=>setHide(e.target.checked)}/>Hide identical rows</label>
         <p className="text-sm text-muted-foreground">{professors.length===1?'Add a second advisor to see differences.':'Highlighted rows differ. Grants do not confirm student funding.'}</p>
       </section>
+      {hide && professors.length>1 && new Set(rows.map(row=>JSON.stringify(row))).size===1 &&
+        <p role="status">All criteria are identical. Uncheck Hide identical rows to view them.</p>}
       <div className="mf-panel max-w-full overflow-x-auto rounded-2xl border" role="region" aria-label="Application comparison" tabIndex={0}>
         <table className="w-full border-separate border-spacing-0 text-left text-sm [overflow-wrap:anywhere]">
           <caption className="sr-only">Application details</caption>
           <thead><tr><th scope="col" className="sticky top-0 left-0 z-20 min-w-24 border-r border-b bg-card p-2 sm:min-w-32 sm:p-3">Check</th>{professors.map(p =>
-            <th key={p.id} scope="col" className="sticky top-0 z-10 min-w-52 border-b bg-card p-3">{p.fullName}
+            <th key={p.id} aria-label={p.fullName} scope="col" className="sticky top-0 z-10 min-w-52 border-b bg-card p-3">{p.fullName}
               <div className="flex items-center gap-4 text-xs font-medium text-accent">
-                <a className="py-4 underline" id={'view-'+p.id} href={'#researcher/'+encodeURIComponent(p.id)}>View profile</a>
-                <button className="min-h-11 underline" onClick={()=>onRemove(p.id)}>Remove</button>
+                <a aria-label={'View profile for '+p.fullName} className="py-4 underline" id={'view-'+p.id} href={'#researcher/'+encodeURIComponent(p.id)}>View profile</a>
+                <button aria-label={'Remove '+p.fullName+' from comparison'} className="min-h-11 underline" onClick={()=>onRemove(p.id)}>Remove</button>
               </div></th>)}</tr></thead>
           <tbody>{(Object.keys(rows[0]) as (keyof typeof rows[number])[]).filter(key=>!hide || rows.length===1 || new Set(rows.map(row=>row[key])).size>1)
             .sort((a,b)=>Number(b===priority)-Number(a===priority)).map(key =>

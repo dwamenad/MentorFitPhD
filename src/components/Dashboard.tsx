@@ -106,6 +106,12 @@ export function Dashboard({
     scrollPositions.current.set(activeTab,window.scrollY);
     switchTab(next);
   }
+  const previousTab=useRef(activeTab);
+  useLayoutEffect(()=>{
+    if (previousTab.current===activeTab) return;
+    previousTab.current=activeTab;
+    document.getElementById('workspace-content')?.focus({preventScroll:true});
+  },[activeTab]);
   const onEditProfile=()=>setActiveTab('profile');
   const [profileDraft, setProfileDraft] = useState<ProfileDraft>();
   // A shortlist query may contain private notes. Never reuse it in directory requests.
@@ -125,7 +131,8 @@ export function Dashboard({
   const doctoralOnly=!!studentProfile.doctoralOnly;
   const refine=(patch:Partial<StudentProfile>)=>onRunProfile({...studentProfile,...patch});
   const scrollPositions=useRef(new Map<string,number>());
-  const dossierHeading = useRef<HTMLHeadingElement>(null);
+  const [hideSame,setHideSame]=useState(false);
+  const [priority,setPriority]=useState('Research fit');
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
@@ -284,12 +291,25 @@ export function Dashboard({
 
   useEffect(()=>{
     if (!detailDialogOpen) return;
-    dossierHeading.current?.focus();
+    document.getElementById('researcher-name')?.focus({preventScroll:true});
     const escape=(event:KeyboardEvent)=>{if(event.key==='Escape') closeProfile()};
     window.addEventListener('keydown',escape);
     return ()=>{window.removeEventListener('keydown',escape);
       requestAnimationFrame(()=>{
-        if (trigger.current) document.getElementById(trigger.current)?.focus({preventScroll:true});
+        const target=trigger.current && document.getElementById(trigger.current);
+        if (target) {
+          target.focus({preventScroll:true});
+          // A remounted comparison table starts at its first column.
+          const table=target.closest<HTMLElement>('[aria-label="Application comparison"]');
+          const cell=target.closest('th');
+          if (cell && table) {
+            const first=table.querySelector('th')?.getBoundingClientRect().width ?? 0;
+            const bounds=cell.getBoundingClientRect();
+            const region=table.getBoundingClientRect();
+            if (bounds.right>region.right || bounds.left<region.left+first)
+              table.scrollLeft+=bounds.left-region.left-first;
+          }
+        }
       })};
   },[detailDialogOpen]);
   useLayoutEffect(()=>{
@@ -307,7 +327,6 @@ export function Dashboard({
         <span className="text-sm">Researcher profile</span>
       </div></header>
       <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6">
-        <h1 className="sr-only" ref={dossierHeading} tabIndex={-1}>{detailProfessor.fullName} evidence dossier</h1>
             <div key={detailProfessor.id} className="min-w-0"><ResearcherDetailPanel profile={studentProfile} onReturn={closeProfile}
               onUpdate={changes => updateProfessor(detailProfessor.id, changes)}
               professor={detailProfessor}
@@ -327,7 +346,7 @@ export function Dashboard({
   return (
     <div className="mf-shell flex min-h-dvh flex-col bg-background">
       <a className="sr-only focus:not-sr-only focus:p-2" href="#workspace-content">Skip to workspace</a>
-      <header className="sticky top-0 z-20 shrink-0 bg-[#123c37] text-white [&_nav_button]:text-white [&_svg]:text-current">
+      <header className="sticky top-0 z-20 [@media(max-height:480px)]:static shrink-0 bg-[#123c37] text-white [&_nav_button]:text-white [&_svg]:text-current">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:px-6">
           <div className="mr-auto flex items-center gap-2 font-serif text-xl font-semibold md:mr-4"><GraduationCap className="text-accent" />MentorFit</div>
           <nav aria-label="Workspace" className="order-last flex w-full justify-between gap-0 md:order-none md:mr-auto md:w-auto">
@@ -348,7 +367,7 @@ export function Dashboard({
                 onSave={p=>{setProfileDraft(undefined);returnToDiscovery();onRunProfile(p)}}/> : activeTab === 'compare' ? (
                 <motion.div key="compare" initial={false}>
                   <Button variant="outline" className="mb-4" onClick={returnToDiscovery}>Return to discovery</Button>
-                  <ComparisonView onRemove={onToggleComparison}
+                  <ComparisonView hide={hideSame} setHide={setHideSame} priority={priority} setPriority={setPriority} onRemove={onToggleComparison}
                     profile={studentProfile}
                     professors={professors.filter((professor) => comparisonIdSet.has(professor.id))}
                     matches={matches.filter((match) => comparisonIdSet.has(match.professorId))}
@@ -582,7 +601,7 @@ function ComparisonTray({
 
   if (!selectedCount) return null;
   return (
-    <section aria-label="Comparison selection" className="sticky bottom-0 z-10 shrink-0 border-t border-border bg-card px-3 py-2 shadow-sm">
+    <section aria-label="Comparison selection" className="md:sticky bottom-0 z-10 shrink-0 border-t border-border bg-card px-3 py-2 shadow-sm">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-1 sm:gap-2">
         <span className="text-xs font-semibold" aria-live="polite">{selectedCount}/{limit} selected</span>
         <div className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:min-w-0 md:flex-1">
@@ -619,7 +638,7 @@ function WorkspaceTab({
       }`}
     >
       {label}
-      {label!=='Discover' && <span className={`sr-only sm:not-sr-only sm:inline-block rounded-md sm:px-1.5 py-0.5 text-[11px] ${active ? 'bg-black/15' : 'bg-white/[0.07]'}`}>{count}</span>}
+      {label!=='Discover' && <span className={`inline-block rounded-md px-1 sm:px-1.5 py-0.5 text-[11px] ${active ? 'bg-black/15' : 'bg-white/[0.07]'}`}>{count}</span>}
     </button>
   );
 }

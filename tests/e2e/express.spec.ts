@@ -70,12 +70,13 @@ test('real sessions keep guest, A and B separate on a shared browser', async ({p
 
 test('directory selection saves the indexed identity without inventing publications', async ({page})=>{
   await page.goto('/');
-  await page.getByRole('button',{name:/browse faculty directory/i}).click();
-  const first=page.getByRole('region',{name:'Faculty directory'}).getByRole('article').first();
+  await page.locator('#quick-search-topic').fill('Colorado School of Mines');
+  await page.locator('#quick-search-topic').press('Enter');
+  const first=page.getByRole('article').first();
   const name=await first.getByRole('heading').innerText();
   await first.getByRole('button',{name:'Save',exact:true}).click();
   await expect(first.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
-  const second=page.getByRole('region',{name:'Faculty directory'}).getByRole('article').nth(1);
+  const second=page.getByRole('article').nth(1);
   await second.getByRole('button',{name:'Save',exact:true}).click();
   await expect(second.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
   await expect(first.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
@@ -121,6 +122,8 @@ test('narrow quick search keeps country reachable before submit and explains inv
   await expect(form.getByRole('alert')).toHaveCount(0);
   await page.keyboard.press('Tab');
   await expect(form.getByLabel('Country')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(form.getByLabel('Method')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(form.getByRole('button', {name: 'Find advisors'})).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -170,17 +173,14 @@ test('canceling reset in a short landscape viewport keeps the workspace', async 
   await expect(cards.first()).toBeVisible();
 });
 
-test('directory and result filters are distinct and comparison headers stay aligned', async ({page}) => {
+test('unified filters and comparison headers stay aligned on a phone', async ({page}) => {
   await page.setViewportSize({width: 320, height: 540});
   await page.goto('/');
   await page.getByRole('button', {name: 'Try an example'}).click();
   const cards = page.getByRole('article');
   await expect(cards.first()).toBeVisible();
   await expect(page.getByRole('button', {name: 'Filter results'})).toBeVisible();
-  const browse = page.getByRole('button', {name: 'Browse faculty directory'});
-  await browse.click();
-  await expect(page.getByRole('region', {name: 'Faculty directory'})).toBeVisible();
-  await browse.click();
+  await expect(page.getByRole('button',{name:'Browse faculty directory'})).toHaveCount(0);
   for (let i = 0; i < 4; i++) {
     await cards.nth(i).getByRole('button', {name: 'Compare', exact: true}).click();
   }
@@ -195,7 +195,7 @@ test('directory and result filters are distinct and comparison headers stay alig
     const bounds = node.getBoundingClientRect();
     const name = node.querySelector('thead th:last-child')!.getBoundingClientRect();
     const row = node.querySelector('tbody tr:last-child th')!.getBoundingClientRect();
-    return node.scrollLeft > 0 && node.scrollTop > 0 &&
+    return node.scrollLeft > 0 && node.scrollHeight === node.clientHeight &&
       Math.abs(name.top - bounds.top) < 3 && Math.abs(row.left - bounds.left) < 3 &&
       name.right <= bounds.right && name.right > bounds.left + row.width;
   })).toBe(true);
@@ -212,7 +212,7 @@ test('shortlist filters stay local and unsaved profile changes survive tab switc
   await page.getByLabel('Search researchers').fill('local-only-annotation');
   await expect(page.getByText('No saved advisors match these filters')).toBeVisible();
   await tab('Discover');
-  await expect(page.getByLabel('Search researchers')).toHaveValue('');
+  await expect(page.getByLabel('Search researchers')).toHaveValue('working memory and selective attention');
   await expect(button('Saved')).toBeVisible();
   await tab('Profile');
   await page.getByLabel('Research interests').fill('sleep and memory');
@@ -224,31 +224,42 @@ test('shortlist filters stay local and unsaved profile changes survive tab switc
   await expect(page.getByLabel('Research interests')).not.toHaveValue('sleep and memory');
 });
 
-test('the faculty directory respects country context without implying missing coverage',async ({page})=>{
+test('country follows the search and changing it replaces the results',async ({page})=>{
   await page.goto('/');
-  const country=page.locator('#quick-search-country');
-  await country.selectOption('CA');
-  const browse=page.getByRole('button',{name:'Browse faculty directory'});
-  await browse.click();
-  const directory=page.getByRole('region',{name:'Faculty directory'});
-  await expect(directory.getByLabel('Country')).toHaveValue('CA');
+  await page.locator('#quick-search-country').selectOption('CA');
+  const search=page.locator('#quick-search-topic');
+  await search.fill('University of British Columbia');
+  await search.press('Enter');
+  const country=page.getByLabel('Country',{exact:true});
+  await expect(country).toHaveValue('CA');
+  await expect(page.getByRole('article').first()).toContainText('Canada');
   await country.selectOption('FR');
-  await browse.click();
-  await expect(directory.getByLabel('Country')).toHaveValue('FR');
-  await expect(directory).toContainText('Université Paris Cité');
+  await expect(page.getByRole('article')).toHaveCount(0);
+  await expect(country).toHaveValue('FR');
+  await page.getByLabel('Search researchers').fill('Université Paris Cité');
+  await page.getByLabel('Search researchers').press('Enter');
+  await expect(page.getByRole('article').first()).toContainText('Université Paris Cité');
 });
 
-test('topic discovery connects directly to reviewed French doctoral listings',async({page})=>{
+test('French doctoral leads stay opt-in and retain university evidence',async({page})=>{
+  const result=await page.request.post('/api/faculty-index',{data:{mode:'topic',query:'autobiographical memory',discipline:'Any discipline',selected:['FR']}});
+  const row=(await result.json()).records.find((r:{name:string})=>r.name==='Pascale Piolino');
+  expect(row.source).toMatch(/^https:\/\/ed261\.u-paris\.fr/);
+  await page.route('**/api/discover-researchers',r=>r.fulfill({json:{professors:[],leads:[{
+    directory:row,id:'roster-piolino',fullName:row.name,institution:row.institution,department:row.field,
+    countryCode:'FR',profileOrigin:'discovery',urls:{},publications:[]
+  }]}}));
   await page.goto('/');
   await page.locator('#quick-search-country').selectOption('FR');
-  const search=page.getByLabel('Topic, professor, university or department');
+  const search=page.locator('#quick-search-topic');
   await search.fill('autobiographical memory');
   await search.press('Enter');
-  await page.getByRole('button',{name:/Search publications for/}).click();
-  await page.getByText(/Doctoral supervisors ·/).click();
-  const lead=page.getByRole('listitem').filter({hasText:'Pascale Piolino'}).first();
-  await expect(lead).toContainText('Topic overlap');
-  await expect(lead.getByRole('link')).toHaveAttribute('href',/^https:\/\/ed261\.u-paris\.fr/);
+  await expect(page.getByRole('article')).toHaveCount(0);
+  await page.getByLabel(/Explore additional research leads/).check();
+  const lead=page.getByRole('article').filter({hasText:row.name});
+  await expect(lead).toContainText('Publication fit unknown');
   await lead.getByRole('button',{name:'Compare'}).click();
-  await expect(lead.getByRole('button',{name:'Comparing'})).toBeVisible();
+  await expect(lead.getByRole('button',{name:'Compare'})).toHaveAttribute('aria-pressed','true');
+  await lead.getByRole('button',{name:'View profile'}).click();
+  await expect(page.locator('main a').filter({hasText:/checked/}).first()).toHaveAttribute('href',row.source);
 });

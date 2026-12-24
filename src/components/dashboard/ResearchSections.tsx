@@ -32,7 +32,7 @@ export function ResearchSections({ section,onAll,professor, profile, onUpdate, s
     <a className={link} href={'https://www.google.com/search?q=' + encodeURIComponent(professor.fullName + ' ' + professor.institution + ' faculty directory')} target="_blank" rel="noreferrer">Find the official directory</a>;
   return <>
     {(overview || section==='Publications') && <section className={box} data-section="Publications">
-      <h3 className="font-serif text-2xl">{overview?'Start with these papers':'Publications'}</h3>
+      <h2 className="font-serif text-2xl">{overview?'Start with these papers':'Publications'}</h2>
       {methods.length>0 && <p>Methods mentioned in the papers · {methods.join(', ')}</p>}
       {readings.length ? <>
         {!overview && <div className="flex gap-2">
@@ -61,7 +61,7 @@ export function ResearchSections({ section,onAll,professor, profile, onUpdate, s
     </section>}
     {section==='Opportunities' && <>
     <section className={box} data-section="Lab & Students">
-      <h3 className="font-serif text-xl">Lab and current projects</h3>
+      <h2 className="font-serif text-xl">Lab and current projects</h2>
       {lab?.startsWith('https://') ? <a className={link} href={lab} target="_blank" rel="noreferrer">Visit lab website</a> : check}
       {projects.length ? projects.map(a=><p key={a.id}><a className={link} href={a.url} target="_blank" rel="noreferrer">{a.title}</a> · award through {a.endDate}</p>) :
         <p>No active project dates on file. Check public awards in Opportunities or visit the lab for current projects.</p>}

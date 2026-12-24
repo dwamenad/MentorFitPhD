@@ -446,10 +446,13 @@ export function useMentorFitApp() {
       } else if (billingStatus === 'success' && sessionId && authUser) {
         try {
           const payload = await readCheckoutStatus(sessionId);
-          const label = payload.subscriptionStatus ?? payload.status ?? 'completed';
-          toast.success(`Stripe checkout ${label}.`);
+          if (payload.paymentStatus==='paid' || payload.subscriptionStatus==='trialing') {
+            toast.success('Checkout confirmed.');
+          } else {
+            toast.message('Payment has not been confirmed. Check your plan before trying again.');
+          }
         } catch {
-          toast.success('Stripe checkout completed. Your plan will update shortly.');
+          toast.error('Unable to confirm checkout. Check your plan before trying again.');
         }
       }
 

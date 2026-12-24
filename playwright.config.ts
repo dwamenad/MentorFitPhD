@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Each theme gets a distinct account store and its own real rate-limit window.
+const themes = ['light','dark'] as const;
+const origin = (theme:typeof themes[number]) => 'http://127.0.0.1:' + (theme==='light'?4175:4176);
+
 export default defineConfig({
   testDir: './tests/e2e',
   testIgnore: process.env.MEASURE ? [] : ["**/performance.spec.ts"],
@@ -8,41 +12,40 @@ export default defineConfig({
     timeout: 8_000,
   },
   use: {
-    baseURL: 'http://127.0.0.1:4175',
     trace: 'on-first-retry',
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {
       launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
     } : {}),
   },
-  webServer: {
-    command: 'npm run build && npm start',
-    url: 'http://127.0.0.1:4175',
+  webServer: themes.map(theme=>({
+    command: theme==='light'?'npm run build && npm start':'npm start',
+    url: origin(theme),
     reuseExistingServer: false,
     env: {
-      PORT: '4175',
+      PORT: new URL(origin(theme)).port,
       APP_ENV: 'test',
-      APP_URL: 'http://127.0.0.1:4175',
-      PUBLIC_APP_URL: 'http://127.0.0.1:4175',
+      APP_URL: origin(theme),
+      PUBLIC_APP_URL: origin(theme),
       PERSISTENCE_DRIVER: 'file',
       PRECOMPUTE_ON_STARTUP: 'false',
-      MENTORFIT_DATA_ROOT: '.cache/playwright',
+      MENTORFIT_DATA_ROOT: '.cache/playwright-'+theme,
       MENTORFIT_API_TEST_MODE: 'true',
       MENTORFIT_API_ONLY: 'false',
       GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '',
-      STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '', STRIPE_PRICE_ID: '',
+      STRIPE_SECRET_KEY: 'sk_test_local_fixture', STRIPE_WEBHOOK_SECRET: 'whsec_local_fixture', STRIPE_PRICE_ID: 'price_local_fixture',
     },
     timeout: 120_000,
-  },
+  })),
   workers: 4,
   fullyParallel: true,
-  projects: (['light', 'dark'] as const).map(theme => ({
+  projects: themes.map(theme => ({
     name: theme,
     use: {
       ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1200 },
-      colorScheme: theme,
+      baseURL: origin(theme), colorScheme: theme,
       storageState: {
         cookies: [],
-        origins: [{ origin: 'http://127.0.0.1:4175', localStorage: [{ name: 'mentorfit.theme', value: theme }] }],
+        origins: [{ origin: origin(theme), localStorage: [{ name: 'mentorfit.theme', value: theme }] }],
       },
     },
   })),

@@ -428,7 +428,7 @@ async function startServer() {
     }
 
     try {
-      const status = await readCheckoutSession(sessionId);
+      const status = await readCheckoutSession(sessionId,user.id);
       res.json(status);
     } catch (error) {
       const message = 'Unable to read the checkout session.';

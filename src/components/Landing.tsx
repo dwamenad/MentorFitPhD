@@ -47,7 +47,7 @@ export function Landing({
         <section className="mx-auto grid max-w-7xl items-center gap-5 px-5 py-6 md:py-9 md:grid-cols-[1.75fr_1fr] md:px-10 lg:py-16">
           <div className="min-w-0">
             <p className="mf-kicker">PhD advisor discovery</p>
-            <h1 className="mt-4 text-balance text-[clamp(1.875rem,9.5vw,3.5rem)] md:text-[clamp(2rem,4.5vw,4.6rem)] font-normal leading-[1.05] tracking-tight">Find your future<br/><em className="text-accent">PhD advisor.</em></h1>
+            <h1 className="mt-4 text-balance text-[clamp(1.875rem,9.5vw,3.5rem)] md:text-[clamp(2rem,4.5vw,4.6rem)] font-normal leading-[1.05] tracking-tight">Find your future <br/><em className="text-accent">PhD advisor.</em></h1>
             <p className="my-5 max-w-xl text-base text-muted-foreground">Find researchers who publish on your topic, read their papers and compare potential PhD advisors for free. No account required.</p>
             <QuickAdvisorSearch hasSavedProfile={hasSavedProfile} onAdvisor={authConfig.facultyIndex?onAdvisor:undefined} onSearch={onQuickSearch} onAdvanced={onStart} />
           </div>

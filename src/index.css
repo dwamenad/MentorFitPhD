@@ -384,3 +384,12 @@ button:not(:disabled), summary { cursor:pointer; }
 [data-sonner-toaster] [data-sonner-toast]:not(:has(button, a, input)) {
   pointer-events: none;
 }
+
+/* Keep keyboard targets clear of sticky navigation and the comparison tray. */
+.mf-shell main :focus-visible, .mf-shell [role="region"]:focus {
+  scroll-margin-block: 8rem;
+}
+@media(max-height:480px) {
+  .mf-shell [aria-label="Comparison selection"] { position: static; }
+  .mf-shell main :focus-visible { scroll-margin-block: 1rem; }
+}
