@@ -21,7 +21,8 @@ export function guestProfile(researchInterests: string, country: SupportedCountr
   };
 }
 
-export function QuickAdvisorSearch({ onSearch, onAdvanced, onAdvisor, onCountryChange }: {
+export function QuickAdvisorSearch({ hasSavedProfile, onSearch, onAdvanced, onAdvisor, onCountryChange }: {
+  hasSavedProfile?:boolean;
   onCountryChange: (country:string)=>void;
   onAdvisor?:import('./FacultyDirectory').AdvisorAction;
   onSearch: (profile: StudentProfile) => void;
@@ -72,7 +73,7 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced, onAdvisor, onCountryC
           className="inline-flex min-h-11 items-center gap-1.5 rounded px-1 text-sm font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent">
           Try an example <ArrowRight aria-hidden="true" className="size-3.5" />
         </button>
-        <button type="button" onClick={onAdvanced} className="min-h-11 rounded px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent">Advanced setup</button>
+        <button type="button" onClick={onAdvanced} aria-label={hasSavedProfile?"Return to workspace":undefined} className="min-h-11 rounded px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent">{hasSavedProfile?'Workspace':'Advanced setup'}</button>
       </div>
     </form>
   );

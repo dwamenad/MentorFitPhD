@@ -16,9 +16,17 @@ for (const [engine,device] of [[webkit,'iPhone 13'],[chromium,'Pixel 5'],[webkit
     const directory=page.getByRole('region',{name:'Faculty directory'});
     const records=directory.getByRole('article');
     await expect(records.first()).toContainText('Université Paris Cité');
+    await button(directory,'Next').click();
+    await expect(button(directory,'Previous')).toBeEnabled();
     for(const row of [records.nth(2),records.nth(4)]) {
-      await button(row,'Save').click();
+      const save=button(row,'Save');
+      await save.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      const top=await row.evaluate(el=>el.getBoundingClientRect().top);
+      if(devices[device].hasTouch) await save.tap();
+      else await save.click();
       await expect(button(row,'Saved')).toBeVisible({timeout:45000});
+      await expect(button(directory,'Previous')).toBeEnabled();
+      expect(Math.abs(await row.evaluate(el=>el.getBoundingClientRect().top)-top)).toBeLessThan(2);
       await noOverflow();
     }
     await button(records.nth(4),'Compare').click();
