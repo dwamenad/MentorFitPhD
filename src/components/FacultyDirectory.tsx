@@ -12,7 +12,7 @@ const tab = 'flex items-center gap-2 border-b-2 border-transparent px-2 py-3 fon
 const check = 'flex min-h-9 items-center gap-2 text-sm [&_input]:size-4 [&_input]:shrink-0 [&_input]:accent-current';
 
 export type AdvisorAction = (person:import('@/lib/faculty-index').Supervisor, action:string)=>Promise<void>;
-export function SearchOptions({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor:AdvisorAction}) {
+export function SearchOptions({brazilIndex,onAdvisor,preferredCountry}:{brazilIndex?:boolean;onAdvisor:AdvisorAction;preferredCountry?:string}) {
   const [open,setOpen]=useState(false);
   const trigger=useRef<HTMLButtonElement>(null);
   return <div className="min-w-0" onKeyDown={e=>{
@@ -21,13 +21,13 @@ export function SearchOptions({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAd
     <button ref={trigger} type="button" aria-expanded={open} onClick={()=>setOpen(!open)}
       className="min-h-10 text-sm font-medium text-accent hover:underline">Browse faculty directory <span aria-hidden="true">{open ? "−" : "+"}</span></button>
     {open && <section aria-label="Faculty directory" className="rounded-xl border bg-card text-sm">
-      <Directory onAdvisor={async(p,a)=>{await onAdvisor(p,a);setOpen(false)}} brazilIndex={brazilIndex}/>
+      <Directory preferredCountry={preferredCountry} onAdvisor={async(p,a)=>{await onAdvisor(p,a);setOpen(false)}} brazilIndex={brazilIndex}/>
     </section>}
   </div>
 }
 
-function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor:AdvisorAction}) {
-    const [country,setCountry] = useState('US');
+function Directory({brazilIndex,onAdvisor,preferredCountry}:{brazilIndex?:boolean;onAdvisor:AdvisorAction;preferredCountry?:string}) {
+    const [country,setCountry] = useState(preferredCountry && Object.hasOwn(countries,preferredCountry) ? preferredCountry : 'US');
     const [schools,setSchools] = useState(false);
     const [selected,setSelected] = useState<School>();
     const previous = useRef(empty);
@@ -46,6 +46,7 @@ function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor:Advis
             {brazilIndex && <option value="BR">Brazil</option>}
           </select>
         </div>
+        {preferredCountry==='FR' && <p className="mt-2 text-sm">France is available for publication searches only. This directory starts with the United States.</p>}
         <p className="my-2 text-sm text-muted-foreground">
           {country==='BR' ? 'Historical CAPES appointments through 2024. Confirm current roles with the institution.'
             : schools && !selected ? 'Search US research doctorate institutions. A school may have no indexed faculty yet.'

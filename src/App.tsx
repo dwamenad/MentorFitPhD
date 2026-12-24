@@ -128,7 +128,7 @@ export default function App() {
 
               {buildStatusOpen && <BuildStatusDialog accountsEnabled={app.authConfig.accountsEnabled !== false} open={buildStatusOpen} onClose={() => setBuildStatusOpen(false)} />}
             </Suspense>
-            <Toaster position="top-center" />
+            <Toaster position="bottom-right" offset={80} mobileOffset={{ bottom: 120 }} />
           </div>
         </Suspense>
       </MotionConfig>

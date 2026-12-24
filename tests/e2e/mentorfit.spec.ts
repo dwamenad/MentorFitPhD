@@ -263,7 +263,7 @@ function professorFixture({
     bio: `${name} studies ${keywords.join(', ')} using ${methods.join(', ')}.`,
     publications: [0, 1, 2].map((offset) => ({
       id: `https://openalex.org/W${id.includes('ada') ? 10 : id.includes('ben') ? 20 : 30}${offset}`,
-      title: `${keywords[offset % keywords.length]} and advisor fit evidence on social decision-making, trust, and computational neuroimaging`,
+      title: `${keywords[offset % keywords.length]} and advisor fit evidence on working memory, selective attention and social decision-making`,
       year: new Date().getFullYear() - offset,
       venue: 'Fixture Journal',
       keywords,
@@ -481,7 +481,8 @@ test('one-tap example searches without form input, even on a phone', async ({ pa
   await form.getByRole('button', { name: 'Try an example' }).click();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
   expect(requests).toHaveLength(1);
-  expect(requests[0]).toMatchObject({ name: 'Example search', field: 'Psychology', preferencePreset: 'balanced' });
+  expect(requests[0]).toMatchObject({ name: 'Example search', field: 'Psychology', preferencePreset: 'balanced',
+    researchInterests: 'working memory and selective attention', methods: ['EEG', 'fMRI'] });
 });
 
 test('award lookup is on demand and keeps source outages separate', async ({ page }) => {

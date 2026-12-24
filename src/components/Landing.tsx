@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SearchOptions } from './FacultyDirectory';
 import { UsageControls } from './UsageControls';
 import { Activity, BookOpen, GraduationCap, Scale, Search } from 'lucide-react';
@@ -29,6 +30,7 @@ export function Landing({
   onOpenBuildStatus: () => void;
 }) {
 
+  const [country, setCountry] = useState('');
   return (
     <div className="mf-shell min-h-screen">
       <header className="border-b border-border">
@@ -49,8 +51,8 @@ export function Landing({
             <h1 className="mt-4 text-balance text-[clamp(1.875rem,9.5vw,3.5rem)] md:text-[clamp(2rem,4.5vw,4.6rem)] font-normal leading-[1.05] tracking-tight">Find advisors who<br/><em className="text-accent">share your questions.</em></h1>
             <p className="my-5 max-w-lg text-base text-muted-foreground">Find researchers who publish on your topic, read their papers and compare potential PhD advisors for free. No account required.</p>
             {hasSavedProfile && <Button className="mb-5" onClick={onStart}>Return to workspace</Button>}
-            <QuickAdvisorSearch onAdvisor={authConfig.facultyIndex?onAdvisor:undefined} onSearch={onQuickSearch} onAdvanced={onStart} />
-            {authConfig.facultyIndex && <SearchOptions onAdvisor={onAdvisor} brazilIndex={authConfig.brazilIndex} />}
+            <QuickAdvisorSearch onCountryChange={setCountry} onAdvisor={authConfig.facultyIndex?onAdvisor:undefined} onSearch={onQuickSearch} onAdvanced={onStart} />
+            {authConfig.facultyIndex && <SearchOptions key={country} preferredCountry={country} onAdvisor={onAdvisor} brazilIndex={authConfig.brazilIndex} />}
           </div>
           <div className="mx-auto w-full max-w-md md:max-w-none"><ResearchLandscape /></div>
         </section>

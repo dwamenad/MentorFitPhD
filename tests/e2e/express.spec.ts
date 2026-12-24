@@ -193,3 +193,39 @@ test('directory and result filters are distinct and comparison headers stay alig
       name.right <= bounds.right && name.right > bounds.left + row.width;
   })).toBe(true);
 });
+
+test('shortlist filters stay local and unsaved profile changes survive tab switches',async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const button = (name:string)=>page.getByRole('button',{name,exact:true}).first();
+  const tab = (name:string)=>page.getByRole('navigation',{name:'Workspace'}).getByRole('button',{name:new RegExp('^'+name)}).click();
+  await button('Try an example').click();
+  await button('Save').click();
+  await tab('Shortlist');
+  await page.getByLabel('Search researchers').fill('local-only-annotation');
+  await expect(page.getByText('No saved advisors match these filters')).toBeVisible();
+  await tab('Discover');
+  await expect(page.getByLabel('Search researchers')).toHaveValue('');
+  await expect(button('Saved')).toBeVisible();
+  await tab('My Profile');
+  await page.getByLabel('Research interests').fill('sleep and memory');
+  await tab('Compare');
+  await tab('My Profile');
+  await expect(page.getByLabel('Research interests')).toHaveValue('sleep and memory');
+  await button('Cancel editing').click();
+  await tab('My Profile');
+  await expect(page.getByLabel('Research interests')).not.toHaveValue('sleep and memory');
+});
+
+test('the faculty directory respects country context without implying missing coverage',async ({page})=>{
+  await page.goto('/');
+  const country=page.locator('#quick-search-country');
+  await country.selectOption('CA');
+  const browse=page.getByRole('button',{name:'Browse faculty directory'});
+  await browse.click();
+  const directory=page.getByRole('region',{name:'Faculty directory'});
+  await expect(directory.getByLabel('Country')).toHaveValue('CA');
+  await country.selectOption('FR');
+  await browse.click();
+  await expect(directory).toContainText('France is available for publication searches only');
+});

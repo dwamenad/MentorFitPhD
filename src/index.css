@@ -379,3 +379,8 @@ button:not(:disabled), summary { cursor:pointer; }
 }
 .mf-step-footer { position:sticky; bottom:0; z-index:2; background:var(--card); border-top:1px solid var(--border); padding: .75rem 0; }
 .mf-step-footer ~ * { scroll-margin-bottom: 5rem; }
+
+/* Informational notices must not intercept clicks on the controls underneath. */
+[data-sonner-toaster] [data-sonner-toast]:not(:has(button, a, input)) {
+  pointer-events: none;
+}

@@ -52,7 +52,7 @@ export function ComparisonView({
       'Program deadline': programTerms(p,profile)?.deadline || 'Unknown',
       'Program funding': programTerms(p,profile)?.support || 'Unknown',
       'My deadline': p.application?.deadline || 'Unknown',
-      'Unresolved checks': match?.scoreAudit.manualVerificationSuggestions[0] || 'Confirm supervision and funding',
+      'Unresolved checks': p.directory ? 'Verify doctoral supervision and openings for your entry cycle with the department.' : match?.scoreAudit.manualVerificationSuggestions[0] || 'Confirm supervision and funding',
     };
   });
   return (
@@ -84,9 +84,10 @@ export function ComparisonView({
         })}
       </div>
 
+      <p className="text-sm text-muted-foreground">Application details · Highlighted rows differ. Scroll across for advisors and down for more checks. Grants do not confirm a funded position.</p>
       <div className="mf-panel max-h-[65dvh] max-w-full overflow-auto rounded-2xl border" role="region" aria-label="Application comparison" tabIndex={0}>
         <table className="w-full border-separate border-spacing-0 text-left text-sm [overflow-wrap:anywhere]">
-          <caption className="p-4 text-left">Application details · Highlighted rows differ. Scroll across for advisors and down for more checks. Grants do not confirm a funded position.</caption>
+          <caption className="sr-only">Application details</caption>
           <thead><tr><th scope="col" className="sticky top-0 left-0 z-20 min-w-24 border-r border-b bg-card p-2 sm:min-w-32 sm:p-3">Check</th>{professors.map(p =>
             <th key={p.id} scope="col" className="sticky top-0 z-10 min-w-52 border-b bg-card p-3">{p.fullName}</th>)}</tr></thead>
           <tbody>{(Object.keys(rows[0]) as (keyof typeof rows[number])[]).filter(key=>rows.some(row=>!row[key].startsWith('Unknown')))

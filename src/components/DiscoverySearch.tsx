@@ -91,6 +91,7 @@ export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,dis
       {children}
       {action}
     </div>}
+    {!landing && term && <p className="mt-1 text-xs text-muted-foreground">Typing filters current results. Press Search to look up faculty or search publications.</p>}
     {error && <p role="alert" className="py-2 text-sm">{error} <button type="button" className="underline" onClick={()=>{setError('');setFocused(false);onTopic(term)}}>Search publications</button></p>}
     {focused && (rows.length>0 || offset>0) && <section aria-label="Matching faculty" className="mt-1 rounded-xl border bg-card p-2 text-sm">
       <button type="button" className="min-h-10 text-left font-semibold text-accent underline" onClick={()=>{setFocused(false);onTopic(term)}}>Search publications for “{term}”</button>

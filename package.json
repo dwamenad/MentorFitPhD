@@ -25,6 +25,7 @@
     "verify:postgres": "npm run db:migrate && npm run db:check && npm run smoke:postgres && PERSISTENCE_DRIVER=postgres npm run test:api",
     "measure": "MEASURE=1 playwright test performance.spec.ts --project=light",
     "verify": "npm run verify:local && npm run verify:e2e",
+    "faculty:sync": "tsx tools/directory-sync.ts",
     "faculty:build": "tsx server/faculty/build.ts"
   },
   "dependencies": {

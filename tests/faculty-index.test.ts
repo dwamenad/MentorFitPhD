@@ -85,7 +85,7 @@ test('reviewed PhD sources are country scoped, paged and distinct',()=>{
     'comp.anu.edu.au','about.uq.edu.au','www.memphis.edu','www.coastal.edu',
     'graduatestudies.mines.edu','www.mtsu.edu','www.bucknell.edu','www.uwlax.edu']);
   for (const person of faculty()) {
-    assert.ok(Date.parse(person.checked)<=now && person.name.trim() && !person.name.includes('@'));
+    assert.ok(Date.parse(person.checked)<=Date.now() && person.name.trim() && !person.name.includes('@'));
     const key=person.institution+'|'+person.name.toLowerCase();
     assert.ok(!keys.has(key),key);
     keys.add(key);

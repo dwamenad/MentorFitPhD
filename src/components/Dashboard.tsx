@@ -7,7 +7,7 @@ import { doctoral } from '@/lib/relevance';
 
 import { SearchOptions } from './FacultyDirectory';
 import { DiscoverySearch } from './DiscoverySearch';
-import { MyProfile } from './MyProfile';
+import { MyProfile, type ProfileDraft } from './MyProfile';
 import { UsageControls } from './UsageControls';
 import { recordUsage } from '@/lib/usage';
 import { getShortlistLimit, MAX_COMPARISON_SIZE } from '@/lib/workspace';
@@ -101,7 +101,11 @@ export function Dashboard({
   };
   const [activeTab, setActiveTab] = useState<'ranked' | 'shortlist' | 'compare' | 'profile'>('ranked');
   const onEditProfile=()=>setActiveTab('profile');
-  const [search, setSearch] = useState('');
+  const [profileDraft, setProfileDraft] = useState<ProfileDraft>();
+  // A shortlist query may contain private notes. Never reuse it in directory requests.
+  const [discoveryQuery, setDiscoveryQuery] = useState('');
+  const [savedQuery, setSavedQuery] = useState('');
+  const search = activeTab === 'shortlist' ? savedQuery : discoveryQuery;
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [sortMode, setSortMode] = useState<SortMode>('overall');
   const [manualDialogOpen, setManualDialogOpen] = useState(false);
@@ -116,7 +120,8 @@ export function Dashboard({
   const clearFilters = () => {
     setIncludeWeak(false); setDoctoralOnly(false); setStage(''); setReading(false);
     setFilters({ alignment: '', country: '', method: '', department: '', funding: '' });
-    setSearch('');
+    setSavedQuery('');
+    setDiscoveryQuery('');
     setSourceFilter('all');
   };
   const returnToDiscovery = () => {
@@ -319,7 +324,7 @@ export function Dashboard({
             <WorkspaceTab label="Discover" count={matches.filter(m=>{
               const p=professorMap.get(m.professorId);
               return p && !memorial(p) && resultGroup(m,p)!==2 && m.assessment?.geography!=='Outside selected region';
-            }).length} active={activeTab === 'ranked'} onClick={() => setActiveTab('ranked')} />
+            }).length} active={activeTab === 'ranked'} onClick={returnToDiscovery} />
             <WorkspaceTab label="Shortlist" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { clearFilters(); setActiveTab('shortlist'); }} />
             <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
             <button className="min-h-10 rounded-lg px-1 text-xs font-semibold aria-[current=page]:bg-white/20 sm:px-3 sm:text-sm" aria-current={activeTab==='profile'?'page':undefined} disabled={isDiscoveringRecommendations} onClick={onEditProfile}>My Profile</button>
@@ -330,8 +335,10 @@ export function Dashboard({
       <main id="workspace-content" tabIndex={-1} key={activeTab} className="mf-scrollbar min-h-0 flex-1 overflow-y-auto [overflow-wrap:anywhere] px-3 py-4 sm:px-6 sm:py-6">
           <div className="mx-auto max-w-5xl">
             <AnimatePresence mode="wait">
-              {activeTab==='profile' ? <MyProfile key="profile" profile={studentProfile} storageKey={profileKey} onCancel={returnToDiscovery}
-                onSave={p=>{returnToDiscovery();onRunProfile(p)}}/> : activeTab === 'compare' ? (
+              {activeTab==='profile' ? <MyProfile key="profile" profile={studentProfile} storageKey={profileKey}
+                edits={profileDraft} onEdit={setProfileDraft}
+                onCancel={()=>{setProfileDraft(undefined);returnToDiscovery()}}
+                onSave={p=>{setProfileDraft(undefined);returnToDiscovery();onRunProfile(p)}}/> : activeTab === 'compare' ? (
                 <motion.div key="compare" initial={false}>
                   <Button variant="outline" className="mb-4" onClick={returnToDiscovery}>Return to discovery</Button>
                   <ComparisonView onRemove={onToggleComparison}
@@ -351,7 +358,7 @@ export function Dashboard({
                       </div>
                     </div>
                     {activeTab==='ranked' && <>
-                      <DiscoverySearch value={search} setValue={setSearch} disabled={isDiscoveringRecommendations}
+                      <DiscoverySearch value={search} setValue={setDiscoveryQuery} disabled={isDiscoveringRecommendations}
                         country={studentProfile.preferredCountries.length===1?studentProfile.preferredCountries[0]:''}
                         onAdvisor={facultyIndex?onAdvisor:undefined} onTopic={term=>{
                           if(!term){onEditProfile();return}
@@ -372,7 +379,7 @@ export function Dashboard({
                     search={search}
                     sourceFilter={sourceFilter}
                     sortMode={sortMode}
-                    onSearchChange={setSearch}
+                    onSearchChange={setSavedQuery}
                     onSourceFilterChange={setSourceFilter}
                     onSortModeChange={setSortMode}
                   />
@@ -385,8 +392,10 @@ export function Dashboard({
                       <span aria-live="polite">{rankedMatches.length} shown</span>
                       {discoveryMeta?.queryCount!==undefined && !discoveryMeta.expanded &&
                         <button className="min-h-10 font-semibold text-accent" disabled={isDiscoveringRecommendations} onClick={()=>onRefreshRecommendations(true)}>Expand discovery<span className="sr-only sm:not-sr-only"> · keep results</span></button>}
+                      {facultyIndex && doctoralOnly && !rankedMatches.length && !isDiscoveringRecommendations &&
+                        <p className="w-full">No visible results have documented doctoral eligibility. Browse the faculty directory to search institutional listings.</p>}
                       {hasHiddenLeads && <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={includeWeak} onChange={e=>setIncludeWeak(e.target.checked)}/>Include weak matches<span className="sr-only sm:not-sr-only"> and older affiliations</span></label>}
-                      {facultyIndex && <SearchOptions brazilIndex={brazilIndex} onAdvisor={onAdvisor}/>}
+                      {facultyIndex && <SearchOptions preferredCountry={studentProfile.preferredCountries.length===1 ? studentProfile.preferredCountries[0] : undefined} brazilIndex={brazilIndex} onAdvisor={onAdvisor}/>}
                     </div>}
                   </section>
                   {activeTab === 'shortlist' && <details className="rounded-xl border bg-card px-3 text-sm open:pb-3">
@@ -417,7 +426,8 @@ export function Dashboard({
                         rankedMatches.length === 0 ? (
                         (activeTab === 'shortlist' || isDiscoveringRecommendations || !['error','partial'].includes(discoveryState)) && (
                         <EmptyState
-                          isDiscoveringRecommendations={isDiscoveringRecommendations}
+                          isDiscoveringRecommendations={activeTab === 'ranked' && isDiscoveringRecommendations}
+                          filteredSaved={activeTab === 'shortlist' && shortlistIds.length > 0}
                           isShortlistView={activeTab === 'shortlist'}
                           hasCompletedSearch={discoveryState === 'empty'}
                           onEditProfile={onEditProfile}
@@ -625,12 +635,14 @@ function WorkspaceTab({
 function EmptyState({
   isDiscoveringRecommendations,
   isShortlistView,
+  filteredSaved,
   hasCompletedSearch,
   onEditProfile,
   hasFilters,
 }: {
   isDiscoveringRecommendations: boolean;
   isShortlistView: boolean;
+  filteredSaved: boolean;
   hasCompletedSearch: boolean;
   onEditProfile: () => void;
   hasFilters: boolean;
@@ -644,6 +656,7 @@ function EmptyState({
       <h3 role={isDiscoveringRecommendations ? 'status' : undefined} className="mb-1 text-lg font-bold">
         {isDiscoveringRecommendations
           ? 'Building the researcher pool'
+          : filteredSaved ? 'No saved advisors match these filters'
           : isShortlistView
             ? 'No one is in your shortlist yet'
             : hasFilters
@@ -653,6 +666,7 @@ function EmptyState({
       <p className="mx-auto max-w-sm text-sm text-muted-foreground">
         {isDiscoveringRecommendations
           ? 'Checking public research records. You can evaluate a known professor while you wait.'
+          : filteredSaved ? 'Clear filters to see your saved advisors. To add a paper, open a profile and choose Research.'
           : isShortlistView
             ? 'Choose Save on a researcher to return to them here.'
             : hasFilters

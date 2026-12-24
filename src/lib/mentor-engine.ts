@@ -531,7 +531,7 @@ function buildManualVerificationSuggestions(professor: Professor, missingEvidenc
     'Verify current affiliation on the institution website before outreach.',
   ];
 
-  if (professor.profileOrigin === 'user') {
+  if (professor.profileOrigin === 'user' && !professor.directory) {
     suggestions.unshift('Confirm this manual URL profile against OpenAlex, ORCID, or an official institution page.');
   }
 

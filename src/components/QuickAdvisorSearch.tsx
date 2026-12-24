@@ -12,8 +12,8 @@ export function guestProfile(researchInterests: string, country: SupportedCountr
     name: example ? 'Example search' : 'Guest researcher',
     field: example ? 'Psychology' : ANY_DISCIPLINE,
     researchInterests,
-    methods: example ? ['fMRI', 'Computational Modeling'] : [],
-    interestTags: example ? ['Decision-making', 'Social cognition'] : [],
+    methods: example ? ['EEG', 'fMRI'] : [],
+    interestTags: example ? ['Working memory', 'Selective attention'] : [],
     careerGoal: 'Other',
     preferredCountries: country ? [country] : [],
     preferencePreset: 'balanced',
@@ -21,7 +21,8 @@ export function guestProfile(researchInterests: string, country: SupportedCountr
   };
 }
 
-export function QuickAdvisorSearch({ onSearch, onAdvanced, onAdvisor }: {
+export function QuickAdvisorSearch({ onSearch, onAdvanced, onAdvisor, onCountryChange }: {
+  onCountryChange: (country:string)=>void;
   onAdvisor?:import('./FacultyDirectory').AdvisorAction;
   onSearch: (profile: StudentProfile) => void;
   onAdvanced: () => void;
@@ -57,7 +58,9 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced, onAdvisor }: {
           <label htmlFor="quick-search-country" className="block text-xs font-semibold">Country <span className="font-normal text-muted-foreground">(optional)</span></label>
           <select id="quick-search-country" name="country" value={country} onChange={event => {
             const value = event.target.value;
-            setCountry(isSupportedCountryCode(value) ? value : '');
+            const selected = isSupportedCountryCode(value) ? value : '';
+            setCountry(selected);
+            onCountryChange(selected);
           }} className="mt-1 min-h-11 w-full rounded-lg border border-input bg-card px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <option value="">Any available country</option>
             {SUPPORTED_COUNTRIES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
@@ -65,7 +68,7 @@ export function QuickAdvisorSearch({ onSearch, onAdvanced, onAdvisor }: {
         </div>
       </DiscoverySearch>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
-        <button type="button" onClick={() => start(guestProfile('social decision-making, trust, and computational neuroimaging', '', true))}
+        <button type="button" onClick={() => start(guestProfile('working memory and selective attention', country, true))}
           className="inline-flex min-h-11 items-center gap-1.5 rounded px-1 text-sm font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent">
           Try an example <ArrowRight aria-hidden="true" className="size-3.5" />
         </button>

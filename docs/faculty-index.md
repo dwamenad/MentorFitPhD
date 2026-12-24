@@ -1,5 +1,27 @@
 # Graduate faculty directory
 
+## Editorial directory and releases
+
+The maintained Google Sheet has two tabs. **Directory** holds one public name per institution and **Coverage** totals the evidence categories. The private editor link lives in the shared Drive maintenance guide. The application needs neither Drive permissions nor an account.
+
+The December 24, 2026 import has 19,542 records across 308 institutions and 20,250 field/source pairs. Of these records, 6,263 have doctoral evidence, 10,888 are other institutional listings and 2,391 are grant leads. The original source checks are dated December 20–22. Importing a row does not refresh the evidence. These counts describe the snapshot, not available positions.
+
+| Country | Doctoral evidence | Other faculty | Grant leads |
+| --- | ---: | ---: | ---: |
+| US | 4,023 | 5,074 | 2,391 |
+| CA | 2,023 | 72 | 0 |
+| GB | 158 | 1,768 | 0 |
+| AU | 59 | 3,974 | 0 |
+
+The server consumes the validated [snapshot](../server/faculty/directory.json) through [coverage](../server/faculty/coverage.ts). Faculty browsing, suggestions, institution counts, identity lookup and discovery enrichment all use that snapshot. It does not replace publication APIs, institution-specific admission evidence or the separate historical Brazil index. The [original roster assembler](../server/faculty/source-rosters.ts) is a baseline for regression checks, not a second runtime feed.
+
+### Refresh procedure
+
+1. Edit Directory A–K only. Keep the exact headers from [directory.ts](../server/faculty/directory.ts). Use plain text, including ISO dates and IPEDS IDs. Pair multiple fields with their HTTPS URLs in order using the separator ` ◆ `. Do not add personal data, private annotations or unreviewed role claims. Evidence values are `Doctoral evidence`, `Faculty listing` and `Grant lead`.
+2. Run `npm run faculty:sync` with a short-lived read-only Sheets OAuth token in `GOOGLE_SHEETS_ACCESS_TOKEN`. Alternatively use `npm run faculty:sync -- /path/to/directory.jsonl` with a complete authorized export of Directory!A:K, including the header, one JSON string array per line, formulas unexpanded. Do not commit credentials or the export.
+3. A partial export, missing prior identity, duplicate or invalid record must stop the refresh. For intentional removals or identity corrections, review the source and migrate the affected baseline and snapshot keys explicitly. Inspect the diff before committing. Confirm role, university domain, IPEDS mapping, scope and expiry. Do not accept a grant as doctoral evidence. Existing stale records automatically fall out of active search after 180 days or the listed expiry.
+4. Run `npm run verify`, `npm run eval:phase3`, `npm run measure` and `npm audit --audit-level=high`. Review changes to relevant coverage expectations and confirm both GitHub jobs before merging. A sheet edit never changes production on its own. Release a tested commit and check guest mode and search. Restore the previous snapshot from Git and rerun verification if a release is faulty.
+
 ## Brazil · What the numbers mean
 
 The first collection covers Brazil. CAPES lists graduate faculty by reporting year and program. A record here establishes that the source listed a person in a particular role, program and year. It does not attest to an ongoing employment contract, permission to supervise a PhD, current funding or an open place. No record is labeled currently verified. Names and program descriptions retain their source language.
@@ -30,7 +52,7 @@ npm run faculty:build
 npm run dev
 ```
 
-The normal development server retains its existing Express account configuration. Production is still guest-only. Open **Browse graduate faculty** under quick search or on Discover and select Brazil. Try **psicologia** with **USP** and the doctoral program filter. The service returns ten alphabetical results per page, with only the appointments matching all filters. The displayed directory size is the population before search filters.
+The normal development server retains its existing Express account configuration. Production is still guest-only. Open **Browse faculty directory** under quick search or on Discover and select Brazil. Try **psicologia** with **USP** and the doctoral program filter. The service returns ten alphabetical results per page, with only the appointments matching all filters. The displayed directory size is the population before search filters.
 
 The offline builder downloads pinned public CSVs over HTTPS. For a disconnected rebuild, point `CAPES_INPUT_DIR` at a private directory containing the same original files named 2019.csv through 2024.csv. Do not commit the original exports. They include personal fields unrelated to discovery. Source identifiers are used for deduplication in memory. Neither the search artifact nor API responses contain personal document numbers, dates of birth, nationality, source person IDs or contact details.
 
@@ -127,4 +149,4 @@ The acquisition pass used IPEDS domains, public directory links and program list
 
 The award sample used active CAREER awards with a CAREER title prefix, program reference 1045 and an in-range award date, matched to IPEDS by normalized name and state or selected aliases checked against city and state. An award associates a person with an awardee, without verifying a faculty appointment. The search defaults to university listings. Select the explicit NSF option or the combined profiles and leads button to see investigators. The strict filter always excludes these records. The API accepts `grants: true` for US searches only.
 
-The earlier offline importer covers only the initial four additional US rosters. Refresh the supplemental snapshot separately by rechecking each source and role, reviewing ambiguous matches, updating the snapshot date in coverage.ts and testing the result. Regenerate the coverage inventory with `npx tsx tools/us-coverage.ts YYYY-MM-DD > candidate.csv` using the review date. Verify the candidate against the previous tracker before replacing it. The tool reads the tracker, so use a separate output path.
+The earlier offline importer covers only the initial four additional US rosters. Refresh the supplemental snapshot separately by rechecking each source and role, reviewing ambiguous matches, updating the reviewed directory rows and testing the result. Regenerate the coverage inventory with `npx tsx tools/us-coverage.ts YYYY-MM-DD > candidate.csv` using the review date. Verify the candidate against the previous tracker before replacing it. The tool reads the tracker, so use a separate output path.
