@@ -1,3 +1,4 @@
+import {TopicSupervisors} from './TopicSupervisors';
 import { memorial } from '@/lib/appointments';
 import { AdmissionsExamples } from './dashboard/AdmissionsEvidence';
 import { resultGroup } from '@/lib/relevance';
@@ -393,11 +394,13 @@ export function Dashboard({
                       {discoveryMeta?.queryCount!==undefined && !discoveryMeta.expanded &&
                         <button className="min-h-10 font-semibold text-accent" disabled={isDiscoveringRecommendations} onClick={()=>onRefreshRecommendations(true)}>Expand discovery<span className="sr-only sm:not-sr-only"> · keep results</span></button>}
                       {facultyIndex && doctoralOnly && !rankedMatches.length && !isDiscoveringRecommendations &&
-                        <p className="w-full">No visible results have documented doctoral eligibility. Browse the faculty directory to search institutional listings.</p>}
+                        <p className="w-full">No publication results match this filter.</p>}
                       {hasHiddenLeads && <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={includeWeak} onChange={e=>setIncludeWeak(e.target.checked)}/>Include weak matches<span className="sr-only sm:not-sr-only"> and older affiliations</span></label>}
                       {facultyIndex && <SearchOptions preferredCountry={studentProfile.preferredCountries.length===1 ? studentProfile.preferredCountries[0] : undefined} brazilIndex={brazilIndex} onAdvisor={onAdvisor}/>}
                     </div>}
                   </section>
+                  {activeTab==='ranked' && facultyIndex && !studentProfile.browseOnly &&
+                    <TopicSupervisors profile={studentProfile} expanded={doctoralOnly} onAdvisor={onAdvisor}/>}
                   {activeTab === 'shortlist' && <details className="rounded-xl border bg-card px-3 text-sm open:pb-3">
                     <summary className="cursor-pointer py-2 font-semibold text-accent">Reading list, application filters and exports</summary>
                     <SavedTools records={professors.filter(p => shortlistedIds.has(p.id))} stage={stage} onStage={setStage} reading={reading} onReading={setReading}/>

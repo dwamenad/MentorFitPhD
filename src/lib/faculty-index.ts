@@ -17,11 +17,11 @@ export type DirectoryPage = {
 };
 
 export const countries = {
-  US: 'United States', CA: 'Canada', GB: 'United Kingdom', AU: 'Australia',
+  US: 'United States', CA: 'Canada', GB: 'United Kingdom', AU: 'Australia', FR: 'France',
 };
 export type Supervisor = {
   name: string; country: keyof typeof countries; field: string; institution: string;
-  grant?: boolean; confirmed: boolean; role: string; source: string; checked: string;
+  connection?: 'field'|'topic'; grant?: boolean; confirmed: boolean; role: string; source: string; checked: string;
 };
 export type School = {
   id:string; name:string; city:string; state:string; fields:string[]; host:string;

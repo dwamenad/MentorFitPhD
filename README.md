@@ -23,19 +23,20 @@ See the [3.0 implementation and verification guide](docs/mentorfit-v3.md) for th
 
 ## Directory coverage
 
-Snapshot reviewed December 21, 2026. Counts describe source listings. One person can hold appointments at multiple institutions. Individual evidence expires after 180 days or earlier when the source provides an earlier cutoff.
+Snapshot updated December 24, 2026. Counts describe source listings. One person can hold appointments at multiple institutions. Individual evidence expires after 180 days or earlier when the source provides an earlier cutoff.
 
 | Country | Faculty listings | Explicit doctoral role evidence |
 | --- | ---: | ---: |
-| United States | 9,070 | 4,001 |
+| United States | 9,097 | 4,023 |
 | Canada | 2,095 | 2,023 |
-| United Kingdom | 1,926 | 158 |
+| United Kingdom | 1,953 | 185 |
 | Australia | 4,033 | 59 |
-| **Total** | **17,124** | **6,241** |
+| France | 26 | 26 |
+| **Total** | **17,204** | **6,316** |
 
-The US directory covers **891 research or scholarship doctorate institutions**. Of these, 114 have indexed faculty, 180 have only NSF leads and 597 await individual records. The optional 2,392 NSF CAREER investigator leads are excluded from both columns above. An award alone cannot establish employment, supervision or student funding.
+The US directory covers **891 research or scholarship doctorate institutions**. Of these, 118 have indexed faculty, 176 have only NSF leads and 597 await individual records. The optional 2,391 NSF CAREER investigator leads are excluded from both columns above. An award alone cannot establish employment, supervision or student funding.
 
-Brazil is a separate, optional collection of 103,139 historical CAPES identities from 2019–2024. Run `npm run faculty:build` to build the local SQLite file. See the [build and refresh guide](docs/faculty-index.md) before downloading the source files. The other four countries work without SQLite. Set `FACULTY_INDEX_ENABLED=false` and restart to disable the directory.
+Brazil is a separate, optional collection of 103,139 historical CAPES identities from 2019–2024. Run `npm run faculty:build` to build the local SQLite file. See the [build and refresh guide](docs/faculty-index.md) before downloading the source files. The other five countries work without SQLite. Set `FACULTY_INDEX_ENABLED=false` and restart to disable the directory.
 
 ## How discovery works
 

@@ -1,3 +1,4 @@
+import {AdvisorActions} from './AdvisorActions';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Landmark, Search, Users } from 'lucide-react';
 import { searchFaculty } from '@/lib/api';
@@ -21,7 +22,7 @@ export function SearchOptions({brazilIndex,onAdvisor,preferredCountry}:{brazilIn
     <button ref={trigger} type="button" aria-expanded={open} onClick={()=>setOpen(!open)}
       className="min-h-10 text-sm font-medium text-accent hover:underline">Browse faculty directory <span aria-hidden="true">{open ? "−" : "+"}</span></button>
     {open && <section aria-label="Faculty directory" className="rounded-xl border bg-card text-sm">
-      <Directory preferredCountry={preferredCountry} onAdvisor={async(p,a)=>{await onAdvisor(p,a);setOpen(false)}} brazilIndex={brazilIndex}/>
+      <Directory preferredCountry={preferredCountry} onAdvisor={onAdvisor} brazilIndex={brazilIndex}/>
     </section>}
   </div>
 }
@@ -46,7 +47,6 @@ function Directory({brazilIndex,onAdvisor,preferredCountry}:{brazilIndex?:boolea
             {brazilIndex && <option value="BR">Brazil</option>}
           </select>
         </div>
-        {preferredCountry==='FR' && <p className="mt-2 text-sm">France is available for publication searches only. This directory starts with the United States.</p>}
         <p className="my-2 text-sm text-muted-foreground">
           {country==='BR' ? 'Historical CAPES appointments through 2024. Confirm current roles with the institution.'
             : schools && !selected ? 'Search US research doctorate institutions. A school may have no indexed faculty yet.'
@@ -71,8 +71,6 @@ function DirectorySearch({country, schools, selected, initial, onSelect,onAdviso
   onAdvisor:AdvisorAction;
   country:string; schools:boolean; selected?:School; initial:typeof empty; onSelect:(school:School,search:typeof empty)=>void;
 }) {
-  const [evaluating,setEvaluating]=useState('');
-  const [failure,setFailure]=useState('');
   const brazil = country === 'BR';
   const [fields,setFields] = useState(initial);
   const [submitted,setSubmitted] = useState(initial);
@@ -183,14 +181,7 @@ function DirectorySearch({country, schools, selected, initial, onSelect,onAdviso
         </p>
         <a className={link} target="_blank" rel="noreferrer" href={person.source}>{person.grant ? 'NSF award' : 'University source'} <ArrowUpRight className="size-4"/></a>
         <span className="ml-2 text-xs text-muted-foreground">Checked {person.checked}</span>
-        {!person.grant && <div className="flex flex-wrap gap-2 pt-2">
-          {['View profile','Save','Compare'].map(action=><Button variant="outline" key={action} disabled={!!evaluating}
-            onClick={async()=>{setEvaluating(person.name);setFailure('');
-              try {await onAdvisor(person,action)} catch {setFailure(person.name)} finally {setEvaluating('')}
-            }}>{action}</Button>)}
-          {evaluating===person.name && <span role="status">Checking publication records…</span>}
-          {failure===person.name && <span role="alert">Could not evaluate this listing. Try again.</span>}
-        </div>}
+        {!person.grant && <AdvisorActions person={person} onAdvisor={onAdvisor}/>}
       </div>
     </article> : <article className="space-y-1 px-4 py-5 sm:px-7 [overflow-wrap:anywhere]" key={i}>
       <h3 className="font-serif text-lg">{person.name}</h3>

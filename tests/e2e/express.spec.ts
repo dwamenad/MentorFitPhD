@@ -74,6 +74,12 @@ test('directory selection saves the indexed identity without inventing publicati
   const first=page.getByRole('region',{name:'Faculty directory'}).getByRole('article').first();
   const name=await first.getByRole('heading').innerText();
   await first.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(first.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
+  const second=page.getByRole('region',{name:'Faculty directory'}).getByRole('article').nth(1);
+  await second.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(second.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
+  await expect(first.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
+  await first.getByRole('button',{name:'View profile'}).click();
   await expect(page.getByRole('main')).toHaveAccessibleName(name+' researcher profile');
   await expect(page.getByRole('button',{name:'Remove from shortlist'})).toBeVisible();
   await expect(page.getByText(/No publications verified/)).toBeVisible();
@@ -227,5 +233,21 @@ test('the faculty directory respects country context without implying missing co
   await expect(directory.getByLabel('Country')).toHaveValue('CA');
   await country.selectOption('FR');
   await browse.click();
-  await expect(directory).toContainText('France is available for publication searches only');
+  await expect(directory.getByLabel('Country')).toHaveValue('FR');
+  await expect(directory).toContainText('Université Paris Cité');
+});
+
+test('topic discovery connects directly to reviewed French doctoral listings',async({page})=>{
+  await page.goto('/');
+  await page.locator('#quick-search-country').selectOption('FR');
+  const search=page.getByLabel('Topic, professor, university or department');
+  await search.fill('autobiographical memory');
+  await search.press('Enter');
+  await page.getByRole('button',{name:/Search publications for/}).click();
+  await page.getByText(/Doctoral supervisors ·/).click();
+  const lead=page.getByRole('listitem').filter({hasText:'Pascale Piolino'}).first();
+  await expect(lead).toContainText('Topic overlap');
+  await expect(lead.getByRole('link')).toHaveAttribute('href',/^https:\/\/ed261\.u-paris\.fr/);
+  await lead.getByRole('button',{name:'Compare'}).click();
+  await expect(lead.getByRole('button',{name:'Comparing'})).toBeVisible();
 });

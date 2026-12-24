@@ -116,3 +116,16 @@ test('Interleaved concepts count when the title contains all requested terms',()
   const p={...strong,publications:[paper('Reading comprehension instruction in schools')]};
   assert.equal(computeMatch(input,p).assessment?.recentDirect,1);
 });
+
+import {relevance} from '../src/lib/relevance';
+for(const [topic,collision,bridge] of [
+  ['working memory','Working memory hardware and cache memory','Working memory hardware for EEG studies of cognitive control'],
+  ['reading instruction','Reading instruction and open reading frame analysis','Reading instruction in the biology classroom using DNA sequencing'],
+  ['neural networks','Neural networks of neurons in the cerebral cortex','Artificial neural networks for classification of cortical neurons'],
+]){
+  test('discipline collisions preserve interdisciplinary evidence for '+topic,()=>{
+    const input={...profile,field:'',primaryTopic:topic,researchInterests:topic};
+    assert.equal(relevance(input,paper(collision)).score,0);
+    assert.ok(relevance(input,paper(bridge)).score>0);
+  });
+}

@@ -1,3 +1,4 @@
+import { conflictsWithDiscipline } from './discipline.js';
 import type { Professor, Publication, StudentProfile } from '../types.js';
 import { reviewed, reviews, memorial, validDirectory, verifiedFaculty, lastPublicationYear } from './appointments.js';
 import { terms } from './research-intent.js';
@@ -27,6 +28,7 @@ export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'
   const focus = tokens(question);
   const requested = focus.length ? focus : tokens(tags.join(' '));
   const text = [paper.title, paper.abstract || '', ...paper.keywords].map(normalize);
+  if (conflictsWithDiscipline(question,profile.field ?? '',text.join(' '))) return {score:0,shared:[]};
   const found = (phrase:string) => text.some(s=>has(s,phrase));
   const direct = requested.filter(found);
   const position=(group:string[])=>Math.min(...group.map(t=>has(question,t)?question.indexOf(' '+t+' '):Infinity));

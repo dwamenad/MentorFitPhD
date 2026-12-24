@@ -3,6 +3,7 @@ import { MotionConfig, motion } from 'motion/react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { Toaster } from 'sonner';
 
+import { DirectoryWorkspace } from './components/AdvisorActions';
 import { Landing } from './components/Landing';
 
 import { Button } from './components/ui/button';
@@ -46,6 +47,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <DirectoryWorkspace.Provider value={app}>
       <MotionConfig reducedMotion="user">
         <Suspense fallback={<p role="status" className="p-6">Loading workspace…</p>}>
           <div className="min-h-screen bg-background font-sans text-foreground selection:bg-accent/15">
@@ -132,6 +134,7 @@ export default function App() {
           </div>
         </Suspense>
       </MotionConfig>
+      </DirectoryWorkspace.Provider>
     </ErrorBoundary>
   );
 }

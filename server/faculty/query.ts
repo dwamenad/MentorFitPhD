@@ -1,10 +1,19 @@
 import { countries } from '../../src/lib/faculty-index.js';
 import { personKey } from '../../src/lib/appointments.js';
-import { supervisors } from './supervisors.js';
+import { supervisors, topicSupervisors } from './supervisors.js';
 import { hasBrazilIndex, hasFacultyIndex, indexFile } from './location.js';
 import { parseSearch, search } from './index.js';
 
 export async function queryFaculty(input: unknown) {
+  if (input && typeof input==='object' && 'mode' in input && input.mode==='topic') {
+    const {query,discipline,selected}=input as Record<string,unknown>;
+    if (typeof query!=='string' || !query.trim() || query.length>240 ||
+      typeof discipline!=='string' || discipline.length>100 || !Array.isArray(selected) ||
+      selected.length>Object.keys(countries).length || !selected.every(c=>typeof c==='string' && Object.hasOwn(countries,c)))
+      return {status:400,body:{error:'Invalid topic or country selection.'}};
+    if (!hasFacultyIndex()) return {status:503,body:{error:'Directory unavailable.'}};
+    return {status:200,body:{records:topicSupervisors(query,discipline,selected)}};
+  }
   if (input && typeof input==='object' && 'mode' in input && input.mode==='suggest') {
     const {query,country,offset=0}=input as Record<string,unknown>;
     if (typeof query!=='string' || query.length>120 || typeof country!=='string' ||

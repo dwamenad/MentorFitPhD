@@ -4,14 +4,23 @@
 
 The maintained Google Sheet has two tabs. **Directory** holds one public name per institution and **Coverage** totals the evidence categories. The private editor link lives in the shared Drive maintenance guide. The application needs neither Drive permissions nor an account.
 
-The December 24, 2026 import has 19,542 records across 308 institutions and 20,250 field/source pairs. Of these records, 6,263 have doctoral evidence, 10,888 are other institutional listings and 2,391 are grant leads. The original source checks are dated December 20–22. Importing a row does not refresh the evidence. These counts describe the snapshot, not available positions.
+The December 24, 2026 import has 19,595 records across 310 institutions and 20,303 field/source pairs. Of these records, 6,316 have doctoral evidence, 10,888 are other institutional listings and 2,391 are grant leads. The original source checks are dated December 20–24. Importing a row does not refresh the evidence. These counts describe the snapshot, not available positions.
 
 | Country | Doctoral evidence | Other faculty | Grant leads |
 | --- | ---: | ---: | ---: |
 | US | 4,023 | 5,074 | 2,391 |
 | CA | 2,023 | 72 | 0 |
-| GB | 158 | 1,768 | 0 |
+| GB | 185 | 1,768 | 0 |
 | AU | 59 | 3,974 | 0 |
+| FR | 26 | 0 | 0 |
+
+The [Nottingham Psychology supervisor directory](https://www.nottingham.ac.uk/psychology/study-with-us/phd-by-research/find-a-supervisor.aspx) supplies 27 UK profiles. The 26 French records are thesis supervisors from the [Université Paris Cité ED 261 competition](https://ed261.u-paris.fr/candidatures/concours-de-led261/) for 2026. Fields summarize the listed projects in English. Check the next cycle independently.
+
+Topic discovery requests up to six current doctoral records within the selected countries. Topic overlap takes priority over related fields. Neither is proof of recruitment. Directory suggestions have no publication score until publication evidence is evaluated. Save and Compare keep the listing open.
+
+### Mobile release check
+
+Run `node tools/check-directory-devices.mjs <app-url>` with Playwright Chromium and WebKit installed. Use an isolated guest session on a physical iPhone in Safari and an Android phone in Chrome for the manual pass. Record device, OS, browser version and release. Select France, page forward, save two people and compare one. Check that filters, page and scroll position persist. Rotate the phone, reload, then check both saved profiles in Shortlist. Search for autobiographical memory in France, select Search publications and expand Doctoral supervisors. Verify the source opens and that returning keeps the search. Repeat with large text and the keyboard visible.
 
 The server consumes the validated [snapshot](../server/faculty/directory.json) through [coverage](../server/faculty/coverage.ts). Faculty browsing, suggestions, institution counts, identity lookup and discovery enrichment all use that snapshot. It does not replace publication APIs, institution-specific admission evidence or the separate historical Brazil index. The [original roster assembler](../server/faculty/source-rosters.ts) is a baseline for regression checks, not a second runtime feed.
 
@@ -60,7 +69,7 @@ The offline builder downloads pinned public CSVs over HTTPS. For a disconnected 
 - The builder checks the source files, constructs an independent temporary index, runs an integrity check and query, checks population floors and replaces the active file only after success. An unsuccessful refresh leaves the previous index in place.
 - The read-only SQLite FTS5 file lives at `.data/faculty/capes.sqlite`, outside the frontend and Git. Node's built-in SQLite support is experimental in the pinned runtime. This is an isolated search artifact. User state remains in the existing browser, file or PostgreSQL stores.
 - Express and the Vercel function share `POST /api/faculty-index`. Supply JSON fields `query`, `institution`, `doctoral`, `historical` and `offset`. Use up to ten terms, at least one of three letters, and 120 total characters. Search uses word prefixes, accent folding and alphabetical paging. It neither calls the scoring engine nor writes workspaces.
-- Without the artifact Brazil is hidden and valid Brazilian queries return 503. The other four rosters work independently. To disable it explicitly set `FACULTY_INDEX_ENABLED=false` and restart. Preserve a last-known-good copy in private artifact storage for rollback. No database migrations are required.
+- Without the artifact Brazil is hidden and valid Brazilian queries return 503. The other five rosters work independently. To disable it explicitly set `FACULTY_INDEX_ENABLED=false` and restart. Preserve a last-known-good copy in private artifact storage for rollback. No database migrations are required.
 
 ## Original PhD supervisor pilot · 20 December 2026
 
@@ -73,7 +82,7 @@ The [reviewed snapshot](../server/faculty/rosters.ts) covers selected programs a
 | United Kingdom | 23 | [Cambridge Psychology](https://www.psychol.cam.ac.uk/study/grads/prosp-stu-pg/phd-in-psychology/potential-phd-psychology-supervisors) lists staff willing to consider supervision. Include the staff table only. |
 | Canada | 72 | [University of Ottawa Telfer](https://telfer.uottawa.ca/en/phd/faculty/) lists potential supervisors. Combine repeat listings across management fields. |
 
-Select a country and submit an empty search to browse. The shared endpoint accepts `country` values `US`, `CA`, `GB`, `AU` and `BR`. Omitted country retains the Brazilian API behavior. For the new rosters supply `query` (possibly empty), optional `institution` and a zero-based `offset`. Searches use accent-insensitive prefixes. The historical filter is specific to Brazil. Country changes reset the form and cancel outstanding requests.
+Select a country and submit an empty search to browse. The shared endpoint accepts `country` values `US`, `CA`, `GB`, `AU`, `FR` and `BR`. Omitted country retains the Brazilian API behavior. For the new rosters supply `query` (possibly empty), optional `institution` and a zero-based `offset`. Searches use accent-insensitive prefixes. The historical filter is specific to Brazil. Country changes reset the form and cancel outstanding requests.
 
 Review each official source before 180 days elapse. A roster dated in the future or at least 180 days old is excluded. If no reviewed rows remain in a country, searches return 503. Recheck the role wording, remove departed names and expired projects, review same-name collisions against institutional profiles and retain only the minimal facts in the snapshot. Update review dates, scope, counts and regression fixtures together. Run `npm run verify`. No background refresh or automatic proof of current appointment is provided.
 

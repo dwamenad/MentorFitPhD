@@ -21,7 +21,7 @@
     "db:studio": "echo \"Drizzle Studio is not configured for this lightweight SQL migration setup.\"",
     "smoke:postgres": "tsx server/db/smoke-postgres.ts",
     "verify:local": "npm run lint && npm test && npm run eval && npm run build && npm run test:api",
-    "verify:e2e": "npm run test:e2e",
+    "verify:e2e": "playwright test --project=light && playwright test --project=dark",
     "verify:postgres": "npm run db:migrate && npm run db:check && npm run smoke:postgres && PERSISTENCE_DRIVER=postgres npm run test:api",
     "measure": "MEASURE=1 playwright test performance.spec.ts --project=light",
     "verify": "npm run verify:local && npm run verify:e2e",

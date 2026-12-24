@@ -1,7 +1,9 @@
+import { relatedField } from '../../src/lib/discipline.js';
+import { terms } from '../../src/lib/research-intent.js';
 import { campusKey, personKey } from '../../src/lib/appointments.js';
 import { hasFacultyIndex } from './location.js';
 import schools from './us-schools.json' with { type: 'json' };
-import { countries, pageSize, type FacultyPage } from '../../src/lib/faculty-index.js';
+import { countries, pageSize, type Supervisor, type FacultyPage } from '../../src/lib/faculty-index.js';
 import { fold } from './index.js';
 import { faculty } from './coverage.js';
 
@@ -118,3 +120,52 @@ export function directoryMatch(name:string, institution:string, country:string, 
   const {field,source:url}=evidence.find(e=>e.source===source) ?? evidence[0];
   return {...person,field,source:url};
 }
+
+// Rank separate, source-linked supervision leads. Publication scores are never
+// assigned to directory records on the strength of a department label.
+export function topicSupervisors(query:string, discipline:string, selected:string[], now=Date.now()) {
+  const topic=canonical(query);
+  const field=canonical(discipline);
+  const related=relatedField(topic);
+  const meaningful=terms(topic).filter(word=>!generic.has(word));
+  const phrases=meaningful.slice(1).map((word,i)=>meaningful[i]+' '+word)
+    .filter(phrase=>topic.includes(phrase));
+  const hits: {record:Supervisor;score:number}[]=[];
+  const scope=selected.length ? [...new Set(selected)] : Object.keys(countries);
+  for (const country of scope) {
+    const index=cache.get(country) ?? countryIndex(country);
+    cache.set(country,index);
+    for(const {person,evidence,reviewed} of index) {
+      if(!person.confirmed || person.grant || !current(reviewed,now,person.expiry)) continue;
+      let best=0;
+      let hit:Supervisor|undefined;
+      for(const subject of evidence) {
+        const label=subject.terms.join(' ');
+        const overlap=meaningful.filter(word=>subject.terms.includes(word));
+        const phrase=phrases.some(s=>(' '+label+' ').includes(' '+s+' '));
+        const direct=phrase || overlap.some(term=>!ambiguous.has(term) &&
+          !(term==='memory' && topic.includes('working memory') && label.includes('collective memory')));
+        const exactField=field && field!=='any discipline' && (' '+label+' ').includes(' '+field+' ');
+        const adjacent=related?.test(label);
+        if(!direct && !adjacent && !exactField) continue;
+        const score=(phrase?100:0)+(direct?40:0)+overlap.length*3+(exactField?4:0)+(adjacent?2:0);
+        if(score<=best) continue;
+        best=score;
+        hit={...person,field:subject.field,source:subject.source,connection:direct?'topic':'field'};
+      }
+      if(hit) hits.push({record:hit,score:best});
+    }
+  }
+  hits.sort((a,b)=>b.score-a.score || a.record.name.localeCompare(b.record.name,'en'));
+  // Diversify institutions within each evidence tier.
+  const used=new Set<string>();
+  const first:Supervisor[]=[],rest:Supervisor[]=[];
+  for(const {record} of hits) {
+    (used.has(record.institution)?rest:first).push(record);
+    used.add(record.institution);
+  }
+  return [...first,...rest].sort((a,b)=>Number(b.connection==='topic')-Number(a.connection==='topic')).slice(0,6);
+}
+
+const generic=new Set('what which does can want understand people effects effect impact role use studies based related using change science sciences data methods modeling modelling'.split(' '));
+const ambiguous=new Set('collective working social decision making control neural learning networks network human health development processing model models'.split(' '));

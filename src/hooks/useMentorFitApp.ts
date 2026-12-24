@@ -619,9 +619,19 @@ export function useMentorFitApp() {
   };
 
   // A listing provides identity evidence only. Never infer applicant interests from it.
+  const [selecting,setSelecting]=useState(false);
   const selectAdvisor:AdvisorAction = async (person,action) => {
+    if(selecting) throw Error('An advisor selection is already in progress.');
+    setSelecting(true);
+    try {await addAdvisor(person,action)} finally {setSelecting(false)}
+  };
+
+  const addAdvisor:AdvisorAction = async (person,action) => {
     const profile=studentProfile ?? {...guestProfile('','',false),browseOnly:true};
-    const {professor:p}=await ingestProfessorUrl(person.source,profile,undefined,person);
+    const signal=session.current.signal;
+    const {professor:p}=await ingestProfessorUrl(person.source,profile,signal,person);
+    if(signal.aborted || staleTab.current) throw Error('Workspace changed.');
+    const {professors,shortlistIds,comparisonIds}=currentWorkspace.current();
     const prior=professors.find(old=>old.id===p.id);
     const publications=[...new Map([...p.publications,...(prior?.publications??[])].map(item=>[item.id,item])).values()];
     const pool=mergeProfessorPool(professors.filter(old=>old.id!==p.id),{...prior,...p,publications});
@@ -636,6 +646,7 @@ export function useMentorFitApp() {
     setProfessors(pool);
     if(action==='Save' && !shortlistIds.includes(record.id)) handleToggleShortlist(record.id);
     if(action==='Compare' && !comparisonIds.includes(record.id)) handleToggleComparison(record.id);
+    if(action!=='View profile') return;
     location.hash='researcher/'+encodeURIComponent(record.id);
     setView('dashboard');
   };
@@ -651,7 +662,7 @@ export function useMentorFitApp() {
     authUser,
     authConfig,
     isAuthLoading, draftPrefix,
-    isSyncingWorkspace,
+    isSyncingWorkspace, selecting,
     discoveryState,
     isDiscoveringRecommendations,
     isStartingCheckout,

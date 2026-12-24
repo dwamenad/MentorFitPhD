@@ -77,9 +77,9 @@ test('guest directory bounds input and fails closed when disabled',async()=>{
 });
 
 test('reviewed PhD sources are country scoped, paged and distinct',()=>{
-  const now=Date.parse('2026-12-22');
+  const now=Date.parse('2026-12-24');
   const keys = new Set<string>();
-  const hosts = new Set(['hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
+  const hosts = new Set(['ed261.u-paris.fr','www.nottingham.ac.uk','hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
     'projects.gradschool.duke.edu','academiccatalog.umd.edu','www.grad.ubc.ca',
     'staffprofiles.bournemouth.ac.uk','www.sheffield.ac.uk','business-school.exeter.ac.uk',
     'comp.anu.edu.au','about.uq.edu.au','www.memphis.edu','www.coastal.edu',
@@ -100,13 +100,13 @@ test('reviewed PhD sources are country scoped, paged and distinct',()=>{
     }
   }
   assert.ok(keys.size >= 10000);
-  for(const country of ['US','CA','GB','AU']){
+  for(const country of ['US','CA','GB','AU','FR']){
 
     const rows=Array.from(faculty(country)).filter(p=>!p.grant);
     const count=rows.filter(p=>p.confirmed).length;
     const first=supervisors({country,query:''},now)!;
     assert.equal(first.profiles,rows.length);
-    assert.ok(new Set(rows.map(row=>row.institution)).size>=2);
+    assert.ok(new Set(rows.map(row=>row.institution)).size>=(country==='FR'?1:2));
     assert.equal(first.confirmed,count);
     assert.ok(first.more && count>10);
     const next=supervisors({country,query:'',offset:10},now)!;
@@ -127,7 +127,7 @@ test('reviewed PhD sources are country scoped, paged and distinct',()=>{
   assert.equal(supervisors({country:'US',query:'Brundage'},now)?.records.length,0);
   assert.equal(supervisors({country:'AU',query:'',institution:'WVU'},now)?.records.length,0);
   assert.equal(supervisors({country:'GB',query:''},now+180*86400000)?.profiles,0);
-  assert.equal(supervisors({country:'GB',query:''},now-2*86400000-1)?.profiles,0);
+  assert.equal(supervisors({country:'GB',query:''},now-4*86400000-1)?.profiles,0);
   for(const country of ['UK','__proto__',null,[]]) assert.equal(supervisors({country,query:''}),undefined);
 
 });
@@ -183,4 +183,21 @@ test('award leads require opt-in and never qualify as doctoral supervision',()=>
   assert.equal(supervisors({...input,unit:'193900',doctoral:true},now)?.total,128);
   assert.equal(supervisors({...input,unit:'104151',doctoral:true},now)?.total,23);
   assert.equal(supervisors({...input,unit:'193900'},now+180*86400000)?.total,0);
+});
+
+import {topicSupervisors} from '../server/faculty/supervisors';
+import {queryFaculty} from '../server/faculty/query';
+test('topic discovery prioritizes specific supervision evidence and respects geography and expiry',async()=>{
+  const date=Date.parse('2026-12-24');
+  const results=topicSupervisors('working memory and selective attention','',[],date);
+  assert.equal(results[0].name,'Jan Derrfuss');
+  assert.ok(results.some(p=>p.name==='Nicholas Myers'));
+  assert.ok(results.every(p=>p.confirmed && !p.grant && p.name!=='Bo Sanitioso'));
+  const france=topicSupervisors('autobiographical memory','',['FR'],date);
+  assert.equal(france[0].name,'Pascale Piolino');
+  assert.equal(france[0].connection,'topic');
+  assert.ok(france.every(p=>p.country==='FR'));
+  assert.deepEqual(topicSupervisors('memory','',['FR'],Date.parse('2027-07-01')),[]);
+  assert.equal((await queryFaculty({mode:'topic',selected:['XX'],query:'memory',discipline:''})).status,400);
+  assert.equal(topicSupervisors('minimum wage','',[],date)[0].connection,'field');
 });

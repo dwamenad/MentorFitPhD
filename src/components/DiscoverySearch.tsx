@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { DirectoryWorkspace } from "./AdvisorActions";
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { searchFaculty } from '@/lib/api';
 import { countries, pageSize, type Supervisor } from '@/lib/faculty-index';
@@ -13,6 +14,7 @@ type Props={
 };
 
 export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,disabled,landing,children,validationError}:Props) {
+  const workspace=useContext(DirectoryWorkspace);
   const [rows,setRows]=useState<Supervisor[]>([]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -44,7 +46,7 @@ export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,dis
   async function choose(person:Supervisor,action:string) {
     if(!onAdvisor || busy)return;
     setBusy(true);
-    try {await onAdvisor(person,action);setValue('');setRows([]);last.current='';setFocused(false)}
+    try {await onAdvisor(person,action);if(action!=='View profile')return;setValue('');setRows([]);last.current='';setFocused(false)}
     catch {setError('Could not open that profile. Try again.')}
     finally {setBusy(false)}
   }
@@ -99,8 +101,12 @@ export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,dis
         <button type="button" disabled={busy} onClick={()=>choose(row,'View profile')} className="min-w-40 flex-1 text-left hover:underline">
           <strong className="block">{row.name}</strong>{row.institution} · {row.field}
         </button>
-        {['Save','Compare'].map(action=><button type="button" disabled={busy} key={action} onClick={()=>choose(row,action)}
-          className="min-h-10 px-1 text-xs font-semibold text-accent">{action}</button>)}
+        {['Save','Compare'].map(action=>{
+          const id=workspace.professors.find(p=>p.directory?.name===row.name && p.directory.institution===row.institution)?.id;
+          const selected=id && (action==='Save'?workspace.shortlistIds:workspace.comparisonIds).includes(id);
+          return <button type="button" disabled={workspace.selecting || busy || !!selected} key={action} onClick={()=>choose(row,action)}
+            className="min-h-10 px-1 text-xs font-semibold text-accent">{selected?(action==='Save'?'Saved':'Comparing'):action}</button>
+        })}
       </li>)}</ul>
       <div className="flex justify-between">
         {offset>0 && <button type="button" onClick={()=>setOffset(offset-pageSize)}>Previous matches</button>}

@@ -83,6 +83,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 }
 
+export function findSupervisors(query:string,discipline:string,selected:string[],signal:AbortSignal) {
+  return request<{records:import('./faculty-index').Supervisor[]}>('/api/faculty-index',{
+    method:'POST',signal,headers:{'content-type':'application/json'},
+    body:JSON.stringify({mode:'topic',query,discipline,selected}),
+  });
+}
+
 export function searchFaculty(input: {country:string; mode?:'schools'|'people'|'suggest'; grants?:boolean; unit?:string; query:string; institution:string; doctoral:boolean; historical:boolean; offset:number}, signal: AbortSignal) {
   return request<import('./faculty-index').FacultyPage>('/api/faculty-index', {
     method: 'POST', signal, headers: { 'content-type':'application/json' }, body: JSON.stringify(input),
