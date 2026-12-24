@@ -54,16 +54,16 @@ export function ResearcherDetailPanel({
   const source = publicProfile(professor);
   return (
     <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <div data-section="Overview" className="flex items-start justify-between gap-4 py-5 md:col-span-2">
+      <div data-section="Overview" className="flex items-start justify-between gap-4 py-2 sm:py-4 md:col-span-2">
         <div>
           <SectionLabel>Researcher profile</SectionLabel>
-          <h3 className="mt-2 text-2xl font-bold">{professor.fullName}</h3>
+          <h3 className="mt-2 font-serif text-2xl font-semibold sm:text-3xl">{professor.fullName}</h3>
           <p className="mt-2 text-sm text-muted-foreground">{[professor.institution, professor.department, professor.country].filter(Boolean).join(' • ')}</p>
         </div>
       </div>
 
 
-      <nav aria-label="Researcher sections" className="sticky top-0 z-10 flex flex-wrap gap-x-3 border-b bg-background py-1 text-left text-xs md:flex-col md:border-0 md:text-sm [&_button]:text-left">
+      <nav aria-label="Researcher sections" className="sticky top-0 z-10 [@media(max-height:480px)]:static flex flex-wrap gap-x-3 border-b bg-background py-1 text-left text-xs md:flex-col md:border-0 md:text-sm [&_button]:text-left">
         <button className="min-h-11 font-semibold text-accent underline" onClick={onReturn}>← Back to results</button>
         {['Overview','Research','Opportunities','Sources'].map(label =>
           <button key={label} aria-current={section===label?'location':undefined} className={`min-h-11 rounded-lg px-2 hover:underline ${section===label?'bg-accent/10 font-semibold':''}`} onClick={event => {

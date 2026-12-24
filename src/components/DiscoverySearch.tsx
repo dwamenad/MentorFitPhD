@@ -8,10 +8,11 @@ import { Button } from './ui/button';
 
 type Props={
   value:string; setValue:(value:string)=>void; onTopic:(value:string)=>void;
+  children?: React.ReactNode; validationError?: string;
   country?:string; onAdvisor?:AdvisorAction; disabled?:boolean; landing?:boolean;
 };
 
-export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,disabled,landing}:Props) {
+export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,disabled,landing,children,validationError}:Props) {
   const [rows,setRows]=useState<Supervisor[]>([]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -70,18 +71,26 @@ export function DiscoverySearch({value,setValue,onTopic,country='',onAdvisor,dis
     }
     setFocused(false);onTopic(term);
   }
-  return <div className="min-w-0" onKeyDown={e=>{if(e.key==='Escape')setFocused(false)}}>
+  const action = <Button type="button" disabled={disabled||busy} className="min-h-11 bg-accent px-3 sm:px-5 text-accent-foreground" onClick={submit}>{landing?'Find advisors':'Search'}</Button>;
+  return <div className="@container min-w-0 [overflow-wrap:anywhere]" onKeyDown={e=>{if(e.key==='Escape')setFocused(false)}}>
     <div className="flex items-center gap-2 rounded-xl border border-input bg-card p-1.5 focus-within:ring-2 focus-within:ring-accent">
       <Search aria-hidden className="ml-2 size-4 shrink-0 text-muted-foreground"/>
       <input type="text" disabled={busy||disabled} id={landing?'quick-search-topic':'discover-query'}
         aria-label={landing?'Topic, professor, university or department':'Search researchers'}
-        placeholder="Topic, name, school or field"
+        aria-invalid={validationError ? true : undefined}
+        aria-describedby={landing ? (validationError ? 'quick-search-error quick-search-hint' : 'quick-search-hint') : undefined}
+        placeholder={landing ? 'e.g. social cognition' : 'Topic or name'}
         value={value} maxLength={800} autoComplete="off" onFocus={()=>setFocused(true)}
         onChange={e=>{last.current='';setRows([]);setMore(false);setError('');setValue(e.target.value);setOffset(0);setFocused(true)}}
         onKeyDown={e=>{if(e.key==='Enter' && !e.nativeEvent.isComposing){e.preventDefault();submit()}}}
         className="min-h-10 min-w-0 flex-1 bg-transparent text-base outline-none"/>
-      <Button type="button" disabled={disabled||busy} className="min-h-10 bg-accent px-3 text-accent-foreground" onClick={submit}>{landing?'Find advisors':'Search'}</Button>
+      {!landing && action}
     </div>
+    {validationError && <p id="quick-search-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{validationError}</p>}
+    {landing && <div className="mt-3 flex flex-col gap-3 @sm:flex-row @sm:items-end">
+      {children}
+      {action}
+    </div>}
     {error && <p role="alert" className="py-2 text-sm">{error} <button type="button" className="underline" onClick={()=>{setError('');setFocused(false);onTopic(term)}}>Search publications</button></p>}
     {focused && (rows.length>0 || offset>0) && <section aria-label="Matching faculty" className="mt-1 rounded-xl border bg-card p-2 text-sm">
       <button type="button" className="min-h-10 text-left font-semibold text-accent underline" onClick={()=>{setFocused(false);onTopic(term)}}>Search publications for “{term}”</button>

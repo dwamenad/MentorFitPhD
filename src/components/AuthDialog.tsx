@@ -1,7 +1,6 @@
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useEffect, useState } from 'react';
 import { Loader2, Mail, UserRound } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,19 +8,22 @@ import { Input } from '@/components/ui/input';
 type AuthMode = 'signup' | 'login';
 
 export function AuthDialog({
+  initialMode,
   open,
   onClose,
   onLogin,
   onSignup,
   googleOAuthEnabled,
 }: {
+  initialMode: AuthMode;
   open: boolean;
   onClose: () => void;
   onLogin: (email: string, password: string) => Promise<void>;
   onSignup: (name: string, email: string, password: string) => Promise<void>;
   googleOAuthEnabled: boolean;
 }) {
-  const [mode, setMode] = useState<AuthMode>('signup');
+  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [failure, setFailure] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -38,8 +40,10 @@ export function AuthDialog({
   }
 
   const handleSubmit = async () => {
+    if (isSubmitting) return;
+    setFailure('');
     if (!email.trim() || !password.trim() || (mode === 'signup' && !name.trim())) {
-      toast.error('Complete all required fields first.');
+      setFailure('Complete all required fields first.');
       return;
     }
 
@@ -57,7 +61,7 @@ export function AuthDialog({
       setPassword('');
       onClose();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to finish authentication.');
+      setFailure(error instanceof Error ? error.message : 'Unable to finish authentication.');
     } finally {
       setIsSubmitting(false);
     }
@@ -66,7 +70,7 @@ export function AuthDialog({
   return (
     <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
       <DialogContent showCloseButton={false} className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-none p-0 sm:max-w-md">
-      <div className="w-full max-w-md rounded-[28px] border border-border bg-card p-6 shadow-2xl">
+      <div className="w-full max-w-md rounded-xl bg-card p-4 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
@@ -88,28 +92,28 @@ export function AuthDialog({
           <button
             type="button"
             aria-pressed={mode === 'signup'}
-            onClick={() => setMode('signup')}
-            className={`rounded-2xl px-4 py-2 text-sm font-semibold transition-colors ${mode === 'signup' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+            onClick={() => { setFailure(''); setMode('signup'); }}
+            className={`rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${mode === 'signup' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
           >
             Create Account
           </button>
           <button
             type="button"
             aria-pressed={mode === 'login'}
-            onClick={() => setMode('login')}
-            className={`rounded-2xl px-4 py-2 text-sm font-semibold transition-colors ${mode === 'login' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+            onClick={() => { setFailure(''); setMode('login'); }}
+            className={`rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${mode === 'login' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
           >
             Sign In
           </button>
         </div>
 
-        <div className="mt-6 space-y-4">
+        <form className="mt-5 space-y-4" onSubmit={event => { event.preventDefault(); void handleSubmit(); }}>
           {mode === 'signup' ? (
             <div className="space-y-2">
               <label htmlFor="auth-name" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Name</label>
               <div className="relative">
                 <UserRound className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input id="auth-name" value={name} onChange={(event) => setName(event.target.value)} className="pl-9 h-10" placeholder="Alex Chen" />
+                <Input id="auth-name" required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="pl-9 h-10" placeholder="Alex Chen" />
               </div>
             </div>
           ) : null}
@@ -118,38 +122,29 @@ export function AuthDialog({
             <label htmlFor="auth-email" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id="auth-email" value={email} onChange={(event) => setEmail(event.target.value)} className="pl-9 h-10" placeholder="you@example.com" type="email" />
+              <Input id="auth-email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} className="pl-9 h-10" placeholder="you@example.com" type="email" />
             </div>
           </div>
 
           <div className="space-y-2">
             <label htmlFor="auth-password" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Password</label>
-            <Input id="auth-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-10" placeholder="At least 8 characters" type="password" />
+            <Input id="auth-password" required autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} className="h-10" placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'} type="password" />
           </div>
-        </div>
-
-        <div className="mt-6 space-y-3">
-          <Button onClick={handleSubmit} className="h-10 w-full font-semibold" disabled={isSubmitting}>
+          {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
+          <Button type="submit" className="h-10 w-full font-semibold" disabled={isSubmitting}>
             {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
             {mode === 'signup' ? 'Create Account' : 'Sign In'}
           </Button>
 
-          <Button
+        </form>
+        {googleOAuthEnabled && <Button
             variant="outline"
-            className="h-10 w-full font-semibold"
-            disabled={!googleOAuthEnabled || isSubmitting}
-            onClick={() => {
-              if (!googleOAuthEnabled) {
-                toast.error('Google OAuth is not configured yet.');
-                return;
-              }
-
-              window.location.assign('/auth/google/start');
-            }}
+            className="mt-3 h-10 w-full font-semibold"
+            disabled={isSubmitting}
+            onClick={() => window.location.assign('/auth/google/start')}
           >
             Continue with Google
-          </Button>
-        </div>
+          </Button>}
       </div>
       </DialogContent>
     </Dialog>

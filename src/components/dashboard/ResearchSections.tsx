@@ -47,7 +47,7 @@ export function ResearchSections({ professor, profile, onUpdate, saved, canSave,
             <p>{sharedTerms.length ? 'Shared terms · ' + sharedTerms.join(', ') : 'No shared topic terms identified.'}</p>
             {sharedMethods.length > 0 && <p>Possible shared methods · {sharedMethods.join(', ')}</p>}
             {professor.application?.papers.some(item => item.id === paper.id) ?
-              <p className="text-accent">In reading list · manage in Saved</p> :
+              <p className="text-accent">In reading list · manage in Shortlist</p> :
               <button className="min-h-11 font-semibold text-accent underline" disabled={!canSave} onClick={() => {
                 if (!saved) onSave();
                 onUpdate({ application: addPaper(professor, paper, [...sharedTerms, ...sharedMethods].join(', ')) });

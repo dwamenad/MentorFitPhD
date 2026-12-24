@@ -11,8 +11,8 @@ export function ResearchProfiles({profile,storageKey,onRun,disabled}:{
     try { localStorage.setItem(storageKey,JSON.stringify(rows)); setSaved(rows); }
     catch { toast.error('Could not save research profiles on this device.'); }
   }
-  return <details className="text-sm">
-    <summary className="cursor-pointer py-2 font-semibold">Research profiles ({saved.length})</summary>
+  return <details className="rounded-xl border bg-card px-4 py-1 text-sm">
+    <summary className="cursor-pointer py-2 text-accent font-semibold">Research profiles ({saved.length})</summary>
     <p className="mb-2 text-muted-foreground">Saved on this device. Searches share your shortlist and application notes.</p>
     <button className="min-h-10 font-semibold text-accent" disabled={saved.some(p=>JSON.stringify(p)===JSON.stringify(profile))}
       onClick={()=>persist([...saved,profile])}>Save current profile</button>

@@ -554,7 +554,7 @@ for (const width of [375, 768, 1440]) {
     await expect(cards).toHaveCount(2);
     await check('discover');
     await expect(cards.first().getByRole('heading').first()).toBeInViewport();
-    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    await page.getByRole('button', { name: 'Filter results', exact: true }).click();
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
     await drawer.getByLabel('Published method').selectOption('Survey Methods');
@@ -686,6 +686,15 @@ for (const width of [375, 1440]) {
     await page.getByLabel('CV', { exact: true }).check();
     await page.getByLabel('Why I saved this paper').fill('Read before meeting');
     await page.getByLabel('Read', { exact: true }).check();
+    let removalPrompt = '';
+    page.once('dialog', async dialog => {
+      removalPrompt = dialog.message();
+      await dialog.dismiss();
+    });
+    await page.getByRole('button', {name: 'Remove paper'}).first().click();
+    expect(removalPrompt).toContain('notes and read status');
+    await expect(page.getByLabel('Why I saved this paper')).toHaveValue('Read before meeting');
+    await expect(page.getByLabel('Read', {exact: true})).toBeChecked();
     await page.getByRole('button', { name: 'Draft outreach' }).click();
     await expect(page.getByLabel('Outreach draft')).toHaveValue(/advisor fit evidence/);
     await page.getByLabel('Application stage').scrollIntoViewIfNeeded();

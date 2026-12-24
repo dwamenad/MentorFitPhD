@@ -58,13 +58,13 @@ export function BuildStatusDialog({
   return (
     <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
       <DialogContent showCloseButton={false} className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-none p-0 sm:max-w-4xl">
-      <div className="mf-panel-strong w-full max-w-4xl rounded-[32px]">
-        <div className="flex items-start justify-between gap-4 border-b border-border p-6">
+      <div className="mf-panel-strong w-full max-w-4xl rounded-xl">
+        <div className="flex items-start justify-between gap-4 border-b border-border p-4 sm:p-6">
           <div>
             <SectionLabel>Service Status</SectionLabel>
-            <DialogTitle className="mt-2 text-3xl font-bold">What you can use in MentorFit today</DialogTitle>
+            <DialogTitle className="mt-2 text-2xl font-semibold sm:text-3xl">Workspace features</DialogTitle>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              A product-facing view of the core workspace capabilities available to students.
+              These labels describe feature availability. They do not monitor live outages.
             </p>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
@@ -72,17 +72,17 @@ export function BuildStatusDialog({
           </Button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="grid gap-4 md:grid-cols-2">
             {capabilityItems.map((item) => {
               const Icon = item.icon;
               const local = !accountsEnabled && item.label === 'Account sync';
 
               return (
-                <section key={item.label} className="mf-subpanel rounded-2xl p-5">
-                  <div className="flex items-start justify-between gap-4">
+                <section key={item.label} className="mf-subpanel rounded-xl p-4">
+                  <div className="flex flex-col items-start gap-2">
                     <div className="flex items-start gap-3">
-                      <Icon className="mt-0.5 size-5 text-accent" />
+                      <Icon className="mt-0.5 size-5 shrink-0 text-accent" />
                       <div>
                         <h3 className="font-bold">{item.label}</h3>
                         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{local ? 'Your work stays in this browser. Sign-in and billing are unavailable here.' : item.detail}</p>
@@ -97,7 +97,7 @@ export function BuildStatusDialog({
 
           <div className="mt-5 rounded-2xl border border-border bg-background/35 p-5">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 size-5 text-success" />
+              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
               <p className="text-sm leading-relaxed text-muted-foreground">
                 MentorFit is decision support, not a substitute for reviewing faculty pages, recent publications, program requirements, and direct advisor expectations.
               </p>

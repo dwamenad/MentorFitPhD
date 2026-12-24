@@ -19,8 +19,8 @@ export function SearchOptions({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAd
     if(e.key==='Escape' && open){setOpen(false);trigger.current?.focus()}
   }}>
     <button ref={trigger} type="button" aria-expanded={open} onClick={()=>setOpen(!open)}
-      className="min-h-10 text-sm font-medium text-accent hover:underline">Advanced filters</button>
-    {open && <section aria-label="Advanced filters" className="rounded-xl border bg-card text-sm">
+      className="min-h-10 text-sm font-medium text-accent hover:underline">Browse faculty directory <span aria-hidden="true">{open ? "−" : "+"}</span></button>
+    {open && <section aria-label="Faculty directory" className="rounded-xl border bg-card text-sm">
       <Directory onAdvisor={async(p,a)=>{await onAdvisor(p,a);setOpen(false)}} brazilIndex={brazilIndex}/>
     </section>}
   </div>
@@ -38,7 +38,7 @@ function Directory({brazilIndex,onAdvisor}:{brazilIndex?:boolean;onAdvisor:Advis
     }
     return <>
       <div className="border-b px-4 pt-4 sm:px-7 sm:pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-serif text-xl">Filter faculty listings</h2>
           <select aria-label="Country" className="h-10 rounded-lg border bg-background px-3 font-medium" value={country}
             onChange={e=>{ setCountry(e.target.value); switchView(false); }}>

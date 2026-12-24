@@ -34,20 +34,20 @@ export function PricingDialog({
   return (
     <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
       <DialogContent showCloseButton={false} className="max-h-[90dvh] grid-cols-1 overflow-y-auto border-none p-0 sm:max-w-4xl">
-      <div className="w-full max-w-4xl rounded-[32px] border border-border bg-card p-6 shadow-2xl">
+      <div className="w-full max-w-4xl rounded-xl bg-card p-4 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
               Pricing
             </p>
-            <DialogTitle className="mt-2 text-3xl font-bold">MentorFit plans</DialogTitle>
+            <DialogTitle className="mt-2 text-2xl font-semibold sm:text-3xl">MentorFit plans</DialogTitle>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Close
           </Button>
         </div>
 
-        <div className="mt-8 grid min-w-0 gap-5 lg:grid-cols-2">
+        <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
           <PlanCard
             accent="border-border"
             label={accounts && authUser ? 'Free account' : 'Free guest access'}
@@ -121,7 +121,7 @@ function PlanCard({
   accent: string;
 }) {
   return (
-    <div className={`rounded-[28px] border bg-background/80 p-6 ${accent}`}>
+    <div className={`rounded-xl border bg-background/80 p-4 sm:p-6 ${accent}`}>
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{label}</p>

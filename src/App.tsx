@@ -105,7 +105,7 @@ export default function App() {
               ) : null}
 
             <Suspense fallback={<p role="status">Loading dialog…</p>}>
-              {app.authDialogOpen && <AuthDialog
+              {app.authDialogOpen && <AuthDialog initialMode={app.view === "landing" ? "login" : "signup"}
                 open={app.authDialogOpen}
                 onClose={() => app.setAuthDialogOpen(false)}
                 onLogin={app.actions.handleLogin}

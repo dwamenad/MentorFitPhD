@@ -24,9 +24,10 @@ export function ComparisonView({
   const [priority,setPriority]=useState('Topic overlap');
   if (professors.length === 0) {
     return (
-      <div className="mf-panel rounded-2xl border-dashed py-20 text-center">
+      <div className="mf-panel rounded-2xl border-dashed px-4 py-12 text-center">
+        <h1 className="mb-2 text-2xl font-semibold">Choose advisors to compare</h1>
         <p className="text-sm text-muted-foreground">
-          Go back to Discover, select at least two professors for comparison, then reopen the compare view.
+          Select Compare on two to four researcher cards in Discover or Shortlist.
         </p>
       </div>
     );
@@ -56,7 +57,7 @@ export function ComparisonView({
   });
   return (
     <div className="space-y-5">
-      <section className="mf-panel-strong rounded-2xl border border-border p-5 sm:p-6">
+      <section className="mf-panel-strong rounded-xl border border-border p-4 sm:p-6">
         <p className="flex items-center gap-2 text-xs font-semibold text-accent"><Scale aria-hidden="true" className="size-4" /> Comparison Summary</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Compare your advisor options</h1>
         <label className="my-3 flex flex-wrap items-center gap-3 text-sm">Show first<select className="rounded-lg border bg-background p-2" value={priority} onChange={e=>setPriority(e.target.value)}>
@@ -83,15 +84,15 @@ export function ComparisonView({
         })}
       </div>
 
-      <div className="mf-panel max-w-full overflow-x-auto rounded-2xl border" role="region" aria-label="Application comparison" tabIndex={0}>
-        <table className="w-full text-left text-sm [overflow-wrap:anywhere]">
-          <caption className="p-4 text-left">Application details · Highlighted rows differ. Grants do not confirm a funded position.</caption>
-          <thead><tr><th scope="col" className="min-w-32 p-3">Check</th>{professors.map(p =>
-            <th key={p.id} scope="col" className="min-w-52 p-3">{p.fullName}</th>)}</tr></thead>
+      <div className="mf-panel max-h-[65dvh] max-w-full overflow-auto rounded-2xl border" role="region" aria-label="Application comparison" tabIndex={0}>
+        <table className="w-full border-separate border-spacing-0 text-left text-sm [overflow-wrap:anywhere]">
+          <caption className="p-4 text-left">Application details · Highlighted rows differ. Scroll across for advisors and down for more checks. Grants do not confirm a funded position.</caption>
+          <thead><tr><th scope="col" className="sticky top-0 left-0 z-20 min-w-24 border-r border-b bg-card p-2 sm:min-w-32 sm:p-3">Check</th>{professors.map(p =>
+            <th key={p.id} scope="col" className="sticky top-0 z-10 min-w-52 border-b bg-card p-3">{p.fullName}</th>)}</tr></thead>
           <tbody>{(Object.keys(rows[0]) as (keyof typeof rows[number])[]).filter(key=>rows.some(row=>!row[key].startsWith('Unknown')))
             .sort((a,b)=>Number(b===priority)-Number(a===priority)).map(key =>
             <tr key={key} className={new Set(rows.map(row => row[key])).size > 1 ? 'bg-accent/10' : ''}>
-              <th scope="row" className="border-t p-3">{key}</th>
+              <th scope="row" className="sticky left-0 border-t border-r bg-card p-2 sm:p-3">{key}</th>
               {rows.map((row, i) => <td key={professors[i].id} className={'border-t p-3 align-top whitespace-pre-wrap ' +
                 (row[key].startsWith('Unknown') ? 'font-semibold text-muted-foreground' : '')}>{row[key]}</td>)}
             </tr>)}</tbody>

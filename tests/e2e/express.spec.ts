@@ -70,8 +70,8 @@ test('real sessions keep guest, A and B separate on a shared browser', async ({p
 
 test('directory selection saves the indexed identity without inventing publications', async ({page})=>{
   await page.goto('/');
-  await page.getByRole('button',{name:/advanced filters/i}).click();
-  const first=page.getByRole('region',{name:'Advanced filters'}).getByRole('article').first();
+  await page.getByRole('button',{name:/browse faculty directory/i}).click();
+  const first=page.getByRole('region',{name:'Faculty directory'}).getByRole('article').first();
   const name=await first.getByRole('heading').innerText();
   await first.getByRole('button',{name:'Save',exact:true}).click();
   await expect(page.getByRole('main')).toHaveAccessibleName(name+' researcher profile');
@@ -99,4 +99,97 @@ test('Discover accepts a university, department and immediate name submission wi
   await page.getByLabel('Research interests').fill('Gambling and decision neuroscience');
   await page.getByRole('button',{name:'Save and search'}).click();
   await expect(page.getByRole('article').filter({hasText:'API Fixture'}).first()).toBeVisible();
+});
+
+test('narrow quick search keeps country reachable before submit and explains invalid input', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 800});
+  await page.goto('/');
+  const form = page.getByRole('form', {name: 'Quick advisor search'});
+  const query = form.getByRole('textbox');
+  await query.press('Enter');
+  await expect(query).toBeFocused();
+  await expect(query).toHaveAttribute('aria-invalid', 'true');
+  await expect(query).toHaveAccessibleDescription(/at least two characters/);
+  await query.fill('social cognition');
+  await expect(form.getByRole('alert')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(form.getByLabel('Country')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(form.getByRole('button', {name: 'Find advisors'})).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('sign in opens the login form and keyboard users can switch modes', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Sign in', exact: true}).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', {name: 'Sign in to MentorFit'})).toBeVisible();
+  await dialog.getByLabel('Password').press('Enter');
+  await expect(dialog.getByLabel('Email')).toBeFocused();
+  await dialog.getByRole('button', {name: 'Create Account', pressed: false}).press('Enter');
+  await expect(dialog.getByLabel('Name', {exact: true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('narrow setup focuses each step and reviews optional preferences before searching', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 640});
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Advanced setup'}).click();
+  const heading = page.getByRole('heading', {level: 1});
+  await expect(heading).toBeFocused();
+  await page.getByLabel('Entry year').fill('2029');
+  await page.getByRole('button', {name: 'Continue'}).click();
+  await expect(page.getByRole('heading', {name: /Describe what/})).toBeFocused();
+  await page.getByPlaceholder(/I am interested/i).fill('memory consolidation');
+  await page.getByRole('button', {name: 'Continue'}).click();
+  await expect(page.getByRole('heading', {name: 'Review your search'})).toBeFocused();
+  await expect(page.locator('dl')).toContainText('2029');
+  await expect(page.locator('dl')).toContainText('All available countries');
+  await page.getByRole('button', {name: 'Back'}).click();
+  await expect(page.getByPlaceholder(/I am interested/i)).toHaveValue('memory consolidation');
+});
+
+test('canceling reset in a short landscape viewport keeps the workspace', async ({page}) => {
+  await page.setViewportSize({width: 640, height: 320});
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Try an example'}).click();
+  const cards = page.getByRole('article');
+  await expect(cards.first()).toBeVisible();
+  await page.getByRole('button', {name: 'Workspace menu'}).click();
+  await page.getByRole('button', {name: 'Reset workspace'}).click();
+  await page.getByRole('button', {name: 'Cancel', exact: true}).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(cards.first()).toBeVisible();
+});
+
+test('directory and result filters are distinct and comparison headers stay aligned', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 540});
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Try an example'}).click();
+  const cards = page.getByRole('article');
+  await expect(cards.first()).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Filter results'})).toBeVisible();
+  const browse = page.getByRole('button', {name: 'Browse faculty directory'});
+  await browse.click();
+  await expect(page.getByRole('region', {name: 'Faculty directory'})).toBeVisible();
+  await browse.click();
+  for (let i = 0; i < 4; i++) {
+    await cards.nth(i).getByRole('button', {name: 'Compare', exact: true}).click();
+  }
+  await page.getByRole('button', {name: 'Compare 4 researchers'}).click();
+  const table = page.getByRole('region', {name: 'Application comparison'});
+  await table.scrollIntoViewIfNeeded();
+  await table.evaluate(node => {
+    node.scrollTop = node.scrollHeight;
+    node.scrollLeft = node.scrollWidth;
+  });
+  await expect.poll(() => table.evaluate(node => {
+    const bounds = node.getBoundingClientRect();
+    const name = node.querySelector('thead th:last-child')!.getBoundingClientRect();
+    const row = node.querySelector('tbody tr:last-child th')!.getBoundingClientRect();
+    return node.scrollLeft > 0 && node.scrollTop > 0 &&
+      Math.abs(name.top - bounds.top) < 3 && Math.abs(row.left - bounds.left) < 3 &&
+      name.right <= bounds.right && name.right > bounds.left + row.width;
+  })).toBe(true);
 });

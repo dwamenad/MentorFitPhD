@@ -90,9 +90,9 @@ export function ManualProfessorDialog({
         <div className="flex items-start justify-between gap-4">
           <div>
             <SectionLabel>Manual Evaluation</SectionLabel>
-            <DialogTitle className="mt-2 text-3xl font-bold">Evaluate a professor before adding them</DialogTitle>
+            <DialogTitle className="mt-2 text-2xl font-semibold sm:text-3xl">Evaluate a professor</DialogTitle>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Paste a public faculty, lab, ORCID, Google Scholar, or personal site URL. MentorFit will show the profile and any limitations before it joins your results.
+              Preview a public profile and its limitations before adding it to Discover.
             </p>
           </div>
           <Button variant="ghost" size="sm" onClick={handleClose}>
@@ -100,10 +100,10 @@ export function ManualProfessorDialog({
           </Button>
         </div>
 
-        <div className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="space-y-4">
             <div className="mf-subpanel rounded-2xl p-4">
-              <SectionLabel muted>Step 1</SectionLabel>
+              <SectionLabel muted>Public profile URL</SectionLabel>
               <div className="relative mt-3">
                 <LinkIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input

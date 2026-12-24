@@ -1,5 +1,5 @@
 import { recordUsage } from '@/lib/usage';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useCallback, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
 
@@ -40,7 +40,6 @@ export function Onboarding({
   const [step, setStep] = useState(draft?.step ?? 1);
   const [tag, setTag] = useState('');
   const [draftError, setDraftError] = useState(false);
-  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const [profile, setProfile] = useState<StudentProfile>(
     draft?.profile ?? (initialData
       ? {
@@ -81,10 +80,11 @@ export function Onboarding({
     setTag('');
   }
 
-  useLayoutEffect(() => {
+  const stepHeadingRef = useCallback((heading: HTMLHeadingElement | null) => {
+    if (!heading) return;
     window.scrollTo({ top: 0, behavior: 'auto' });
-    stepHeadingRef.current?.focus({ preventScroll: true });
-  }, [step]);
+    heading.focus({ preventScroll: true });
+  }, []);
 
   const next = () => setStep((current) => current + 1);
   const previous = () => setStep((current) => current - 1);
@@ -117,15 +117,14 @@ export function Onboarding({
   };
 
   return (
-    <div className="mf-shell min-h-screen px-4 py-8 lg:px-6 lg:py-10">
+    <div className="mf-shell min-h-screen px-4 py-4 [overflow-wrap:anywhere] sm:py-8 lg:px-6 lg:py-10">
       <div className="mx-auto max-w-6xl">
-      <div className="mb-5 flex items-center justify-between">
-        <div className="flex items-center gap-3 text-xl font-bold">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 font-serif text-lg font-semibold">
           <div className="flex size-10 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-accent">
             <GraduationCap className="size-5" />
           </div>
           <div>
-            <SectionLabel>Profile Setup</SectionLabel>
             <span>MentorFit</span>
           </div>
         </div>
@@ -135,9 +134,9 @@ export function Onboarding({
         </div>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className={step === 3 ? 'mx-auto max-w-3xl' : 'grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'}>
         <div className="mf-panel-strong min-w-0 rounded-2xl p-4 lg:p-7">
-          <div className="mb-8">
+          <div className="mb-5">
             <div className="mb-4 flex gap-2">
               {[1, 2, 3].map((index) => (
                 <div key={index} className={`h-1 flex-1 rounded-full transition-colors ${index <= step ? 'bg-accent' : 'bg-border'}`} />
@@ -154,10 +153,10 @@ export function Onboarding({
                 initial={{ opacity: 0, x: 12 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -12 }}
-                className="space-y-8"
+                className="space-y-5 sm:space-y-7"
               >
                 <div>
-                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Plan your PhD search</h1>
+                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl outline-none">Plan your PhD search</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                     Choose your discipline. You can leave your name, entry date and location blank.
                   </p>
@@ -254,7 +253,7 @@ export function Onboarding({
                   <Button
                     onClick={next}
                     disabled={(profile.entryYear != null && (!Number.isInteger(profile.entryYear) || profile.entryYear < 2000 || profile.entryYear > 2200))}
-                    className="h-11 rounded-xl px-6 font-semibold"
+                    className="h-11 rounded-xl px-3 sm:px-6 font-semibold"
                   >
                     Continue
                     <ChevronRight className="ml-2 size-4" />
@@ -269,13 +268,13 @@ export function Onboarding({
                 initial={{ opacity: 0, x: 12 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -12 }}
-                className="space-y-8"
+                className="space-y-5 sm:space-y-7"
               >
                 <div>
-                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Describe what you want to work on.</h1>
+                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl outline-none">Describe what you want to work on.</h1>
                   <p className="text-sm text-muted-foreground">OpenAlex receives search terms from your interests, field and methods. Leave out personal details.</p>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    Describe a question in your own words. Tags and methods are optional. Leave out identifying details.
+                    Tags and methods are optional.
                   </p>
                 </div>
 
@@ -361,15 +360,15 @@ export function Onboarding({
                   </Field>
                 </section>
 
-                <div className="mf-step-footer flex items-center justify-between">
-                  <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-6">
+                <div className="mf-step-footer flex flex-wrap gap-2 items-center justify-between">
+                  <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-3 sm:px-6">
                     <ChevronLeft className="mr-2 size-4" />
                     Back
                   </Button>
                   <Button
                     onClick={next}
                     disabled={!profile.researchInterests.trim()}
-                    className="h-11 rounded-xl px-6 font-semibold"
+                    className="h-11 rounded-xl px-3 sm:px-6 font-semibold"
                   >
                     Continue
                     <ChevronRight className="ml-2 size-4" />
@@ -384,24 +383,40 @@ export function Onboarding({
                 initial={{ opacity: 0, x: 12 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -12 }}
-                className="space-y-8"
+                className="space-y-5 sm:space-y-7"
               >
                 <div>
-                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">Review your search</h1>
+                  <h1 ref={stepHeadingRef} tabIndex={-1} className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl outline-none">Review your search</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                     Topics come first. Methods can contribute up to 25% when the papers show strong topic alignment.
                   </p>
                 </div>
 
-                <p className="rounded-xl border p-4">{profile.researchInterests}</p>
-                <div className="mf-step-footer flex items-center justify-between">
-                  <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-6">
+                <div className="space-y-3 rounded-xl border p-4">
+                  <p>{profile.researchInterests}</p>
+                  <dl className="space-y-2 border-t pt-3 text-sm">
+                    {[
+                      ['Name', profile.name],
+                      ['Career goal', CAREER_GOAL_OPTIONS.find(option => option.id === profile.careerGoal)?.title ?? profile.careerGoal],
+                      ['Field', profile.field || 'Any discipline'],
+                      ['Countries', profile.preferredCountries.map(getCountryLabel).join(', ') || 'All available countries'],
+                      ['Entry', [profile.entryTerm, profile.entryYear].filter(Boolean).join(' ')],
+                      ['Priority topic', profile.primaryTopic],
+                      ['Related topics', profile.interestTags?.join(', ')],
+                      ['Methods', profile.methods.join(', ')],
+                    ].map(([label, value]) => value && <div key={label} className="grid gap-1 sm:grid-cols-[8rem_1fr]">
+                      <dt className="text-muted-foreground">{label}</dt><dd>{value}</dd>
+                    </div>)}
+                  </dl>
+                </div>
+                <div className="mf-step-footer flex flex-wrap gap-2 items-center justify-between">
+                  <Button variant="outline" onClick={previous} className="h-11 rounded-xl px-3 sm:px-6">
                     <ChevronLeft className="mr-2 size-4" />
                     Back
                   </Button>
                   <Button
                     onClick={() => finish(true)}
-                    className="h-11 rounded-xl px-6 font-semibold"
+                    className="h-11 rounded-xl px-3 sm:px-6 font-semibold"
                   >
                     Build Profile
                   </Button>
@@ -411,7 +426,7 @@ export function Onboarding({
           </AnimatePresence>
         </div>
 
-        <aside className="mf-panel-strong hidden min-w-0 space-y-5 rounded-2xl lg:block [overflow-wrap:anywhere] p-6 lg:sticky lg:top-10 lg:h-fit">
+        {step !== 3 && <aside className="mf-panel-strong hidden min-w-0 space-y-5 rounded-2xl lg:block [overflow-wrap:anywhere] p-6 lg:sticky lg:top-10 lg:h-fit">
           <div>
             <SectionLabel>Current Profile</SectionLabel>
             <h2 className="mt-3 text-2xl font-bold">{profile.name || 'Your research profile'}</h2>
@@ -429,7 +444,7 @@ export function Onboarding({
             values={profile.preferredCountries.map((country) => getCountryLabel(country))}
             emptyLabel="No country filter"
           />
-        </aside>
+        </aside>}
       </div>
       </div>
     </div>

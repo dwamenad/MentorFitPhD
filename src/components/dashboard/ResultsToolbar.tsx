@@ -46,9 +46,9 @@ export function ResultsToolbar({
     <div className="flex items-end gap-2">
       {!hideInput && <div className="min-w-0 flex-1"><SearchInput search={search} onSearchChange={onSearchChange} /></div>}
       <Dialog open={open} onOpenChange={setOpen}>
-        <Button variant="outline" className="h-10" onClick={() => setOpen(true)}><SlidersHorizontal />Filters{count ? ` (${count})` : ''}</Button>
-        <DialogContent className="left-auto right-0 h-dvh max-h-dvh translate-x-0 auto-rows-min grid-cols-1 overflow-y-auto rounded-none p-6 sm:max-w-md">
-          <DialogTitle>Filters and sort</DialogTitle>
+        <Button variant="outline" className="h-10" onClick={() => setOpen(true)}><SlidersHorizontal />Filter results{count ? ` (${count})` : ''}</Button>
+        <DialogContent className="left-auto right-0 h-dvh max-h-dvh translate-x-0 auto-rows-min grid-cols-1 overflow-y-auto rounded-none p-4 sm:p-6 sm:max-w-md">
+          <DialogTitle>Filter and sort results</DialogTitle>
           <DialogDescription>Only the loaded researchers are filtered. Edit your profile to search beyond this pool.</DialogDescription>
           <SourceSelect value={sourceFilter} onValueChange={onSourceFilterChange} />
 
@@ -65,7 +65,7 @@ export function ResultsToolbar({
             <label className="flex gap-2"><input type="checkbox" checked={!!filters.funding} onChange={e => onFilters({ ...filters, funding: e.target.checked ? 'matched' : '' })} />Documented NIH or NSF award</label>
           )}
           <SortSelect value={sortMode} onValueChange={onSortModeChange} />
-          <div className="sticky bottom-0 flex gap-2 bg-popover py-2">
+          <div className="sticky bottom-0 flex flex-wrap gap-2 bg-popover py-2">
             <Button variant="outline" onClick={onClear}>Reset filters</Button>
             <Button onClick={() => setOpen(false)}>Show results</Button>
           </div>

@@ -47,7 +47,11 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
         <label className={label}>Why I saved this paper<textarea className={input} maxLength={1500} value={paper.rationale} onChange={e => update({ rationale: e.target.value })}/></label>
         <div className="flex items-center justify-between">
           <label className="flex items-center gap-2"><input type="checkbox" checked={paper.read} onChange={e => update({ read: e.target.checked })}/>Read</label>
-          <button className={action} onClick={() => patch({ papers: a.papers.filter(p => p !== paper) })}>Remove paper</button>
+          <button className={action} onClick={() => {
+            if ((paper.rationale?.trim() || paper.read) &&
+              !window.confirm('Remove this paper from your reading list? Its notes and read status will be lost.')) return;
+            patch({ papers: a.papers.filter(p => p !== paper) });
+          }}>Remove paper</button>
         </div>
       </div>;
     })}
@@ -56,12 +60,12 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
     <h2 className="font-semibold">{professor.fullName}</h2>{papers}
   </article>;
   return <details className="rounded-xl border bg-card p-3 text-sm [overflow-wrap:anywhere]">
-    <summary className="cursor-pointer font-semibold text-accent">
+    <summary className="cursor-pointer py-1 font-semibold text-accent">
       <span>Manage application · {a.stage}</span>{a.deadline && ' · ' + a.deadline}
     </summary>
     <div className="mt-4 grid min-w-0 gap-5 md:grid-cols-2">
       <section className="min-w-0 space-y-3">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           <label className={label}>Application stage<select className={input} value={a.stage} onChange={e => patch({ stage: e.target.value as Application['stage'] })}>
             {stages.map(s => <option key={s}>{s}</option>)}
           </select></label>

@@ -15,8 +15,8 @@ export function MyProfile({profile,storageKey,onSave,onCancel}:{profile:StudentP
   const [tags,setTags]=useState(profile.interestTags?.join(', ') || '');
   return <div className="mx-auto max-w-2xl space-y-4">
     <h1 className="font-serif text-3xl font-semibold">My Profile</h1>
-    <p className="text-sm text-muted-foreground">Only your research interests are required. Keep personal details out of search terms.</p>
-    <form className="mf-panel grid min-w-0 gap-4 rounded-xl p-4 text-sm font-medium sm:p-6" onSubmit={e=>{
+    <p className="text-sm text-muted-foreground">Research interests are required. All other fields are optional. Keep personal details out of search terms.</p>
+    <form className="mf-panel grid min-w-0 grid-cols-1 gap-4 rounded-xl p-4 text-sm font-medium sm:p-6" onSubmit={e=>{
       e.preventDefault();
       if (!draft.researchInterests.trim()) return;
       onSave({...draft,field:draft.field.trim()||ANY_DISCIPLINE,researchInterests:draft.researchInterests.trim(),name:draft.name.trim() || 'Guest researcher',
@@ -32,8 +32,8 @@ export function MyProfile({profile,storageKey,onSave,onCancel}:{profile:StudentP
         <label>Entry term<input className={input} value={draft.entryTerm??''} onChange={e=>patch({entryTerm:e.target.value})}/></label>
         <label>Entry year<input type="number" min={2000} max={2200} className={input} value={draft.entryYear??''} onChange={e=>patch({entryYear:Number(e.target.value)||undefined})}/></label>
       </div>
-      <fieldset><legend>Countries · leave empty for all</legend><div className="mt-2 flex flex-wrap gap-3">
-        {SUPPORTED_COUNTRIES.map(({code,label})=><label key={code} className="flex min-h-9 items-center gap-2"><input type="checkbox"
+      <fieldset><legend>Countries · leave empty for all</legend><div className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
+        {SUPPORTED_COUNTRIES.map(({code,label})=><label key={code} className="flex min-h-11 items-center rounded-lg px-2 has-checked:bg-accent/10 gap-2"><input type="checkbox"
           checked={draft.preferredCountries.includes(code)} onChange={e=>patch({preferredCountries:e.target.checked?[...draft.preferredCountries,code]:draft.preferredCountries.filter(c=>c!==code)})}/>{label}</label>)}
       </div></fieldset>
       <label>Display name<input className={input} placeholder="Alex Chen" value={draft.name} onChange={e=>patch({name:e.target.value})}/></label>

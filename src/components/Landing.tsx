@@ -32,30 +32,30 @@ export function Landing({
   return (
     <div className="mf-shell min-h-screen">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3 md:px-10">
-          <div className="mr-auto flex items-center gap-2 font-serif text-2xl font-semibold"><GraduationCap className="text-accent" />MentorFit</div>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-0 px-3 py-2 max-sm:[&_button]:px-1.5 max-sm:[&_button]:text-xs sm:gap-2 sm:px-5 sm:py-3 md:px-10">
+          <div className="mr-auto flex items-center gap-1 font-serif text-base font-semibold sm:gap-2 sm:text-2xl"><GraduationCap className="size-5 text-accent sm:size-6" />MentorFit</div>
           {!authUser && authConfig.accountsEnabled !== false && <Button variant="ghost" onClick={onOpenAuth}>Sign in</Button>}
           {authUser && <Button variant="ghost" onClick={onSignOut}>Sign out</Button>}
-          {authUser && <span className="hidden sm:inline">{authUser.name}</span>}
+          {authUser && <span className="hidden max-w-48 truncate sm:inline">{authUser.name}</span>}
           <Button variant="ghost" onClick={onOpenPricing}>Plans</Button>
           <Button variant="ghost" size="icon" aria-label="Service status" onClick={onOpenBuildStatus}><Activity /></Button>
           <ThemeToggle />
         </div>
       </header>
       <main>
-        <section className="mx-auto grid max-w-7xl items-center gap-5 px-5 py-9 md:grid-cols-[1.1fr_1fr] md:px-10 lg:py-16">
+        <section className="mx-auto grid max-w-7xl items-center gap-5 px-5 py-6 md:py-9 md:grid-cols-[1.1fr_1fr] md:px-10 lg:py-16">
           <div className="min-w-0">
             <p className="mf-kicker">PhD advisor discovery</p>
-            <h1 className="mt-4 text-[clamp(2.45rem,4.8vw,4.6rem)] font-normal leading-[1.05] tracking-tight">Find advisors who<br/><em className="text-accent">share your questions.</em></h1>
-            <p className="my-5 max-w-lg text-base text-muted-foreground">Planning a PhD? Find researchers publishing on your topic, read their papers and compare potential advisors for free.</p>
-            {hasSavedProfile && <Button onClick={onStart}>Return to workspace</Button>}
+            <h1 className="mt-4 text-balance text-[clamp(1.875rem,9.5vw,3.5rem)] md:text-[clamp(2rem,4.5vw,4.6rem)] font-normal leading-[1.05] tracking-tight">Find advisors who<br/><em className="text-accent">share your questions.</em></h1>
+            <p className="my-5 max-w-lg text-base text-muted-foreground">Find researchers who publish on your topic, read their papers and compare potential PhD advisors for free. No account required.</p>
+            {hasSavedProfile && <Button className="mb-5" onClick={onStart}>Return to workspace</Button>}
             <QuickAdvisorSearch onAdvisor={authConfig.facultyIndex?onAdvisor:undefined} onSearch={onQuickSearch} onAdvanced={onStart} />
             {authConfig.facultyIndex && <SearchOptions onAdvisor={onAdvisor} brazilIndex={authConfig.brazilIndex} />}
           </div>
           <div className="mx-auto w-full max-w-md md:max-w-none"><ResearchLandscape /></div>
         </section>
         <section className="border-y border-border bg-secondary/50">
-          <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 md:grid-cols-3 md:px-10">
+          <div className="mx-auto grid max-w-7xl gap-7 px-5 py-6 md:py-9 md:grid-cols-3 md:px-10">
             <div><Search className="text-accent"/><h2 className="my-2 text-xl">Search public work</h2><p>Find researchers by topic, name, university or department. Compare their papers with your interests.</p></div>
             <div><BookOpen className="text-accent"/><h2 className="my-2 text-xl">Check the evidence</h2><p>Check faculty roles, doctoral supervision and the papers behind each match.</p></div>
             <div><Scale className="text-accent"/><h2 className="my-2 text-xl">Compare your shortlist</h2><p>Review up to four advisors together. Research fit cannot predict mentorship quality or admission.</p></div>

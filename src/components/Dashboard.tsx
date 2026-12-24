@@ -288,7 +288,7 @@ export function Dashboard({
   if (detailDialogOpen && detailProfessor && detailMatch) return (
     <main className="mf-shell h-dvh overflow-auto bg-background [overflow-wrap:anywhere]" aria-label={detailProfessor.fullName+' researcher profile'}>
       <header className="bg-[#123c37] text-white"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-        <button className="text-xl font-semibold" onClick={closeProfile}>MentorFit</button>
+        <button className="font-serif text-xl font-semibold" onClick={closeProfile}>MentorFit</button>
         <span className="text-sm">Researcher profile</span>
       </div></header>
       <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6">
@@ -327,7 +327,7 @@ export function Dashboard({
           <Button variant="ghost" size="icon" aria-label="Workspace menu" onClick={() => setMobileMenuOpen(true)}><Menu /></Button>
         </div>
       </header>
-      <main id="workspace-content" tabIndex={-1} key={activeTab} className="mf-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+      <main id="workspace-content" tabIndex={-1} key={activeTab} className="mf-scrollbar min-h-0 flex-1 overflow-y-auto [overflow-wrap:anywhere] px-3 py-4 sm:px-6 sm:py-6">
           <div className="mx-auto max-w-5xl">
             <AnimatePresence mode="wait">
               {activeTab==='profile' ? <MyProfile key="profile" profile={studentProfile} storageKey={profileKey} onCancel={returnToDiscovery}
@@ -344,9 +344,9 @@ export function Dashboard({
                 <motion.div key={activeTab} initial={false} className="space-y-3">
                   <section className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <h1 className="font-serif text-xl font-semibold sm:text-3xl">{activeTab==='shortlist'?'Shortlist':'Discover'}</h1>
+                      <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{activeTab==='shortlist'?'Shortlist':'Discover'}</h1>
                       <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                        <span title="Shortlist capacity">{shortlistIds.length}/{getShortlistLimit(authUser)}</span>
+                        <span title="Shortlist capacity" className="whitespace-nowrap"><span>{shortlistIds.length}/{getShortlistLimit(authUser)}</span> <span className="hidden sm:inline">saved</span></span>
                         <button className="min-h-10 text-accent hover:underline" onClick={()=>setBriefOpen(true)}>Help &amp; sources</button>
                       </div>
                     </div>
@@ -359,7 +359,7 @@ export function Dashboard({
                           onRunProfile({...studentProfile,researchInterests:term,primaryTopic:undefined,interestTags:[],browseOnly:false});
                         }}/>
                       <div className="relative flex flex-wrap items-center gap-x-3 pr-10 text-sm">
-                        <button className="max-w-full truncate font-semibold text-accent underline-offset-4 hover:underline" onClick={onEditProfile}>
+                        <button className="line-clamp-2 max-w-full text-left font-semibold text-accent underline-offset-4 hover:underline" onClick={onEditProfile}>
                           {studentProfile.researchInterests || 'Add your research interests'}
                         </button>
                         <span className="text-xs text-muted-foreground">{[studentProfile.primaryTopic,...studentProfile.preferredCountries,[studentProfile.entryTerm,studentProfile.entryYear].filter(Boolean).join(' '),...studentProfile.methods].filter(Boolean).join(' · ')}</span>
@@ -389,7 +389,7 @@ export function Dashboard({
                       {facultyIndex && <SearchOptions brazilIndex={brazilIndex} onAdvisor={onAdvisor}/>}
                     </div>}
                   </section>
-                  {activeTab === 'shortlist' && <details className="text-sm">
+                  {activeTab === 'shortlist' && <details className="rounded-xl border bg-card px-3 text-sm open:pb-3">
                     <summary className="cursor-pointer py-2 font-semibold text-accent">Reading list, application filters and exports</summary>
                     <SavedTools records={professors.filter(p => shortlistedIds.has(p.id))} stage={stage} onStage={setStage} reading={reading} onReading={setReading}/>
                     <button className="min-h-10 text-xs font-medium text-accent underline" onClick={() => download('mentorfit-workspace.json',
@@ -581,7 +581,7 @@ function ComparisonTray({
   if (!selectedCount) return null;
   return (
     <section aria-label="Comparison selection" className="shrink-0 border-t border-border bg-card px-3 py-2 shadow-sm">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-1 sm:gap-2">
         <span className="text-xs font-semibold" aria-live="polite">{selectedCount}/{limit} selected</span>
         <div className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:min-w-0 md:flex-1">
           {professors.map(p => <button key={p.id} onClick={() => onRemove(p.id)} aria-label={`Remove ${p.fullName} from comparison`}
@@ -589,8 +589,8 @@ function ComparisonTray({
             <span className="max-w-32 truncate">{p.fullName}</span><X className="size-3" />
           </button>)}
         </div>
-        <Button variant="ghost" onClick={onClear}>Clear</Button>
-        <Button disabled={!ready} onClick={onCompare} className="text-xs">{ready ? `Compare ${selectedCount} researchers` : 'Select one more'}</Button>
+        <Button variant="ghost" className="px-1 text-xs sm:px-3" onClick={onClear}>Clear</Button>
+        <Button disabled={!ready} onClick={onCompare} className="px-2 text-xs sm:px-3">{ready ? `Compare ${selectedCount} researchers` : 'Select one more'}</Button>
       </div>
     </section>
   );
@@ -636,7 +636,7 @@ function EmptyState({
   hasFilters: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-card/40 py-20 text-center">
+    <div className="rounded-2xl border border-dashed border-border bg-card/40 px-4 py-10 sm:py-16 text-center">
       <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.04]">
         {isDiscoveringRecommendations ? <Loader2 className="size-6 animate-spin text-muted-foreground" /> : <Users className="size-6 text-muted-foreground" />}
       </div>

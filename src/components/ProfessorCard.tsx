@@ -21,7 +21,7 @@ export function ProfessorCard({ professor, match, profile, isCompared, isShortli
 }) {
 
   return (
-    <article className={`mf-panel min-w-0 rounded-2xl border p-4 sm:p-5 ${isCompared ? 'border-accent/60' : 'border-border'}`}>
+    <article className={`mf-panel @container min-w-0 [overflow-wrap:anywhere] rounded-2xl border p-4 sm:p-5 ${isCompared ? 'border-accent/60' : 'border-border'}`}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           {professor.retainedFromPreviousSearch && <strong className="text-xs">Previous search</strong>}
@@ -40,8 +40,8 @@ export function ProfessorCard({ professor, match, profile, isCompared, isShortli
       </div>
       <div className="mb-3"><MatchStatus professor={professor} match={match} profile={profile}/></div>
       <DecisionBrief professor={professor} match={match} profile={profile} />
-      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
-        <button id={'view-'+professor.id} type="button" onClick={onOpenDetails} className={`${secondary} flex-1 justify-center border-accent bg-accent text-accent-foreground hover:bg-accent/90`}>View profile</button>
+      <div className="mt-3 grid grid-cols-2 items-center gap-2 @sm:flex @sm:flex-wrap border-t border-border pt-2">
+        <button id={'view-'+professor.id} type="button" onClick={onOpenDetails} className={`${secondary} col-span-2 flex-1 justify-center border-accent bg-accent text-accent-foreground hover:bg-accent/90`}>View profile</button>
         <button type="button" onClick={onToggleShortlist} aria-pressed={isShortlisted} className={secondary}>
           {isShortlisted ? <BookmarkCheck aria-hidden="true" className="size-4 text-accent" /> : <Bookmark aria-hidden="true" className="size-4" />}
           {isShortlisted ? 'Saved' : 'Save'}
