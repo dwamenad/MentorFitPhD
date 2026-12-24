@@ -37,7 +37,7 @@ export function ResultsToolbar({
   const choices = (items: Array<string | undefined>) =>
     [...new Set(items.filter((item): item is string => !!item && !/^(unknown|not established|not verified)/i.test(item)))].sort();
   const fields: [keyof Filters, string, string[]][] = [
-    ['alignment', 'Alignment group', ['Topic match', 'Methods match', 'Exploratory']],
+
     ['country', 'Country', choices(professors.map(p => p.country))],
     ['department', 'Department', choices(professors.map(p => p.department))],
     ['method', 'Published method', choices(professors.flatMap(p => p.publications.flatMap(paper => paper.methods)))],
@@ -49,10 +49,10 @@ export function ResultsToolbar({
         <Button variant="outline" className="h-10" onClick={() => setOpen(true)}><SlidersHorizontal />Filter results{count ? ` (${count})` : ''}</Button>
         <DialogContent className="left-auto right-0 h-dvh max-h-dvh translate-x-0 auto-rows-min grid-cols-1 overflow-y-auto rounded-none p-4 sm:p-6 sm:max-w-md">
           <DialogTitle>Filter and sort results</DialogTitle>
-          <DialogDescription>Only the loaded researchers are filtered. Edit your profile to search beyond this pool.</DialogDescription>
+          <DialogDescription>Narrow the current list by source or department.</DialogDescription>
           <SourceSelect value={sourceFilter} onValueChange={onSourceFilterChange} />
 
-          {fields.map(([key, label, values]) => values.length || filters[key] ? (
+          {fields.map(([key, label, values]) => !(hideInput && ['country','method'].includes(key)) && (values.length || filters[key]) ? (
             <label key={key} className="grid gap-1 text-sm">{label}
               <select className="h-11 w-full min-w-0 rounded-lg border bg-card px-3" value={filters[key]}
                 onChange={e => onFilters({ ...filters, [key]: e.target.value })}>

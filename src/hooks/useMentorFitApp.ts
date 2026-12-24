@@ -1,3 +1,4 @@
+import type { Supervisor } from '@/lib/faculty-index';
 import { guestProfile } from '@/components/QuickAdvisorSearch';
 import type { AdvisorAction } from '@/components/FacultyDirectory';
 import { disableUsage, recordUsage } from '@/lib/usage';
@@ -329,7 +330,7 @@ export function useMentorFitApp() {
     const discovered = payload.professors ?? [];
     setProfessors(current => {
       const retained=keepPool ? current.filter(p=>p.profileOrigin==='discovery').map(p=>p.id) : [];
-      return mergeDiscoveredProfessors(current,discovered,[...protectedIds.current,...retained],payload.discoveryMeta?.generatedAt);
+      return mergeDiscoveredProfessors(current,[...discovered,...(payload.leads ?? [])],[...protectedIds.current,...retained],payload.discoveryMeta?.generatedAt);
     });
     setDiscoveryMeta(payload.discoveryMeta ?? null);
     const degraded = payload.discoveryMeta?.sources.some(source => source.source === 'openAlex' && source.status === 'degraded');
@@ -466,7 +467,7 @@ export function useMentorFitApp() {
   };
 
   const handleOnboardingComplete = (profile: StudentProfile) => {
-    const normalizedProfile = normalizeStudentProfile({...profile,browseOnly:false});
+    const normalizedProfile = normalizeStudentProfile({...profile,directoryIds:undefined,directoryQuery:undefined,directoryMore:undefined,directoryOffset:undefined,browseOnly:false});
     if (!normalizedProfile) {
       return;
     }
@@ -626,22 +627,54 @@ export function useMentorFitApp() {
     try {await addAdvisor(person,action)} finally {setSelecting(false)}
   };
 
-  const addAdvisor:AdvisorAction = async (person,action) => {
+  function showFaculty(query:string,country:string,doctoral:boolean,rows:Supervisor[],more:boolean,offset:number) {
+    if (staleTab.current) return;
+    const base=studentProfile ?? {...guestProfile('','',false),browseOnly:true};
+    const profile={...base,directoryQuery:query,directoryMore:more,directoryOffset:offset,
+      preferredCountries:normalizePreferredCountries([country]),doctoralOnly:doctoral};
+    const records:Professor[]=rows.map(row=>({
+      id:'roster-'+encodeURIComponent([row.name,row.institution].join('|')), fullName:row.name,
+      institution:row.institution, department:row.field, countryCode:row.country, directory:row,
+      profileOrigin:'discovery',sourceType:'Faculty Page',retrievedAt:row.checked,urls:{},publications:[],
+    }));
+    search.current?.abort();
+    setIsDiscoveringRecommendations(false);
+    setBootstrapProfile(null);
+    setStudentProfile({...profile,directoryIds:records.map(p=>p.id)});
+    setProfessors(current=>mergeDiscoveredProfessors(current,records,protectedIds.current));
+    setDiscoveryMeta(null);
+    setDiscoveryState(rows.length?'ready':'empty');
+    setView('dashboard');
+  }
+
+  const openUrl = async (url:string) => {
+    if (selecting) return;
+    const existing=professors.find(p=>Object.values(p.urls).includes(url));
+    if(existing) {
+      location.hash='researcher/'+encodeURIComponent(existing.id);
+      setView('dashboard');
+      return;
+    }
+    setSelecting(true);
+    try { await addAdvisor(url,'View profile') } finally { setSelecting(false) }
+  };
+  const addAdvisor = async (person:Parameters<AdvisorAction>[0] | string,action:string) => {
     const profile=studentProfile ?? {...guestProfile('','',false),browseOnly:true};
     const signal=session.current.signal;
-    const {professor:p}=await ingestProfessorUrl(person.source,profile,signal,person);
+    const {professor:p}=await ingestProfessorUrl(typeof person==='string'?person:person.source,profile,signal,typeof person==='string'?undefined:person);
     if(signal.aborted || staleTab.current) throw Error('Workspace changed.');
     const {professors,shortlistIds,comparisonIds}=currentWorkspace.current();
     const prior=professors.find(old=>old.id===p.id);
     const publications=[...new Map([...p.publications,...(prior?.publications??[])].map(item=>[item.id,item])).values()];
     const pool=mergeProfessorPool(professors.filter(old=>old.id!==p.id),{...prior,...p,publications});
-    const record=pool.find(item=>item.id===p.id) ?? pool.find(item=>item.identityResolution?.identifiers.openAlexId &&
+    const record=pool.find(item=>item.id===p.id) ?? pool.find(item=>p.directory && item.directory?.name===p.directory.name &&
+      item.directory.institution===p.directory.institution && item.directory.source===p.directory.source) ?? pool.find(item=>item.identityResolution?.identifiers.openAlexId &&
       item.identityResolution.identifiers.openAlexId===p.identityResolution?.identifiers.openAlexId);
     if (!record || staleTab.current) throw Error('Refresh the workspace before selecting this advisor.');
     if (!studentProfile) {
       setStudentProfile(profile);
       setBootstrapProfile(null);
-      toast.message('Add your interests in My Profile to assess research alignment.');
+      toast.message('Add your interests in Profile to assess research alignment.');
     }
     setProfessors(pool);
     if(action==='Save' && !shortlistIds.includes(record.id)) handleToggleShortlist(record.id);
@@ -652,7 +685,7 @@ export function useMentorFitApp() {
   };
 
   return {
-    view,
+    showFaculty, openUrl, view,
     studentProfile,
     professors,
     matches,

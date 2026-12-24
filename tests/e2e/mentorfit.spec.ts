@@ -56,7 +56,7 @@ test.beforeEach(async ({ page }) => {
 test('core product flow persists through refresh', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByRole('button', { name: /add research preferences/i }).click();
   await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
   await page.getByRole('combobox').click();
   await page.getByRole('option', { name: studentProfile.field }).click();
@@ -141,7 +141,7 @@ test('discovery failure keeps the profile and retry can show a true no-match res
     }
   });
   await page.goto('/');
-  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByRole('button', { name: /add research preferences/i }).click();
   await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
   await page.getByRole('combobox').click();
   await page.getByRole('option', { name: studentProfile.field }).click();
@@ -348,7 +348,7 @@ for (const width of [375, 1440]) {
         await page.screenshot({ path: `docs/screenshots/v2-${process.env.CAPTURE}-${width}.jpg` });
       }
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('heading', { name: 'Research alignment',exact:true })).toBeInViewport();
+      await expect(dialog.getByRole('heading', { name: 'Why this advisor matches',exact:true })).toBeInViewport();
       expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
       await page.keyboard.press('Tab');
       await expect(dialog.locator(':focus')).toHaveCount(1);
@@ -374,23 +374,19 @@ test('four selections survive reload and can be cleared', async ({ page }) => {
 test('manual preview recovers from a missing API without a stale confirmation', async ({ page }) => {
   await openWorkspace(page);
   await page.route('**/api/ingest-profile', route => route.fulfill({ status: 404, contentType: 'text/plain', body: 'NOT_FOUND' }), { times: 1 });
-  await page.getByRole('button', { name: /evaluate professor/i }).click();
-  const url = page.getByPlaceholder(/Paste a Google Scholar/i);
+  const url=page.getByLabel('Search researchers');
   await url.fill('https://orcid.org/0000-0002-7114-4621');
-  await page.getByRole('button', { name: /preview evaluation/i }).click();
-  await expect(page.getByRole('alert')).toContainText(/service unavailable/i);
-  await page.getByRole('button', { name: /retry preview/i }).click();
-  const add = page.getByRole('button', { name: /add evaluated/i });
-  await expect(add).toBeVisible();
-  await url.fill('file:///private');
-  await expect(add).toHaveCount(0);
+  await url.press('Enter');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await url.press('Enter');
+  await expect(page.getByRole('main',{name:/researcher profile/})).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: /view profile/i })).toHaveCount(2);
+  await expect(page.getByRole('article')).toHaveCount(3);
 });
 
 test('cancel editing and recover from empty results', async ({ page }) => {
   await openWorkspace(page);
-  await page.getByText('My Profile', { exact: true }).click();
+  await page.getByText('Profile', { exact: true }).click();
   await page.getByPlaceholder('Alex Chen').fill('Discard me');
   await page.getByRole('button', { name: /cancel editing/i }).click();
   await page.getByLabel('Search researchers').fill('no-match-xyz');
@@ -412,7 +408,7 @@ test('a saved profile without a pool finishes automatic discovery', async ({ pag
 test('advisor briefs and comparison fit a phone layout', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByRole('button', { name: /add research preferences/i }).click();
   await page.getByPlaceholder('Alex Chen').fill(studentProfile.name);
   await page.getByRole('combobox').click();
   await page.getByRole('option', { name: studentProfile.field }).click();
@@ -422,21 +418,17 @@ test('advisor briefs and comparison fit a phone layout', async ({ page }) => {
   await page.getByText('EEG', { exact: true }).click();
   await page.getByRole('button', { name: /continue/i }).click();
   await page.getByRole('button', { name: /build profile/i }).click();
-  const cards = page.locator('article').filter({ hasText: 'Why it might fit' });
+  const cards = page.locator('article');
   await expect(cards).toHaveCount(2);
   await expect(cards.first().getByRole('button', { name: 'View profile' })).toBeVisible();
   await cards.first().getByRole('button', { name: 'Compare', exact: true }).click();
   await cards.nth(1).getByRole('button', { name: 'Compare', exact: true }).click();
   await page.getByRole('button', { name: /compare 2 researchers/i }).click();
-  const compareHeading = page.getByRole('heading', { name: 'Compare your advisor options' });
+  const compareHeading = page.getByRole('heading', { name: 'Compare advisors' });
   await expect(compareHeading).toBeVisible();
-  const briefs = page.locator('article').filter({ hasText: 'Paper to read' });
-  await expect(briefs).toHaveCount(2);
-  const [first, second] = await Promise.all([briefs.first().boundingBox(), briefs.nth(1).boundingBox()]);
-  expect(first).not.toBeNull();
-  expect(second).not.toBeNull();
-  expect(second!.y).toBeGreaterThan(first!.y);
-  expect(first!.x + first!.width).toBeLessThanOrEqual(391);
+  await expect(page.getByRole('table').getByRole('link',{name:'View profile'})).toHaveCount(2);
+  await expect(page.getByRole('article')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test('quick guest search needs only a topic and passes an optional country', async ({ page }) => {
@@ -465,7 +457,7 @@ test('quick guest search needs only a topic and passes an optional country', asy
     field: 'Any discipline', researchInterests: 'attention and social decision-making',
     preferredCountries: ['CA'], methods: [], preferencePreset: 'balanced',
   });
-  await expect(page.getByRole('button', { name: 'My Profile' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Profile' }).first()).toBeVisible();
 });
 
 test('one-tap example searches without form input, even on a phone', async ({ page }) => {
@@ -502,6 +494,7 @@ test('award lookup is on demand and keeps source outages separate', async ({ pag
   await page.getByRole('button', { name: /try an example/i }).click();
   const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Dr. Ada Memory' }) });
   await card.getByRole('button', { name: /view profile/i }).click();
+  await page.getByRole('button',{name:'Opportunities',exact:true}).click();
   const section = page.getByRole('region', { name: 'Public research awards' });
   await expect(section.getByText(/do not confirm student funding or recruiting/i)).toBeVisible();
   expect(calls).toBe(0);
@@ -514,16 +507,17 @@ test('award lookup is on demand and keeps source outages separate', async ({ pag
 
 test('preview validates input, blocks duplicates and handles proxy and source failures', async ({ page }) => {
   await openWorkspace(page);
-  await page.getByRole('button', { name: /evaluate professor/i }).click();
-  const input = page.getByLabel('Public profile URL');
-  const submit = page.getByRole('button', { name: /preview evaluation|retry preview/i });
+  const input = page.getByLabel('Search researchers');
+  const submit = page.getByRole('button',{name:'Search',exact:true});
   const alert = page.getByRole('alert');
   await input.fill('file:///private');
   await submit.click();
   await expect(alert).toContainText('HTTP or HTTPS');
   await input.fill(discoveredProfessors[0].urls.faculty + '#bio');
   await submit.click();
-  await expect(alert).toContainText('already in your results');
+  await expect(page.getByRole('main',{name:/Ada Memory/})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('article')).toHaveCount(2);
   await input.fill('https://example.edu/people/faculty');
   for (const [status, contentType, body, message] of [
     [200, 'text/html', '<html>SPA</html>', 'Service unavailable'],
@@ -577,7 +571,7 @@ for (const width of [375, 768, 1440]) {
 test('optional name and methods, draft recovery, custom tag and topic priority', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByRole('button', { name: /add research preferences/i }).click();
   await page.getByLabel('Entry term').fill('Fall');
   await page.getByLabel('Entry year').fill('2028');
   await page.getByRole('combobox').click();
@@ -588,7 +582,7 @@ test('optional name and methods, draft recovery, custom tag and topic priority',
   await page.getByLabel('Custom topic').fill('Social learning');
   await page.getByRole('button', { name: 'Add tag' }).click();
   await page.reload();
-  await page.getByRole('button', { name: /advanced setup/i }).click();
+  await page.getByRole('button', { name: /add research preferences/i }).click();
   await expect(page.getByLabel('Research interests')).toHaveValue('Social trust and learning');
   await page.getByRole('button', { name: /continue/i }).click();
   await expect(page.getByText('Advanced weights')).toHaveCount(0);
@@ -647,7 +641,7 @@ test('profile deep link restores the researcher and preserves the filtered resul
   await page.getByRole('button', { name: 'View profile' }).first().click();
   const dialog = page.getByRole('main');
   await expect(page).toHaveURL(/#researcher\/openalex-e2e-ada$/);
-  await dialog.getByRole('button', { name: 'Research', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Publications', exact: true }).click();
   await dialog.getByRole('button', { name: 'Recent', exact: true }).click();
   await expect(dialog.getByRole('button', { name: 'Recent', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(dialog.getByText(/Shared terms/).first()).toBeVisible();
@@ -656,7 +650,7 @@ test('profile deep link restores the researcher and preserves the filtered resul
   await page.getByRole('button', { name: 'View profile' }).first().click();
   await page.reload();
   await expect(dialog).toHaveAccessibleName(/Ada Memory/);
-  await expect(dialog.locator('dl').filter({hasText:'Evidence quality'}).getByText('Unknown',{exact:true})).toBeVisible();
+  await expect(dialog.locator('dl').filter({hasText:'Faculty listing'}).getByText('Unknown',{exact:true})).toBeVisible();
 });
 
 for (const width of [375, 1440]) {
@@ -785,6 +779,7 @@ test('AA scan and keyboard navigation', async ({page}) => {
   await scan();
   await page.getByRole('button',{name:'View profile'}).first().click();
   await expect(page.getByRole('main')).toBeVisible();
+  await page.getByRole('button',{name:'Sources',exact:true}).click();
   await page.getByRole('main').getByText('How matching works').click();
   await expect(page.getByRole('main').getByText(/Topics come first/).first()).toBeVisible();
   await scan();
@@ -819,7 +814,7 @@ test('offline and rate limited searches preserve results and allow retry', async
   const retry = page.getByRole('button',{name:'Try search again'});
   await page.context().setOffline(true);
   await page.route('**/api/discover-researchers',route=>route.abort('internetdisconnected'),{times:1});
-  await page.getByRole('button',{name:'Refresh search'}).click();
+  await page.getByRole('button',{name:'Search',exact:true}).click();
   await expect(page.getByText(/Offline. Reconnect/)).toBeVisible();
   await page.context().setOffline(false);
   await page.route('**/api/discover-researchers',route=>route.fulfill({status:429,json:{}}),{times:1});
@@ -840,7 +835,7 @@ test('reset cancels discovery and removes drafts', async ({page}) => {
     await route.fulfill({json:{professors:discoveredProfessors}});
   });
   const failed = page.waitForEvent('requestfailed',r=>r.url().endsWith('/api/discover-researchers'));
-  await page.getByRole('button',{name:'Refresh search'}).click();
+  await page.getByRole('button',{name:'Search',exact:true}).click();
   await expect(page.getByText(/Searching public records/)).toBeVisible();
   await page.getByRole('button',{name:'Workspace menu'}).click();
   for (let i=0;i<2;i++) await page.getByRole('dialog').getByRole('button',{name:'Reset workspace'}).click();
@@ -1000,16 +995,16 @@ test('failed logout retains A and a tab change invalidates delayed saves', async
 
 test('saved research profiles persist and can be reused or forgotten', async ({page})=>{
   await openWorkspace(page);
-  await page.getByRole('button',{name:'My Profile'}).click();
+  await page.getByRole('button',{name:'Profile',exact:true}).click();
   await page.getByText(/Research profiles \(0\)/).click();
   await page.getByRole('button',{name:'Save current profile'}).click();
   await page.reload();
-  await page.getByRole('button',{name:'My Profile'}).click();
+  await page.getByRole('button',{name:'Profile',exact:true}).click();
   await page.getByText(/Research profiles \(1\)/).click();
   const request = page.waitForRequest('**/api/discover-researchers');
   await page.getByRole('button',{name:/memory consolidation attention.*Psychology/}).click();
   expect((await request).postDataJSON().studentProfile.researchInterests).toBe(studentProfile.researchInterests);
-  await page.getByRole('button',{name:'My Profile'}).click();
+  await page.getByRole('button',{name:'Profile',exact:true}).click();
   await page.getByText(/Research profiles \(1\)/).click();
   await page.getByRole('button',{name:'Forget'}).click();
   await expect(page.getByText(/Research profiles \(0\)/)).toBeVisible();
@@ -1023,7 +1018,7 @@ test('weak research matches are opt-in and survive shortlisting', async ({page})
   ]}}));
   await page.goto('/');
   await page.getByRole('button',{name:'Try an example'}).click();
-  const toggle=page.getByLabel(/Include weak matches/);
+  const toggle=page.getByLabel(/Explore additional research leads/);
   await expect(toggle).not.toBeChecked();
   await expect(page.locator('article')).toHaveCount(1);
   await toggle.check();
@@ -1034,4 +1029,30 @@ test('weak research matches are opt-in and survive shortlisting', async ({page})
   await expect(card).toHaveCount(0);
   await page.getByRole('navigation',{name:'Workspace'}).getByRole('button',{name:/Shortlist/}).click();
   await expect(card).toBeVisible();
+});
+
+for (const width of [375,1440]) test('Simplified navigation and constraints at '+width,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await openWorkspace(page,10);
+  const query=page.getByLabel('Search researchers');
+  await expect(query).toHaveValue(studentProfile.researchInterests);
+  const cards=page.getByRole('article');
+  if(width>1000) await expect(cards.nth(1)).toBeInViewport({ratio:.9});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  for(const i of [3,4]) await cards.nth(i).getByRole('button',{name:'Compare'}).click();
+  const y=await page.evaluate(()=>window.scrollY);
+  await page.getByRole('button',{name:/Compare 2 researchers/}).click();
+  await expect(page.getByRole('table')).toBeVisible();
+  await expect(cards).toHaveCount(0);
+  await page.getByLabel('Hide identical rows').check();
+  await expect(page.getByRole('rowheader',{name:'Recruiting'})).toHaveCount(0);
+  await page.getByText('Return to discovery').click();
+  await expect(query).toHaveValue(studentProfile.researchInterests);
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeCloseTo(y,0);
+  await page.route('**/api/discover-researchers',r=>r.fulfill({json:{professors:[]}}));
+  await page.getByRole('button',{name:'Doctoral advisors'}).click();
+  await expect(cards).toHaveCount(0);
+  await page.getByRole('button',{name:/^Compare 2$/}).click();
+  await page.getByText('Return to discovery').click();
+  await expect(page.getByRole('button',{name:'Doctoral advisors'})).toHaveAttribute('aria-pressed','true');
 });

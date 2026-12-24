@@ -1,4 +1,6 @@
-import {TopicSupervisors} from './TopicSupervisors';
+import { useLayoutEffect } from 'react';
+import { METHOD_GROUPS } from '@/lib/profile-config';
+import { SUPPORTED_COUNTRIES,isSupportedCountryCode } from '@/lib/countries';
 import { memorial } from '@/lib/appointments';
 import { AdmissionsExamples } from './dashboard/AdmissionsEvidence';
 import { resultGroup } from '@/lib/relevance';
@@ -6,7 +8,6 @@ import { getCountryLabel } from '@/lib/countries';
 import { doctoral } from '@/lib/relevance';
 
 
-import { SearchOptions } from './FacultyDirectory';
 import { DiscoverySearch } from './DiscoverySearch';
 import { MyProfile, type ProfileDraft } from './MyProfile';
 import { UsageControls } from './UsageControls';
@@ -18,7 +19,6 @@ import { Activity, Bookmark, GraduationCap, GitCompareArrows, Loader2, LogOut, M
 import { toast } from 'sonner';
 
 import type { AuthUser, DiscoveryMeta, MatchResult, Professor, StudentProfile } from '@/types';
-import { mergeProfessorPool, recomputeMatches } from '@/lib/recommendations';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ApplicationEditor, SavedTools } from './dashboard/Applications';
@@ -26,7 +26,6 @@ import { application, download } from '@/lib/applications';
 import { ComparisonView } from './ComparisonView';
 import { ProfessorCard } from './ProfessorCard';
 import { ThemeToggle } from './ThemeToggle';
-import { ManualProfessorDialog } from './dashboard/ManualProfessorDialog';
 import { ProfileSummaryHeader } from './dashboard/ProfileSummaryHeader';
 import { ResearcherDetailPanel } from './dashboard/ResearcherDetailPanel';
 import { ResultsToolbar, type SortMode, type SourceFilter } from './dashboard/ResultsToolbar';
@@ -90,7 +89,9 @@ export function Dashboard({
   onDownloadReport: (professor: Professor, match: MatchResult) => void;
 }) {
   const [includeWeak,setIncludeWeak]=useState(false);
-  const [filters, setFilters] = useState({ alignment: '', country: '', method: '', department: '', funding: '' });
+  const emptyFilters={ alignment: '', country: '', method: '', department: '', funding: '' };
+  const [discoveryFilters,setDiscoveryFilters]=useState(emptyFilters);
+  const [savedFilters,setSavedFilters]=useState(emptyFilters);
   const [briefOpen, setBriefOpen] = useState(false);
   const [stage, setStage] = useState('');
   const [reading, setReading] = useState(false);
@@ -100,33 +101,43 @@ export function Dashboard({
     if (changes.application?.stage === 'Submitted' && previous?.stage !== 'Submitted') recordUsage('submitted');
     setProfessors(current => current.map(p => p.id === id ? { ...p, ...changes } : p));
   };
-  const [activeTab, setActiveTab] = useState<'ranked' | 'shortlist' | 'compare' | 'profile'>('ranked');
+  const [activeTab, switchTab] = useState<'ranked' | 'shortlist' | 'compare' | 'profile'>('ranked');
+  function setActiveTab(next:typeof activeTab) {
+    scrollPositions.current.set(activeTab,window.scrollY);
+    switchTab(next);
+  }
   const onEditProfile=()=>setActiveTab('profile');
   const [profileDraft, setProfileDraft] = useState<ProfileDraft>();
   // A shortlist query may contain private notes. Never reuse it in directory requests.
-  const [discoveryQuery, setDiscoveryQuery] = useState('');
+  const activeQuery=studentProfile.directoryQuery || studentProfile.researchInterests;
+  const [discoveryQuery, setDiscoveryQuery] = useState(activeQuery);
+  useEffect(()=>setDiscoveryQuery(activeQuery),[activeQuery]);
   const [savedQuery, setSavedQuery] = useState('');
-  const search = activeTab === 'shortlist' ? savedQuery : discoveryQuery;
-  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const search = activeTab === 'shortlist' ? savedQuery : '';
+  const [discoverySource,setDiscoverySource]=useState<SourceFilter>('all');
+  const [savedSource,setSavedSource]=useState<SourceFilter>('all');
+  const [filters,setFilters]=activeTab==='shortlist'?[savedFilters,setSavedFilters] as const:[discoveryFilters,setDiscoveryFilters] as const;
+  const [sourceFilter,setSourceFilter]=activeTab==='shortlist'?[savedSource,setSavedSource] as const:[discoverySource,setDiscoverySource] as const;
   const [sortMode, setSortMode] = useState<SortMode>('overall');
-  const [manualDialogOpen, setManualDialogOpen] = useState(false);
+
   const [activeProfessorId, setActiveProfessorId] = useState<string | null>(null);
   const trigger=useRef<string | null>(null);
-  const [doctoralOnly,setDoctoralOnly]=useState(false);
+  const doctoralOnly=!!studentProfile.doctoralOnly;
+  const refine=(patch:Partial<StudentProfile>)=>onRunProfile({...studentProfile,...patch});
+  const scrollPositions=useRef(new Map<string,number>());
   const dossierHeading = useRef<HTMLHeadingElement>(null);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
-  const hasFilters = Boolean(doctoralOnly || (activeTab === 'shortlist' && (stage || reading)) || Object.values(filters).some(Boolean) || search || sourceFilter !== 'all');
+  const hasFilters = Boolean((activeTab==='ranked' && !studentProfile.directoryQuery && doctoralOnly) || (activeTab === 'shortlist' && (stage || reading)) || Object.values(filters).some(Boolean) || search || sourceFilter !== 'all');
   const clearFilters = () => {
-    setIncludeWeak(false); setDoctoralOnly(false); setStage(''); setReading(false);
+    setIncludeWeak(false); if(activeTab==='ranked' && !studentProfile.directoryQuery && doctoralOnly) refine({doctoralOnly:false}); setStage(''); setReading(false);
     setFilters({ alignment: '', country: '', method: '', department: '', funding: '' });
-    setSavedQuery('');
-    setDiscoveryQuery('');
+    if(activeTab==='shortlist') setSavedQuery('');
+
     setSourceFilter('all');
   };
   const returnToDiscovery = () => {
-    clearFilters();
     setActiveTab('ranked');
   };
 
@@ -139,7 +150,7 @@ export function Dashboard({
     [professors],
   );
 
-  const hasHiddenLeads=matches.some(m=>{
+  const hasHiddenLeads=!studentProfile.directoryQuery && matches.some(m=>{
     const p=professorMap.get(m.professorId);
     return p && !memorial(p) && resultGroup(m,p)===2 && m.assessment?.geography!=='Outside selected region';
   });
@@ -160,8 +171,12 @@ export function Dashboard({
         if (reading && !plan.papers.length) return false;
       }
       if (activeTab==='ranked' && memorial(professor)) return false;
-      if (activeTab==='ranked' && !includeWeak && resultGroup(match,professor)===2) return false;
-      if (doctoralOnly && !doctoral(professor)) return false;
+      if (activeTab==='ranked' && studentProfile.directoryQuery) {
+        const row=professor.directory;
+        if (!row || !studentProfile.directoryIds?.includes('roster-'+encodeURIComponent([row.name,row.institution].join('|')))) return false;
+      }
+      if (activeTab==='ranked' && !studentProfile.directoryQuery && !includeWeak && resultGroup(match,professor)===2) return false;
+      if (activeTab==='ranked' && doctoralOnly && !doctoral(professor)) return false;
       if (filters.alignment && match.assessment?.group !== filters.alignment) return false;
       if (activeTab === 'ranked' && match.assessment?.geography === 'Outside selected region' && professor.profileOrigin === 'discovery') return false;
       if (filters.country && professor.country !== filters.country) return false;
@@ -225,13 +240,16 @@ export function Dashboard({
             || Number(doctoral(rightProfessor))-Number(doctoral(leftProfessor)) || right.overallScore - left.overallScore;
       }
     });
-  }, [includeWeak,doctoralOnly,stage, reading, filters, activeTab, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
+  }, [studentProfile,includeWeak,doctoralOnly,stage, reading, filters, activeTab, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
 
   // Fragment IDs resolve only against the local workspace. Never fetch a profile from a URL.
   useEffect(() => {
     const sync = () => {
       const found = professors.find(p => location.hash === '#researcher/' + encodeURIComponent(p.id));
-      if (found) setActiveProfessorId(found.id);
+      if (found) {
+        trigger.current='view-'+found.id;
+        setActiveProfessorId(found.id);
+      }
       setDetailDialogOpen(Boolean(found));
     };
     sync();
@@ -264,23 +282,6 @@ export function Dashboard({
     toast.success('Professor removed from your workspace.');
   };
 
-  const handleManualProfessorAdd = (professor: Professor, match: MatchResult) => {
-    const nextProfessors = mergeProfessorPool(professors, professor);
-    const nextMatches = recomputeMatches(studentProfile, nextProfessors);
-    const addedProfessor = nextProfessors.find((entry) => entry.id === professor.id)
-      ?? nextProfessors.find((entry) => entry.fullName === professor.fullName)
-      ?? professor;
-
-    setProfessors(nextProfessors);
-    setMatches(nextMatches.length > 0 ? nextMatches : upsertMatch(matches, { ...match, professorId: addedProfessor.id }));
-    if (comparisonIds.length < MAX_COMPARISON_SIZE && !comparisonIdSet.has(addedProfessor.id)) {
-      onSetComparisonIds([...comparisonIds, addedProfessor.id]);
-    }
-    returnToDiscovery();
-    setActiveProfessorId(addedProfessor.id);
-    toast.success(`Added ${addedProfessor.fullName} to Discover.`);
-  };
-
   useEffect(()=>{
     if (!detailDialogOpen) return;
     dossierHeading.current?.focus();
@@ -288,11 +289,19 @@ export function Dashboard({
     window.addEventListener('keydown',escape);
     return ()=>{window.removeEventListener('keydown',escape);
       requestAnimationFrame(()=>{
-        if (trigger.current) document.getElementById(trigger.current)?.focus();
+        if (trigger.current) document.getElementById(trigger.current)?.focus({preventScroll:true});
       })};
   },[detailDialogOpen]);
+  useLayoutEffect(()=>{
+    const key=detailDialogOpen?'detail':activeTab;
+    window.scrollTo(0,key==='detail'?0:scrollPositions.current.get(key) ?? 0);
+    if (detailDialogOpen) return;
+    const remember=()=>scrollPositions.current.set(key,window.scrollY);
+    window.addEventListener('scroll',remember);
+    return ()=>window.removeEventListener('scroll',remember);
+  },[activeTab,detailDialogOpen]);
   if (detailDialogOpen && detailProfessor && detailMatch) return (
-    <main className="mf-shell h-dvh overflow-auto bg-background [overflow-wrap:anywhere]" aria-label={detailProfessor.fullName+' researcher profile'}>
+    <main className="mf-shell min-h-dvh bg-background [overflow-wrap:anywhere]" aria-label={detailProfessor.fullName+' researcher profile'}>
       <header className="bg-[#123c37] text-white"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <button className="font-serif text-xl font-semibold" onClick={closeProfile}>MentorFit</button>
         <span className="text-sm">Researcher profile</span>
@@ -316,24 +325,21 @@ export function Dashboard({
   );
 
   return (
-    <div className="mf-shell flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="mf-shell flex min-h-dvh flex-col bg-background">
       <a className="sr-only focus:not-sr-only focus:p-2" href="#workspace-content">Skip to workspace</a>
-      <header className="shrink-0 bg-[#123c37] text-white [&_nav_button]:text-white [&_svg]:text-current">
+      <header className="sticky top-0 z-20 shrink-0 bg-[#123c37] text-white [&_nav_button]:text-white [&_svg]:text-current">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:px-6">
           <div className="mr-auto flex items-center gap-2 font-serif text-xl font-semibold md:mr-4"><GraduationCap className="text-accent" />MentorFit</div>
           <nav aria-label="Workspace" className="order-last flex w-full justify-between gap-0 md:order-none md:mr-auto md:w-auto">
-            <WorkspaceTab label="Discover" count={matches.filter(m=>{
-              const p=professorMap.get(m.professorId);
-              return p && !memorial(p) && resultGroup(m,p)!==2 && m.assessment?.geography!=='Outside selected region';
-            }).length} active={activeTab === 'ranked'} onClick={returnToDiscovery} />
-            <WorkspaceTab label="Shortlist" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { clearFilters(); setActiveTab('shortlist'); }} />
+            <WorkspaceTab label="Discover" count={0} active={activeTab === 'ranked'} onClick={returnToDiscovery} />
+            <WorkspaceTab label="Shortlist" count={shortlistIds.length} active={activeTab === 'shortlist'} onClick={() => { setActiveTab('shortlist'); }} />
             <WorkspaceTab label="Compare" count={comparisonIds.length} active={activeTab === 'compare'} onClick={() => setActiveTab('compare')} />
-            <button className="min-h-10 rounded-lg px-1 text-xs font-semibold aria-[current=page]:bg-white/20 sm:px-3 sm:text-sm" aria-current={activeTab==='profile'?'page':undefined} disabled={isDiscoveringRecommendations} onClick={onEditProfile}>My Profile</button>
+            <button className="min-h-10 rounded-lg px-1 text-xs font-semibold aria-[current=page]:bg-white/20 sm:px-3 sm:text-sm" aria-current={activeTab==='profile'?'page':undefined} disabled={isDiscoveringRecommendations} onClick={onEditProfile}>Profile</button>
           </nav>
           <Button variant="ghost" size="icon" aria-label="Workspace menu" onClick={() => setMobileMenuOpen(true)}><Menu /></Button>
         </div>
       </header>
-      <main id="workspace-content" tabIndex={-1} key={activeTab} className="mf-scrollbar min-h-0 flex-1 overflow-y-auto [overflow-wrap:anywhere] px-3 py-4 sm:px-6 sm:py-6">
+      <main id="workspace-content" tabIndex={-1} key={activeTab} className="min-h-0 flex-1 [overflow-wrap:anywhere] px-3 py-4 sm:px-6 sm:py-6">
           <div className="mx-auto max-w-5xl">
             <AnimatePresence mode="wait">
               {activeTab==='profile' ? <MyProfile key="profile" profile={studentProfile} storageKey={profileKey}
@@ -354,25 +360,17 @@ export function Dashboard({
                     <div className="flex items-center justify-between gap-2">
                       <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{activeTab==='shortlist'?'Shortlist':'Discover'}</h1>
                       <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                        <span title="Shortlist capacity" className="whitespace-nowrap"><span>{shortlistIds.length}/{getShortlistLimit(authUser)}</span> <span className="hidden sm:inline">saved</span></span>
                         <button className="min-h-10 text-accent hover:underline" onClick={()=>setBriefOpen(true)}>Help &amp; sources</button>
                       </div>
                     </div>
                     {activeTab==='ranked' && <>
-                      <DiscoverySearch value={search} setValue={setDiscoveryQuery} disabled={isDiscoveringRecommendations}
+                      <DiscoverySearch directoryQuery={studentProfile.directoryQuery} directoryMore={studentProfile.directoryMore} directoryOffset={studentProfile.directoryOffset} doctoral={doctoralOnly} value={discoveryQuery} setValue={setDiscoveryQuery} disabled={isDiscoveringRecommendations}
                         country={studentProfile.preferredCountries.length===1?studentProfile.preferredCountries[0]:''}
                         onAdvisor={facultyIndex?onAdvisor:undefined} onTopic={term=>{
                           if(!term){onEditProfile();return}
-                          clearFilters();
-                          onRunProfile({...studentProfile,researchInterests:term,primaryTopic:undefined,interestTags:[],browseOnly:false});
+                          setDiscoveryQuery(term);
+                          refine({researchInterests:term,primaryTopic:undefined,interestTags:[],browseOnly:false});
                         }}/>
-                      <div className="relative flex flex-wrap items-center gap-x-3 pr-10 text-sm">
-                        <button className="line-clamp-2 max-w-full text-left font-semibold text-accent underline-offset-4 hover:underline" onClick={onEditProfile}>
-                          {studentProfile.researchInterests || 'Add your research interests'}
-                        </button>
-                        <span className="text-xs text-muted-foreground">{[studentProfile.primaryTopic,...studentProfile.preferredCountries,[studentProfile.entryTerm,studentProfile.entryYear].filter(Boolean).join(' '),...studentProfile.methods].filter(Boolean).join(' · ')}</span>
-                        {!studentProfile.browseOnly && <button aria-label="Refresh search" title="Refresh search" className="absolute right-0 grid size-10 place-items-center" onClick={()=>onRefreshRecommendations(!!discoveryMeta?.expanded)} disabled={isDiscoveringRecommendations}><RefreshCw className={isDiscoveringRecommendations?'size-4 animate-spin':'size-4'}/></button>}
-                      </div>
                     </>}
                     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm sm:gap-x-3">
                       <ResultsToolbar hideInput={activeTab==='ranked'}
@@ -384,23 +382,42 @@ export function Dashboard({
                     onSourceFilterChange={setSourceFilter}
                     onSortModeChange={setSortMode}
                   />
-                      {activeTab==='ranked' && <>
-                        <button aria-pressed={doctoralOnly} className="min-h-10 rounded-lg border px-2 text-xs font-semibold aria-pressed:bg-accent aria-pressed:text-accent-foreground" onClick={()=>setDoctoralOnly(!doctoralOnly)}>Doctoral faculty only</button>
-                        <button className="min-h-10 text-xs font-semibold text-accent" onClick={()=>setManualDialogOpen(true)}>Evaluate<span className="sr-only sm:not-sr-only"> professor</span></button>
+                      {activeTab==='ranked' && !studentProfile.directoryQuery && <>
+                        <button aria-pressed={doctoralOnly} disabled={isDiscoveringRecommendations}
+                          className="min-h-11 rounded-lg border px-3 text-sm font-semibold aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+                          onClick={()=>studentProfile.browseOnly?onEditProfile():refine({doctoralOnly:!doctoralOnly})}>Doctoral advisors</button>
+                        {!studentProfile.browseOnly && <>
+                          <select aria-label="Country" className="min-h-11 max-w-full rounded-lg border bg-card px-2" disabled={isDiscoveringRecommendations}
+                            value={studentProfile.preferredCountries.join(',')} onChange={e=>{const v=e.target.value;refine({preferredCountries:isSupportedCountryCode(v)?[v]:[]})}}>
+                            <option value="">All countries</option>
+                            {studentProfile.preferredCountries.length>1 && <option value={studentProfile.preferredCountries.join(',')}>{studentProfile.preferredCountries.map(getCountryLabel).join(', ')}</option>}
+                            {SUPPORTED_COUNTRIES.map(c=><option key={c.code} value={c.code}>{c.label}</option>)}
+                          </select>
+                          <select aria-label="Preferred method" className="min-h-11 max-w-full rounded-lg border bg-card px-2" disabled={isDiscoveringRecommendations}
+                            value={studentProfile.methods.join(', ')} onChange={e=>refine({methods:e.target.value?[e.target.value]:[]})}>
+                            <option value="">All methods</option>
+                            {[...new Set([...METHOD_GROUPS.flatMap(g=>g.methods),studentProfile.methods.join(', ')])].filter(Boolean).map(m=><option key={m}>{m}</option>)}
+                          </select>
+                          {/gambling/i.test(studentProfile.researchInterests) && <details className="w-full">
+                            <summary className="cursor-pointer py-2 font-semibold text-accent">Refine your research focus</summary>
+                            <div className="flex flex-wrap gap-x-5">{['Gambling disorder','Risk taking','Neural mechanisms','Responsible gambling','Behavioral economics'].map(tag=>{
+                              const tags=studentProfile.interestTags??[];
+                              return <label key={tag} className="flex min-h-11 items-center gap-2"><input disabled={isDiscoveringRecommendations} type="checkbox" checked={tags.includes(tag)}
+                                onChange={e=>refine({interestTags:e.target.checked?[...tags,tag]:tags.filter(t=>t!==tag)})}/>{tag}</label>
+                            })}</div>
+                          </details>}
+                        </>}
                       </>}
                     </div>
                     {activeTab==='ranked' && <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-                      <span aria-live="polite">{rankedMatches.length} shown</span>
+                      <span aria-live="polite">{rankedMatches.length} {rankedMatches.length===1?'match':'matches'}</span>
                       {discoveryMeta?.queryCount!==undefined && !discoveryMeta.expanded &&
                         <button className="min-h-10 font-semibold text-accent" disabled={isDiscoveringRecommendations} onClick={()=>onRefreshRecommendations(true)}>Expand discovery<span className="sr-only sm:not-sr-only"> · keep results</span></button>}
                       {facultyIndex && doctoralOnly && !rankedMatches.length && !isDiscoveringRecommendations &&
                         <p className="w-full">No publication results match this filter.</p>}
-                      {hasHiddenLeads && <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={includeWeak} onChange={e=>setIncludeWeak(e.target.checked)}/>Include weak matches<span className="sr-only sm:not-sr-only"> and older affiliations</span></label>}
-                      {facultyIndex && <SearchOptions preferredCountry={studentProfile.preferredCountries.length===1 ? studentProfile.preferredCountries[0] : undefined} brazilIndex={brazilIndex} onAdvisor={onAdvisor}/>}
+                      {hasHiddenLeads && <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={includeWeak} onChange={e=>setIncludeWeak(e.target.checked)}/>Explore additional research leads<span className="sr-only sm:not-sr-only"> and older affiliations</span></label>}
                     </div>}
                   </section>
-                  {activeTab==='ranked' && facultyIndex && !studentProfile.browseOnly &&
-                    <TopicSupervisors profile={studentProfile} expanded={doctoralOnly} onAdvisor={onAdvisor}/>}
                   {activeTab === 'shortlist' && <details className="rounded-xl border bg-card px-3 text-sm open:pb-3">
                     <summary className="cursor-pointer py-2 font-semibold text-accent">Reading list, application filters and exports</summary>
                     <SavedTools records={professors.filter(p => shortlistedIds.has(p.id))} stage={stage} onStage={setStage} reading={reading} onReading={setReading}/>
@@ -445,8 +462,6 @@ export function Dashboard({
 
                           return (
                             <div key={professor.id} className="min-w-0 space-y-2">
-                              {activeTab==='ranked' && (index===0 || resultGroup(match,professor)!==resultGroup(rankedMatches[index-1],professorMap.get(rankedMatches[index-1].professorId)!)) &&
-                                <h2 className="pt-2 text-xl font-semibold">{['Recommended researchers',studentProfile.browseOnly?'Selected researchers':'Potential matches','Weak matches or older affiliations'][resultGroup(match,professor)]}</h2>}
                               {!(activeTab === 'shortlist' && reading) && <ProfessorCard
                                 profile={studentProfile}
                                 professor={professor}
@@ -455,6 +470,7 @@ export function Dashboard({
                                 isCompared={comparisonIdSet.has(professor.id)}
                                 isShortlisted={shortlistedIds.has(professor.id)}
                                 onOpenDetails={() => {
+                                  scrollPositions.current.set(activeTab,window.scrollY);
                                   trigger.current='view-'+professor.id;
                                   setActiveProfessorId(professor.id);
                                   location.hash = 'researcher/' + encodeURIComponent(professor.id);
@@ -493,14 +509,6 @@ export function Dashboard({
             shortlistLimit={getShortlistLimit(authUser)} discoveryMeta={discoveryMeta} />
         </DialogContent>
       </Dialog>
-      <ManualProfessorDialog
-        professors={professors}
-        open={manualDialogOpen}
-        studentProfile={studentProfile}
-        onClose={() => setManualDialogOpen(false)}
-        onAddProfessor={handleManualProfessorAdd}
-      />
-
       <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <DialogContent className="max-h-[90dvh] overflow-auto sm:max-w-md">
           <DialogHeader>
@@ -556,25 +564,6 @@ function MobileMenuAction({ label, icon, onClick, disabled, destructive = false 
   );
 }
 
-function upsertProfessor(existing: Professor[], incoming: Professor) {
-  const duplicate = existing.find((professor) => professor.id === incoming.id);
-  if (!duplicate) {
-    return [...existing, incoming];
-  }
-
-  return existing.map((professor) => (professor.id === incoming.id ? incoming : professor));
-}
-
-function upsertMatch(existing: MatchResult[], incoming: MatchResult) {
-  const duplicate = existing.find((match) => match.professorId === incoming.professorId);
-  if (!duplicate) {
-    return [...existing, incoming];
-  }
-
-  return existing.map((match) => (match.professorId === incoming.professorId ? incoming : match));
-}
-
-
 function ComparisonTray({
   professors,
   limit,
@@ -593,7 +582,7 @@ function ComparisonTray({
 
   if (!selectedCount) return null;
   return (
-    <section aria-label="Comparison selection" className="shrink-0 border-t border-border bg-card px-3 py-2 shadow-sm">
+    <section aria-label="Comparison selection" className="sticky bottom-0 z-10 shrink-0 border-t border-border bg-card px-3 py-2 shadow-sm">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-1 sm:gap-2">
         <span className="text-xs font-semibold" aria-live="polite">{selectedCount}/{limit} selected</span>
         <div className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:min-w-0 md:flex-1">
@@ -630,7 +619,7 @@ function WorkspaceTab({
       }`}
     >
       {label}
-      <span className={`sr-only sm:not-sr-only sm:inline-block rounded-md sm:px-1.5 py-0.5 text-[11px] ${active ? 'bg-black/15' : 'bg-white/[0.07]'}`}>{count}</span>
+      {label!=='Discover' && <span className={`sr-only sm:not-sr-only sm:inline-block rounded-md sm:px-1.5 py-0.5 text-[11px] ${active ? 'bg-black/15' : 'bg-white/[0.07]'}`}>{count}</span>}
     </button>
   );
 }
@@ -668,13 +657,13 @@ function EmptyState({
       </h3>
       <p className="mx-auto max-w-sm text-sm text-muted-foreground">
         {isDiscoveringRecommendations
-          ? 'Checking public research records. You can evaluate a known professor while you wait.'
-          : filteredSaved ? 'Clear filters to see your saved advisors. To add a paper, open a profile and choose Research.'
+          ? 'Checking public research records.'
+          : filteredSaved ? 'Clear filters to see your saved advisors. To add a paper, open a profile and choose Publications.'
           : isShortlistView
             ? 'Choose Save on a researcher to return to them here.'
             : hasFilters
               ? 'Clear the search or filters to widen the visible pool.'
-              : hasCompletedSearch ? 'Try a broader research topic or remove a country restriction.' : 'Refresh the pool or manually evaluate a professor URL to populate the results.'}
+              : hasCompletedSearch ? 'Try a broader research topic or remove a country restriction.' : 'Search by topic, name, university, department or public profile URL.'}
       </p>
       {!isDiscoveringRecommendations && !isShortlistView && !hasFilters && hasCompletedSearch && (
         <Button className="mt-4" onClick={onEditProfile}>Edit search</Button>

@@ -147,6 +147,7 @@ export function buildDiscoveryQueries(profile: StudentProfile, expanded = false)
   const priority=terms(profile.primaryTopic ?? '');
   const primary = priority.length ? priority : topics.slice(0, 4);
   const facets = [
+    ...(/\bgambling\b/i.test(profile.researchInterests) && tags.length ? [['gambling', ...tags.slice(0,6)]] : []),
     primary, [...topics.slice(0, 2), ...methods.slice(0, 3)],
     [...topics.slice(0, 2), ...discipline.slice(0, 2)],
     [...terms(related.join(' ')), ...tags], topics.slice(3, 7), topics.slice(0, 2),
@@ -166,16 +167,16 @@ export function diversify(candidates: CandidateAuthor[]) {
     }).sort((a, b) => a.round - b.round).slice(0, MAX_DISCOVERY_CANDIDATES).map(row => row.candidate);
 }
 
-async function searchWorks(query: string) {
+async function searchWorks(query: string, region="") {
   return readThroughCache({
     namespace: 'openalex-work-search-v2',
-    key: query.toLowerCase(),
+    key: query.toLowerCase()+"|"+region,
     ttlMs: SEARCH_TTL_MS,
     loader: async () => {
       const response = await fetchJsonWithPolicy<OpenAlexListResponse<OpenAlexWork>>(
         buildOpenAlexUrl('/works', {
           search: query,
-          filter: OPENALEX_WORK_FILTER,
+          filter: region ? OPENALEX_WORK_FILTER+",institutions.country_code:"+region : OPENALEX_WORK_FILTER,
           'per-page': OPENALEX_WORKS_PER_QUERY,
         }),
       );
@@ -192,7 +193,7 @@ export async function searchCandidateAuthors(profile: StudentProfile, expanded =
   const queries = buildDiscoveryQueries(profile, expanded);
   const preferredCountries = new Set(normalizePreferredCountries((profile as Partial<StudentProfile>).preferredCountries));
 
-  const responses = await Promise.allSettled(queries.map(searchWorks));
+  const responses = await Promise.allSettled(queries.map(query=>searchWorks(query,[...preferredCountries].sort().join('|'))));
   const partial = responses.some(response => response.status === 'rejected');
   if (partial && responses.every(response => response.status === 'rejected')) throw new Error('Work search failed');
   for (const [queryIndex, response] of responses.entries()) {

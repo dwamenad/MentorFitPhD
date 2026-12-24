@@ -29,7 +29,12 @@ export type ScoreAuditDimension =
   | 'identityConfidence';
 
 export interface StudentProfile {
+  directoryIds?: string[];
+  directoryQuery?: string;
+  directoryMore?: boolean;
+  directoryOffset?: number;
   browseOnly?: boolean;
+  doctoralOnly?: boolean;
   primaryTopic?: string;
   entryTerm?: string;
   entryYear?: number;
@@ -112,6 +117,7 @@ export interface FundingEvidence {
 }
 
 export interface Publication {
+  versions?: string[];
   id: string;
   title: string;
   abstract?: string;

@@ -28,6 +28,12 @@ export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'
   const focus = tokens(question);
   const requested = focus.length ? focus : tokens(tags.join(' '));
   const text = [paper.title, paper.abstract || '', ...paper.keywords].map(normalize);
+  // A task name alone does not establish a substantive gambling interest.
+  if (has(question,'gambling') && !has(question,'gambling task') && !has(question,'igt')
+      && text.some(t=>has(t,'gambling task') || has(t,'igt'))) {
+    const substantive = text.slice(0,2).join(' ').replace(/\b(?:iowa |cambridge )?gambling tasks?\b/g,' ');
+    if (!/\b(gambling|wagering|betting|gamblers?)\b/.test(substantive)) return {score:0,shared:[]};
+  }
   if (conflictsWithDiscipline(question,profile.field ?? '',text.join(' '))) return {score:0,shared:[]};
   const found = (phrase:string) => text.some(s=>has(s,phrase));
   const direct = requested.filter(found);
@@ -49,7 +55,7 @@ export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'
     score=groups[0].some(found) || titleCoverage ? Math.max(74,score) : Math.min(score,32);
   }
   if (shared.some(term=>has(text[0],term))) score+=6;
-  if (tags.some(tag=>tokens(tag).length && found(tag.trim()))) score+=4;
+  if (tags.some(tag=>tokens(tag).length && found(tag.trim()))) score+=has(question,'gambling') ? 12 : 4;
   const age = paper.year ? year-paper.year : Infinity;
   return {score:Math.round(Math.min(100,score)*(age>10 ? .45 : age>5 ? .75 : 1)),shared};
 }

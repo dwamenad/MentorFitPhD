@@ -20,7 +20,7 @@ test('built SPA and Express share an origin without browser route mocks', async 
   await expect(page.getByText('4/4 selected')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /compare 4 researchers/i }).click();
-  await expect(page.getByText('Paper to read', { exact: true })).toHaveCount(4);
+  await expect(page.getByRole('table').getByRole('link',{name:'View profile'})).toHaveCount(4);
 });
 
 test('real sessions keep guest, A and B separate on a shared browser', async ({page})=>{
@@ -87,11 +87,12 @@ test('directory selection saves the indexed identity without inventing publicati
 
 test('Discover accepts a university, department and immediate name submission without inferring interests',async({page})=>{
   await page.goto('/');
-  const search=page.getByLabel('Topic, professor, university or department');
+  const search=page.getByRole('textbox').first();
   for (const query of ['University of Southern California','Department of Psychology']) {
     await search.fill(query);
     await search.press('Enter');
-    await expect(page.getByRole('region',{name:'Matching faculty'})).toBeVisible();
+    await expect(page.getByRole('article').first()).toBeVisible();
+    await expect(page.getByLabel('Search researchers')).toHaveValue(query);
   }
   await search.fill('Payam Piray');
   await search.press('Enter');
@@ -100,7 +101,7 @@ test('Discover accepts a university, department and immediate name submission wi
   await page.reload();
   await page.getByRole('button',{name:/Back to results/}).click();
   await expect(page.getByText('Strong match')).toHaveCount(0);
-  await page.getByRole('button',{name:'My Profile'}).click();
+  await page.getByRole('button',{name:'Profile',exact:true}).click();
   await expect(page.getByLabel('Research interests')).toHaveValue('');
   await page.getByLabel('Research interests').fill('Gambling and decision neuroscience');
   await page.getByRole('button',{name:'Save and search'}).click();
@@ -141,7 +142,7 @@ test('sign in opens the login form and keyboard users can switch modes', async (
 test('narrow setup focuses each step and reviews optional preferences before searching', async ({page}) => {
   await page.setViewportSize({width: 320, height: 640});
   await page.goto('/');
-  await page.getByRole('button', {name: 'Advanced setup'}).click();
+  await page.getByRole('button', {name: 'Add research preferences'}).click();
   const heading = page.getByRole('heading', {level: 1});
   await expect(heading).toBeFocused();
   await page.getByLabel('Entry year').fill('2029');
@@ -213,13 +214,13 @@ test('shortlist filters stay local and unsaved profile changes survive tab switc
   await tab('Discover');
   await expect(page.getByLabel('Search researchers')).toHaveValue('');
   await expect(button('Saved')).toBeVisible();
-  await tab('My Profile');
+  await tab('Profile');
   await page.getByLabel('Research interests').fill('sleep and memory');
   await tab('Compare');
-  await tab('My Profile');
+  await tab('Profile');
   await expect(page.getByLabel('Research interests')).toHaveValue('sleep and memory');
   await button('Cancel editing').click();
-  await tab('My Profile');
+  await tab('Profile');
   await expect(page.getByLabel('Research interests')).not.toHaveValue('sleep and memory');
 });
 

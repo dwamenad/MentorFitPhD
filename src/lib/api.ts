@@ -2,6 +2,7 @@ import type { AwardResult } from './award-records';
 import type { AuthConfig, AuthUser, DiscoveryMeta, MatchResult, Professor, ReadinessReport, StudentProfile, WorkspaceState } from '../types';
 
 export type DiscoverResponse = {
+  leads?: Professor[];
   professors?: Professor[];
   discoveryMeta?: DiscoveryMeta;
   partial?: boolean;

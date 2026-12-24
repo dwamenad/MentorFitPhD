@@ -1,4 +1,4 @@
-import { affiliationLabel, memorial, reviewed, validDirectory } from '@/lib/appointments';
+import { programTerms, affiliationLabel, memorial, reviewed, validDirectory } from '@/lib/appointments';
 import { MatchStatus } from './MatchStatus';
 import { doctoral } from '@/lib/relevance';
 import { readUsage, recordUsage } from '@/lib/usage';
@@ -65,15 +65,15 @@ export function ResearcherDetailPanel({
 
       <nav aria-label="Researcher sections" className="sticky top-0 z-10 [@media(max-height:480px)]:static flex flex-wrap gap-x-3 border-b bg-background py-1 text-left text-xs md:flex-col md:border-0 md:text-sm [&_button]:text-left">
         <button className="min-h-11 font-semibold text-accent underline" onClick={onReturn}>← Back to results</button>
-        {['Overview','Research','Opportunities','Sources'].map(label =>
+        {['Overview','Publications','Opportunities','Sources'].map(label =>
           <button key={label} aria-current={section===label?'location':undefined} className={`min-h-11 rounded-lg px-2 hover:underline ${section===label?'bg-accent/10 font-semibold':''}`} onClick={event => {
             setSection(label);
             if (label === 'Opportunities') recordUsage('fundingOpened');
-            const node = (event.currentTarget as HTMLElement).closest('main')?.querySelector<HTMLElement>('[data-section="' + label + '"]');
-            if (node) { node.tabIndex = -1; node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'start' }); }
+            window.scrollTo(0,0);
           }}>{label}</button>)}
       </nav>
       <div className="mf-panel flex min-w-0 flex-col gap-5 rounded-xl p-4 sm:p-6 [&_[data-section]]:scroll-mt-40 md:[&_[data-section]]:scroll-mt-6">
+      <div hidden={section!=='Overview'} className="space-y-4">
       {enabled && <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Optional match feedback">
         {rating === null ? <>
           <span>Is this a useful research match?</span>
@@ -85,11 +85,15 @@ export function ResearcherDetailPanel({
         </> : <span role="status">Thanks for rating this match.</span>}
       </div>}
       <section className="space-y-4 border-b pb-5">
-        <h2 className="text-2xl font-semibold">Research alignment</h2>
+        <h2 className="text-2xl font-semibold">Why this advisor matches</h2>
         <MatchStatus overview professor={professor} match={match} profile={profile}/>
         {bio && <p className="text-sm leading-relaxed">{bio}</p>}
         {memorial(professor) ? <a href={memorial(professor)} className="underline">Memorial · unavailable for supervision</a> : <p>{brief.reasons}</p>}
-        <h2 className="border-t pt-5 text-xl font-semibold">Application essentials</h2>
+        <h2 className="border-t pt-5 text-xl font-semibold">Can I work with this researcher?</h2>
+        <p className="text-sm">Student funding · {programTerms(professor,profile)?.support || 'Unknown'}</p>
+        {review?.program?<a href={review.program} target="_blank" rel="noreferrer" className="text-sm text-accent underline">Check program admissions</a>:
+          <a className="text-sm text-accent underline" target="_blank" rel="noreferrer" href={'https://www.google.com/search?q='+encodeURIComponent([professor.institution,professor.department,'PhD admissions funding'].join(' '))}>Find doctoral admissions and funding</a>}
+        {source && <a href={source.url} target="_blank" rel="noreferrer" className="block text-sm text-accent underline">{source.label} · check openings</a>}
         <p className="text-sm">{affiliationLabel(professor)} · {review ? <a className="text-accent underline" href={review.faculty} target="_blank" rel="noreferrer">{professor.institution} · checked {review.checked}</a> : professor.institution}</p>
         <p className="text-sm">Supervisor eligibility · {doctoral(professor)?(review?'Potential PhD mentor listed':'Doctoral role documented'):'Unverified'}</p>
         {validDirectory(professor) && professor.directory && <a className="block text-sm text-accent underline" target="_blank" rel="noreferrer" href={professor.directory.source}>{professor.directory.role} · checked {professor.directory.checked}</a>}
@@ -109,8 +113,10 @@ export function ResearcherDetailPanel({
           Download report
         </Button>
       </div>
-      <ResearchSections professor={professor} profile={profile} onUpdate={onUpdate}
+      </div>
+      <ResearchSections section={section} onAll={()=>{setSection('Publications');window.scrollTo(0,0)}} professor={professor} profile={profile} onUpdate={onUpdate}
         saved={isShortlisted} canSave={canToggleShortlist} onSave={onToggleShortlist} />
+      <div hidden={section!=='Sources'}>
       <h3 className="font-serif text-2xl" data-section="Sources">Sources</h3>
       <div className="min-w-0">
         <SourceLine professor={professor} />
@@ -151,5 +157,6 @@ export function ResearcherDetailPanel({
 
 
     </div></div>
+</div>
   );
 }

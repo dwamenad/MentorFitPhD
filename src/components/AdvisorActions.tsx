@@ -5,6 +5,8 @@ import type {AdvisorAction} from './FacultyDirectory';
 import {Button} from './ui/button';
 
 export const DirectoryWorkspace=createContext<{
+  showFaculty?:(query:string,country:string,doctoral:boolean,rows:Supervisor[],more:boolean,offset:number)=>void;
+  openUrl?:(url:string)=>Promise<void>;
   selecting:boolean; professors:Professor[]; shortlistIds:string[]; comparisonIds:string[];
 }>({selecting:false,professors:[],shortlistIds:[],comparisonIds:[]});
 

@@ -34,5 +34,7 @@ export function getCountryLabel(code?: string | null) {
   }
 
   const normalized = code.trim().toUpperCase();
-  return isSupportedCountryCode(normalized) ? COUNTRY_LABELS[normalized] : normalized;
+  if (!/^[A-Z]{2}$/.test(normalized)) return code.trim();
+  if (normalized === 'UK') return 'United Kingdom';
+  return isSupportedCountryCode(normalized) ? COUNTRY_LABELS[normalized] : new Intl.DisplayNames(['en'], {type:'region'}).of(normalized) ?? normalized;
 }

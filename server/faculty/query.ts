@@ -15,13 +15,13 @@ export async function queryFaculty(input: unknown) {
     return {status:200,body:{records:topicSupervisors(query,discipline,selected)}};
   }
   if (input && typeof input==='object' && 'mode' in input && input.mode==='suggest') {
-    const {query,country,offset=0}=input as Record<string,unknown>;
+    const {query,country,offset=0,doctoral}=input as Record<string,unknown>;
     if (typeof query!=='string' || query.length>120 || typeof country!=='string' ||
       (country && !Object.hasOwn(countries,country)) || typeof offset!=='number' ||
       !Number.isSafeInteger(offset) || offset<0 || offset>10000) return {status:400,body:{error:'Invalid search'}};
     const term=personKey(query).replace(/^(department|school|college) of /,'');
     if (term.length<2 || term.split(' ').length>10) return {status:400,body:{error:'Use a shorter name or field'}};
-    const pages=(country?[country]:Object.keys(countries)).map(code=>supervisors({country:code,query:term,offset}));
+    const pages=(country?[country]:Object.keys(countries)).map(code=>supervisors({country:code,query:term,offset,doctoral:doctoral===true}));
     const records=pages.flatMap(page=>page?.records ?? []).filter((row):row is import('../../src/lib/faculty-index.js').Supervisor=>'confirmed' in row && !row.grant);
     records.sort((a,b)=>Number(personKey(b.name)===term)-Number(personKey(a.name)===term) ||
       Number(b.confirmed)-Number(a.confirmed));

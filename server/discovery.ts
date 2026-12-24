@@ -102,6 +102,7 @@ export function inferMethods(text: string) {
 
 function buildDiscoveryCacheKey(profile: StudentProfile) {
   return JSON.stringify({
+    doctoralOnly:profile.doctoralOnly===true,
     primaryTopic:profile.primaryTopic?.trim(),
     field: profile.field.trim().toLowerCase(),
     interests: profile.researchInterests.trim().toLowerCase(),
@@ -486,7 +487,7 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile,
         const topical=Math.max(0,...candidate.matchedWorks.map(work=>relevance(studentProfile,mapOpenAlexWorkToPublication(work,candidate.displayName)).score));
         const eligible=candidate.countryHints.some(code=>candidate.institutionHints.some(school=>
           directoryMatch(candidate.displayName,school,code)?.confirmed));
-        return {candidate,priority:topical + (eligible && topical>=55 ? 25 : 0)};
+        return {candidate,priority:topical + (eligible && topical>=55 ? (studentProfile.doctoralOnly ? 110 : 25) : 0)};
       }).sort((a,b)=>b.priority-a.priority).map(row=>row.candidate);
       const candidates = publicGuest ? foundCandidates.slice(0, expanded ? 20 : 12) : foundCandidates;
       // Check for repeat publications among leading candidates, bounded per search.

@@ -129,3 +129,22 @@ for(const [topic,collision,bridge] of [
     assert.ok(relevance(input,paper(bridge)).score>0);
   });
 }
+
+import { sanitizePersistedProfessors } from '../src/lib/recommendations';
+
+test('task-only mentions do not imply gambling research',()=>{
+  const input={...profile,researchInterests:'gambling decision neuroscience',interestTags:[]};
+  const task=paper('Decision neuroscience in the Iowa Gambling Task');
+  assert.equal(relevance(input,task).score,0);
+  assert.ok(relevance(input,{...task,abstract:'Participants had gambling disorder.'}).score>=55);
+  assert.ok(relevance({...input,researchInterests:'Iowa Gambling Task'},task).score>=55);
+});
+
+test('normalize country and group publication versions with both links',()=>{
+  const original=paper('Working Memory');
+  const version={...paper('WORKING MEMORY.'),id:'https://openalex.org/W456'};
+  const [p]=sanitizePersistedProfessors([{...strong,countryCode:'DE',publications:[original,version]}]);
+  assert.equal(p.country,'Germany');
+  assert.equal(p.publications.length,1);
+  assert.deepEqual(p.publications[0].versions,[version.id]);
+});

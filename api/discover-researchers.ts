@@ -1,3 +1,5 @@
+import { topicSupervisors } from '../server/faculty/supervisors.js';
+import { campusKey,personKey } from '../src/lib/appointments.js';
 import { guestGuard, guestReply, readGuestBody } from '../server/services/guest-api.js';
 import { discoverAcademicProfessors } from '../server/discovery.js';
 import { isSupportedCountryCode } from '../src/lib/countries.js';
@@ -17,6 +19,7 @@ function sanitizeProfile(input: unknown): StudentProfile | null {
     || value.field.length > 120 || value.researchInterests.length > 4000) return null;
 
   return {
+    doctoralOnly:value.doctoralOnly===true,
     primaryTopic:typeof value.primaryTopic==='string'?value.primaryTopic.trim().slice(0,80):undefined,
     id: 'guest',
     name: 'Guest',
@@ -51,7 +54,16 @@ export async function fetch(request: Request): Promise<Response> {
   try {
     const { professors, discoveryMeta, partial } = await discoverAcademicProfessors(profile, { publicGuest: true, expanded });
     const visible = expanded ? professors.slice(-10) : professors.slice(0, 10);
-    return reply({ professors: visible, discoveryMeta: { ...discoveryMeta, resultCount: visible.length }, partial });
+    // Keep roster-only leads behind the same opt-in as other unassessed work.
+    // They never displace a publication result or acquire invented paper evidence.
+    const leads = topicSupervisors(profile.primaryTopic || profile.researchInterests,profile.field,profile.preferredCountries)
+      .filter(row=>row.connection==='topic' && !professors.some(p=>personKey(p.fullName)===personKey(row.name) && campusKey(p.institution)===campusKey(row.institution)))
+      .map(row=>({
+        id:'roster-'+encodeURIComponent([row.name,row.institution].join('|')), fullName:row.name,
+        institution:row.institution, department:row.field, countryCode:row.country, directory:row,
+        profileOrigin:'discovery',sourceType:'Faculty Page',retrievedAt:row.checked,urls:{},publications:[],
+      }));
+    return reply({ professors: visible, leads, discoveryMeta: { ...discoveryMeta, resultCount: visible.length }, partial });
   } catch {
     return reply({ error: 'Researcher search is temporarily unavailable.' }, 503);
   }

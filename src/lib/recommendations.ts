@@ -1,3 +1,4 @@
+import { getCountryLabel } from './countries';
 import { reconcile } from './appointments';
 import { computeMatch } from './mentor-engine';
 import { buildIdentityResolution, normalizeComparableText, normalizePublicationTitle } from './identity-resolution';
@@ -15,6 +16,8 @@ function cloneProfessor(professor: Professor): Professor {
 
   return {
     ...professor,
+    country: getCountryLabel(professor.countryCode || professor.country),
+    department: professor.department?.trim().replace(/\s+/g,' ').replace(/^department of /i,''),
     urls: { ...professor.urls },
     highlights: professor.highlights ? [...professor.highlights] : undefined,
     identityResolution: {
@@ -25,7 +28,7 @@ function cloneProfessor(professor: Professor): Professor {
       warnings: [...identityResolution.warnings],
       possibleDuplicateIds: [...identityResolution.possibleDuplicateIds],
     },
-    publications: professor.publications.map((publication) => ({
+    publications: mergePublications([], professor.publications).map((publication) => ({
       ...publication,
       keywords: [...publication.keywords],
       methods: [...publication.methods],
@@ -65,9 +68,13 @@ function detectDuplicateStrength(left: Professor, right: Professor): DuplicateSt
   const leftIdentifiers = new Set(identifierValues(left));
   const rightIdentifiers = identifierValues(right);
 
+  if (left.id===right.id) return 'high';
   const shared = rightIdentifiers.some(identifier => leftIdentifiers.has(identifier));
   const conflict = rightIdentifiers.some(id => [...leftIdentifiers].some(other =>
     id.split(':')[0] === other.split(':')[0] && id !== other));
+  if (!conflict && left.directory && right.directory && left.directory.name===right.directory.name &&
+      left.directory.institution===right.directory.institution && left.directory.source===right.directory.source &&
+      (left.id.startsWith('roster-') || right.id.startsWith('roster-'))) return 'high';
   if (shared && conflict) return 'medium';
   if (shared) {
     return 'high';
@@ -102,10 +109,15 @@ function mergePublications(left: Professor['publications'], right: Professor['pu
   const byKey = new Map<string, Professor['publications'][number]>();
 
   [...left, ...right].forEach((publication) => {
-    const key = normalizePublicationTitle(publication.title) || publication.id;
-    if (!byKey.has(key)) {
-      byKey.set(key, publication);
-    }
+    const key = publication.title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim() || publication.id;
+    const prior = byKey.get(key);
+    if (!prior) byKey.set(key, publication);
+    else byKey.set(key, {
+      ...prior, abstract: prior.abstract || publication.abstract,
+      methods: unique([...prior.methods, ...publication.methods]),
+      keywords: unique([...prior.keywords, ...publication.keywords]),
+      versions: unique([...(prior.versions ?? []), publication.id, ...(publication.versions ?? [])]).filter(id=>id!==prior.id),
+    });
   });
 
   return [...byKey.values()];
