@@ -1,5 +1,7 @@
 # MentorFit 2.0 implementation status
 
+> Historical guide. For the current interface, production deployment and pending checks, see [MentorFit Simplified status](../CURRENT_STATE.md).
+
 ## Primary production domain · 21 December 2026 UTC
 
 [mentorfit-phd.vercel.app](https://mentorfit-phd.vercel.app/) is the primary production URL. The Vercel project’s Domains settings now redirect `mentorfit-inky.vercel.app` to it with HTTP 308. The deployment remains `dpl_GKxtjkQHvSq6TkVGAFjAMR3Rhx74`, with the same baseline ranking model.

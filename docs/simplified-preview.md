@@ -1,6 +1,6 @@
-# MentorFit Simplified preview
+# MentorFit Simplified release verification
 
-Review the [protected Vercel preview](https://mentorfit-gyluk0gq9-dwamenads-projects.vercel.app) from 24 December 2026. The preview branch starts at 531a068. Production remains on its existing deployment.
+On December 24, 2026, Vercel promoted the [reviewed preview](https://mentorfit-gyluk0gq9-dwamenads-projects.vercel.app) to [production](https://mentorfit-phd.vercel.app/). See [current status](../CURRENT_STATE.md) for subsequent work.
 
 ## Discovery
 
@@ -10,7 +10,9 @@ The gambling focus options use query expansion and term matching. The scoring ch
 
 ## QA on December 24, 2026
 
-The protected deployment is `dpl_HQYn8pi1AbzwBRpepFLpgt9gwV5J`. Guest access is enabled and account billing is disabled. Production stayed on `dpl_63sFMYM5fiZYMeHLjVwXe2sqaQTo`. Wait for owner review before promotion.
+Vercel built production deployment `dpl_5t3WffKtCUQqpx6asLi4fGvH8W1Y` from preview `dpl_HQYn8pi1AbzwBRpepFLpgt9gwV5J`. The preceding production deployment was `dpl_63sFMYM5fiZYMeHLjVwXe2sqaQTo`.
+
+The post-promotion browser check on the public domain returned eight matches for “gambling decision neuroscience”. The doctoral filter showed Luke Clark and Sridevi V. Sarma. Comparison preserved the query and filter on return at 375 pixels. Results may change as sources and review dates change.
 
 - Type checking, build, 75 unit tests, 18 API tests, ranking separation checks and all 116 Playwright tests passed. Reproduce with `npm run verify:local` and `npm run test:e2e`. Each theme has a separate local server and data store so a full run does not exhaust the other theme’s session limits.
 - The synthetic evaluation covered 7 disciplines and 42 records with zero identity errors across 14 pairs. This does not establish real-world accuracy.

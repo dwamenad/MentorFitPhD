@@ -1,25 +1,21 @@
-# MentorFit
+# MentorFit Simplified
 
 Find potential PhD advisors, check their research and compare up to four people side by side. Start with a question, a faculty name or a university.
 
-[Open MentorFit](https://mentorfit-phd.vercel.app/) · [Run locally](#run-it-locally) · [Directory sources](docs/faculty-index.md) · [US institution tracker](docs/us-doctoral-institutions-2024.csv) · [Implementation status](docs/mentorfit-v2-implementation-status.md)
+[Open MentorFit](https://mentorfit-phd.vercel.app/) · [Run locally](#run-it-locally) · [Directory sources](docs/faculty-index.md) · [US institution tracker](docs/us-doctoral-institutions-2024.csv) · [Production status and remaining work](CURRENT_STATE.md)
 
 Use [mentorfit-phd.vercel.app](https://mentorfit-phd.vercel.app/) for public links. Vercel permanently redirects `mentorfit-inky.vercel.app` to this primary domain (HTTP 308), preserving paths and query strings. The redirect is configured in the project's Domains settings.
 
 The Vercel production configuration uses guest mode. Guest data stays in the browser and is specific to each hostname. The redirect does not transfer workspaces saved under the old hostname.
 
-See the [3.0 implementation and verification guide](docs/mentorfit-v3.md) for the new discovery model and application workspace.
+## Using the live site
 
-## Choose a starting point
+1. **Discover** accepts a research topic, faculty name, university, department or public profile URL. Country and method preferences are optional. Use **Doctoral advisors** for documented supervision roles. Open **Explore additional research leads** for weaker or older evidence.
+2. **View profile** opens Overview, Publications, Opportunities and Sources. Check the original papers and university listing. Recruiting and funding require separate evidence for your entry cycle.
+3. **Shortlist** keeps advisors, saved papers, notes, deadlines and exports in one browser workspace. Guests can save up to 40 advisors.
+4. **Compare** puts two to four researchers in a table. Choose a criterion to show first or hide identical rows. **Profile** lets you change your research preferences and entry cycle.
 
-- **Research question** — Describe what you want to study in quick search. Advanced setup lets you choose a field, methods, priorities and entry cycle. You can continue without selecting methods.
-- **Faculty name or field** — Open **Browse graduate faculty** on the homepage or in Discover. Choose a country, then narrow by subject or university. The doctoral filter limits results to named PhD supervisors or faculty with documented eligibility. Follow the university link and check the review date.
-- **US university** — Choose **US institutions**. Search by doctoral field, institution, city, state code or IPEDS ID. Open a school's profiles and use **Back to US institutions** to restore your search. Schools without reviewed faculty still link to NCES and a search of the university website.
-- **Shortlist** — Compare research fit, papers and evidence confidence. Check recruitment and application deadlines separately. The admissions pilot provides four dated Fall 2027 examples. Advisor-specific records require a matching name, OpenAlex ID and institution without identity conflicts.
-
-![Faculty search with evidence, review dates and university sources](docs/screenshots/directory-1440.png)
-
-[Mobile faculty search](docs/screenshots/directory-375.png) · [US institution search](docs/screenshots/institutions-1440.png) · [Mobile institution search](docs/screenshots/institutions-375.png)
+The [release record](CURRENT_STATE.md) distinguishes the live deployment from later branch changes. See the [model guide](docs/mentorfit-v3.md) for scoring details.
 
 ## Directory coverage
 
@@ -44,16 +40,6 @@ This checkout checks OpenAlex candidates against current university records and 
 
 The Vercel guest configuration stores your workspace in the browser. Account sync, Google sign-in and billing require a separately configured Express host. A GitHub merge does not establish which version is running on a hosted site.
 
-## See The App
-
-| Ranked discovery pool | Compare shortlisted professors |
-|---|---|
-| ![Ranked dashboard](./docs/screenshots/dashboard-ranked-current.png) | ![Compare view](./docs/screenshots/dashboard-compare-current.png) |
-
-| Profile editor with country filters |
-|---|
-| ![Profile editor](./docs/screenshots/profile-editor-current.png) |
-
 ## Discovery architecture
 
 ```mermaid
@@ -69,20 +55,12 @@ flowchart LR
     D3 --> E
     E --> F["Deterministic scoring engine"]
     F --> G["Ranked results"]
-    G --> H["Compare view + manual URL ingest"]
+    G --> H["Researcher profiles, shortlist and comparison"]
 ```
 
-### Core product surfaces
+### Guest API
 
-| Surface | What it does |
-|---|---|
-| `Faculty directory` | Search source-linked faculty, US institutions and optional NSF leads via `POST /api/faculty-index` |
-| `Onboarding` | Captures the student profile, weights, and optional country preferences |
-| `Ranked Results` | Shows the live discovery pool scored against the student profile |
-| `Discovery Sources` | Explains which upstream sources succeeded, degraded, or were skipped |
-| `Add URL` | Ingests a professor page, ORCID page, lab page, or Scholar URL manually |
-| `Compare View` | Puts up to four professors side-by-side across fit, evidence confidence, identity confidence, source confidence, and verification needs |
-| `Build Status` | Shows what is ready, what needs env setup, and what remains before launch |
+The web app uses `/api/faculty-index` for university listings, `/api/discover-researchers` for research results, `/api/ingest-profile` for public URLs and `/api/advisor-awards` for NIH and NSF records. Check `/api/health` and `/api/auth/me` to verify the guest configuration. The Express instructions below also cover optional account services.
 
 <details>
 <summary><strong>Discovery Stack</strong></summary>

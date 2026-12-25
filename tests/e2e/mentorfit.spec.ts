@@ -1108,3 +1108,38 @@ test('keyboard and accessibility across profile sections, shortlist, comparison 
   await table.getByRole('button',{name:'Remove Dr. Ben Attention from comparison'}).click();
   await expect(table.getByRole('link')).toHaveCount(1);
 });
+
+for (const width of [375,1440]) test('hero walkthrough and live example at '+width,async({page})=>{
+  await page.setViewportSize({width,height:812});
+  await page.goto('/');
+  const topic=page.locator('#quick-search-topic');
+  await topic.fill('my original topic');
+  await page.locator('#quick-search-country').selectOption('US');
+  await page.getByRole('combobox',{name:'Method',exact:true}).selectOption('EEG');
+  const nav=page.getByRole('button',{name:'How it works'});
+  await nav.press('Enter');
+  const guide=page.getByRole('dialog',{name:'How MentorFit works'});
+  await expect(guide).toBeVisible();
+  expect(await guide.evaluate(n=>n.scrollWidth-n.clientWidth)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeFocused();
+  await expect(topic).toHaveValue('my original topic');
+  const illustration=page.getByRole('button',{name:'See an example search'});
+  await illustration.click();
+  await guide.getByText('Return to my search').click();
+  await expect(illustration).toBeFocused();
+  await illustration.click();
+  const request=page.waitForRequest('**/api/discover-researchers');
+  await guide.getByRole('button',{name:/Search for gambling/}).click();
+  expect((await request).postDataJSON().studentProfile).toMatchObject({researchInterests:'gambling decision neuroscience',methods:['EEG'],preferredCountries:['US']});
+  await expect(page.getByLabel('Search researchers')).toHaveValue('gambling decision neuroscience');
+});
+
+test('hero topic buttons start a search with the selected preferences',async({page})=>{
+  await page.goto('/');
+  await page.locator('#quick-search-country').selectOption('CA');
+  await page.getByRole('combobox',{name:'Method',exact:true}).selectOption('Survey Methods');
+  const request=page.waitForRequest('**/api/discover-researchers');
+  await page.getByRole('button',{name:'Public health',exact:true}).click();
+  expect((await request).postDataJSON().studentProfile).toMatchObject({researchInterests:'Public health',preferredCountries:['CA'],methods:['Survey Methods']});
+});

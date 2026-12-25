@@ -1,5 +1,7 @@
 # MentorFit 3.0 · Guest release
 
+> Historical guide. For the current interface, production deployment and pending checks, see [MentorFit Simplified status](../CURRENT_STATE.md).
+
 Earlier [Discovery](screenshots/v3-discovery.png) and [researcher profile](screenshots/v3-profile.png) use illustrative data from a local browser session. The examples make no claims about real people.
 
 ## Discovery quality

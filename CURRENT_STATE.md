@@ -1,59 +1,34 @@
-# MentorFit Current State
+# MentorFit Simplified
 
-Updated: 2026-08-11
+Last checked December 25, 2026. The public site and the latest branch have different homepages.
 
-## Repository
+## Live in production
 
-- Branch: `master`
-- HEAD: `66a42cc4513a648fb76ef2b65d860c8bb77accbd` (`feat: sync account workspace with shortlist ui flows`)
-- Working tree: dirty. The product, discovery, persistence, source enrichment, and UI refinements are present locally and not yet committed.
+[Open MentorFit](https://mentorfit-phd.vercel.app/) · [Production deployment](https://vercel.com/dwamenads-projects/mentorfit/5t3WffKtCUQqpx6asLi4fGvH8W1Y) · [Release code](https://github.com/dwamenad/MentorFitPhD/commit/de294b27534ecc759bd2949a82e58e454083de5a)
 
-## Live Local Surface
+On December 24, Vercel rebuilt the approved Simplified preview as production deployment `dpl_5t3WffKtCUQqpx6asLi4fGvH8W1Y`. On December 25 the production alias still pointed to that deployment. The health endpoint reported guest mode. Account creation, Google sign-in and Stripe were disabled.
 
-- App: use the port printed by `npm run dev` (defaults to `http://localhost:3000/`).
-- Health: `GET /api/health` returns `{ "status": "ok" }`.
-- Runtime: development mode with file-backed persistence and API cache.
-- Readiness: `20 ready`, `6 attention`, `1 todo`; no local launch blockers.
+- Discover searches by topic, person, institution, department or public profile URL. Preferences are optional. Research relevance, documented doctoral roles and recruiting status are separate judgments.
+- Profiles show up to three papers first. Publications, Opportunities and Sources provide the full catalog, verification links, NIH and NSF award checks and evidence details.
+- Shortlist stores up to 40 advisors with papers and private notes in this browser. Export the workspace before clearing browser data or moving devices.
+- Compare supports four advisors, prioritized criteria and hiding identical rows. Returning to Discover restores the query, filters and scroll position.
+- Profile stores optional interests, methods, locations and entry cycle. The public Vercel functions support guest discovery without running the full Express account service.
 
-## Implemented Product Surface
+The [release verification record](docs/simplified-preview.md) includes the production smoke test, 116 browser checks, 75 unit tests, 18 API tests, ranking fixtures, mobile checks and billing simulations.
 
-- Onboarding captures discipline, research interests, methods, career direction, countries, and scoring preferences.
-- Discovery uses OpenAlex as the identity anchor, enriches with ORCID, optionally enriches with Semantic Scholar, previews faculty/lab pages, and can surface NIH funding evidence sourced from NIH RePORTER.
-- Results separate research fit from evidence confidence, show provenance, identity/completeness signals, score audits, caveats, sorting, filtering, and a dedicated evidence dossier.
-- Manual public-URL evaluation previews source type and confidence before merging a researcher into the same ranked pool.
-- Manual URL evaluation now treats page metadata as page metadata: it no longer invents publications, methods, coauthors, advising evidence, or affiliation details that were not present in the fetched source.
-- Shortlist, downloadable researcher reports, and side-by-side comparison are supported.
-- Comparison is now explicit: opening a researcher card only changes the evidence dossier; the Compare action builds a visible selection tray with selected names, remove controls, a clear action, and a readiness state before entering comparison.
-- Discovery enrichment is capped at four concurrent researcher builds to reduce OpenAlex rate-limit bursts from the 50-candidate pool.
-- The mobile workspace now provides profile, refresh, status, account, pricing, and reset actions; researcher dossiers and report downloads are reachable below the desktop breakpoint.
-- Reset requires confirmation, mobile filters and research context are collapsible, onboarding controls have keyboard semantics, and onboarding steps restore focus/scroll context.
-- The landing page uses a clearer evidence-workspace narrative and does not render unverified sample testimonials.
+## On the branch for review
 
-## Verification
+[Hero preview](https://mentorfit-yhzbc313k-dwamenads-projects.vercel.app/) · [GitHub branch](https://github.com/dwamenad/MentorFitPhD/tree/preview/mentorfit-simplified)
 
-| Check | Result | Notes |
-| --- | --- | --- |
-| `npm run lint` | PASS | TypeScript emits no errors. |
-| `npm test` | PASS | 12 ranking, trust, persistence-selection, evidence-integrity, and SSRF regression tests pass. |
-| `npm run build` | PASS | Vite production build completes. |
-| `npm run test:e2e` | PASS | Playwright covers onboarding, score audit, manual evaluation, shortlist, explicit comparison, report download, and persistence. |
-| `npm run test:api` | PASS | Self-starting, isolated API suite covers 15 auth, workspace, discovery, manual-ingest, billing, and readiness cases. |
-| `npm run eval` | PASS | Ranking-quality suite succeeds at 100%; MRR is 1.000. |
-| Browser interaction check | PASS | Landing and dashboard checked at 390px and 1440px in dark/light themes; mobile menu, reset confirmation, dossier, and report action are reachable with no console errors or warnings. |
+On production, **How it works** links to the explanatory section. In the new preview, that button and the landscape illustration open a walkthrough. It can launch a real search for “gambling decision neuroscience”. Closing the guide restores focus and keeps the draft. Topic shortcuts now run searches immediately with the selected country and method. These changes await review and promotion.
 
-## Production Follow-Up
+## Outstanding work
 
-1. Replace the current frontend-only Vercel configuration with a Node/Express-capable deployment or a supported serverless adapter. The current `vercel.json` does not provide `/api/*` handlers.
-2. Configure Postgres before production: `DATABASE_URL`, `PERSISTENCE_DRIVER=postgres`, then run `npm run db:migrate`, `npm run db:check`, and `npm run verify:postgres` against the target database.
-3. Configure production security: a 32+ character `SESSION_SECRET`, canonical `PUBLIC_APP_URL`, HTTPS, and secure cookies.
-4. Configure optional services only when enabled: Google OAuth callback/credentials, Stripe secret/webhook/price values, `OPENALEX_EMAIL`, and `SEMANTIC_SCHOLAR_API_KEY`.
-5. Move Stripe webhook-event deduplication to durable storage before relying on billing across restarts or multiple instances; the current guard is process-local.
-6. Validate discovery relevance and latency with real users, especially for narrow interdisciplinary profiles; OpenAlex candidate quality still needs empirical review after public launch.
+- Verify with native VoiceOver and Firefox. Virtual screen-reader review and Chromium and WebKit checks covered the main flow. Firefox could not start on the test Mac.
+- Check ranking relevance and latency with real applicants across disciplines. Benchmarks used synthetic records. The gambling task distinction is a targeted rule. Expand coverage for other ambiguous terms.
+- Refresh university role evidence and add dated program, funding and recruitment sources where missing. A listing or grant alone cannot confirm a student opening.
+- If accounts are enabled later, validate hosted Postgres migration and recovery in staging, configure shared rate limits and durable Stripe event deduplication, and verify Google OAuth and Stripe checkout in a test environment. Local signed events and a disposable CI database do not establish hosted readiness.
 
-## Constraints
+## Reproduce the checks
 
-- Google Scholar is optional manual input or enrichment, not the primary discovery dataset.
-- NIH funding evidence is a public research-capacity signal, not evidence of mentorship quality or student availability.
-- The local app is feature-complete for development but is not production-ready until its deployment environment and Postgres persistence are configured.
-- The checked-in `vercel.json` is a static frontend configuration only; it cannot serve the Express API used by the product.
-- Stripe webhook duplicate-event tracking is in-process only and is not durable across restarts or concurrent instances.
+Use Node 22.23.4, run `npm ci --include=dev` and install Chromium with `npx playwright install chromium --only-shell`. Run `npm run verify`, `npm run eval:phase3` and `npm run measure`. The browser suite uses ports 4175 and 4176. Run `npm run verify:postgres` only against an isolated test database.
