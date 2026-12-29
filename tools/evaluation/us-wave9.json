@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "psychology",
+  "sociology",
+  "political science",
+  "history",
+  "biology",
+  "mathematics",
+  "english",
+  "anthropology",
+  "economics",
+  "philosophy"
+ ],
+ "roster": [
+  [
+   [
+    "Loel Tronsky",
+    "uconn",
+    "https://psychology.uconn.edu/person/loel-tronsky/"
+   ],
+   [
+    "Nair\u00e1n Ram\u00edrez-Esparza",
+    "uconn",
+    "https://psychology.uconn.edu/person/nairan-ramirez-esparza/"
+   ],
+   [
+    "Diane Quinn",
+    "uconn",
+    "https://psychology.uconn.edu/person/diane-quinn/"
+   ],
+   [
+    "Seth Kalichman",
+    "uconn",
+    "https://psychology.uconn.edu/person/seth-kalichman/"
+   ],
+   [
+    "Kimberly Cuevas",
+    "uconn",
+    "https://psychology.uconn.edu/person/kimberly-cuevas/"
+   ],
+   [
+    "John Salamone",
+    "uconn",
+    "https://psychology.uconn.edu/person/john-salamone/"
+   ],
+   [
+    "Jamie Kleinman",
+    "uconn",
+    "https://psychology.uconn.edu/person/jamie-kleinman/"
+   ],
+   [
+    "James Magnuson",
+    "uconn",
+    "https://psychology.uconn.edu/person/james-magnuson/"
+   ],
+   [
+    "Heather Read",
+    "uconn",
+    "https://psychology.uconn.edu/person/heather-read/"
+   ],
+   [
+    "Blair Johnson",
+    "uconn",
+    "https://psychology.uconn.edu/person/blair-t-johnson/"
+   ],
+   [
+    "Christine Yantz",
+    "uconn",
+    "https://psychology.uconn.edu/person/christine-yantz/"
+   ],
+   [
+    "Steven Mellor",
+    "uconn",
+    "https://psychology.uconn.edu/person/steven-mellor/"
+   ],
+   [
+    "Fumiko Hoeft",
+    "uconn",
+    "https://psychology.uconn.edu/person/fumiko-hoeft/"
+   ],
+   [
+    "Augusto Buchweitz",
+    "uconn",
+    "https://psychology.uconn.edu/person/augusto-buchweitz/"
+   ],
+   [
+    "Kerry Marsh",
+    "uconn",
+    "https://psychology.uconn.edu/person/kerry-marsh/"
+   ],
+   [
+    "Ian Stevenson",
+    "uconn",
+    "https://psychology.uconn.edu/person/ian-stevenson/"
+   ]
+  ],
+  [
+   [
+    "Diego Leal",
+    "arizona",
+    "https://sociology.arizona.edu/person/diego-leal"
+   ],
+   [
+    "Daniel Menchik",
+    "arizona",
+    "https://sociology.arizona.edu/person/daniel-menchik"
+   ],
+   [
+    "Daniel E. Mart\u00ednez",
+    "arizona",
+    "https://sociology.arizona.edu/person/daniel-e-martinez"
+   ],
+   [
+    "Michelle Budig",
+    "umass",
+    "https://www.umass.edu/sociology/about/directory/michelle-budig"
+   ],
+   [
+    "Sylvia Adome",
+    "umass",
+    "https://www.umass.edu/sociology/about/directory/sylvia-adome"
+   ],
+   [
+    "Femi Afolabi",
+    "umass",
+    "https://www.umass.edu/sociology/about/directory/femi-afolabi"
+   ],
+   [
+    "Carolina Bank Mu\u00f1oz",
+    "umass",
+    "https://www.umass.edu/sociology/about/directory/carolina-bank-munoz"
+   ],
+   [
+    "Christopher Wildeman",
+    "duke",
+    "https://scholars.duke.edu/person/christopher.wildeman"
+   ]
+  ],
+  [
+   [
+    "Susanne Lohmann",
+    "ucla",
+    "https://polisci.ucla.edu/person/susanne-lohmann/"
+   ],
+   [
+    "Natasha Piano",
+    "ucla",
+    "https://polisci.ucla.edu/person/natasha-piano/"
+   ],
+   [
+    "Jeffrey B. Lewis",
+    "ucla",
+    "https://polisci.ucla.edu/person/jeffrey-b-lewis/"
+   ],
+   [
+    "Julia Payson",
+    "ucla",
+    "https://polisci.ucla.edu/person/julia-payson/"
+   ],
+   [
+    "Connor Huff",
+    "ucla",
+    "https://polisci.ucla.edu/person/connor-huff/"
+   ],
+   [
+    "Cesar Vargas Nunez",
+    "ucla",
+    "https://polisci.ucla.edu/person/cesar-vargas-nunez/"
+   ],
+   [
+    "Natalie Masuoka",
+    "ucla",
+    "https://polisci.ucla.edu/person/natalie-masuoka/"
+   ],
+   [
+    "Eileen M. Hunt",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/eileen-m-hunt"
+   ],
+   [
+    "James M. Curry",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/james-m-curry"
+   ],
+   [
+    "Daniel Philpott",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/daniel-philpott"
+   ],
+   [
+    "Michael Hoffman",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/mike-hoffman"
+   ],
+   [
+    "Scott Mainwaring",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/scott-mainwaring"
+   ],
+   [
+    "Saad Gulzar",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/saad-gulzar"
+   ],
+   [
+    "Kenneth Scheve",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/kenneth-scheve"
+   ],
+   [
+    "Emilia Justyna Powell",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/emilia-justyna-powell"
+   ]
+  ],
+  [
+   [
+    "Tommaso Astarita",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?netid=astaritt/"
+   ],
+   [
+    "Chandra M Manning",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RdQSAA0"
+   ],
+   [
+    "Michael David-Fox",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RXClAAO"
+   ],
+   [
+    "Joseph Sassoon",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/00336000014RaMXAA0/joseph-sassoon"
+   ],
+   [
+    "Crystal Luo",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/0031Q00002hGcaGQAS/crystal-luo"
+   ],
+   [
+    "Erick D. Langer",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?netid=langere/"
+   ],
+   [
+    "Michael Kazin",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RfPKAA0"
+   ],
+   [
+    "Caroline Kahlenberg",
+    "virginia",
+    "https://history.virginia.edu/people/caroline-kahlenberg"
+   ],
+   [
+    "David Singerman",
+    "virginia",
+    "https://history.virginia.edu/people/david-singerman"
+   ],
+   [
+    "S. Max Edelson",
+    "virginia",
+    "https://history.virginia.edu/people/s-max-edelson"
+   ],
+   [
+    "Brian P. Owensby",
+    "virginia",
+    "https://history.virginia.edu/people/brian-p-owensby"
+   ],
+   [
+    "Thomas Klubock",
+    "virginia",
+    "https://history.virginia.edu/people/thomas-klubock"
+   ],
+   [
+    "Mark Thomas",
+    "virginia",
+    "https://history.virginia.edu/people/mark-thomas"
+   ],
+   [
+    "Kristina Richardson",
+    "virginia",
+    "https://history.virginia.edu/people/kristina-richardson"
+   ],
+   [
+    "Caroline Janney",
+    "virginia",
+    "https://history.virginia.edu/people/caroline-janney"
+   ]
+  ],
+  [
+   [
+    "Elisabeth Epstein",
+    "gmu",
+    "https://science.gmu.edu/directory/elisabeth-epstein"
+   ],
+   [
+    "Suzanne M. Gantar",
+    "gmu",
+    "https://science.gmu.edu/directory/suzanne-gantar"
+   ],
+   [
+    "Nisan Hubbard",
+    "gmu",
+    "https://science.gmu.edu/directory/nisan-hubbard"
+   ],
+   [
+    "Gwendolyne Fondufe",
+    "gmu",
+    "https://science.gmu.edu/directory/gwendolyne-fondufe"
+   ],
+   [
+    "Charles R. Madden",
+    "gmu",
+    "https://science.gmu.edu/directory/charles-madden"
+   ],
+   [
+    "Alexandra Masterson",
+    "gmu",
+    "https://science.gmu.edu/directory/alexandra-masterson"
+   ],
+   [
+    "Geraldine M Grant",
+    "gmu",
+    "https://science.gmu.edu/directory/geraldine-grant"
+   ],
+   [
+    "Krista M. Shires",
+    "gmu",
+    "https://science.gmu.edu/directory/krista-shires"
+   ],
+   [
+    "David Luther",
+    "gmu",
+    "https://science.gmu.edu/directory/david-luther"
+   ],
+   [
+    "Daniel Eberl",
+    "uiowa",
+    "https://biology.uiowa.edu/people/daniel-eberl"
+   ],
+   [
+    "Anne Martin",
+    "uiowa",
+    "https://biology.uiowa.edu/people/anne-martin"
+   ],
+   [
+    "Michael Dailey",
+    "uiowa",
+    "https://biology.uiowa.edu/people/michael-dailey"
+   ],
+   [
+    "Andrew Forbes",
+    "uiowa",
+    "https://biology.uiowa.edu/people/andrew-forbes"
+   ],
+   [
+    "James Alfieri",
+    "uiowa",
+    "https://biology.uiowa.edu/people/james-alfieri"
+   ]
+  ],
+  [
+   [
+    "Amy Been Bennett",
+    "unl",
+    "https://math.unl.edu/person/amy-been-bennett/"
+   ],
+   [
+    "Huijing Du",
+    "unl",
+    "https://math.unl.edu/person/huijing-du/"
+   ],
+   [
+    "Jack Jeffries",
+    "unl",
+    "https://math.unl.edu/person/jack-jeffries/"
+   ],
+   [
+    "Mark Brittenham",
+    "unl",
+    "https://math.unl.edu/person/mark-brittenham/"
+   ],
+   [
+    "Shiying Li",
+    "unl",
+    "https://math.unl.edu/person/shiying-li/"
+   ],
+   [
+    "Tom Marley",
+    "unl",
+    "https://math.unl.edu/person/tom-marley/"
+   ],
+   [
+    "Elo\u00edsa Grifo",
+    "unl",
+    "https://math.unl.edu/person/eloisa-grifo/"
+   ],
+   [
+    "Christopher Schafhauser",
+    "unl",
+    "https://math.unl.edu/person/christopher-schafhauser/"
+   ],
+   [
+    "Adam Larios",
+    "unl",
+    "https://math.unl.edu/person/adam-larios/"
+   ]
+  ],
+  [
+   [
+    "Jay Clayton",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/jay-clayton"
+   ],
+   [
+    "Huan He",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/huan-he"
+   ],
+   [
+    "Didi Jackson",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/didi-jackson"
+   ],
+   [
+    "Vera Kutzinski",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/vera-kutzinski"
+   ],
+   [
+    "Jessie Hock",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/jessie-hock"
+   ],
+   [
+    "Lydi Conklin",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/lydi-conklin"
+   ],
+   [
+    "Major Jackson",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/major-jackson"
+   ],
+   [
+    "Su Cho",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/su-cho"
+   ],
+   [
+    "Rosemary Kegl",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/kegl_rosemary/index.html"
+   ],
+   [
+    "Kenneth Gross",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/gross_kenneth/index.html"
+   ],
+   [
+    "Stephen Schottenfeld",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/schottenfeld_stephen/index.html"
+   ],
+   [
+    "Joanna Scott",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/scott_joanna/index.html"
+   ]
+  ],
+  [
+   [
+    "Claire Ebert",
+    "pitt",
+    "https://www.anthropology.pitt.edu/people/claire-ebert"
+   ],
+   [
+    "Tomas Matza",
+    "pitt",
+    "https://www.anthropology.pitt.edu/people/tomas-matza"
+   ],
+   [
+    "Bryan K. Hanks",
+    "pitt",
+    "https://www.anthropology.pitt.edu/people/bryan-k-hanks"
+   ],
+   [
+    "Xiaoyue Li",
+    "smu",
+    "https://www.smu.edu/dedman/academics/departments/anthropology/people/faculty/li"
+   ],
+   [
+    "Bernard K. Means",
+    "vcu",
+    "https://worldstudies.vcu.edu/directory/faculty/anthropology/means.html"
+   ]
+  ],
+  [
+   [
+    "Elissa Braunstein",
+    "colostate",
+    "https://economics.colostate.edu/people/elissab/"
+   ],
+   [
+    "Steven Shulman",
+    "colostate",
+    "https://economics.colostate.edu/people/sshulman/"
+   ]
+  ],
+  [
+   [
+    "Stewart Shapiro",
+    "osu",
+    "https://philosophy.osu.edu/people/shapiro.4"
+   ],
+   [
+    "Eric MacGilvray",
+    "osu",
+    "https://philosophy.osu.edu/people/macgilvray.2"
+   ],
+   [
+    "Jeremy Fantl",
+    "osu",
+    "https://philosophy.osu.edu/people/fantl.2"
+   ],
+   [
+    "Christopher Pincock",
+    "osu",
+    "https://philosophy.osu.edu/people/pincock.1"
+   ]
+  ]
+ ]
+}

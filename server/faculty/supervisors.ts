@@ -1,3 +1,5 @@
+import {candidates} from './candidates.js';
+import {compileFilters,indexFilters} from '../../src/lib/index-filters.js';
 import { relatedField } from '../../src/lib/discipline.js';
 import { terms } from '../../src/lib/research-intent.js';
 import { campusKey, personKey } from '../../src/lib/appointments.js';
@@ -5,6 +7,7 @@ import { hasFacultyIndex } from './location.js';
 import schools from './us-schools.json' with { type: 'json' };
 import { countries, pageSize, type Supervisor, type FacultyPage } from '../../src/lib/faculty-index.js';
 import { fold } from './index.js';
+import { departmentListings, usProjects } from './us-index.js';
 import { faculty } from './coverage.js';
 
 const words = (text: string): string[] => fold(text).match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -17,11 +20,11 @@ function current(reviewed: number, now: number, expiry?:string) {
 }
 
 // Use the same reviewed roles for browsing and discovery.
-function countryIndex(country: string) {
-  return Array.from(faculty(country)).map(({subjects, acronym, ...person}) => {
+function countryIndex(country: string, projects=false) {
+  return Array.from(projects ? usProjects() : faculty(country)).map(({subjects, acronym, ...person}) => {
     const school = words(person.institution + ' ' + acronym);
     const tokens = [...school, ...words(person.name)];
-    const evidence = subjects.map(([field,source]) => ({field,source, terms:words(field)}));
+    const evidence = subjects.map(([field,source,end]) => ({field,source,end,terms:words(field)}));
     return {person, school, tokens, evidence, reviewed:Date.parse(person.checked)};
   }).sort((a,b) => Number(b.person.confirmed)-Number(a.person.confirmed) ||
     Number(Boolean(a.person.grant))-Number(Boolean(b.person.grant)) ||
@@ -49,9 +52,21 @@ export function supervisors(input: Record<string,unknown>, now = Date.now()): Fa
   if (main.length + school.length > 10 || (!main.length && query.trim()) || (!school.length && institution.trim())) return;
   const index = cache.get(country) ?? countryIndex(country);
   cache.set(country,index);
+  const required=compileFilters(input.indexFilters);
+  const authorsOnly=indexFilters(input.indexFilters)?.evidence==='authors';
+  const projectsOnly=indexFilters(input.indexFilters)?.projects;
+  const includeProjects=country==='US' && !doctoral && (mode==='schools'||grants||projectsOnly);
+  if(includeProjects && !cache.has('projects')) {
+    const known=new Set(index.map(({person:p})=>p.unit+'|'+personKey(p.name)));
+    cache.set('projects',countryIndex('US',true).filter(({person:p})=>!known.has(p.unit+'|'+personKey(p.name))));
+  }
+  if(includeProjects && projectsOnly && !cache.has('awards'))cache.set('awards',countryIndex('US',true));
+  const extra=includeProjects?cache.get('projects')!:[];
+  const combined=projectsOnly?(includeProjects?cache.get('awards')!:[]):extra.length?index.concat(extra):index;
   if (mode === 'schools') {
     const counts = new Map<string, {listed:number;eligible:number;leads:number}>();
-    for (const {person,reviewed} of index) {
+    for (const {person,reviewed,evidence} of combined) {
+      if(person.grant && !evidence.some(e=>!e.end || Date.parse(e.end)>now)) continue;
       if (!person.unit || !current(reviewed,now,person.expiry)) continue;
       const group = counts.get(person.unit) ?? {listed:0,eligible:0,leads:0};
       if (person.grant) group.leads++;
@@ -73,23 +88,36 @@ export function supervisors(input: Record<string,unknown>, now = Date.now()): Fa
     return {records:found.slice(offset,offset+pageSize), more:found.length>offset+pageSize,
       profiles:schools.length, latest:schools.length, total:found.length, built:'2024'};
   }
-  const records: FacultyPage['records'] = [];
+  // Partition before pagination so a common surname cannot bury an exact
+  // match. Cap both prefixes at the requested page boundary.
+  const exact:Supervisor[]=[],others:Supervisor[]=[];
+  const nameQuery=main.join(' ');
   let profiles = 0, total = 0, confirmed = 0, built = '';
-  for (const {person, school:institutionWords, tokens, evidence, reviewed} of index) {
-    if (person.grant && (!grants || doctoral)) continue;
+  for (const {person, school:institutionWords, tokens, evidence, reviewed} of combined) {
+    if (person.grant && ((!grants && !projectsOnly) || doctoral)) continue;
     if ((unit && person.unit !== unit) || !current(reviewed,now,person.expiry)) continue;
+    if(person.grant && !evidence.some(e=>!e.end || Date.parse(e.end)>now)) continue;
     profiles++;
     if (person.confirmed) confirmed++;
     if (person.checked > built) built = person.checked;
-    if ((doctoral && !person.confirmed) || !matches(school,institutionWords)) continue;
+    if (authorsOnly || (doctoral && !person.confirmed) || !matches(school,institutionWords)) continue;
     // All unmatched terms must occur in the same program as the linked evidence.
     const remaining = main.filter(term => !tokens.some(word => word.startsWith(term)));
-    const hit = evidence.find(item => matches(remaining,item.terms));
+    const hit = evidence.find(item => (!item.end || Date.parse(item.end)>now) && matches(remaining,item.terms) && (!required || required(person.institution,item.field,person.grant)));
     if (!hit) continue;
     total++;
-    if (total <= offset || records.length >= pageSize) continue;
-    records.push({...person, field:hit.field, source:hit.source});
+    const bucket=main.length>1 && words(person.name).join(' ')===nameQuery ? exact : others;
+    if(bucket.length<offset+pageSize)bucket.push({...person, field:hit.field, source:hit.source});
   }
+  const authors:Supervisor[]=[];
+  if((input.includeAuthors===true || authorsOnly) && country==='US' && !doctoral && !projectsOnly && main.length){
+    for(const row of candidates({name:query,institution,unit:unit as string|undefined,filters:input.indexFilters,now})){
+      total++;
+      if(personKey(row.name)===personKey(query))exact.push(row);
+      else authors.push(row);
+    }
+  }
+  const records=exact.concat(others,authors).slice(offset,offset+pageSize);
   return { records, more:total > offset+pageSize, profiles, latest:profiles, built, total, confirmed };
 }
 
@@ -97,6 +125,23 @@ export const canonical = (value:string) => words(value).join(' ');
 const lookups = new Map<string,Map<string,ReturnType<typeof countryIndex>>>();
 function directoryKey(name:string,institution:string) {
   return personKey(name)+'|'+campusKey(institution);
+}
+
+// Match only an exact, unique official profile. Never guess from a URL slug.
+let profilesByUrl:Map<string,Supervisor|null> | undefined;
+export function profileByUrl(url:string,now=Date.now()) {
+  if(!hasFacultyIndex())return;
+  if(!profilesByUrl){
+    profilesByUrl=new Map();
+    for(const {subjects,acronym,...person} of departmentListings()){
+      if(!person.profileUrl)continue;
+      const key=new URL(person.profileUrl).href;
+      const [[field,source]]=subjects;
+      profilesByUrl.set(key,profilesByUrl.has(key)?null:{...person,field,source});
+    }
+  }
+  const row=profilesByUrl.get(url);
+  if(row && current(Date.parse(row.checked),now))return row;
 }
 
 export function directoryMatch(name:string, institution:string, country:string, source?:string) {

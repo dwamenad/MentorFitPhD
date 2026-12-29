@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "political science",
+  "chemistry",
+  "economics",
+  "history",
+  "sociology",
+  "philosophy",
+  "geophysics",
+  "physics",
+  "classics",
+  "computer science"
+ ],
+ "roster": [
+  [
+   [
+    "Atul Kohli",
+    "princeton",
+    "https://politics.princeton.edu/people/atul-kohli"
+   ],
+   [
+    "Paul Frymer",
+    "princeton",
+    "https://politics.princeton.edu/people/paul-frymer"
+   ],
+   [
+    "G. John Ikenberry",
+    "princeton",
+    "https://politics.princeton.edu/people/g-john-ikenberry"
+   ],
+   [
+    "Robert P. George",
+    "princeton",
+    "https://politics.princeton.edu/people/robert-p-george"
+   ],
+   [
+    "Gregory Conti",
+    "princeton",
+    "https://politics.princeton.edu/people/gregory-conti"
+   ],
+   [
+    "Yunhyae Kim",
+    "princeton",
+    "https://politics.princeton.edu/people/yunhyae-kim"
+   ],
+   [
+    "Amaney A. Jamal",
+    "princeton",
+    "https://politics.princeton.edu/people/amaney-jamal"
+   ],
+   [
+    "Matías Iaryczower",
+    "princeton",
+    "https://politics.princeton.edu/people/matias-iaryczower"
+   ],
+   [
+    "Christopher Blair",
+    "princeton",
+    "https://politics.princeton.edu/people/christopher-blair"
+   ],
+   [
+    "Charles Cameron",
+    "princeton",
+    "https://politics.princeton.edu/people/charles-cameron"
+   ]
+  ],
+  [
+   [
+    "Danny Thach",
+    "mit",
+    "https://chemistry.mit.edu/profile/danny-thach/"
+   ],
+   [
+    "Moungi Bawendi",
+    "mit",
+    "https://chemistry.mit.edu/profile/moungi-bawendi/"
+   ],
+   [
+    "Bin Zhang",
+    "mit",
+    "https://chemistry.mit.edu/profile/bin-zhang/"
+   ],
+   [
+    "Yogesh Surendranath",
+    "mit",
+    "https://chemistry.mit.edu/profile/yogesh-surendranath/"
+   ],
+   [
+    "Alex K. Shalek",
+    "mit",
+    "https://chemistry.mit.edu/profile/alex-k-shalek/"
+   ],
+   [
+    "Heather J. Kulik",
+    "mit",
+    "https://chemistry.mit.edu/profile/heather-j-kulik/"
+   ],
+   [
+    "Catherine L. Drennan",
+    "mit",
+    "https://chemistry.mit.edu/profile/catherine-l-drennan/"
+   ],
+   [
+    "Brett McGuire",
+    "mit",
+    "https://chemistry.mit.edu/profile/brett-mcguire/"
+   ],
+   [
+    "Daniel L.M. Suess",
+    "mit",
+    "https://chemistry.mit.edu/profile/daniel-l-m-suess/"
+   ],
+   [
+    "Jeremiah A. Johnson",
+    "mit",
+    "https://chemistry.mit.edu/profile/jeremiah-a-johnson/"
+   ]
+  ],
+  [
+   [
+    "Ashesh Rambachan",
+    "mit",
+    "https://economics.mit.edu/people/faculty/ashesh-rambachan"
+   ],
+   [
+    "Alberto Abadie",
+    "mit",
+    "https://economics.mit.edu/people/faculty/alberto-abadie"
+   ],
+   [
+    "Robert M. Townsend",
+    "mit",
+    "https://economics.mit.edu/people/faculty/robert-m-townsend"
+   ],
+   [
+    "Muhamet Yildiz",
+    "mit",
+    "https://economics.mit.edu/people/faculty/muhamet-yildiz"
+   ],
+   [
+    "Michael Whinston",
+    "mit",
+    "https://economics.mit.edu/people/faculty/michael-whinston"
+   ],
+   [
+    "Nikhil Agarwal",
+    "mit",
+    "https://economics.mit.edu/people/faculty/nikhil-agarwal"
+   ],
+   [
+    "Amy Finkelstein",
+    "mit",
+    "https://economics.mit.edu/people/faculty/amy-finkelstein"
+   ],
+   [
+    "Drew Fudenberg",
+    "mit",
+    "https://economics.mit.edu/people/faculty/drew-fudenberg"
+   ],
+   [
+    "Lindsey Raymond",
+    "mit",
+    "https://economics.mit.edu/people/faculty/lindsey-raymond"
+   ],
+   [
+    "Benjamin Olken",
+    "mit",
+    "https://economics.mit.edu/people/faculty/benjamin-olken"
+   ]
+  ],
+  [
+   [
+    "David Blight",
+    "yale",
+    "https://history.yale.edu/people/david-blight"
+   ],
+   [
+    "Sunil Amrith",
+    "yale",
+    "https://history.yale.edu/people/sunil-amrith"
+   ],
+   [
+    "Daniel Botsman",
+    "yale",
+    "https://history.yale.edu/people/daniel-botsman"
+   ],
+   [
+    "Deborah Coen",
+    "yale",
+    "https://history.yale.edu/people/deborah-coen"
+   ],
+   [
+    "Rohit De",
+    "yale",
+    "https://history.yale.edu/people/rohit-de"
+   ],
+   [
+    "Sergei Antonov",
+    "yale",
+    "https://history.yale.edu/people/sergei-antonov"
+   ],
+   [
+    "Zeinab Azarbadegan",
+    "yale",
+    "https://history.yale.edu/people/zeinab-azarbadegan"
+   ],
+   [
+    "Paola Bertucci",
+    "yale",
+    "https://history.yale.edu/people/paola-bertucci"
+   ],
+   [
+    "Emilie Connolly",
+    "yale",
+    "https://history.yale.edu/people/emilie-connolly"
+   ],
+   [
+    "Jennifer Allen",
+    "yale",
+    "https://history.yale.edu/people/jennifer-allen"
+   ]
+  ],
+  [
+   [
+    "Sarah Brayne",
+    "stanford",
+    "https://sociology.stanford.edu/people/sarah-brayne"
+   ],
+   [
+    "Xueguang Zhou",
+    "stanford",
+    "https://sociology.stanford.edu/people/xueguang-zhou"
+   ],
+   [
+    "Shelley Correll",
+    "stanford",
+    "https://sociology.stanford.edu/people/shelley-correll"
+   ],
+   [
+    "Michelle Jackson",
+    "stanford",
+    "https://sociology.stanford.edu/people/michelle-jackson"
+   ],
+   [
+    "Robb Willer",
+    "stanford",
+    "https://sociology.stanford.edu/people/robb-willer"
+   ],
+   [
+    "David Rehkopf",
+    "stanford",
+    "https://sociology.stanford.edu/people/david-rehkopf"
+   ],
+   [
+    "Asad L. Asad",
+    "stanford",
+    "https://sociology.stanford.edu/people/asad-l-asad"
+   ],
+   [
+    "C. Matthew Snipp",
+    "stanford",
+    "https://sociology.stanford.edu/people/c-matthew-snipp"
+   ],
+   [
+    "Michael Rosenfeld",
+    "stanford",
+    "https://sociology.stanford.edu/people/michael-rosenfeld"
+   ],
+   [
+    "Gi-Wook Shin",
+    "stanford",
+    "https://sociology.stanford.edu/people/gi-wook-shin"
+   ]
+  ],
+  [
+   [
+    "Mark Crimmins",
+    "stanford",
+    "https://philosophy.stanford.edu/people/mark-crimmins"
+   ],
+   [
+    "Krista Lawlor",
+    "stanford",
+    "https://philosophy.stanford.edu/people/krista-lawlor"
+   ],
+   [
+    "Michael E. Bratman",
+    "stanford",
+    "https://philosophy.stanford.edu/people/michael-e-bratman"
+   ],
+   [
+    "Johan van Benthem",
+    "stanford",
+    "https://philosophy.stanford.edu/people/johan-van-benthem"
+   ],
+   [
+    "Jared Warren",
+    "stanford",
+    "https://philosophy.stanford.edu/people/jared-warren"
+   ],
+   [
+    "Wendy Salkin",
+    "stanford",
+    "https://philosophy.stanford.edu/people/wendy-salkin"
+   ],
+   [
+    "Linda Eggert",
+    "stanford",
+    "https://philosophy.stanford.edu/people/linda-eggert"
+   ],
+   [
+    "Alan D. Code",
+    "stanford",
+    "https://philosophy.stanford.edu/people/alan-d-code"
+   ],
+   [
+    "Ethan Nowak",
+    "stanford",
+    "https://philosophy.stanford.edu/people/ethan-nowak"
+   ],
+   [
+    "Trevor Teitel",
+    "stanford",
+    "https://philosophy.stanford.edu/people/trevor-teitel"
+   ]
+  ],
+  [
+   [
+    "Tapan Mukerji",
+    "stanford",
+    "https://geophysics.stanford.edu/people/tapan-mukerji"
+   ],
+   [
+    "Rosemary Knight",
+    "stanford",
+    "https://geophysics.stanford.edu/people/rosemary-knight"
+   ],
+   [
+    "Paul Segall",
+    "stanford",
+    "https://geophysics.stanford.edu/people/paul-segall"
+   ],
+   [
+    "Ching-Yao Lai",
+    "stanford",
+    "https://geophysics.stanford.edu/people/ching-yao-lai"
+   ],
+   [
+    "Eric Dunham",
+    "stanford",
+    "https://geophysics.stanford.edu/people/eric-dunham"
+   ],
+   [
+    "Dustin Schroeder",
+    "stanford",
+    "https://geophysics.stanford.edu/people/dustin-schroeder"
+   ],
+   [
+    "Howard Zebker",
+    "stanford",
+    "https://geophysics.stanford.edu/people/howard-zebker"
+   ],
+   [
+    "Greg Beroza",
+    "stanford",
+    "https://geophysics.stanford.edu/people/greg-beroza"
+   ],
+   [
+    "Biondo Biondi",
+    "stanford",
+    "https://geophysics.stanford.edu/people/biondo-biondi"
+   ],
+   [
+    "Da Yang",
+    "stanford",
+    "https://geophysics.stanford.edu/people/da-yang"
+   ]
+  ],
+  [
+   [
+    "Zhi-Xun Shen",
+    "stanford",
+    "https://physics.stanford.edu/people/zhi-xun-shen"
+   ],
+   [
+    "Xiaoliang Qi",
+    "stanford",
+    "https://physics.stanford.edu/people/xiaoliang-qi"
+   ],
+   [
+    "Sasha Philippov",
+    "stanford",
+    "https://physics.stanford.edu/people/sasha-philippov"
+   ],
+   [
+    "Vahe Petrosian",
+    "stanford",
+    "https://physics.stanford.edu/people/vahe-petrosian"
+   ],
+   [
+    "Vedika Khemani",
+    "stanford",
+    "https://physics.stanford.edu/people/vedika-khemani"
+   ],
+   [
+    "Peter Michelson",
+    "stanford",
+    "https://physics.stanford.edu/people/peter-michelson"
+   ],
+   [
+    "Philip Bucksbaum",
+    "stanford",
+    "https://physics.stanford.edu/people/philip-bucksbaum"
+   ],
+   [
+    "Chao-Lin Kuo",
+    "stanford",
+    "https://physics.stanford.edu/people/chao-lin-kuo"
+   ],
+   [
+    "Kent Irwin",
+    "stanford",
+    "https://physics.stanford.edu/people/kent-irwin"
+   ],
+   [
+    "J. Hoeksema",
+    "stanford",
+    "https://physics.stanford.edu/people/j-hoeksema"
+   ]
+  ],
+  [
+   [
+    "Michael Shanks",
+    "stanford",
+    "https://classics.stanford.edu/people/michael-shanks"
+   ],
+   [
+    "Miriam Kamil",
+    "stanford",
+    "https://classics.stanford.edu/people/miriam-kamil"
+   ],
+   [
+    "David Cohen",
+    "stanford",
+    "https://classics.stanford.edu/people/david-cohen"
+   ],
+   [
+    "Josiah Ober",
+    "stanford",
+    "https://classics.stanford.edu/people/josiah-ober"
+   ],
+   [
+    "Anastasia-Erasmia Peponi",
+    "stanford",
+    "https://classics.stanford.edu/people/anastasia-erasmia-peponi"
+   ],
+   [
+    "Ian Morris",
+    "stanford",
+    "https://classics.stanford.edu/people/ian-morris"
+   ],
+   [
+    "Grant Parker",
+    "stanford",
+    "https://classics.stanford.edu/people/grant-parker"
+   ],
+   [
+    "Richard P. Martin",
+    "stanford",
+    "https://classics.stanford.edu/people/richard-p-martin"
+   ],
+   [
+    "Walter Scheidel",
+    "stanford",
+    "https://classics.stanford.edu/people/walter-scheidel"
+   ],
+   [
+    "Hans Bork",
+    "stanford",
+    "https://classics.stanford.edu/people/hans-bork"
+   ]
+  ],
+  [
+   [
+    "Sanjeev Arora",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/arora"
+   ],
+   [
+    "Olga Troyanskaya",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/ogt"
+   ],
+   [
+    "Danqi Chen",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/danqic"
+   ],
+   [
+    "Ben Raphael",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/braphael"
+   ],
+   [
+    "Brian Kernighan",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/bwk"
+   ],
+   [
+    "Kai Li",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/li"
+   ],
+   [
+    "Elad Hazan",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/ehazan"
+   ],
+   [
+    "Mark Braverman",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/mbraverm"
+   ],
+   [
+    "Wyatt Lloyd",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/wlloyd"
+   ],
+   [
+    "Alex Lombardi",
+    "princeton",
+    "https://www.cs.princeton.edu/people/profile/al2201"
+   ]
+  ]
+ ]
+}

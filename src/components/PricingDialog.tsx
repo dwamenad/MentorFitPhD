@@ -47,7 +47,7 @@ export function PricingDialog({
           </Button>
         </div>
 
-        <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
+        <div className={showPro?'mt-4 grid min-w-0 gap-4 lg:grid-cols-2':'mx-auto mt-4 grid max-w-lg gap-4'}>
           <PlanCard
             accent="border-border"
             label={accounts && authUser ? 'Free account' : 'Free guest access'}

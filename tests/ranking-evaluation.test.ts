@@ -295,3 +295,14 @@ test('priority weights normalize predictably and preserve balanced fallback', as
   assert.deepEqual(normalizeWeights(normalized), normalized);
   assert.deepEqual(normalizeWeights(Object.fromEntries(Object.keys(weights).map(k => [k, 0])) as typeof weights), balanced);
 });
+
+test('conflicting persistent identifiers defeat a reused workspace key',()=>{
+  const person=RANKING_EVALUATION_FIXTURES[4].professors.strong;
+  const first={...person,urls:{...person.urls,orcid:'https://orcid.org/0000-0002-1825-0097'}};
+  const second={...person,fullName:'Other researcher',urls:{...person.urls,orcid:'https://orcid.org/0000-0001-5109-3700'}};
+  const pool=mergeProfessorPool([first],second);
+  assert.equal(pool.length,1);
+  assert.equal(pool[0].fullName,first.fullName);
+  assert.equal(pool[0].urls.orcid,first.urls.orcid);
+  assert.ok(pool[0].identityResolution?.warnings.some(w=>w.includes('duplicate')));
+});

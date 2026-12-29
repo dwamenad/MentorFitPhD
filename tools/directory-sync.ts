@@ -1,3 +1,4 @@
+import {identityIssue} from '../src/lib/faculty-identity.js';
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { countries } from '../src/lib/faculty-index.js';
@@ -21,6 +22,7 @@ export function validate(input:string[][]) {
       fail('unexpected column, formula, contact or whitespace');
     const row = header.map((_,index)=>values[index]??'');
     const r = listing(row);
+    if(identityIssue(r.name,undefined,r.institution,row[3]))fail('invalid personal identity');
     if (row.slice(0,8).some(s=>!s) || !Object.hasOwn(countries,r.country)) fail('missing field or unsupported country');
     if (!['Grant lead','Faculty listing','Doctoral evidence'].includes(row[4])) fail('invalid evidence');
     if (!validDate(r.checked) || Date.parse(r.checked)>Date.now() ||

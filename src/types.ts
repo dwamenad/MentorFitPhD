@@ -30,6 +30,7 @@ export type ScoreAuditDimension =
 
 export interface StudentProfile {
   directoryIds?: string[];
+  indexFilters?: import('./lib/index-filters').IndexFilters;
   directoryQuery?: string;
   directoryMore?: boolean;
   directoryOffset?: number;
@@ -70,6 +71,7 @@ export interface EvidenceClaim {
 }
 
 export interface Professor {
+  candidateEvidence?: 'author'|'publication'|'topic'|'related'|'semantic';
   directory?: import('./lib/faculty-index').Supervisor & { expiry?: string };
   application?: import('./lib/applications').Application;
   awardRecords?: import('./lib/award-records').AwardResult[];
@@ -198,6 +200,10 @@ export interface DiscoveryMeta {
   expanded?: boolean;
   queryCount?: number;
   poolSize?: number;
+  directoryPage?: number;
+  resultPages?:number;
+  publicationCount?:number;
+  directoryCount?:number;
   generatedAt: string;
   candidateCount: number;
   resultCount: number;

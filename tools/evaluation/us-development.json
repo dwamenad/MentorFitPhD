@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "computational psychiatry",
+  "behavioral economics",
+  "cognitive neuroscience",
+  "artificial intelligence",
+  "biomedical engineering",
+  "environmental psychology",
+  "cancer biology",
+  "political science",
+  "urban planning",
+  "educational psychology"
+ ],
+ "roster": [
+  [
+   [
+    "Yael Niv",
+    "princeton",
+    "https://pni.princeton.edu/people/yael-niv"
+   ],
+   [
+    "Michael Frank",
+    "brown",
+    "https://carney.brown.edu/people/michael-frank"
+   ],
+   [
+    "Read Montague",
+    "vt",
+    "https://fbri.vtc.vt.edu/people-directory/primary-faculty/montague.html"
+   ],
+   [
+    "Xiaosi Gu",
+    "mssm",
+    "https://profiles.icahn.mssm.edu/xiaosi-gu"
+   ],
+   [
+    "David Redish",
+    "umn",
+    "https://www.neuroscience.umn.edu/faculty/current-faculty/p-r/david-redish-phd"
+   ],
+   [
+    "Katharina Schultebraucks",
+    "nyu",
+    "https://med.nyu.edu/faculty/katharina-schultebraucks"
+   ],
+   [
+    "Nathaniel Daw",
+    "princeton",
+    "https://psychology.princeton.edu/people/nathaniel-daw"
+   ],
+   [
+    "Chandra Sripada",
+    "umich",
+    "https://lsa.umich.edu/psych/people/affiliated-faculty/sripada.html"
+   ],
+   [
+    "Philip Corlett",
+    "yale",
+    "https://medicine.yale.edu/profile/philip-corlett/"
+   ],
+   [
+    "Andrew Westbrook",
+    "rutgers",
+    "https://rwjms.rutgers.edu/people/andrew-westbrook"
+   ]
+  ],
+  [
+   [
+    "Richard Thaler",
+    "chicagobooth",
+    "https://faculty.chicagobooth.edu/richard-thaler"
+   ],
+   [
+    "Sendhil Mullainathan",
+    "mit",
+    "https://economics.mit.edu/people/faculty/sendhil-mullainathan"
+   ],
+   [
+    "David Laibson",
+    "harvard",
+    "https://www.economics.harvard.edu/people/david-laibson"
+   ],
+   [
+    "Matthew Rabin",
+    "harvard",
+    "https://www.economics.harvard.edu/people/matthew-rabin"
+   ],
+   [
+    "Stefano DellaVigna",
+    "berkeley",
+    "https://haas.berkeley.edu/faculty/dellavigna-stefano/"
+   ],
+   [
+    "Katherine Milkman",
+    "upenn",
+    "https://bepp.wharton.upenn.edu/profile/kmilkman/"
+   ],
+   [
+    "George Loewenstein",
+    "cmu",
+    "https://www.heinz.cmu.edu/faculty-research/profiles/loewenstein-george"
+   ],
+   [
+    "Colin Camerer",
+    "caltech",
+    "https://neuroscience.caltech.edu/people/colin-camerer"
+   ],
+   [
+    "John List",
+    "uchicago",
+    "https://epic.uchicago.edu/people/john-list/"
+   ],
+   [
+    "Stephan Meier",
+    "columbia",
+    "https://business.columbia.edu/faculty/people/stephan-meier"
+   ]
+  ],
+  [
+   [
+    "Elizabeth Phelps",
+    "harvard",
+    "https://psychology.fas.harvard.edu/people/elizabeth-phelps-0"
+   ],
+   [
+    "Nancy Kanwisher",
+    "mit",
+    "https://bcs.mit.edu/directory/nancy-kanwisher"
+   ],
+   [
+    "Marlene Behrmann",
+    "pitt",
+    "https://neuroscience.pitt.edu/people/marlene-behrmann-phd"
+   ],
+   [
+    "Kevin Ochsner",
+    "columbia",
+    "https://www.neurosciencephd.columbia.edu/content/kevin-ochsner-phd"
+   ],
+   [
+    "Charan Ranganath",
+    "ucdavis",
+    "https://neuroscience.ucdavis.edu/people/charan-ranganath"
+   ],
+   [
+    "Scott Huettel",
+    "duke",
+    "https://sites.duke.edu/huettellab/people/scott-huettel/"
+   ],
+   [
+    "Russell Poldrack",
+    "stanford",
+    "https://psychology.stanford.edu/people/russell-poldrack"
+   ],
+   [
+    "Earl Miller",
+    "mit",
+    "https://bcs.mit.edu/directory/earl-k-miller"
+   ],
+   [
+    "Lisa Feldman Barrett",
+    "northeastern",
+    "https://cos.northeastern.edu/people/lisa-barrett/"
+   ],
+   [
+    "David Badre",
+    "brown",
+    "https://vivo.brown.edu/display/dbadre"
+   ]
+  ],
+  [
+   [
+    "Fei-Fei Li",
+    "stanford",
+    "https://www.cs.stanford.edu/people/fei-fei-li"
+   ],
+   [
+    "Stuart Russell",
+    "berkeley",
+    "https://kavlicenter.berkeley.edu/people/stuart-russell"
+   ],
+   [
+    "Yann LeCun",
+    "nyu",
+    "https://engineering.nyu.edu/faculty/yann-lecun"
+   ],
+   [
+    "Daniela Rus",
+    "mit",
+    "https://www.csail.mit.edu/person/daniela-rus"
+   ],
+   [
+    "Emma Brunskill",
+    "stanford",
+    "https://cs.stanford.edu/people/ebrun/index.html"
+   ],
+   [
+    "Zico Kolter",
+    "cmu",
+    "https://csd.cs.cmu.edu/people/faculty/zico-kolter"
+   ],
+   [
+    "Anca Dragan",
+    "berkeley",
+    "https://www2.eecs.berkeley.edu/Faculty/Homepages/anca.html"
+   ],
+   [
+    "Subbarao Kambhampati",
+    "asu",
+    "https://search.asu.edu/profile/95646"
+   ],
+   [
+    "Carla Gomes",
+    "cornell",
+    "https://infosci.cornell.edu/people/carla-gomes"
+   ],
+   [
+    "Dorsa Sadigh",
+    "stanford",
+    "https://hai.stanford.edu/people/dorsa-sadigh"
+   ]
+  ],
+  [
+   [
+    "Robert Langer",
+    "mit",
+    "https://be.mit.edu/faculty/robert-langer/"
+   ],
+   [
+    "Jordan Green",
+    "jhu",
+    "https://engineering.jhu.edu/faculty/jordan-green/"
+   ],
+   [
+    "Gordana Vunjak-Novakovic",
+    "columbia",
+    "https://www.bme.columbia.edu/faculty-staff/directory/gordana-vunjak-novakovic"
+   ],
+   [
+    "Kristi Anseth",
+    "colorado",
+    "https://www.colorado.edu/chbe/kristi-s-anseth"
+   ],
+   [
+    "Rashid Bashir",
+    "illinois",
+    "https://bioengineering.illinois.edu/people/rbashir"
+   ],
+   [
+    "Rebecca Richards-Kortum",
+    "rice",
+    "https://profiles.rice.edu/faculty/rebecca-richards-kortum"
+   ],
+   [
+    "Samir Mitragotri",
+    "harvard",
+    "https://seas.harvard.edu/person/samir-mitragotri"
+   ],
+   [
+    "David Mooney",
+    "harvard",
+    "https://mooneylab.seas.harvard.edu/people/david-mooney"
+   ],
+   [
+    "Shayn Peirce-Cottler",
+    "virginia",
+    "https://engineering.virginia.edu/faculty/shayn-peirce-cottler"
+   ],
+   [
+    "Ashutosh Chilkoti",
+    "duke",
+    "https://bme.duke.edu/people/ashutosh-chilkoti/"
+   ]
+  ],
+  [
+   [
+    "Gary Evans",
+    "cornell",
+    "https://psychology.cornell.edu/gary-evans"
+   ],
+   [
+    "Susan Clayton",
+    "wooster",
+    "https://wooster.edu/faculty/sclayton"
+   ],
+   [
+    "William Sullivan",
+    "illinois",
+    "https://europe.illinois.edu/directory/profile/wcsulliv"
+   ],
+   [
+    "Elke Weber",
+    "princeton",
+    "https://psychology.princeton.edu/people/elke-weber"
+   ],
+   [
+    "Robert Ryan",
+    "umass",
+    "https://www.umass.edu/social-sciences/about/directory/robert-ryan"
+   ],
+   [
+    "Setha Low",
+    "gc.cuny",
+    "https://www.gc.cuny.edu/people/setha-low"
+   ],
+   [
+    "Gregory Bratman",
+    "uw",
+    "https://environment.uw.edu/faculty/gregory-bratman/"
+   ],
+   [
+    "Peter Kahn",
+    "uw",
+    "https://environment.uw.edu/faculty/peter-kahn/"
+   ],
+   [
+    "Nicole Sintov",
+    "osu",
+    "https://steamfactory.osu.edu/people/sintov.2"
+   ],
+   [
+    "Janet Swim",
+    "psu",
+    "https://psych.la.psu.edu/people/jks4/"
+   ]
+  ],
+  [
+   [
+    "Tyler Jacks",
+    "mit",
+    "https://biology.mit.edu/profile/tyler-jacks/"
+   ],
+   [
+    "Robert Weinberg",
+    "mit",
+    "https://biology.mit.edu/profile/robert-a-weinberg/"
+   ],
+   [
+    "Joan Brugge",
+    "harvard",
+    "https://cellbio.hms.harvard.edu/faculty-staff/joan-brugge"
+   ],
+   [
+    "Lewis Cantley",
+    "harvard",
+    "https://cellbio.hms.harvard.edu/faculty-staff/lewis-cantley"
+   ],
+   [
+    "Matthew Vander Heiden",
+    "mit",
+    "https://biology.mit.edu/profile/matthew-vander-heiden/"
+   ],
+   [
+    "Bert Vogelstein",
+    "jhu",
+    "https://pathology.jhu.edu/pancreas/cyst-clinic/our-team/bert-vogelstein"
+   ],
+   [
+    "Crystal Mackall",
+    "stanford",
+    "https://med.stanford.edu/profiles/73276"
+   ],
+   [
+    "William Kaelin",
+    "harvard",
+    "https://bbsphd.hms.harvard.edu/people/william-kaelin"
+   ],
+   [
+    "Scott Lowe",
+    "cornell",
+    "https://gradschool.weill.cornell.edu/person/scott-lowe"
+   ],
+   [
+    "Brian Lewis",
+    "umassmed",
+    "https://www.umassmed.edu/cancer-center/research/research-faculty-staff/brian-lewis/"
+   ]
+  ],
+  [
+   [
+    "Andrew Gelman",
+    "columbia",
+    "https://polisci.columbia.edu/content/andrew-gelman"
+   ],
+   [
+    "Melissa Harris-Perry",
+    "wfu",
+    "https://politics.wfu.edu/faculty-and-staff/melissa-harris-perry/"
+   ],
+   [
+    "Larry Bartels",
+    "vanderbilt",
+    "https://law.vanderbilt.edu/bio/larry-bartels/"
+   ],
+   [
+    "Frances Lee",
+    "princeton",
+    "https://csdp.princeton.edu/people/frances-lee"
+   ],
+   [
+    "James Fearon",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/james-fearon"
+   ],
+   [
+    "Diana Mutz",
+    "upenn",
+    "https://www.asc.upenn.edu/people/faculty/diana-c-mutz-phd"
+   ],
+   [
+    "Alan Gerber",
+    "yale",
+    "https://politicalscience.yale.edu/people/alan-gerber"
+   ],
+   [
+    "Susan Stokes",
+    "uchicago",
+    "https://political-science.uchicago.edu/directory/susan-stokes"
+   ],
+   [
+    "Megan Ming Francis",
+    "washington",
+    "https://www.polisci.washington.edu/people/megan-ming-francis"
+   ],
+   [
+    "Joshua Kalla",
+    "yale",
+    "https://politicalscience.yale.edu/people/joshua-kalla"
+   ]
+  ],
+  [
+   [
+    "Gavin Shatkin",
+    "northeastern",
+    "https://cssh.northeastern.edu/faculty/gavin-shatkin/"
+   ],
+   [
+    "Vinit Mukhija",
+    "ucla",
+    "https://global.ucla.edu/apc/person/1146"
+   ],
+   [
+    "Anastasia Loukaitou-Sideris",
+    "ucla",
+    "https://luskin.ucla.edu/profile/anastasia-loukaitou-sideris/"
+   ],
+   [
+    "Ralph Buehler",
+    "vt",
+    "https://spia.vt.edu/community/faculty-and-staff/uepp-faculty/buehler.html"
+   ],
+   [
+    "Eugenie Birch",
+    "upenn",
+    "https://www.design.upenn.edu/people/eugenie-l-birch"
+   ],
+   [
+    "Lawrence Vale",
+    "mit",
+    "https://dusp.mit.edu/people/lawrence-vale"
+   ],
+   [
+    "Lily Song",
+    "northeastern",
+    "https://cssh.northeastern.edu/faculty/lily-song/"
+   ],
+   [
+    "Jinhua Zhao",
+    "mit",
+    "https://web.mit.edu/jinhua/www/"
+   ],
+   [
+    "Manish Shirgaokar",
+    "ucdenver",
+    "https://architectureandplanning.ucdenver.edu/our-people/person-profile/Shirgaokar-Manish-UCD6002605376"
+   ],
+   [
+    "Kian Goh",
+    "ucla",
+    "https://luskin.ucla.edu/profile/kian-goh/"
+   ]
+  ],
+  [
+   [
+    "Patricia Alexander",
+    "umd",
+    "https://education.umd.edu/directory/patricia-alexander"
+   ],
+   [
+    "Richard Mayer",
+    "ucsb",
+    "https://mayerlab.psych.ucsb.edu/people/richard-mayer"
+   ],
+   [
+    "Carol Dweck",
+    "stanford",
+    "https://ed.stanford.edu/faculty/dweck"
+   ],
+   [
+    "Eric Anderman",
+    "osu",
+    "https://ehe.osu.edu/directory/person/anderman.1"
+   ],
+   [
+    "Anastasia Kitsantas",
+    "gmu",
+    "https://cehd.gmu.edu/people/faculty/akitsant/"
+   ],
+   [
+    "Lisa Linnenbrink-Garcia",
+    "msu",
+    "https://education.msu.edu/people/l/linnenbrink-garcia-lisa"
+   ],
+   [
+    "Robert Siegler",
+    "tc.columbia",
+    "https://siegler.tc.columbia.edu/home/"
+   ],
+   [
+    "Daniel Willingham",
+    "virginia",
+    "https://psychology.as.virginia.edu/people/daniel-willingham"
+   ],
+   [
+    "Allison Master",
+    "uh",
+    "https://www.coe.uh.edu/dir/coedirectory/display.cfm?filename=Master+CV+2025__07152025_120210.pdf&status=1#page=1"
+   ],
+   [
+    "Lisa Fazio",
+    "vanderbilt",
+    "https://www.vanderbilt.edu/psychological-sciences/bio/lisa-fazio/"
+   ]
+  ]
+ ]
+}

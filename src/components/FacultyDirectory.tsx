@@ -132,7 +132,7 @@ function DirectorySearch({country, schools, selected, initial, onSelect,onAdviso
           {brazil?'Doctoral programs only':schools?'Only schools with reviewed doctoral mentors':'Only named PhD supervisors or eligible doctoral mentors'}
         </label>
         {country==='US' && !schools && !fields.doctoral && <label className={check}>
-          <input type="checkbox" checked={fields.grants} onChange={e=>setFields({...fields,grants:e.target.checked})}/>Include NSF CAREER investigators
+          <input type="checkbox" checked={fields.grants} onChange={e=>setFields({...fields,grants:e.target.checked})}/>Include NIH, NSF and NEH investigators
         </label>}
         {brazil && <label className={check}><input type="checkbox" checked={fields.historical} onChange={e=>setFields({...fields,historical:e.target.checked})}/>Include people last listed before {latestYear} (back to 2019)</label>}
         {hasFilters && <button type="button" className="min-h-9 font-semibold text-accent hover:underline" onClick={()=>{
@@ -141,7 +141,7 @@ function DirectorySearch({country, schools, selected, initial, onSelect,onAdviso
           else {current.current?.abort();setBusy(false);setData(undefined);setError('');}
         }}>Clear filters</button>}
       </div>
-      {fields.grants && <p className="text-xs text-muted-foreground">An NSF award alone cannot verify a faculty appointment or supervision.</p>}
+      {fields.grants && <p className="text-xs text-muted-foreground">A project award alone cannot verify a faculty appointment or supervision.</p>}
     </form>
     <div ref={status} tabIndex={-1} role="status" className="flex flex-wrap justify-between gap-1 border-y bg-secondary/50 px-4 py-3 text-sm sm:px-7">
       {busy ? 'Searching…' : error || (!data ? 'Enter at least three letters. Accents are optional.' : !data.records.length ?
@@ -163,7 +163,7 @@ function DirectorySearch({country, schools, selected, initial, onSelect,onAdviso
       </details>}
       <p>{person.listed ? person.listed+' indexed faculty · '+person.eligible+' with doctoral role evidence' : 'No reviewed faculty profiles yet.'}</p>
       <div className="flex flex-wrap items-center gap-3">
-        {person.leads>0 && <span>{person.leads} NSF investigator leads</span>}
+        {person.leads>0 && <span>{person.leads} investigator leads</span>}
         {(person.listed>0 || person.leads>0) && <Button onClick={()=>onSelect(person,submitted)}>{person.leads ? 'View profiles and leads' : 'View faculty'}</Button>}
         <a className={link} target="_blank" rel="noreferrer" href={'https://nces.ed.gov/collegenavigator/?id='+person.id}>NCES record</a>
         <a className={link} target="_blank" rel="noreferrer"
@@ -179,7 +179,7 @@ function DirectorySearch({country, schools, selected, initial, onSelect,onAdviso
         <p className={person.confirmed?'font-semibold text-accent':'font-medium'}>
           {person.confirmed && <CircleCheck aria-hidden="true" className="mr-1 inline size-4"/>}{person.role}
         </p>
-        <a className={link} target="_blank" rel="noreferrer" href={person.source}>{person.grant ? 'NSF award' : 'University source'} <ArrowUpRight className="size-4"/></a>
+        <a className={link} target="_blank" rel="noreferrer" href={person.source}>{person.candidate?'OpenAlex author':person.grant ? 'Project award' : 'University source'} <ArrowUpRight className="size-4"/></a>
         <span className="ml-2 text-xs text-muted-foreground">Checked {person.checked}</span>
         {!person.grant && <AdvisorActions person={person} onAdvisor={onAdvisor}/>}
       </div>

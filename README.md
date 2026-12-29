@@ -19,24 +19,24 @@ The [release record](CURRENT_STATE.md) distinguishes the live deployment from la
 
 ## Directory coverage
 
-Snapshot updated December 24, 2026. Counts describe source listings. One person can hold appointments at multiple institutions. Individual evidence expires after 180 days or earlier when the source provides an earlier cutoff.
+Independent directory in production, December 26, 2026. [Sources and refresh instructions](docs/us-independent-directory.md). Counts describe source listings. One person can hold appointments at multiple institutions. Individual evidence expires after 180 days or earlier when the source provides an earlier cutoff.
 
 | Country | Faculty listings | Explicit doctoral role evidence |
 | --- | ---: | ---: |
-| United States | 9,097 | 4,023 |
+| United States | 67,322 | 4,466 |
 | Canada | 2,095 | 2,023 |
 | United Kingdom | 1,953 | 185 |
 | Australia | 4,033 | 59 |
 | France | 26 | 26 |
-| **Total** | **17,204** | **6,316** |
+| **Total** | **75,429** | **6,759** |
 
-The US directory covers **891 research or scholarship doctorate institutions**. Of these, 118 have indexed faculty, 176 have only NSF leads and 597 await individual records. The optional 2,391 NSF CAREER investigator leads are excluded from both columns above. An award alone cannot establish employment, supervision or student funding.
+The US inventory tracks 891 research doctorate institutions. There are 788 campuses with faculty listings, 5 with project leads only and 98 pending. The additional 60,800 project leads are excluded from both columns. Awards alone do not establish employment, supervision or student funding.
 
 Brazil is a separate, optional collection of 103,139 historical CAPES identities from 2019–2024. Run `npm run faculty:build` to build the local SQLite file. See the [build and refresh guide](docs/faculty-index.md) before downloading the source files. The other five countries work without SQLite. Set `FACULTY_INDEX_ENABLED=false` and restart to disable the directory.
 
 ## How discovery works
 
-This checkout checks OpenAlex candidates against current university records and ranks publication evidence against your question. Use the optional primary topic to require a specific concept. From Discover, you can evaluate a directory entry, save it or add it to comparison. Verify openings and funding with the program.
+This checkout uses a local university and research project directory. Open a faculty profile and choose **Look up publications on OpenAlex** for optional publication evidence. Production remains on its previous version.
 
 The Vercel guest configuration stores your workspace in the browser. Account sync, Google sign-in and billing require a separately configured Express host. A GitHub merge does not establish which version is running on a hosted site.
 
@@ -44,18 +44,13 @@ The Vercel guest configuration stores your workspace in the browser. Account syn
 
 ```mermaid
 flowchart LR
-    A["Student Profile"] --> B["OpenAlex query builder"]
-    B --> C["Candidate author pool"]
-    C --> D["Author enrichment"]
-    D --> D1["ORCID"]
-    D --> D2["Semantic Scholar (optional)"]
-    D --> D3["Faculty / lab pages"]
-    D1 --> E["Normalized professor records"]
-    D2 --> E
-    D3 --> E
-    E --> F["Deterministic scoring engine"]
-    F --> G["Ranked results"]
-    G --> H["Researcher profiles, shortlist and comparison"]
+    A["Topic and country"] --> B["MentorFit directory"]
+    B --> C["University listings"]
+    B --> D["Project investigators"]
+    C --> E["Profiles, shortlist and comparison"]
+    D --> E
+    C --> F["Optional OpenAlex lookup"]
+    F --> E
 ```
 
 ### Guest API
@@ -65,7 +60,7 @@ The web app uses `/api/faculty-index` for university listings, `/api/discover-re
 <details>
 <summary><strong>Discovery Stack</strong></summary>
 
-- **OpenAlex**: primary source for author identity, recent works, topics, and institution context
+- **OpenAlex**: opt-in publication evidence after checking identity and campus
 - **ORCID**: public identity lookup for supported profile previews
 - **Semantic Scholar**: optional enrichment when `SEMANTIC_SCHOLAR_API_KEY` is configured
 - **NIH funding / ScienceDex methodology**: optional US-focused evidence of active NIH projects. MentorFit queries the official NIH RePORTER API, whose public funding model is documented by ScienceDex; this signal is shown separately and never treated as proof of advising availability or mentorship quality.
@@ -118,7 +113,7 @@ The tests verify strong-vs-weak ranking separation, topic/method weight sensitiv
 <summary><strong>Reliability Notes</strong></summary>
 
 - Discovery is cached server-side for speed and rate-limit safety
-- Institution resolution prefers OpenAlex `last_known_institutions`
+- The university directory supplies campus and role information
 - Some source signals are intentionally marked as degraded or skipped when enrichment is partial
 - Public advising/activity evidence is heuristic and should be validated manually before outreach
 </details>

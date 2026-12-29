@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "psychology",
+  "sociology",
+  "political science",
+  "history",
+  "biology",
+  "mathematics",
+  "english",
+  "anthropology",
+  "chemistry",
+  "statistics"
+ ],
+ "roster": [
+  [
+   [
+    "Jonas Miller",
+    "uconn",
+    "https://psychology.uconn.edu/person/jonas-miller/"
+   ],
+   [
+    "James Chrobak",
+    "uconn",
+    "https://psychology.uconn.edu/person/james-chrobak/"
+   ],
+   [
+    "Steve Rumery",
+    "uconn",
+    "https://psychology.uconn.edu/person/steve-rumery/"
+   ],
+   [
+    "Edward Large",
+    "uconn",
+    "https://psychology.uconn.edu/person/edward-large/"
+   ],
+   [
+    "Till Frank",
+    "uconn",
+    "https://psychology.uconn.edu/person/till-frank/"
+   ],
+   [
+    "Nicole Landi",
+    "uconn",
+    "https://psychology.uconn.edu/person/nicole-landi/"
+   ],
+   [
+    "Sarah Gray",
+    "uconn",
+    "https://psychology.uconn.edu/person/sarah-gray/"
+   ],
+   [
+    "Andrew Cortopassi",
+    "uconn",
+    "https://psychology.uconn.edu/person/andrew-cortopassi/"
+   ],
+   [
+    "Eric Lundquist",
+    "uconn",
+    "https://psychology.uconn.edu/person/eric-lundquist/"
+   ],
+   [
+    "Eiling Yee",
+    "uconn",
+    "https://psychology.uconn.edu/person/eiling-yee/"
+   ],
+   [
+    "Amy Egbert",
+    "uconn",
+    "https://psychology.uconn.edu/person/amy-egbert/"
+   ],
+   [
+    "Nick Audette",
+    "uconn",
+    "https://psychology.uconn.edu/person/nick-audette/"
+   ]
+  ],
+  [
+   [
+    "Alexandra Brewer",
+    "usc",
+    "https://dornsife.usc.edu/profile/alex-brewer/"
+   ],
+   [
+    "Henry Gomory",
+    "usc",
+    "https://dornsife.usc.edu/profile/henry-gomory/"
+   ],
+   [
+    "Ben Carrington",
+    "usc",
+    "https://dornsife.usc.edu/profile/ben-carrington/"
+   ],
+   [
+    "Jennifer Hook",
+    "usc",
+    "https://dornsife.usc.edu/profile/jennifer-hook/"
+   ],
+   [
+    "Hajar Yazdiha",
+    "usc",
+    "https://dornsife.usc.edu/profile/hajar-yazdiha/"
+   ],
+   [
+    "Daniela Urbina Julio",
+    "usc",
+    "https://dornsife.usc.edu/profile/daniela-urbina-julio/"
+   ],
+   [
+    "Elaine Bell Kaplan",
+    "usc",
+    "https://dornsife.usc.edu/profile/elaine-bell-kaplan/"
+   ],
+   [
+    "Brittany Friedman",
+    "usc",
+    "https://dornsife.usc.edu/profile/brittany-friedman/"
+   ],
+   [
+    "Robert Werth",
+    "usc",
+    "https://dornsife.usc.edu/profile/robert-werth/"
+   ],
+   [
+    "John Wilson",
+    "usc",
+    "https://dornsife.usc.edu/profile/john-wilson/"
+   ],
+   [
+    "Leland Saito",
+    "usc",
+    "https://today.usc.edu/profile/leland-tadaji-saito/"
+   ],
+   [
+    "Pablo Argote Tironi",
+    "usc",
+    "https://dornsife.usc.edu/profile/pablo-argote-tironi/"
+   ]
+  ],
+  [
+   [
+    "Chad Hazlett",
+    "ucla",
+    "https://polisci.ucla.edu/person/chad-hazlett/"
+   ],
+   [
+    "Graeme Blair",
+    "ucla",
+    "https://polisci.ucla.edu/person/graeme-blair/"
+   ],
+   [
+    "Karen Orren",
+    "ucla",
+    "https://polisci.ucla.edu/person/karen-orren/"
+   ],
+   [
+    "Margaret Peters",
+    "ucla",
+    "https://polisci.ucla.edu/person/margaret-peters/"
+   ],
+   [
+    "Salma Mousa",
+    "ucla",
+    "https://polisci.ucla.edu/person/salma-mousa/"
+   ],
+   [
+    "Daniel Posner",
+    "ucla",
+    "https://polisci.ucla.edu/person/daniel-posner/"
+   ],
+   [
+    "Michelle Torres",
+    "ucla",
+    "https://polisci.ucla.edu/person/michelle-torres/"
+   ],
+   [
+    "Eugene Gholz",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/eugene-gholz"
+   ],
+   [
+    "Dianne Pinderhughes",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/dianne-pinderhughes"
+   ],
+   [
+    "Debra Javeline",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/debra-javeline"
+   ],
+   [
+    "Patrick J. Deneen",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/patrick-j-deneen"
+   ],
+   [
+    "Erin Rossiter",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/erin-rossiter"
+   ],
+   [
+    "Matthew E.K. Hall",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/matthew-e-k-hall"
+   ],
+   [
+    "Richard Clark",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/richard-clark"
+   ]
+  ],
+  [
+   [
+    "David J Collins",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RZf9AAG"
+   ],
+   [
+    "Katherine A. Benton-Cohen",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?netid=kab237/"
+   ],
+   [
+    "Danielle Wiggins",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/003UH00000VoC49YAF/danielle-wiggins"
+   ],
+   [
+    "Joseph A McCartin",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RcUHAA0"
+   ],
+   [
+    "Toshihiro Higuchi",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014TuREAA0"
+   ],
+   [
+    "James Shedel",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014TwmbAAC"
+   ],
+   [
+    "Alison Games",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RXM2AAO"
+   ],
+   [
+    "Kevin Gaines",
+    "virginia",
+    "https://history.virginia.edu/people/kevin-gaines"
+   ],
+   [
+    "Andrew Preston",
+    "virginia",
+    "https://history.virginia.edu/people/andrew-preston"
+   ],
+   [
+    "Manuela Achilles",
+    "virginia",
+    "https://history.virginia.edu/people/manuela-achilles"
+   ],
+   [
+    "Chris Gratien",
+    "virginia",
+    "https://history.virginia.edu/people/chris-gratien"
+   ],
+   [
+    "Glenn Dynner",
+    "virginia",
+    "https://history.virginia.edu/people/glenn-dynner"
+   ],
+   [
+    "Justene Hill Edwards",
+    "virginia",
+    "https://history.virginia.edu/people/justene-hill-edwards"
+   ],
+   [
+    "Melissa Vise",
+    "virginia",
+    "https://history.virginia.edu/people/melissa-vise"
+   ]
+  ],
+  [
+   [
+    "Cody W. Edwards",
+    "gmu",
+    "https://science.gmu.edu/directory/cody-w-edwards"
+   ],
+   [
+    "Andrea Weeks",
+    "gmu",
+    "https://science.gmu.edu/directory/andrea-weeks"
+   ],
+   [
+    "Anne E. Scherer",
+    "gmu",
+    "https://science.gmu.edu/directory/anne-scherer"
+   ],
+   [
+    "Patrick M. Gillevet",
+    "gmu",
+    "https://science.gmu.edu/directory/patrick-gillevet"
+   ],
+   [
+    "Amanda G. Wright",
+    "gmu",
+    "https://science.gmu.edu/directory/amanda-wright"
+   ],
+   [
+    "Erin Irish",
+    "uiowa",
+    "https://biology.uiowa.edu/people/erin-irish"
+   ],
+   [
+    "Krista Osadchuk",
+    "uiowa",
+    "https://biology.uiowa.edu/people/krista-osadchuk"
+   ],
+   [
+    "John Logsdon",
+    "uiowa",
+    "https://biology.uiowa.edu/people/john-logsdon"
+   ],
+   [
+    "Ana Llopart",
+    "uiowa",
+    "https://biology.uiowa.edu/people/ana-llopart"
+   ]
+  ],
+  [
+   [
+    "George Avalos",
+    "unl",
+    "https://math.unl.edu/person/george-avalos/"
+   ],
+   [
+    "Alex Zupan",
+    "unl",
+    "https://math.unl.edu/person/alex-zupan/"
+   ],
+   [
+    "Petronela Radu",
+    "unl",
+    "https://math.unl.edu/person/petronela-radu/"
+   ],
+   [
+    "Mikil Foss",
+    "unl",
+    "https://math.unl.edu/person/mikil-foss/"
+   ]
+  ],
+  [
+   [
+    "Rick Hilles",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/rick-hilles"
+   ],
+   [
+    "Akshya Saxena",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/akshya-saxena"
+   ],
+   [
+    "William Miller",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/miller_william/index.html"
+   ]
+  ],
+  [
+   [
+    "Rochelle Marrinan",
+    "fsu",
+    "https://anthro.fsu.edu/person/rochelle-marrinan"
+   ],
+   [
+    "Tanya M. Peres",
+    "fsu",
+    "https://anthro.fsu.edu/person/tanya-m-peres"
+   ],
+   [
+    "Anna Cohen",
+    "fsu",
+    "https://anthro.fsu.edu/person/anna-cohen"
+   ],
+   [
+    "Mark D. McCoy",
+    "fsu",
+    "https://anthro.fsu.edu/person/mark-d-mccoy"
+   ],
+   [
+    "Eric Shattuck",
+    "fsu",
+    "https://anthro.fsu.edu/person/eric-shattuck"
+   ],
+   [
+    "K. Ann Horsburgh",
+    "fsu",
+    "https://anthro.fsu.edu/person/k-ann-horsburgh"
+   ],
+   [
+    "H.J. Fran\u00e7ois Dengah",
+    "fsu",
+    "https://anthro.fsu.edu/person/hj-francois-dengah"
+   ],
+   [
+    "Mai See Thao",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/thao-mai-see/"
+   ],
+   [
+    "Henry Bunn",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/bunn-henry/"
+   ],
+   [
+    "Nam C. Kim",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/kim-nam-c/"
+   ],
+   [
+    "Sissel Schroeder",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/schroeder-sissel/"
+   ],
+   [
+    "Sarah Clayton",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/clayton-sarah/"
+   ]
+  ],
+  [
+   [
+    "Andres Campiglia",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/andres-campiglia/"
+   ],
+   [
+    "Yu Yuan",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/yu-yuan/"
+   ],
+   [
+    "Karin Chumbimuni-Torres",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/karin-chumbimuni-torres/"
+   ],
+   [
+    "Jonathan Caranto",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/jonathan-caranto/"
+   ],
+   [
+    "James Hickman",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/james-hickman/"
+   ],
+   [
+    "Metin Karayilan",
+    "case",
+    "https://chemistry.case.edu/faculty/metin-karayilan"
+   ],
+   [
+    "Clemens Burda",
+    "case",
+    "https://chemistry.case.edu/faculty/clemens-burda"
+   ],
+   [
+    "Mikhail D. Linetsky",
+    "case",
+    "https://chemistry.case.edu/faculty/mikhail-linetsky"
+   ],
+   [
+    "Robert G. Salomon",
+    "case",
+    "https://chemistry.case.edu/faculty/robert-salomon"
+   ],
+   [
+    "Divita Mathur",
+    "case",
+    "https://chemistry.case.edu/faculty/divita-mathur"
+   ],
+   [
+    "Michael B. Sponsler",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/sponsler-michael-b/"
+   ],
+   [
+    "Andrzej Krol",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/affiliated-faculty/andrzej-krol/"
+   ],
+   [
+    "John D. Chisholm",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/chisholm-john-d/"
+   ],
+   [
+    "Shahar Sukenik",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/shahar-sukenik/"
+   ]
+  ],
+  [
+   [
+    "Jan DuBien",
+    "msstate",
+    "https://www.math.msstate.edu/directory/jdubien"
+   ],
+   [
+    "Mohammad Sepehrifar",
+    "msstate",
+    "https://www.math.msstate.edu/directory/msepehrifar"
+   ],
+   [
+    "Jon Woody",
+    "msstate",
+    "https://www.math.msstate.edu/directory/jwoody"
+   ],
+   [
+    "Prakash Patil",
+    "msstate",
+    "https://www.math.msstate.edu/directory/ppatil"
+   ],
+   [
+    "Tung-Lung Wu",
+    "msstate",
+    "https://www.math.msstate.edu/directory/twu"
+   ],
+   [
+    "Xinyuan Chen",
+    "msstate",
+    "https://www.math.msstate.edu/directory/xchen"
+   ]
+  ]
+ ]
+}

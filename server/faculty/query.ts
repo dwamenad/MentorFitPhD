@@ -1,3 +1,4 @@
+import {indexFilters} from '../../src/lib/index-filters.js';
 import { countries } from '../../src/lib/faculty-index.js';
 import { personKey } from '../../src/lib/appointments.js';
 import { supervisors, topicSupervisors } from './supervisors.js';
@@ -21,8 +22,9 @@ export async function queryFaculty(input: unknown) {
       !Number.isSafeInteger(offset) || offset<0 || offset>10000) return {status:400,body:{error:'Invalid search'}};
     const term=personKey(query).replace(/^(department|school|college) of /,'');
     if (term.length<2 || term.split(' ').length>10) return {status:400,body:{error:'Use a shorter name or field'}};
-    const pages=(country?[country]:Object.keys(countries)).map(code=>supervisors({country:code,query:term,offset,doctoral:doctoral===true}));
-    const records=pages.flatMap(page=>page?.records ?? []).filter((row):row is import('../../src/lib/faculty-index.js').Supervisor=>'confirmed' in row && !row.grant);
+    const filters=indexFilters((input as Record<string,unknown>).indexFilters);
+    const pages=(country?[country]:Object.keys(countries)).map(code=>supervisors({includeAuthors:true,indexFilters:filters,country:code,query:term,offset,doctoral:doctoral===true}));
+    const records=pages.flatMap(page=>page?.records ?? []).filter((row):row is import('../../src/lib/faculty-index.js').Supervisor=>'confirmed' in row && (!row.grant || !!filters?.projects));
     records.sort((a,b)=>Number(personKey(b.name)===term)-Number(personKey(a.name)===term) ||
       Number(b.confirmed)-Number(a.confirmed));
     return {status:200,body:{records,more:pages.some(page=>page?.more),total:pages.reduce((n,v)=>n+(v?.total??0),0),

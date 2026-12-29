@@ -148,3 +148,10 @@ test('normalize country and group publication versions with both links',()=>{
   assert.equal(p.publications.length,1);
   assert.deepEqual(p.publications[0].versions,[version.id]);
 });
+
+test('shared phrases suppress redundant words',async()=>{
+  const {relevance}=await import('../src/lib/relevance');
+  const text='working memory and selective attention';
+  const result=relevance({...profile,field:'Any discipline',primaryTopic:'',researchInterests:text},paper(text));
+  assert.deepEqual(result.shared,['working memory','selective attention']);
+});

@@ -1,5 +1,7 @@
 # Graduate faculty directory
 
+The [independent US directory preview](us-independent-directory.md) adds catalogs and federal projects to the editorial snapshot below.
+
 ## Editorial directory and releases
 
 The maintained Google Sheet has two tabs. **Directory** holds one public name per institution and **Coverage** totals the evidence categories. The private editor link lives in the shared Drive maintenance guide. The application needs neither Drive permissions nor an account.

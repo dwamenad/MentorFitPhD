@@ -29,7 +29,7 @@ test('guest manual preview handles ORCID, unsafe URLs, missing records and malfo
   const missing = await run('https://orcid.org/0000-0000-0000-0000');
   assert.equal(missing.status, 404);
   assert.doesNotMatch(await missing.text(), /diagnostic/);
-  assert.equal(upstream.mock.callCount(), 3);
+  assert.equal(upstream.mock.callCount(), 2);
   assert.equal((await preview(new Request('https://localhost/api/ingest-profile', { method: 'POST', body: '{' }))).status, 400);
 });
 
@@ -55,7 +55,7 @@ test('public ORCID name plus matching OpenAlex author links only authored public
     return Response.json({results:[work,{...work,id:'W123',authorships:[]}]});
   });
   const {manualPreview}=await import('../server/services/manual-preview.js');
-  const {body}=await manualPreview(author.orcid,{...RANKING_EVALUATION_FIXTURES[0].profile,researchInterests:'Gambling'});
+  const {body}=await manualPreview(author.orcid,{...RANKING_EVALUATION_FIXTURES[0].profile,researchInterests:'Gambling'},undefined,undefined,true);
   assert.ok('professor' in body);
   assert.deepEqual(body.professor.publications.map(p=>p.id),[work.id]);
   assert.ok(body.professor.identityResolution?.matchedSources.includes('orcid'));

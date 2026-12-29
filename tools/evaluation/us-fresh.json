@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "computational psychiatry",
+  "behavioral economics",
+  "cognitive neuroscience",
+  "artificial intelligence",
+  "biomedical engineering",
+  "environmental psychology",
+  "cancer biology",
+  "political science",
+  "urban planning",
+  "educational psychology"
+ ],
+ "roster": [
+  [
+   [
+    "Alexander Shackman",
+    "umd",
+    "https://psyc.umd.edu/facultyprofile/shackman/alexander"
+   ],
+   [
+    "Samuel Gershman",
+    "harvard",
+    "https://kempnerinstitute.harvard.edu/people/our-people/samuel-gershman/"
+   ],
+   [
+    "Deanna Barch",
+    "wustl",
+    "https://psychiatry.wustl.edu/people/deanna-barch/"
+   ],
+   [
+    "Alan Anticevic",
+    "yale",
+    "https://ventures.yale.edu/our-team/alan-anticevic-phd"
+   ],
+   [
+    "Tor Wager",
+    "dartmouth",
+    "https://faculty-directory.dartmouth.edu/tor-wager"
+   ],
+   [
+    "Cameron Carter",
+    "uci",
+    "https://profiles.icts.uci.edu/cameron.carter"
+   ],
+   [
+    "Jonathan Cohen",
+    "princeton",
+    "https://pni.princeton.edu/people/jonathan-cohen"
+   ],
+   [
+    "Daniela Schiller",
+    "mssm",
+    "https://profiles.icahn.mssm.edu/daniela-schiller"
+   ],
+   [
+    "Leanne Williams",
+    "stanford",
+    "https://neuroscience.stanford.edu/people/leanne-williams"
+   ],
+   [
+    "John D. Murray",
+    "dartmouth",
+    "https://faculty-directory.dartmouth.edu/john-d-murray"
+   ]
+  ],
+  [
+   [
+    "David Rand",
+    "mit",
+    "https://mitsloan.mit.edu/faculty/directory/david-g-rand"
+   ],
+   [
+    "Cass Sunstein",
+    "harvard",
+    "https://www.hks.harvard.edu/faculty/cass-sunstein"
+   ],
+   [
+    "Uri Gneezy",
+    "ucsd",
+    "https://rady.ucsd.edu/faculty-research/faculty/uri-gneezy.html"
+   ],
+   [
+    "Dan Ariely",
+    "duke",
+    "https://www.fuqua.duke.edu/faculty/dan-ariely"
+   ],
+   [
+    "Russell Golman",
+    "cmu",
+    "https://www.cmu.edu/dietrich/sds/people/faculty/russell-golman.html"
+   ],
+   [
+    "Alex Imas",
+    "uchicago",
+    "https://hceconomics.uchicago.edu/people/alex-imas"
+   ],
+   [
+    "Devin Pope",
+    "uchicago",
+    "https://bfi.uchicago.edu/scholar/devin-pope/"
+   ],
+   [
+    "Benjamin Enke",
+    "harvard",
+    "https://mbb.harvard.edu/people/benjamin-enke"
+   ],
+   [
+    "Nicholas Barberis",
+    "yale",
+    "https://som.yale.edu/faculty-research/faculty-directory/nicholas-c-barberis"
+   ],
+   [
+    "David Huffman",
+    "pitt",
+    "https://mqe.pitt.edu/people/mqe-faculty-stories/david-huffman-phd"
+   ]
+  ],
+  [
+   [
+    "Rebecca Saxe",
+    "mit",
+    "https://mcgovern.mit.edu/profile/rebecca-saxe/"
+   ],
+   [
+    "Evelina Fedorenko",
+    "mit",
+    "https://bcs.mit.edu/directory/evelina-fedorenko"
+   ],
+   [
+    "Lila Davachi",
+    "columbia",
+    "https://www.neurosciencephd.columbia.edu/content/lila-davachi-phd"
+   ],
+   [
+    "Elizabeth Kensinger",
+    "bc",
+    "https://www.bc.edu/bc-web/schools/morrissey/departments/psychology-neuroscience/people/faculty-directory/elizabeth-kensinger.html"
+   ],
+   [
+    "John Jonides",
+    "umich",
+    "https://sites.lsa.umich.edu/jonides-lab/people/"
+   ],
+   [
+    "John Serences",
+    "ucsd",
+    "https://psychology.ucsd.edu/people/profiles/jserences.html"
+   ],
+   [
+    "Sabine Kastner",
+    "princeton",
+    "https://psychology.princeton.edu/people/sabine-kastner"
+   ],
+   [
+    "Randy Buckner",
+    "harvard",
+    "https://bucknerlab.fas.harvard.edu/people/randy-l-buckner"
+   ],
+   [
+    "Michael Silver",
+    "berkeley",
+    "https://neuroscience.berkeley.edu/people/michael-silver"
+   ],
+   [
+    "Brice Kuhl",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/cas-faculty/all/bkuhl"
+   ]
+  ],
+  [
+   [
+    "Chelsea Finn",
+    "stanford",
+    "https://engineering.stanford.edu/people/chelsea-finn"
+   ],
+   [
+    "Sergey Levine",
+    "berkeley",
+    "https://www2.eecs.berkeley.edu/Faculty/Homepages/svlevine.html"
+   ],
+   [
+    "Dawn Song",
+    "berkeley",
+    "https://www2.eecs.berkeley.edu/Faculty/Homepages/song.html"
+   ],
+   [
+    "Tom Mitchell",
+    "cmu",
+    "https://www.csd.cs.cmu.edu/people/faculty/tom-mitchell"
+   ],
+   [
+    "Heng Ji",
+    "illinois",
+    "https://siebelschool.illinois.edu/about/people/faculty/hengji"
+   ],
+   [
+    "Yejin Choi",
+    "stanford",
+    "https://hai.stanford.edu/people/yejin-choi"
+   ],
+   [
+    "Peter Stone",
+    "utexas",
+    "https://www.cs.utexas.edu/people/faculty-researchers/peter-stone"
+   ],
+   [
+    "Jitendra Malik",
+    "berkeley",
+    "https://www2.eecs.berkeley.edu/Faculty/Homepages/malik.html"
+   ],
+   [
+    "Maja Mataric",
+    "usc",
+    "https://www.cs.usc.edu/directory/faculty/profile/?fname=Maja&lname=Mataric"
+   ],
+   [
+    "Rama Chellappa",
+    "jhu",
+    "https://www.clsp.jhu.edu/faculty/rama-chellappa/"
+   ]
+  ],
+  [
+   [
+    "Sangeeta Bhatia",
+    "mit",
+    "https://ki.mit.edu/people/faculty/sangeeta-bhatia"
+   ],
+   [
+    "Catherine Klapperich",
+    "bu",
+    "https://www.bu.edu/eng/profile/catherine-m-klapperich-ph-d/"
+   ],
+   [
+    "Christopher Chen",
+    "bu",
+    "https://www.bu.edu/kilachandcenter/the-team/christopher-chen/"
+   ],
+   [
+    "Linda Griffith",
+    "mit",
+    "https://be.mit.edu/faculty/linda-g-griffith/"
+   ],
+   [
+    "Jennifer Elisseeff",
+    "jhu",
+    "https://engineering.jhu.edu/faculty/jennifer-elisseeff/"
+   ],
+   [
+    "Wendy Liu",
+    "uci",
+    "https://engineering.uci.edu/users/wendy-liu"
+   ],
+   [
+    "Treena Arinzeh",
+    "columbia",
+    "https://www.bme.columbia.edu/faculty-staff/directory/treena-arinzeh"
+   ],
+   [
+    "Joseph DeSimone",
+    "stanford",
+    "https://www.gsb.stanford.edu/faculty-research/faculty/joseph-desimone"
+   ],
+   [
+    "Niren Murthy",
+    "berkeley",
+    "https://bioeng.berkeley.edu/person/niren-murthy"
+   ],
+   [
+    "Adam Feinberg",
+    "cmu",
+    "https://engineering.cmu.edu/directory/bios/feinberg-adam.html"
+   ]
+  ],
+  [
+   [
+    "Marc Berman",
+    "uchicago",
+    "https://psychology.uchicago.edu/directory/marc-g-berman"
+   ],
+   [
+    "Anthony Leiserowitz",
+    "yale",
+    "https://ysph.yale.edu/profile/anthony-leiserowitz/"
+   ],
+   [
+    "Jonathon Schuldt",
+    "cornell",
+    "https://cals.cornell.edu/people/jonathon-schuldt"
+   ],
+   [
+    "David Sherman",
+    "ucsb",
+    "https://ipees.ucsb.edu/people/david-sherman"
+   ],
+   [
+    "Wesley Schultz",
+    "csusm",
+    "https://experts.csusm.edu/search.php?tid=316&tn=Environment"
+   ],
+   [
+    "Ellen Peters",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/psychology-faculty/all/ellenpet"
+   ],
+   [
+    "Susan Handy",
+    "ucdavis",
+    "https://susanhandy.ucdavis.edu/"
+   ],
+   [
+    "Aaron McCright",
+    "msu",
+    "https://sociology.msu.edu/people/directory/mccright-aaron.html"
+   ],
+   [
+    "Andrew Hoffman",
+    "umich",
+    "https://seas.umich.edu/research/faculty/andy-hoffman"
+   ],
+   [
+    "Shahzeen Attari",
+    "indiana",
+    "https://www.spea.indiana.edu/faculty-research/directory/profiles/faculty/full-time/attari-shahzeen.html"
+   ]
+  ],
+  [
+   [
+    "Kornelia Polyak",
+    "harvard",
+    "https://www.hsci.harvard.edu/people/kornelia-polyak-md-phd"
+   ],
+   [
+    "Matthew Meyerson",
+    "harvard",
+    "https://www.hcc.harvard.edu/members/dr-matthew-l-meyerson"
+   ],
+   [
+    "Andrea Califano",
+    "columbia",
+    "https://systemsbiology.columbia.edu/faculty/andrea-califano"
+   ],
+   [
+    "William Sellers",
+    "harvard",
+    "https://ogephd.hms.harvard.edu/people/william-sellers-4"
+   ],
+   [
+    "Brian Druker",
+    "ohsu",
+    "https://www.ohsu.edu/people/brian-j-druker-md"
+   ],
+   [
+    "Daniel Haber",
+    "harvard",
+    "https://researchers.mgh.harvard.edu/profile/3589753/Daniel-Haber"
+   ],
+   [
+    "Peter Sorger",
+    "harvard",
+    "https://www.hcc.harvard.edu/members/dr-peter-karl-sorger"
+   ],
+   [
+    "Myles Brown",
+    "harvard",
+    "https://www.hcc.harvard.edu/members/dr-myles-a-brown"
+   ],
+   [
+    "Rakesh Jain",
+    "harvard",
+    "https://bbsphd.hms.harvard.edu/people/rakesh-jain"
+   ],
+   [
+    "Cory Abate-Shen",
+    "columbia",
+    "https://systemsbiology.columbia.edu/faculty/cory-abate-shen"
+   ]
+  ],
+  [
+   [
+    "Henry Farrell",
+    "jhu",
+    "https://snfagora.jhu.edu/directory/henry-farrell/"
+   ],
+   [
+    "John Mearsheimer",
+    "uchicago",
+    "https://political-science.uchicago.edu/directory/john-mearsheimer"
+   ],
+   [
+    "Robert Pape",
+    "uchicago",
+    "https://political-science.uchicago.edu/directory/Robert-Pape"
+   ],
+   [
+    "Kathleen Thelen",
+    "mit",
+    "https://polisci.mit.edu/people/kathleen-thelen"
+   ],
+   [
+    "Suzanne Mettler",
+    "cornell",
+    "https://government.cornell.edu/suzanne-mettler"
+   ],
+   [
+    "Daniel Ziblatt",
+    "harvard",
+    "https://www.iq.harvard.edu/people/daniel-ziblatt/"
+   ],
+   [
+    "Steven Levitsky",
+    "harvard",
+    "https://levitsky.scholars.harvard.edu/"
+   ],
+   [
+    "Lynn Vavreck",
+    "ucla",
+    "https://comm.ucla.edu/person/lynn-vavreck/"
+   ],
+   [
+    "Nolan McCarty",
+    "princeton",
+    "https://faculty.princeton.edu/people/nolan-mccarty"
+   ],
+   [
+    "Jacob Hacker",
+    "yale",
+    "https://politicalscience.yale.edu/people/jacob-hacker"
+   ]
+  ],
+  [
+   [
+    "Michael Manville",
+    "ucla",
+    "https://luskin.ucla.edu/profile/michael-manville/"
+   ],
+   [
+    "Brian Taylor",
+    "ucla",
+    "https://taylor.its.ucla.edu/"
+   ],
+   [
+    "Karen Seto",
+    "yale",
+    "https://hixon.yale.edu/person/karen-seto"
+   ],
+   [
+    "Eric Avila",
+    "ucla",
+    "https://luskin.ucla.edu/profile/eric-avila/"
+   ],
+   [
+    "Robert Goodspeed",
+    "umich",
+    "https://taubmancollege.umich.edu/faculty/directory/robert-goodspeed/"
+   ],
+   [
+    "Deyanira Nevarez Martinez",
+    "msu",
+    "https://clstudies.msu.edu/directory/directory-Nevaras.html"
+   ],
+   [
+    "Lance Freeman",
+    "upenn",
+    "https://www.design.upenn.edu/people/lance-freeman"
+   ],
+   [
+    "Marisa Zapata",
+    "pdx",
+    "https://www.pdx.edu/profile/marisa-zapata"
+   ],
+   [
+    "Faranak Miraftab",
+    "illinois",
+    "https://urban.illinois.edu/people/profiles/faranak-miraftab/"
+   ],
+   [
+    "Ann Forsyth",
+    "harvard",
+    "https://www.gsd.harvard.edu/person/ann-forsyth/"
+   ]
+  ],
+  [
+   [
+    "Patricia Kuhl",
+    "uw",
+    "https://ilabs.uw.edu/kuhl/"
+   ],
+   [
+    "Andrew Elliot",
+    "rochester",
+    "https://www.sas.rochester.edu/psy/people/faculty/elliot_andrew/?origin=publicationDetail"
+   ],
+   [
+    "Timothy Cleary",
+    "rutgers",
+    "https://gsapp.rutgers.edu/timothy-cleary"
+   ],
+   [
+    "Mary Helen Immordino-Yang",
+    "usc",
+    "https://rossier.usc.edu/faculty-research/directory/mary-helen-immordino-yang/?id=47"
+   ],
+   [
+    "David Geary",
+    "missouri",
+    "https://psychology.missouri.edu/people/geary"
+   ],
+   [
+    "Kenneth Koedinger",
+    "cmu",
+    "https://www.hcii.cmu.edu/people/ken-koedinger"
+   ],
+   [
+    "Clark Chinn",
+    "rutgers",
+    "https://gse.rutgers.edu/faculty/clark-a-chinn/"
+   ],
+   [
+    "Amanda Jansen",
+    "udel",
+    "https://www.cehd.udel.edu/faculty-bio/amanda-jansen/"
+   ],
+   [
+    "Sian Beilock",
+    "dartmouth",
+    "https://pbs.dartmouth.edu/people/sian-leah-beilock"
+   ],
+   [
+    "Pooja Agarwal",
+    "berklee",
+    "https://www.berklee.edu/faculty/pooja-k-agarwal"
+   ]
+  ]
+ ]
+}

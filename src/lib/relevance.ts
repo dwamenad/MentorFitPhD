@@ -1,12 +1,18 @@
 import { conflictsWithDiscipline } from './discipline.js';
 import type { Professor, Publication, StudentProfile } from '../types.js';
 import { reviewed, reviews, memorial, validDirectory, verifiedFaculty, lastPublicationYear } from './appointments.js';
+import { equivalentTopics, subtopics, relatedTopics } from './topic-concepts.js';
+import { searchFocus } from './search-focus.js';
 import { terms } from './research-intent.js';
 
 // A concept can be expressed by any one of its contiguous phrases.
-const concepts = [
+export const concepts = [
   ['gambling','gambling disorder','wagering','sports betting','problem gambling','pathological gambling'],
-  ['decision neuroscience','neuroeconomics','neuroscience of decision making'],
+  ['decision neuroscience','neuroeconomics','neuroscience of decision making','value based decision making','neural mechanisms of economic choice','neural valuation'],
+  ['climate change','global warming'], ['photovoltaics','solar cells','photovoltaic cells'],
+  ['natural language processing','computational linguistics'], ['computer vision','machine vision'],
+  ['cancer immunotherapy','tumor immunotherapy','tumour immunotherapy'],
+  ['ancient dna','paleogenomics','palaeogenomics'], ['urban planning','city planning'],
   ['computational psychiatry','computational psychopathology'],
   ['drug targets','therapeutic targets'], ['receptor binding','ligand binding'],
   ['graph neural networks','graph neural network','graph convolutional networks'],
@@ -41,21 +47,32 @@ export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'
   const groups = concepts.filter(group=>Number.isFinite(position(group))).sort((a,b)=>position(a)-position(b));
   const related = groups.flatMap(group=>group.filter(found).slice(0,1));
   const phrases = requested.slice(1).map((t,i)=>requested[i]+' '+t).filter(p=>has(question,p) && found(p));
-  if (priority && !found(priority) && !concepts.some(group=>group.includes(priority) && group.some(found))) return {score:0,shared:[]};
+  const focusPhrase=normalize(searchFocus(priority || profile.researchInterests).topic).trim();
+  const variants=equivalentTopics(focusPhrase);
+  const child=variants.flatMap(t=>[...subtopics(t),...(t!==focusPhrase?[t]:[])]).find(found);
+  if(child)related.push(child);
+  if(found(focusPhrase) && focusPhrase && !focus.length)related.push(focusPhrase);
+  const adjacent=variants.flatMap(relatedTopics).find(found);
+  if(adjacent && !related.length && !found(focusPhrase)){
+    const age=paper.year?year-paper.year:Infinity;
+    return {score:age>10?18:age>5?30:42,shared:[adjacent]};
+  }
+  if (priority && !child && !found(priority) && !concepts.some(group=>group.includes(priority) && group.some(found))) return {score:0,shared:[]};
   if (priority && found(priority) && tokens(priority).length) related.push(priority);
-  const shared = [...new Set([...related,...phrases,...direct])];
+  const evidence = [...new Set([...related,...phrases,...direct])];
+  const shared = evidence.filter(term=>!evidence.some(other=>other!==term && has(' '+other+' ',term)));
   if (!shared.length) return {score:0,shared};
   const coverage = direct.length / Math.max(1,requested.length);
   const semantic = Math.min(1,related.length / Math.max(1,groups.length));
   let score = Math.max(coverage * 90,semantic * 86,phrases.length ? 65 : 0);
   if (groups.length && !related.length) score = Math.min(35,score);
-  if (groups.length && !priority) {
+  if (groups.length && !priority && !child) {
     // A full title can interleave two requested concepts, e.g. reading comprehension instruction.
     const titleCoverage=requested.length>=2 && requested.every(term=>has(text[0],term));
     score=groups[0].some(found) || titleCoverage ? Math.max(74,score) : Math.min(score,32);
   }
-  if (shared.some(term=>has(text[0],term))) score+=6;
-  if (tags.some(tag=>tokens(tag).length && found(tag.trim()))) score+=has(question,'gambling') ? 12 : 4;
+  if (evidence.some(term=>has(text[0],term))) score+=6;
+  if (tags.some(tag=>tokens(tag).length && found(tag.trim()))) score+=4;
   const age = paper.year ? year-paper.year : Infinity;
   return {score:Math.round(Math.min(100,score)*(age>10 ? .45 : age>5 ? .75 : 1)),shared};
 }
@@ -76,7 +93,11 @@ export function alignmentLabel(match:import('../types.js').MatchResult, p:Profes
 export function resultGroup(match:import('../types.js').MatchResult, p:Professor) {
   const year=lastPublicationYear(p);
   const verified=verifiedFaculty(p);
+  if (verified && p.directory?.connection==='topic' && !reviewed(p)?.emeritus &&
+      (!match.assessment?.recentDirect || match.subscores.topic<55)) return 1;
+  if (p.directory?.grant && p.directory.connection==='topic' && !memorial(p)) return 1;
   if (match.assessment?.unassessed) return 1;
+  if (p.candidateEvidence==='semantic' || p.candidateEvidence==='topic' || p.candidateEvidence==='related') return 1;
   if (p.profileOrigin==='discovery' && (reviewed(p)?.emeritus || match.assessment?.recentDirect===0 || match.subscores.topic<55 || !p.publications.length ||
       (!verified && year && year<new Date().getFullYear()-1))) return 2;
   return verified && match.assessment?.sustained && match.subscores.topic>=55 ? 0 : 1;

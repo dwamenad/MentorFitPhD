@@ -1,0 +1,10 @@
+.cache/
+.data/
+output/
+test-results/
+coverage/
+.playwright-cli/
+.codex-artifacts/
+dist/
+.env*
+*.log

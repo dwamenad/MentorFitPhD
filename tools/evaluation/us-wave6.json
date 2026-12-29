@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "psychology",
+  "sociology",
+  "political science",
+  "history",
+  "biology",
+  "mathematics",
+  "english",
+  "anthropology",
+  "chemistry",
+  "philosophy"
+ ],
+ "roster": [
+  [
+   [
+    "Kenneth Pugh",
+    "uconn",
+    "https://psychology.uconn.edu/person/kenneth-pugh/"
+   ],
+   [
+    "Leslie Burton",
+    "uconn",
+    "https://psychology.uconn.edu/person/leslie-burton/"
+   ],
+   [
+    "Umay Suanda",
+    "uconn",
+    "https://psychology.uconn.edu/person/umay-suanda/"
+   ],
+   [
+    "Kristen Kling",
+    "uconn",
+    "https://psychology.uconn.edu/person/kristen-kling/"
+   ],
+   [
+    "Alexandra Garr-Schultz",
+    "uconn",
+    "https://psychology.uconn.edu/person/alexandra-garr-schultz/"
+   ],
+   [
+    "Ted Bell",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/psychology/all/tbell1"
+   ],
+   [
+    "Nicholas Allen",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/psychology/all/nallen3"
+   ],
+   [
+    "Sunny Bai",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/psychology/all/sunnybai"
+   ],
+   [
+    "Jennifer Ablow",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/psychology/all/jcablow"
+   ],
+   [
+    "Dare Baldwin",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/psychology/all/baldwin"
+   ]
+  ],
+  [
+   [
+    "Taylor Winfield",
+    "arizona",
+    "https://sociology.arizona.edu/person/taylor-winfield"
+   ],
+   [
+    "Erin Leahey",
+    "arizona",
+    "https://sociology.arizona.edu/person/erin-leahey"
+   ],
+   [
+    "Young Choi",
+    "arizona",
+    "https://sociology.arizona.edu/person/young-choi"
+   ],
+   [
+    "Samantha Simon",
+    "arizona",
+    "https://sociology.arizona.edu/person/samantha-simon"
+   ],
+   [
+    "Brian Mayer",
+    "arizona",
+    "https://sociology.arizona.edu/person/brian-mayer"
+   ],
+   [
+    "Bai Gao",
+    "duke",
+    "https://scholars.duke.edu/person/bagao"
+   ],
+   [
+    "Eduardo Bonilla-Silva",
+    "duke",
+    "https://scholars.duke.edu/person/eduardo.bonilla.silva"
+   ],
+   [
+    "Angel Luis Harris",
+    "duke",
+    "https://scholars.duke.edu/person/angel.harris"
+   ],
+   [
+    "Stephen Vaisey",
+    "duke",
+    "https://scholars.duke.edu/person/stephen.vaisey"
+   ],
+   [
+    "Kieran Healy",
+    "duke",
+    "https://scholars.duke.edu/person/kieran.healy"
+   ]
+  ],
+  [
+   [
+    "Scott C. James",
+    "ucla",
+    "https://polisci.ucla.edu/person/scott-c-james/"
+   ],
+   [
+    "Barry O\u2019Neill",
+    "ucla",
+    "https://polisci.ucla.edu/person/barry-oneill/"
+   ],
+   [
+    "Arthur Stein",
+    "ucla",
+    "https://polisci.ucla.edu/person/arthur-stein/"
+   ],
+   [
+    "Eric Min",
+    "ucla",
+    "https://polisci.ucla.edu/person/eric-min/"
+   ],
+   [
+    "Michael Thies",
+    "ucla",
+    "https://polisci.ucla.edu/person/michael-thies/"
+   ],
+   [
+    "Susan D. Collins",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/susan-d-collins"
+   ],
+   [
+    "Andrew C. Gould",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/andrew-c-gould"
+   ],
+   [
+    "Karrie J. Koesel",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/karrie-j-koesel"
+   ],
+   [
+    "Dana Villa",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/dana-villa"
+   ],
+   [
+    "Susan Pratt Rosato",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/susan-pratt-rosato"
+   ]
+  ],
+  [
+   [
+    "Kathryn M. de Luna",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014TYQYAA4"
+   ],
+   [
+    "Christopher Stolarski",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/0031Q000025nujAQAQ/christopher-stolarski"
+   ],
+   [
+    "James A Millward",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RVd0AAG"
+   ],
+   [
+    "Elizabeth Cross",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/0033600001lhQk7AAE/?id=00336000014RXClAAO"
+   ],
+   [
+    "Bryan McCann",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RefyAAC"
+   ],
+   [
+    "Emily Burrill",
+    "virginia",
+    "https://history.virginia.edu/people/emily-burrill"
+   ],
+   [
+    "Robert P. Stolz",
+    "virginia",
+    "https://history.virginia.edu/people/robert-p-stolz"
+   ],
+   [
+    "Andrew Kahrl",
+    "virginia",
+    "https://history.virginia.edu/people/andrew-kahrl"
+   ],
+   [
+    "Christian W. McMillen",
+    "virginia",
+    "https://history.virginia.edu/people/christian-w-mcmillen"
+   ],
+   [
+    "S. Deborah Kang",
+    "virginia",
+    "https://history.virginia.edu/people/s-deborah-kang"
+   ]
+  ],
+  [
+   [
+    "Allison H. Tomson",
+    "gmu",
+    "https://science.gmu.edu/directory/allison-tomson"
+   ],
+   [
+    "Brenda A. Tondi",
+    "gmu",
+    "https://science.gmu.edu/directory/brenda-tondi"
+   ],
+   [
+    "Haw Chuan Lim",
+    "gmu",
+    "https://science.gmu.edu/directory/haw-chuan-lim"
+   ],
+   [
+    "Daniel Hanley",
+    "gmu",
+    "https://science.gmu.edu/directory/daniel-hanley"
+   ],
+   [
+    "Anne Verhoeven",
+    "gmu",
+    "https://science.gmu.edu/directory/anne-verhoeven"
+   ],
+   [
+    "Josep Comeron",
+    "uiowa",
+    "https://biology.uiowa.edu/people/josep-comeron"
+   ],
+   [
+    "Lori Adams",
+    "uiowa",
+    "https://biology.uiowa.edu/people/lori-adams"
+   ],
+   [
+    "Albert Erives",
+    "uiowa",
+    "https://biology.uiowa.edu/people/albert-erives"
+   ],
+   [
+    "Sarit Smolikove",
+    "uiowa",
+    "https://biology.uiowa.edu/people/sarit-smolikove"
+   ],
+   [
+    "Jan Fassler",
+    "uiowa",
+    "https://biology.uiowa.edu/people/jan-fassler"
+   ]
+  ],
+  [
+   [
+    "Velinda Calvert",
+    "msstate",
+    "https://www.math.msstate.edu/directory/vcalvert"
+   ],
+   [
+    "Paul Fabel",
+    "msstate",
+    "https://www.math.msstate.edu/directory/pfabel"
+   ],
+   [
+    "Seongjai Kim",
+    "msstate",
+    "https://www.math.msstate.edu/directory/skim"
+   ],
+   [
+    "Xiangsheng Xu",
+    "msstate",
+    "https://www.math.msstate.edu/directory/xxu"
+   ],
+   [
+    "Hai Dang",
+    "msstate",
+    "https://www.math.msstate.edu/directory/hdang"
+   ],
+   [
+    "Wendy Smith",
+    "unl",
+    "https://math.unl.edu/person/wendy-smith/"
+   ],
+   [
+    "Judy Walker",
+    "unl",
+    "https://math.unl.edu/person/judy-walker/"
+   ],
+   [
+    "Yvonne Lai",
+    "unl",
+    "https://math.unl.edu/person/yvonne-lai/"
+   ],
+   [
+    "Susan Hermiller",
+    "unl",
+    "https://math.unl.edu/person/susan-hermiller/"
+   ],
+   [
+    "Kazuo Yamazaki",
+    "unl",
+    "https://math.unl.edu/person/kazuo-yamazaki/"
+   ]
+  ],
+  [
+   [
+    "Lorrie Moore",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/lorrie-moore"
+   ],
+   [
+    "Candice Amich",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/candice-amich"
+   ],
+   [
+    "Teresa A. Goddu",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/teresa-goddu"
+   ],
+   [
+    "Scott J. Juengel",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/scott-juengel"
+   ],
+   [
+    "Jennifer Fay",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/jennifer-fay"
+   ],
+   [
+    "Jennifer Grotz",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/grotz_jennifer/index.html"
+   ],
+   [
+    "Jeffrey Allen Tucker",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/tucker_jeffrey/index.html"
+   ],
+   [
+    "Matthew Omelsky",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/omelsky_matthew/index.html"
+   ],
+   [
+    "Katherine Mannheimer",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/mannheimer_katherine/index.html"
+   ],
+   [
+    "Gregory Heyworth",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/heyworth_gregory/index.html"
+   ]
+  ],
+  [
+   [
+    "Leland L Rogers",
+    "uncw",
+    "https://www.uncw.edu/profiles/r/rogersl.html"
+   ],
+   [
+    "Hikmet Kocamaner",
+    "uncw",
+    "https://www.uncw.edu/profiles/k/kocamanerh.html"
+   ],
+   [
+    "Caroline E Owens",
+    "uncw",
+    "https://www.uncw.edu/profiles/o/owensc.html"
+   ],
+   [
+    "Midori Albert",
+    "uncw",
+    "https://www.uncw.edu/profiles/a/albertm.html"
+   ],
+   [
+    "Scott Simmons",
+    "uncw",
+    "https://www.uncw.edu/profiles/s/simmonss.html"
+   ],
+   [
+    "Jennifer Muller",
+    "pitt",
+    "https://www.anthropology.pitt.edu/people/jennifer-muller"
+   ],
+   [
+    "Marc Bermann",
+    "pitt",
+    "https://www.anthropology.pitt.edu/people/marc-bermann"
+   ],
+   [
+    "Katherine Daiy",
+    "pitt",
+    "https://www.anthropology.pitt.edu/people/katherine-daiy"
+   ],
+   [
+    "Joseph S. Alter",
+    "pitt",
+    "https://www.anthropology.pitt.edu/people/joseph-s-alter"
+   ],
+   [
+    "Dela Kuma",
+    "pitt",
+    "https://www.anthropology.pitt.edu/people/dela-kuma"
+   ]
+  ],
+  [
+   [
+    "Sarah Delaney",
+    "brown",
+    "https://chemistry.brown.edu/people/sarah-delaney"
+   ],
+   [
+    "Amit Basu",
+    "brown",
+    "https://chemistry.brown.edu/people/amit-basu"
+   ],
+   [
+    "Benjamin McDonald",
+    "brown",
+    "https://chemistry.brown.edu/people/benjamin-mcdonald"
+   ],
+   [
+    "Ming Xian",
+    "brown",
+    "https://chemistry.brown.edu/people/ming-xian"
+   ],
+   [
+    "Jesse Morin",
+    "brown",
+    "https://chemistry.brown.edu/people/jesse-morin"
+   ],
+   [
+    "Eunsuk Kim",
+    "brown",
+    "https://chemistry.brown.edu/people/eunsuk-kim"
+   ],
+   [
+    "Yusong Bai",
+    "brown",
+    "https://chemistry.brown.edu/people/yusong-bai"
+   ],
+   [
+    "Charles Morton",
+    "brown",
+    "https://chemistry.brown.edu/people/charles-i-morton"
+   ],
+   [
+    "Richard Stratt",
+    "brown",
+    "https://chemistry.brown.edu/people/richard-m-stratt"
+   ],
+   [
+    "Christoph Rose-Petruck",
+    "brown",
+    "https://chemistry.brown.edu/people/christoph-g-rose-petruck"
+   ]
+  ],
+  [
+   [
+    "Neil Tennant",
+    "osu",
+    "https://philosophy.osu.edu/people/tennant.9"
+   ],
+   [
+    "Steven Brown",
+    "osu",
+    "https://philosophy.osu.edu/people/brown.2703"
+   ],
+   [
+    "Christa Johnson",
+    "osu",
+    "https://philosophy.osu.edu/people/johnson.4597"
+   ],
+   [
+    "Lisa Shabel",
+    "osu",
+    "https://philosophy.osu.edu/people/shabel.1"
+   ],
+   [
+    "Glenn Hartz",
+    "osu",
+    "https://philosophy.osu.edu/people/hartz.1"
+   ],
+   [
+    "Robert Kraut",
+    "osu",
+    "https://philosophy.osu.edu/people/kraut.1"
+   ],
+   [
+    "Richard Samuels",
+    "osu",
+    "https://philosophy.osu.edu/people/samuels.58"
+   ],
+   [
+    "Sahar Heydari Fard",
+    "osu",
+    "https://philosophy.osu.edu/people/heydarifard.1"
+   ],
+   [
+    "Piers Turner",
+    "osu",
+    "https://philosophy.osu.edu/people/turner.894"
+   ],
+   [
+    "Eden Lin",
+    "osu",
+    "https://philosophy.osu.edu/people/lin.2659"
+   ]
+  ]
+ ]
+}

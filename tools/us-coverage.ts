@@ -17,11 +17,11 @@ for (let offset=0; ; offset+=10) {
   if (!page.more) break;
 }
 const [header,...rows]:string[][] = parse(readFileSync('docs/us-doctoral-institutions-2024.csv'));
-const output = [header.slice(0,11).concat('Doctoral role evidence','NSF leads','Reviewed UTC')];
+const output = [header.slice(0,11).concat('Doctoral role evidence','Project leads','Reviewed UTC')];
 for (const row of rows) {
   const [faculty,eligible,leads]=counts.get(row[4]) ?? [0,0,0];
   if ((row[0]==='1') !== counts.has(row[4])) throw new Error('IPEDS scope mismatch');
-  const status=faculty ? 'Partial faculty coverage' : leads ? 'NSF leads only' : 'Needs source review';
+  const status=faculty ? 'Partial faculty coverage' : leads ? 'Project leads only' : 'Needs source review';
   output.push([...row.slice(0,8),status,String(faculty),row[10],String(eligible),String(leads),reviewed]);
 }
 for (const row of output) {

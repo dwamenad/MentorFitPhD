@@ -1,7 +1,6 @@
-import { topicSupervisors } from '../server/faculty/supervisors.js';
-import { campusKey,personKey } from '../src/lib/appointments.js';
+import { indexFilters } from '../src/lib/index-filters.js';
+import { directoryDiscovery } from '../server/faculty/research.js';
 import { guestGuard, guestReply, readGuestBody } from '../server/services/guest-api.js';
-import { discoverAcademicProfessors } from '../server/discovery.js';
 import { isSupportedCountryCode } from '../src/lib/countries.js';
 import { getPreferencePreset } from '../src/lib/profile-config.js';
 import type { StudentProfile } from '../src/types.js';
@@ -19,6 +18,7 @@ function sanitizeProfile(input: unknown): StudentProfile | null {
     || value.field.length > 120 || value.researchInterests.length > 4000) return null;
 
   return {
+    indexFilters:indexFilters(value.indexFilters),
     doctoralOnly:value.doctoralOnly===true,
     primaryTopic:typeof value.primaryTopic==='string'?value.primaryTopic.trim().slice(0,80):undefined,
     id: 'guest',
@@ -33,6 +33,7 @@ function sanitizeProfile(input: unknown): StudentProfile | null {
   };
 }
 
+const publicationGuard=guestGuard(12);
 const guard = guestGuard(120);
 
 export async function fetch(request: Request): Promise<Response> {
@@ -41,10 +42,19 @@ export async function fetch(request: Request): Promise<Response> {
   const blocked = guard(request, reply);
   if (blocked) return blocked;
   let expanded = false;
+  let publications=false;
+  let page=0;
   let profile: StudentProfile | null;
   try {
     const body = await readGuestBody(request, maxBody);
     expanded = body?.expanded === true;
+    publications=body?.publications===true;
+    if(body?.page!==undefined) {
+      if(typeof body.page!=='number' || !Number.isSafeInteger(body.page) || body.page<0 || body.page>10000)
+        return reply({error:'Invalid search page.'},400);
+      page=body.page;
+    }
+
     profile = sanitizeProfile(body?.studentProfile);
   } catch (error) {
     if (error instanceof RangeError) return reply({ error: 'Search profile is too large.' }, 413);
@@ -52,20 +62,17 @@ export async function fetch(request: Request): Promise<Response> {
   }
   if (!profile) return reply({ error: 'A discipline and research interests are required.' }, 400);
   try {
-    const { professors, discoveryMeta, partial } = await discoverAcademicProfessors(profile, { publicGuest: true, expanded });
-    const visible = expanded ? professors.slice(-10) : professors.slice(0, 10);
-    // Keep roster-only leads behind the same opt-in as other unassessed work.
-    // They never displace a publication result or acquire invented paper evidence.
-    const leads = topicSupervisors(profile.primaryTopic || profile.researchInterests,profile.field,profile.preferredCountries)
-      .filter(row=>row.connection==='topic' && !professors.some(p=>personKey(p.fullName)===personKey(row.name) && campusKey(p.institution)===campusKey(row.institution)))
-      .map(row=>({
-        id:'roster-'+encodeURIComponent([row.name,row.institution].join('|')), fullName:row.name,
-        institution:row.institution, department:row.field, countryCode:row.country, directory:row,
-        profileOrigin:'discovery',sourceType:'Faculty Page',retrievedAt:row.checked,urls:{},publications:[],
-      }));
-    return reply({ professors: visible, leads, discoveryMeta: { ...discoveryMeta, resultCount: visible.length }, partial });
-  } catch {
-    return reply({ error: 'Researcher search is temporarily unavailable.' }, 503);
+    if(publications) {
+      const limited=publicationGuard(request,reply);
+      if(limited) return limited;
+      const {publicationSearch}=await import('../server/services/publication-search.js');
+      return reply(await publicationSearch(profile));
+    }
+    return reply(directoryDiscovery(profile,expanded,page));
+  } catch (error) {
+    if(publications && (error as {status?:number})?.status===429)
+      return reply({error:'Publication search rate limit reached.'},429);
+    return reply({error:publications?'Publication search unavailable.':'Directory unavailable. Please try again.'},503);
   }
 }
 

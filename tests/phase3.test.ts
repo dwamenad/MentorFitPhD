@@ -15,11 +15,11 @@ test('bounded expansion uses topic facets, redacts email and diversifies institu
   assert.ok(first.length <= 3 && more.length > first.length && more.length <= 5);
   assert.ok(!more.join(' ').includes('person'));
   assert.match(more.join(' '), /value based/);
-  const authors = diversify(Array.from({ length: 65 }, (_, i) => ({
+  const authors = diversify(Array.from({ length: 265 }, (_, i) => ({
     authorId: String(i), institutionHints: [i === 64 ? 'B' : 'A'], countryHints: [],
-    displayName: 'Test Author', score: 65 - i, matchedWorks: [],
+    displayName: 'Test Author', score: 265 - i, matchedWorks: [],
   })));
-  assert.equal(authors.length, 50);
+  assert.equal(authors.length, 250);
   assert.equal(authors[2].authorId, '64');
 });
 

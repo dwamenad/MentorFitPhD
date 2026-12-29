@@ -1,0 +1,88 @@
+import {identityIssue} from '../../src/lib/faculty-identity.js';
+import {semanticWorks} from './semantic.js';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {join} from 'node:path';
+import {memorial,personKey,campusKey} from '../../src/lib/appointments.js';
+import {indexFilters,compileFilters} from '../../src/lib/index-filters.js';
+import {conflictsWithDiscipline} from '../../src/lib/discipline.js';
+import type {Professor,StudentProfile} from '../../src/types.js';
+import type {Supervisor} from '../../src/lib/faculty-index.js';
+
+type Evidence=[string,string,string,string|null,string,string|null,number|null,string,string];
+type Entry={row:Evidence;start:number;end:number;name:string;school:string;title:string};
+let cache:Entry[]|undefined;
+const normalize=(s:string)=>' '+s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
+function entries(){
+  if(!cache){
+    const rows:Evidence[]=JSON.parse(gunzipSync(readFileSync(join(process.cwd(),'server/faculty/us-candidates.json.gz'))).toString());
+    cache=rows.filter(row=>!identityIssue(row[1],undefined,row[2])).map(row=>({row,start:Date.parse(row[7]),end:Date.parse(row[8]),name:personKey(row[1]),school:campusKey(row[2]),title:normalize(row[5]||'')}));
+  }
+  return cache;
+}
+type Search={name?:string;institution?:string;unit?:string;filters?:unknown;topic?:{direct:string[];related:string[];field:string};now?:number};
+export function candidates({name='',institution='',unit,filters,topic,now=Date.now()}:Search){
+  const required=indexFilters(filters);
+  if(required?.evidence==="faculty" || required?.projects || required?.department)return [];
+  const check=compileFilters(required);
+  const terms=personKey(name).split(' ').filter(Boolean);
+  const school=campusKey(institution);
+  const semantic=topic ? semanticWorks(topic.direct[0]) : undefined;
+  // Alternative phrases bridge vocabulary gaps for narrowly defined concepts.
+  if(topic && semantic && !semantic.size){
+    for(const phrase of topic.direct.slice(1,5)){
+      const hits=semanticWorks(phrase);
+      for(const [work,similarity] of hits)semantic.set(work,Math.max(semantic.get(work)??0,similarity));
+    }
+  }
+  const found=new Map<string,{entry:Entry;score:number;works:Entry[]}>();
+  for(const entry of entries()){
+    const [id,,campus,code,work,title]=entry.row;
+    if(now<entry.start || now>=entry.end || (unit && unit!==code))continue;
+    if(school && !(' '+entry.school+' ').includes(' '+school+' '))continue;
+    if(check && !check(campus,title||''))continue;
+    let score=0;
+    if(topic){
+      if(!title || !work)continue;
+      const has=(phrase:string)=>entry.title.includes(' '+phrase+' ');
+      const similarity=semantic?.get(work)??0;
+      score=topic.direct.some(has)?3:topic.related.some(has)?2:similarity;
+      if(!score || conflictsWithDiscipline(topic.direct[0],topic.field,entry.title))continue;
+    }else{
+      if(entry.row[0].toLowerCase()!==name.toLowerCase() && !terms.every(t=>(' '+entry.name+' '+entry.school+' ').includes(' '+t)))continue;
+      score=id.toLowerCase()===name.toLowerCase()?4:entry.name===terms.join(' ')?3:terms.every(t=>(' '+entry.name+' ').includes(' '+t))?2:1;
+    }
+    const hit=found.get(id);
+    // For equally good name hits prefer an affiliation with a documented
+    // paper. Switch the complete byline, never transfer works between schools.
+    if(!hit || score>hit.score || (score===hit.score && !hit.works.length && work && title))found.set(id,{entry,score,works:work && title?[entry]:[]});
+    else if(work && title && hit.entry.row[2]===campus && score===hit.score)hit.works.push(entry);
+  }
+  // Keep a many-author paper from occupying the entire first page.
+  const seen=new Map<string,number>();
+  return [...found.values()].map(hit=>{
+    const work=hit.entry.row[4];
+    const repeat=topic && work ? seen.get(work)??0 : 0;
+    if(topic && work)seen.set(work,repeat+1);
+    return {...hit,repeat};
+  }).sort((a,b)=>b.score-a.score || b.works.length-a.works.length || a.repeat-b.repeat ||
+    (semantic?.get(b.entry.row[4])??0)-(semantic?.get(a.entry.row[4])??0) ||
+    a.entry.name.localeCompare(b.entry.name) || a.entry.row[0].localeCompare(b.entry.row[0])).flatMap(({entry,works,score})=>{
+    const [id,fullName,institution,unit,,,,checked]=entry.row;
+    const publications=works.slice(0,8).map(({row:r})=>({id:'https://openalex.org/'+r[4],title:r[5]!,year:r[6]||0,keywords:[],methods:[]}));
+    const candidate:Professor={id:'openalex-'+id.toLowerCase(),fullName,institution,countryCode:'US',department:'',
+      profileOrigin:'discovery',retrievedAt:checked,urls:{},publications,
+      affiliationHistory:[{institution,years:publications.map(p=>p.year).filter(Boolean)}],
+      candidateEvidence:topic?(score===3?'topic':score===2?'related':'semantic'):publications.length?'publication':'author'};
+    if(memorial(candidate))return [];
+    const role=publications.length?'Publication candidate':'OpenAlex author';
+    const row:Supervisor & {unit?:string}={name:fullName,institution,unit:unit??undefined,country:'US',
+      role,field:role+' · appointment unverified',source:'https://openalex.org/'+id,confirmed:false,checked,candidate};
+    return [row];
+  });
+}
+
+export function topicCandidates(profile:StudentProfile,direct:string[],related:string[]){
+  if(profile.doctoralOnly || (profile.preferredCountries?.length && !profile.preferredCountries.includes('US')))return [];
+  return candidates({filters:profile.indexFilters,topic:{direct,related,field:profile.field || ''}});
+}

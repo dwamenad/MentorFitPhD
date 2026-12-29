@@ -1,3 +1,4 @@
+import {identityIssue} from './faculty-identity.js';
 import type { Professor } from '../types.js';
 import type { Supervisor } from './faculty-index.js';
 
@@ -169,7 +170,7 @@ export const personKey=(s:string)=>key(s).replace(/^(dr|prof|professor) /,'');
 
 export function validDirectory(p:Professor) {
   const d=p.directory, identity=p.identityResolution;
-  if (memorial(p) || !d || d.grant || !fresh(d.checked) || (d.expiry && !(Date.now()<Date.parse(d.expiry))) ||
+  if (memorial(p) || !d || identityIssue(d.name,d.profileUrl,d.institution,d.field) || d.grant || !fresh(d.checked) || (d.expiry && !(Date.now()<Date.parse(d.expiry))) ||
       !/^https:\/\//i.test(d.source) || personKey(d.name)!==personKey(p.fullName) || campusKey(d.institution)!==campusKey(p.institution) ||
       (p.countryCode && d.country!==p.countryCode) || p.claims?.some(c=>c.conflict) ||
       identity?.possibleDuplicateIds.length || identity?.warnings.some(w=>w.includes('Conflicting ORCID'))) return false;

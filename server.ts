@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { directoryDiscovery } from './server/faculty/research';
 import { queryFaculty } from './server/faculty/query';
 
 import { randomBytes } from 'node:crypto';
@@ -9,7 +10,7 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 
 import { findAwardRecords, validAwardTarget } from './server/services/award-records';
-import { discoverAcademicProfessors } from './server/discovery';
+
 import { buildAuthUser, createLoginSession, destroyLoginSession, getAppUrl, getAuthConfig, getCurrentUser, getGoogleState, hashPassword, isStrongEnoughPassword, setGoogleState, clearGoogleState, verifyPassword } from './server/services/auth';
 import { createCheckoutSession, constructWebhookEvent, handleWebhookEvent, readCheckoutSession } from './server/services/billing';
 import { validProfile as isStudentProfile, manualPreview } from './server/services/manual-preview';
@@ -454,8 +455,6 @@ async function startServer() {
 
     try {
       const user = await getCurrentUser(req);
-      const isPro = user?.plan === 'pro';
-
       await logEvent('discovery.run.started', {
         userId: user?.id ?? null,
         studentProfileId: studentProfile.id,
@@ -463,27 +462,24 @@ async function startServer() {
       });
       const result = process.env.MENTORFIT_API_TEST_MODE === 'true'
         ? (await import('./server/services/api-test-fixtures')).buildApiTestDiscovery(studentProfile)
-        : await discoverAcademicProfessors(studentProfile, { expanded: req.body.expanded === true });
-      let { professors, discoveryMeta } = result;
-
-      if (!isPro) {
-        professors = req.body.expanded === true ? professors.slice(-10) : professors.slice(0, 10);
-        if (discoveryMeta) {
-          discoveryMeta = {
-            ...discoveryMeta,
-            resultCount: professors.length,
-          };
-        }
-      }
+        : req.body.publications===true
+          ? await (await import('./server/services/publication-search')).publicationSearch(studentProfile)
+          : directoryDiscovery(studentProfile,req.body.expanded===true,user && user.plan!=='pro'?0:req.body.page);
+      const { discoveryMeta }=result;
+      const limited=user && user.plan!=='pro';
+      const professors=limited ? result.professors.slice(0,10) : result.professors;
+      const pool='leads' in result && Array.isArray(result.leads) ? result.leads : [];
+      const leads=limited ? pool.slice(0,10-professors.length) : pool;
+      discoveryMeta.resultCount=professors.length+leads.length;
 
       await logEvent('discovery.run.completed', {
         userId: user?.id ?? null,
-        resultCount: professors.length,
+        resultCount: professors.length+leads.length,
         candidateCount: discoveryMeta?.candidateCount ?? null,
         degradedSources: discoveryMeta?.sources.filter((source) => source.status !== 'success').map((source) => source.source) ?? [],
       });
       const degraded = discoveryMeta?.sources.some(source => source.status === 'degraded');
-      res.json({ professors, discoveryMeta, degraded, partial: 'partial' in result && result.partial });
+      res.json({ professors, leads, discoveryMeta, degraded, partial: 'partial' in result && result.partial });
     } catch (error) {
       const upstream = (error as { status?: number })?.status;
       const timedOut = error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name);
@@ -529,7 +525,7 @@ async function startServer() {
         sourceType: 'Faculty Page' as const,
         sourceReliability: 0.78,
       } : undefined;
-      const result = await manualPreview(url, studentProfile, fixture, req.body.selection);
+      const result = await manualPreview(url, studentProfile, fixture, req.body.selection, req.body.enrich===true);
       await logEvent('manual_ingest.completed', { status: result.status, requestId: res.getHeader('X-Request-Id') });
       res.status(result.status).json(result.body);
     } catch (error) {

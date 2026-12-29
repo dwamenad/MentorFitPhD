@@ -43,7 +43,7 @@ for (const [engine,device] of [[webkit,'iPhone 13'],[chromium,'Pixel 5'],[webkit
     const search=fresh.getByLabel('Topic, professor, university or department');
     await search.fill('autobiographical memory');
     await search.press('Enter');
-    await fresh.getByRole('button',{name:/Search publications for/}).click();
+    await fresh.getByRole('button',{name:/Search directory topics for/}).click();
     await fresh.getByText(/Doctoral supervisors ·/).click();
     await expect(fresh.getByText('Pascale Piolino',{exact:true}).first()).toBeVisible();
     expect(await fresh.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

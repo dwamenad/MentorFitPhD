@@ -1,3 +1,4 @@
+import {identityIssue} from '../src/lib/faculty-identity.js';
 import { appointment, reconcile, campusKey, memorial } from '../src/lib/appointments.js';
 import { directoryMatch } from './faculty/supervisors.js';
 import { relevance } from '../src/lib/relevance.js';
@@ -6,14 +7,14 @@ import { buildIdentityResolution } from '../src/lib/identity-resolution.js';
 import type { DiscoveryMeta, DiscoverySourceMeta, Professor, Publication, StudentProfile } from '../src/types.js';
 import { readThroughCache } from './services/cache.js';
 import { fetchSourcePreview, inferSourceTypeFromUrl } from './services/faculty-page.js';
-import { buildDiscoveryQueries, type CandidateAuthor, type OpenAlexAuthor, type OpenAlexWork, fetchOpenAlexAuthor, fetchOpenAlexAuthorWorks, searchCandidateAuthors } from './services/openalex.js';
+import { guestSamples, buildDiscoveryQueries, type CandidateAuthor, type OpenAlexAuthor, type OpenAlexWork, fetchOpenAlexAuthor, fetchOpenAlexAuthorWorks, searchCandidateAuthors } from './services/openalex.js';
 import { fetchOrcidRecord, getCurrentEmployment, getResearcherUrls, normalizeOrcid, type OrcidEmploymentSummary, type OrcidRecord } from './services/orcid.js';
 import { fetchSemanticScholarAuthor, type SemanticScholarAuthor } from './services/semantic-scholar.js';
 import { fetchNihFundingEvidence } from './services/nih-reporter.js';
 
 const DISCOVERY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const DISCOVERY_CACHE_NAMESPACE = 'discovery-v10-recurrence';
-const DISCOVERY_ENRICHMENT_CONCURRENCY = 4;
+const DISCOVERY_CACHE_NAMESPACE = 'discovery-v11-broad';
+const DISCOVERY_ENRICHMENT_CONCURRENCY = 6;
 
 type DiscoveryBuildResult = {
   professor: Professor;
@@ -100,8 +101,10 @@ export function inferMethods(text: string) {
     .map(({ method }) => method);
 }
 
+import {indexFilters} from '../src/lib/index-filters.js';
 function buildDiscoveryCacheKey(profile: StudentProfile) {
   return JSON.stringify({
+    indexFilters:indexFilters(profile.indexFilters),
     doctoralOnly:profile.doctoralOnly===true,
     primaryTopic:profile.primaryTopic?.trim(),
     field: profile.field.trim().toLowerCase(),
@@ -248,8 +251,8 @@ function buildBio(name: string, institution: string, department: string, author:
   ].filter(Boolean).join(' '));
 }
 
-export async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[], publicGuest = false, topicQuery=''): Promise<DiscoveryBuildResult | null> {
-  const [author, recent,related] = await Promise.all([
+export async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[], publicGuest = false, topicQuery='', sample?:{author:OpenAlexAuthor;recent:OpenAlexWork[];related:OpenAlexWork[]}): Promise<DiscoveryBuildResult | null> {
+  const [author, recent,related] = sample ? [sample.author,sample.recent,sample.related] as const : await Promise.all([
     fetchOpenAlexAuthor(candidate.authorId),
     fetchOpenAlexAuthorWorks(candidate.authorId),
     topicQuery ? fetchOpenAlexAuthorWorks(candidate.authorId,topicQuery).catch(()=>[]) : [],
@@ -265,6 +268,7 @@ export async function buildDiscoveredProfessor(candidate: CandidateAuthor, prefe
     return null;
   }
 
+  if(identityIssue(author.display_name ?? candidate.displayName))return null;
   const orcidConflict = Boolean(author.orcid && candidate.orcid && normalizeOrcid(author.orcid) !== normalizeOrcid(candidate.orcid));
   const orcidId = orcidConflict ? undefined : normalizeOrcid(author.orcid ?? candidate.orcid);
   const orcidRecord = orcidId && !publicGuest ? await fetchOrcidRecord(orcidId) : null;
@@ -484,19 +488,23 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile,
         const row=appointment(candidate.authorId,candidate.displayName,candidate.orcid);
         return !row || !preferredCountries.length || preferredCountries.some(code=>code===row.country);
       }).map(candidate=>{
-        const topical=Math.max(0,...candidate.matchedWorks.map(work=>relevance(studentProfile,mapOpenAlexWorkToPublication(work,candidate.displayName)).score));
-        const eligible=candidate.countryHints.some(code=>candidate.institutionHints.some(school=>
-          directoryMatch(candidate.displayName,school,code)?.confirmed));
-        return {candidate,priority:topical + (eligible && topical>=55 ? (studentProfile.doctoralOnly ? 110 : 25) : 0)};
+        const scores=candidate.matchedWorks.map(work=>relevance(studentProfile,mapOpenAlexWorkToPublication(work,candidate.displayName)).score);
+        const topical=Math.max(0,...scores);
+        const repeat=Math.min(4,scores.filter(score=>score>=55).length);
+        const listing=candidate.countryHints.flatMap(code=>candidate.institutionHints.map(school=>
+          directoryMatch(candidate.displayName,school,code))).find(Boolean);
+        const eligible=listing?.confirmed;
+        return {candidate,priority:topical + repeat*9 + (listing && topical>0 ? 30 : 0) + (eligible && topical>=55 ? (studentProfile.doctoralOnly ? 110 : 25) : 0)};
       }).sort((a,b)=>b.priority-a.priority).map(row=>row.candidate);
-      const candidates = publicGuest ? foundCandidates.slice(0, expanded ? 20 : 12) : foundCandidates;
+      const candidates = publicGuest ? foundCandidates.slice(0, expanded ? 48 : 30) : foundCandidates.slice(0,50);
       // Check for repeat publications among leading candidates, bounded per search.
       const topicQuery=buildDiscoveryQueries(studentProfile)[0] ?? '';
-      const leaders=new Set(candidates.slice(0,6));
+      const leaders=new Set(candidates.slice(0,expanded ? 20 : 12));
+      const batch=publicGuest && candidates.length>1 ? await guestSamples(candidates,topicQuery,leaders.size) : undefined;
       const results = await mapWithConcurrency(
         candidates,
         DISCOVERY_ENRICHMENT_CONCURRENCY,
-        (candidate) => buildDiscoveredProfessor(candidate, preferredCountries, publicGuest,leaders.has(candidate)?topicQuery:''),
+        (candidate) => buildDiscoveredProfessor(candidate, preferredCountries, publicGuest,leaders.has(candidate)?topicQuery:'',batch?.samples.get(candidate.authorId)),
       );
       const builtResults = results.flatMap((result) => (result.status === 'fulfilled' && result.value && !memorial(result.value.professor) ? [result.value] : []));
       const fundingEvidence = publicGuest ? new Map() : await fetchNihFundingEvidence(
@@ -548,7 +556,7 @@ export async function discoverAcademicProfessors(studentProfile: StudentProfile,
       discoveryMeta.expanded = expanded;
       discoveryMeta.queryCount = search.queryCount;
       discoveryMeta.poolSize = foundCandidates.length;
-      const partial = search.partial || results.some((result) => result.status === 'rejected');
+      const partial = search.partial || !!batch?.partial || results.some((result) => result.status === 'rejected');
       if (partial && professors.length === 0) throw new Error('Discovery sources did not return usable researcher records.');
       if (!partial) discoveryMeta.sources[0].status = 'success';
       if (publicGuest) {

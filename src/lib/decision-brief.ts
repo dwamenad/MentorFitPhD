@@ -53,7 +53,8 @@ export function buildDecisionBrief(professor: Professor, match: MatchResult, pro
   const reading = papers[0];
   const profileSource = publicProfile(professor);
   const grounded = reading && relevance(reading) >= 55;
-  const reasons = match.assessment?.unassessed ? 'Add your own research interests in Profile to assess alignment.' :
+  const reasons = match.assessment?.unassessed ? 'Add your own research interests in your Research brief to assess alignment.' :
+    !professor.publications.length ? 'No papers loaded. Search publications or check the linked source to assess research fit.' :
     grounded ? describeResearch(reading,match.assessment?.recentDirect ?? 0) :
     'No direct topic match in the available papers. Check the researcher’s current work.';
 

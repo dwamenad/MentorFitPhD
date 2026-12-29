@@ -91,7 +91,7 @@ export function findSupervisors(query:string,discipline:string,selected:string[]
   });
 }
 
-export function searchFaculty(input: {country:string; mode?:'schools'|'people'|'suggest'; grants?:boolean; unit?:string; query:string; institution:string; doctoral:boolean; historical:boolean; offset:number}, signal: AbortSignal) {
+export function searchFaculty(input: {indexFilters?:StudentProfile['indexFilters']; country:string; mode?:'schools'|'people'|'suggest'; grants?:boolean; unit?:string; query:string; institution:string; doctoral:boolean; historical:boolean; offset:number}, signal: AbortSignal) {
   return request<import('./faculty-index').FacultyPage>('/api/faculty-index', {
     method: 'POST', signal, headers: { 'content-type':'application/json' }, body: JSON.stringify(input),
   });
@@ -105,24 +105,24 @@ export async function fetchReadinessReport() {
   return request<ReadinessReport>('/api/readiness');
 }
 
-export async function discoverResearchers(studentProfile: StudentProfile, signal?: AbortSignal, expanded = false) {
+export async function discoverResearchers(studentProfile: StudentProfile, signal?: AbortSignal, expanded = false, publications=false, page=0) {
   const payload = await request<DiscoverResponse>('/api/discover-researchers', {
     signal,
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ studentProfile, expanded }),
+    body: JSON.stringify({ studentProfile, expanded, ...(page?{page}:{}), ...(publications?{publications:true}:{}) }),
   });
 
   if (!Array.isArray(payload.professors)) throw new Error(unavailable);
   return payload;
 }
 
-export async function ingestProfessorUrl(url: string, studentProfile: StudentProfile, signal?: AbortSignal, selection?: import('./faculty-index').Supervisor) {
+export async function ingestProfessorUrl(url: string, studentProfile: StudentProfile, signal?: AbortSignal, selection?: import('./faculty-index').Supervisor, enrich=false) {
   const payload = await request<IngestResponse>('/api/ingest-profile', {
     signal,
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ url, studentProfile, selection }),
+    body: JSON.stringify({ url, studentProfile, selection, enrich }),
   });
   if (!payload.professor || !payload.match) {
     throw new Error(payload.error ?? 'Unable to evaluate that professor URL.');

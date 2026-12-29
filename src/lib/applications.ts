@@ -70,7 +70,7 @@ export function exportText(records: Professor[], csv: boolean) {
 }
 
 export function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: name.endsWith('.csv') ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob([text], { type: name.endsWith('.ics') ? 'text/calendar;charset=utf-8' : name.endsWith('.csv') ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' }));
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = name;

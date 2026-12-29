@@ -1,3 +1,4 @@
+import {identityIssue} from './faculty-identity.js';
 import { getCountryLabel } from './countries';
 import { reconcile } from './appointments';
 import { computeMatch } from './mentor-engine';
@@ -68,14 +69,15 @@ function detectDuplicateStrength(left: Professor, right: Professor): DuplicateSt
   const leftIdentifiers = new Set(identifierValues(left));
   const rightIdentifiers = identifierValues(right);
 
-  if (left.id===right.id) return 'high';
   const shared = rightIdentifiers.some(identifier => leftIdentifiers.has(identifier));
   const conflict = rightIdentifiers.some(id => [...leftIdentifiers].some(other =>
     id.split(':')[0] === other.split(':')[0] && id !== other));
+  // A local key or shared identifier must never override conflicting stable IDs.
+  if (conflict && (shared || left.id===right.id)) return 'medium';
+  if (left.id===right.id) return 'high';
   if (!conflict && left.directory && right.directory && left.directory.name===right.directory.name &&
       left.directory.institution===right.directory.institution && left.directory.source===right.directory.source &&
       (left.id.startsWith('roster-') || right.id.startsWith('roster-'))) return 'high';
-  if (shared && conflict) return 'medium';
   if (shared) {
     return 'high';
   }
@@ -183,6 +185,12 @@ function resolveDuplicates(professors: Professor[]) {
   const resolved: Professor[] = [];
 
   professors.map(cloneProfessor).forEach((incoming) => {
+    const collision = resolved.findIndex(p=>p.id===incoming.id);
+    if (collision>=0 && detectDuplicateStrength(resolved[collision],incoming)!=='high') {
+      // Quarantine a conflicting update. Two rendered cards must never share a workspace key.
+      resolved[collision]=attachDuplicateWarning(resolved[collision],incoming.id,'medium');
+      return;
+    }
     const strengths = resolved.map(existing => detectDuplicateStrength(existing, incoming));
     const duplicateIndex = strengths.includes('high') ? strengths.indexOf('high') : strengths.findIndex(s => s !== 'none');
 
@@ -215,6 +223,9 @@ export function sanitizePersistedProfessors(professors: Professor[]) {
   return resolveDuplicates(professors
     .filter((professor) => {
       const profileOrigin = (professor as { profileOrigin?: string }).profileOrigin;
+      const row=professor.directory;
+      if(row && identityIssue(row.name,row.profileUrl,row.institution,row.field))return false;
+      if(professor.id?.startsWith('roster-') && identityIssue(professor.fullName,undefined,professor.institution))return false;
       return profileOrigin === 'discovery' || profileOrigin === 'user' || profileOrigin === undefined;
     })
     .map(cloneProfessor));
@@ -237,7 +248,7 @@ export function mergeDiscoveredProfessors(existing: Professor[], discovered: Pro
   const protectedRecords = [...getUserProfessors(existing), ...previous].filter(p => keep.includes(p.id) || p.application);
   const pinned = new Set(protectedRecords.map(p => p.id));
   return resolveDuplicates([
-    ...protectedRecords.map(p => p.profileOrigin === 'discovery' ? { ...p, retainedFromPreviousSearch: true } : p),
+    ...protectedRecords.map(p => p.profileOrigin === 'discovery' ? { ...p, directory:p.directory ? {...p.directory,connection:undefined} : undefined, retainedFromPreviousSearch: true } : p),
     ...discovered.map(p => {
       const old = stored.get(p.id);
       return cloneProfessor({ ...p, retrievedAt: p.retrievedAt ?? generatedAt,

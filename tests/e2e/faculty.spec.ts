@@ -25,7 +25,7 @@ test('faculty paging preserves the country and shortlist without inventing resea
   await expect(cards.first()).toContainText(first);
   await expect(cards.first().getByRole('button',{name:'Saved',exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
-  await page.getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('button',{name:'Research brief',exact:true}).click();
   await expect(page.getByLabel('Research interests')).toHaveValue('');
 });
 
@@ -41,7 +41,7 @@ test('doctoral filtering distinguishes faculty roles and handles zero results',a
 });
 
 test('institution search scopes faculty to the selected campus and links its evidence',async ({page,request})=>{
-  const schools=await request.post('/api/faculty-index',{data:{mode:'schools',country:'US',query:'',institution:'126775'}});
+  const schools=await request.post('/api/faculty-index',{maxRetries:1,data:{mode:'schools',country:'US',query:'',institution:'126775'}});
   const {records}=await schools.json();
   expect(records).toHaveLength(1);
   expect(records[0].name).toContain('Colorado School of Mines');
@@ -54,11 +54,16 @@ test('institution search scopes faculty to the selected campus and links its evi
 
 test('grant-only records never become doctoral advisors or faculty suggestions', async ({request})=>{
   const lookup=async(mode:string,doctoral:boolean,grants:boolean)=>{
-    const response=await request.post('/api/faculty-index',{data:{mode,country:'US',query:'Alabama Birmingham',doctoral,grants}});
+    const response=await request.post('/api/faculty-index',{maxRetries:1,data:{mode,country:'US',query:'Alabama Birmingham',institution:'',doctoral,grants}});
     expect(response.ok()).toBeTruthy();
     return (await response.json()).records;
   };
-  expect(await lookup('people',false,true)).toContainEqual(expect.objectContaining({grant:true}));
+  const listed=await lookup('people',false,false);
+  expect(listed.length).toBeGreaterThan(0);
+  expect(listed.every((r:{grant?:boolean;confirmed:boolean})=>!r.grant && !r.confirmed)).toBeTruthy();
+  const campus=await request.post('/api/faculty-index',{maxRetries:1,data:{mode:'people',country:'US',query:'',unit:'100663'}});
+  const projects=await request.post('/api/faculty-index',{maxRetries:1,data:{mode:'people',country:'US',query:'',unit:'100663',grants:true,offset:(await campus.json()).total}});
+  expect((await projects.json()).records).toContainEqual(expect.objectContaining({grant:true,confirmed:false}));
   expect(await lookup('people',true,true)).toEqual([]);
-  expect(await lookup('suggest',false,false)).toEqual([]);
+  expect((await lookup('suggest',false,false)).every((r:{grant:boolean})=>!r.grant)).toBeTruthy();
 });

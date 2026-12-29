@@ -1,3 +1,4 @@
+import { ingestProfessorUrl } from '@/lib/api';
 import { programTerms, affiliationLabel, memorial, reviewed, validDirectory } from '@/lib/appointments';
 import { MatchStatus } from './MatchStatus';
 import { doctoral } from '@/lib/relevance';
@@ -15,7 +16,7 @@ import type { StudentProfile } from '@/types';
 
 
 export function ResearcherDetailPanel({
-  professor, profile, onReturn, onUpdate,
+  professor, profile, passive=false, onReturn, onUpdate,
   match,
   isShortlisted,
   isCompared,
@@ -27,6 +28,7 @@ export function ResearcherDetailPanel({
 }: {
   professor: Professor;
   profile: StudentProfile;
+  passive?: boolean;
   onReturn: () => void;
   onUpdate: (changes: Partial<Professor>) => void;
   match: MatchResult;
@@ -38,13 +40,28 @@ export function ResearcherDetailPanel({
   onToggleComparison: () => void;
   onDownloadReport: () => void;
 }) {
+  const [lookup,setLookup]=useState('');
+  useEffect(()=>{setLookup('')},[professor.id]);
+  async function enrich() {
+    const row=professor.directory;
+    if(!row || row.grant || lookup==='Looking up publications…') return;
+    setLookup('Looking up publications…');
+    try {
+      const {professor:found}=await ingestProfessorUrl(row.source,profile,undefined,row,true);
+      if(!found.publications.length) {setLookup('No unique publication match found.');return}
+      onUpdate({publications:found.publications,identityResolution:found.identityResolution,
+        claims:found.claims,urls:{...professor.urls,...found.urls}});
+      setLookup('Publications added from OpenAlex.');
+    } catch {setLookup('Publication lookup unavailable. Your directory record is unchanged.')}
+  }
   const [rating, setRating] = useState<boolean | null>(null);
   const [enabled] = useState(() => !!readUsage());
   const inspected = useRef(false);
   useEffect(() => {
+    if(passive)return;
     if (!inspected.current) recordUsage('resultInspected');
     inspected.current = true;
-  }, []);
+  }, [passive]);
 
   const review=reviewed(professor);
   const bio=review?.biography || (professor.bio && !professor.bio.includes('Last reported affiliation') ? professor.bio :
@@ -59,8 +76,8 @@ export function ResearcherDetailPanel({
   const brief = buildDecisionBrief(professor, match, profile);
   const source = publicProfile(professor);
   return (
-    <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <div data-section="Overview" className="flex items-start justify-between gap-4 py-2 sm:py-4 md:col-span-2">
+    <div className="grid min-w-0 grid-cols-1 items-start gap-3">
+      <div data-section="Overview" className="flex items-start justify-between gap-4 py-2 sm:py-4">
         <div>
           <h1 id="researcher-name" tabIndex={-1} className="font-serif text-2xl font-semibold sm:text-3xl">{professor.fullName}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{[professor.institution, professor.department, professor.country].filter(Boolean).join(' • ')}</p>
@@ -68,9 +85,23 @@ export function ResearcherDetailPanel({
       </div>
 
 
-      <nav aria-label="Researcher sections" className="sticky top-0 z-10 [@media(max-height:480px)]:static flex flex-wrap gap-x-3 border-b bg-background py-1 text-left text-xs md:flex-col md:border-0 md:text-sm [&_button]:text-left">
+      <div role="group" aria-label="Advisor actions" className="grid min-w-0 gap-2 sm:grid-cols-3">
+        <Button className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onToggleShortlist} disabled={!canToggleShortlist}>
+          {isShortlisted ? <BookmarkCheck className="mr-2 size-4" /> : <Bookmark className="mr-2 size-4" />}
+          {isShortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
+        </Button>
+        <Button variant={isCompared ? 'default' : 'outline'} className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onToggleComparison} disabled={!canToggleComparison}>
+          <GitCompareArrows className="mr-2 size-4" />
+          {isCompared ? 'Remove from compare' : 'Add to compare'}
+        </Button>
+        <Button variant="outline" className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onDownloadReport}>
+          <FileDown className="mr-2 size-4" />
+          Download report
+        </Button>
+      </div>
+      <nav aria-label="Researcher sections" className="sticky top-0 z-10 [@media(max-height:480px)]:static flex flex-wrap gap-x-3 border-b bg-background py-1 text-left text-xs  md:text-sm [&_button]:text-left">
         <button className="min-h-11 font-semibold text-accent underline" onClick={onReturn}>← Back to results</button>
-        {['Overview','Publications','Opportunities','Sources'].map(label =>
+        {['Overview','Publications','Opportunities'].map(label =>
           <button key={label} aria-current={section===label?'location':undefined} className={`min-h-11 rounded-lg px-2 hover:underline ${section===label?'bg-accent/10 font-semibold':''}`} onClick={()=>navigateSection(label)}>{label}</button>)}
       </nav>
       <div role="region" aria-label={section} tabIndex={-1} ref={sectionContent} className="mf-panel flex min-w-0 flex-col gap-5 rounded-xl p-4 sm:p-6 [&_[data-section]]:scroll-mt-40 md:[&_[data-section]]:scroll-mt-6">
@@ -97,27 +128,18 @@ export function ResearcherDetailPanel({
         {source && <a href={source.url} target="_blank" rel="noreferrer" className="block text-sm text-accent underline">{source.label} · check openings</a>}
         <p className="text-sm">{affiliationLabel(professor)} · {review ? <a className="text-accent underline" href={review.faculty} target="_blank" rel="noreferrer">{professor.institution} · checked {review.checked}</a> : professor.institution}</p>
         <p className="text-sm">Supervisor eligibility · {doctoral(professor)?(review?'Potential PhD mentor listed':'Doctoral role documented'):'Unverified'}</p>
+        {professor.candidateEvidence && !validDirectory(professor) && <p className="text-sm">{professor.publications.length?'Publication candidate':'OpenAlex author'} · Reported affiliation only. Confirm the current appointment with the university.</p>}
         {validDirectory(professor) && professor.directory && <a className="block text-sm text-accent underline" target="_blank" rel="noreferrer" href={professor.directory.source}>{professor.directory.role} · checked {professor.directory.checked}</a>}
+        {professor.directory?.grant && <a href={professor.directory.source} target="_blank" rel="noreferrer" className="block underline">Project record · faculty appointment unverified</a>}
+        {validDirectory(professor) && !professor.publications.length &&
+          <Button variant="outline" disabled={lookup==='Looking up publications…'} onClick={enrich}>Look up publications on OpenAlex</Button>}
+        {lookup && <p role="status" className="text-sm">{lookup}</p>}
         {review?.policy && <a className="text-sm text-accent underline" href={review.policy} target="_blank" rel="noreferrer">Additional program evidence</a>}
       </section>
-      <div role="group" aria-label="Advisor actions" className="grid min-w-0 gap-2 sm:grid-cols-3">
-        <Button className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onToggleShortlist} disabled={!canToggleShortlist}>
-          {isShortlisted ? <BookmarkCheck className="mr-2 size-4" /> : <Bookmark className="mr-2 size-4" />}
-          {isShortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
-        </Button>
-        <Button variant={isCompared ? 'default' : 'outline'} className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onToggleComparison} disabled={!canToggleComparison}>
-          <GitCompareArrows className="mr-2 size-4" />
-          {isCompared ? 'Remove from compare' : 'Add to compare'}
-        </Button>
-        <Button variant="outline" className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 font-semibold leading-tight" onClick={onDownloadReport}>
-          <FileDown className="mr-2 size-4" />
-          Download report
-        </Button>
-      </div>
       </div>
       <ResearchSections section={section} onAll={()=>navigateSection('Publications')} professor={professor} profile={profile} onUpdate={onUpdate}
         saved={isShortlisted} canSave={canToggleShortlist} onSave={onToggleShortlist} />
-      <div hidden={section!=='Sources'}>
+      <div hidden={section!=='Overview'}>
       <h2 className="font-serif text-2xl" data-section="Sources">Sources</h2>
       <div className="min-w-0">
         <SourceLine professor={professor} />
@@ -139,7 +161,7 @@ export function ResearcherDetailPanel({
         </details>
         <details className="mt-4">
           <summary className="cursor-pointer font-semibold">How matching works</summary>
-          <p className="my-3 text-sm">Topics come first. A strong match requires a verified institutional listing and two distinct relevant papers in five years, including one within three years. A single paper is a lead. Methods alone cannot establish fit.</p>
+          <p className="my-3 text-sm">Topics come first. Our highest rating requires a verified institutional listing and two distinct relevant papers in five years, including one within three years. A single paper is a lead. Methods alone cannot establish fit.</p>
           <p className="text-sm">We look for direct terms and related phrases in papers, giving older work less weight. A verified listing confirms institutional evidence. Only a separate doctoral listing establishes supervision. Recruiting requires evidence for the selected cycle.</p>
         </details>
       </div>

@@ -272,7 +272,7 @@ export function Onboarding({
               >
                 <div>
                   <h1 ref={stepHeadingRef} tabIndex={-1} className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl outline-none">Describe what you want to work on.</h1>
-                  <p className="text-sm text-muted-foreground">OpenAlex receives search terms from your interests, field and methods. Leave out personal details.</p>
+                  <p className="text-sm text-muted-foreground">MentorFit searches its directory. Optional publication lookups send the researcher’s name and topic to OpenAlex.</p>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                     Tags and methods are optional.
                   </p>

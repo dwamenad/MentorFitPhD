@@ -16,7 +16,7 @@ export function relatedField(topic:string) {
 // Guard against vocabulary collisions without requiring the paper to name its discipline.
 const conflicts: [RegExp,RegExp,RegExp][] = [
   [/\b(memory|attention|cognition|cognitive|neuroscience|neuroimaging|psychology|fmri|eeg)\b/,
-   /\b(budget revision|accounting|investment selection|large scale group decision|consensus reaching|multicriteria|multiattribute|fuzzy sets|working memory hardware|cache memory|memory allocation|self attention|transformer models?)\b/,
+   /\b(budget revision|accounting|investment selection|large scale group decision|consensus reaching|multicriteria|multiattribute|fuzzy sets|working memory hardware|cache memory|memory allocation|grouped query attention|multi head attention|gpu memory|tensor memory|self attention|transformer models?)\b/,
    /\b(brain|fmri|eeg|neuroimaging|neural activity|participants|human subjects|cognitive control|cognitive neuroscience|eye tracking)\b/],
   [/\b(machine learning|artificial intelligence|computer science|neural networks?)\b/,
    /\b(synapses|neurons|cerebral cortex|neurophysiology)\b/,

@@ -10,9 +10,9 @@ test('built SPA and Express share an origin without browser route mocks', async 
   await page.goto('/');
   await page.getByRole('button', { name: /try an example/i }).click();
   const cards = page.getByRole('article').filter({ hasText: 'API Fixture' });
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(12);
   await cards.first().getByRole('button', { name: 'View profile' }).click();
-  await expect(page.getByRole('main',{name:/researcher profile/})).toBeVisible();
+  await expect(page.getByRole('complementary',{name:/researcher profile/})).toBeVisible();
   await page.keyboard.press('Escape');
   await cards.first().getByRole('button', { name: 'Save', exact: true }).click();
   for (let i = 0; i < 4; i++) await cards.nth(i).getByRole('button', { name: 'Compare', exact: true }).click();
@@ -81,7 +81,7 @@ test('directory selection saves the indexed identity without inventing publicati
   await expect(second.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
   await expect(first.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
   await first.getByRole('button',{name:'View profile'}).click();
-  await expect(page.getByRole('main')).toHaveAccessibleName(name+' researcher profile');
+  await expect(page.getByRole('complementary')).toHaveAccessibleName(name+' researcher profile');
   await expect(page.getByRole('button',{name:'Remove from shortlist'})).toBeVisible();
   await expect(page.getByText(/No publications verified/)).toBeVisible();
 });
@@ -102,7 +102,7 @@ test('Discover accepts a university, department and immediate name submission wi
   await page.reload();
   await page.getByRole('button',{name:/Back to results/}).click();
   await expect(page.getByText('Strong match')).toHaveCount(0);
-  await page.getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('button',{name:'Research brief',exact:true}).click();
   await expect(page.getByLabel('Research interests')).toHaveValue('');
   await page.getByLabel('Research interests').fill('Gambling and decision neuroscience');
   await page.getByRole('button',{name:'Save and search'}).click();
@@ -179,7 +179,7 @@ test('unified filters and comparison headers stay aligned on a phone', async ({p
   await page.getByRole('button', {name: 'Try an example'}).click();
   const cards = page.getByRole('article');
   await expect(cards.first()).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Filter results'})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'More filters'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Browse faculty directory'})).toHaveCount(0);
   for (let i = 0; i < 4; i++) {
     await cards.nth(i).getByRole('button', {name: 'Compare', exact: true}).click();
@@ -214,13 +214,13 @@ test('shortlist filters stay local and unsaved profile changes survive tab switc
   await tab('Discover');
   await expect(page.getByLabel('Search researchers')).toHaveValue('working memory and selective attention');
   await expect(button('Saved')).toBeVisible();
-  await tab('Profile');
+  await button('Research brief').click();
   await page.getByLabel('Research interests').fill('sleep and memory');
   await tab('Compare');
-  await tab('Profile');
+  await button('Research brief').click();
   await expect(page.getByLabel('Research interests')).toHaveValue('sleep and memory');
   await button('Cancel editing').click();
-  await tab('Profile');
+  await button('Research brief').click();
   await expect(page.getByLabel('Research interests')).not.toHaveValue('sleep and memory');
 });
 
@@ -241,7 +241,7 @@ test('country follows the search and changing it replaces the results',async ({p
   await expect(page.getByRole('article').first()).toContainText('Université Paris Cité');
 });
 
-test('French doctoral leads stay opt-in and retain university evidence',async({page})=>{
+test('French topic listings show university evidence without claiming publication fit',async({page})=>{
   const result=await page.request.post('/api/faculty-index',{data:{mode:'topic',query:'autobiographical memory',discipline:'Any discipline',selected:['FR']}});
   const row=(await result.json()).records.find((r:{name:string})=>r.name==='Pascale Piolino');
   expect(row.source).toMatch(/^https:\/\/ed261\.u-paris\.fr/);
@@ -254,12 +254,64 @@ test('French doctoral leads stay opt-in and retain university evidence',async({p
   const search=page.locator('#quick-search-topic');
   await search.fill('autobiographical memory');
   await search.press('Enter');
-  await expect(page.getByRole('article')).toHaveCount(0);
-  await page.getByLabel(/Explore additional research leads/).check();
+  await expect(page.getByRole('article')).toHaveCount(1);
   const lead=page.getByRole('article').filter({hasText:row.name});
   await expect(lead).toContainText('Publication fit unknown');
   await lead.getByRole('button',{name:'Compare'}).click();
   await expect(lead.getByRole('button',{name:'Compare'})).toHaveAttribute('aria-pressed','true');
   await lead.getByRole('button',{name:'View profile'}).click();
   await expect(page.locator('main a').filter({hasText:/checked/}).first()).toHaveAttribute('href',row.source);
+});
+
+test('department search reaches beyond the displayed directory page and resets pagination',async({page})=>{
+  await page.goto('/');
+  await page.locator('#quick-search-country').selectOption('US');
+  const input=page.locator('#quick-search-topic');
+  await input.fill('Colorado School of Mines');
+  await input.press('Enter');
+  const names=page.locator('article h2');
+  await expect(names.first()).toBeVisible();
+  const first=await names.allTextContents();
+  await page.getByRole('button',{name:'More matches',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Previous matches'})).toBeVisible();
+  await page.getByRole('button',{name:'More filters'}).click();
+  await page.getByLabel('Department or field').fill('Physics');
+  const pending=page.waitForResponse(r=>r.url().endsWith('/api/faculty-index') &&
+    r.request().postDataJSON()?.indexFilters?.department==='Physics');
+  await page.getByRole('button',{name:'Show results'}).click();
+  const response=await pending;
+  expect(response.request().postDataJSON().offset).toBe(0);
+  const {records}=await response.json();
+  expect(records.every((r:{field:string})=>/physics/i.test(r.field))).toBe(true);
+  await expect(page.getByRole('button',{name:'Previous matches'})).toHaveCount(0);
+  await expect(names.first()).toHaveText(records[0].name);
+  expect((await names.allTextContents()).some(name=>!first.includes(name))).toBe(true);
+  await page.getByRole('button',{name:'Clear filters'}).click();
+  await expect(names.first()).toHaveText(first[0]);
+});
+
+test('a campus and subject together route to the matching directory',async({page})=>{
+  await page.goto('/');
+  await page.locator('#quick-search-country').selectOption('US');
+  const input=page.locator('#quick-search-topic');
+  await input.fill('Temple Psychology');
+  await input.press('Enter');
+  const cards=page.getByRole('article');
+  await expect(cards.first()).toContainText('Temple University');
+  await expect(cards.first()).toContainText('Psychology and Neuroscience');
+  await expect(page.getByRole('button',{name:'More matches',exact:true})).toBeVisible();
+});
+
+test('academic disciplines open topic results instead of a researcher',async({page})=>{
+  await page.goto('/');
+  for(const term of ['Computer Science','Data Science','Psychology','Machine Learning']){
+    const input=page.locator('#quick-search-topic, #discover-query').first();
+    await input.fill(term);
+    const request=page.waitForRequest('**/api/discover-researchers');
+    await input.press('Enter');
+    expect((await request).postDataJSON().studentProfile.researchInterests).toBe(term);
+    await expect(page.getByRole('article').first()).toBeVisible();
+    await expect(page).not.toHaveURL(/#researcher/);
+    await expect(page.getByRole('heading',{name:term,exact:true})).toHaveCount(0);
+  }
 });

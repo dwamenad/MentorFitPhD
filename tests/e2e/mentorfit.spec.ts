@@ -82,7 +82,6 @@ test('core product flow persists through refresh', async ({ page }) => {
   await expect(firstCard.getByRole('link')).toHaveAttribute('href', /https:\/\/openalex.org\/W/);
   await expect(firstCard.getByText(/Recruiting · Unknown/)).toBeVisible();
   await firstCard.getByRole('button',{name:'View profile'}).click();
-  await page.getByRole('button',{name:'Sources',exact:true}).click();
   await page.getByText('How matching works').click();
   await expect(page.getByText(/We look for direct terms/)).toBeVisible();
 
@@ -340,7 +339,7 @@ for (const width of [375, 1440]) {
     for (const i of [0, 1]) {
       const trigger = triggers.nth(i);
       await trigger.click();
-      const dialog = page.getByRole('main');
+      const dialog = page.getByRole(width>=1024?'complementary':'main');
       if (!i && process.env.CAPTURE) {
         await page.waitForTimeout(500);
         await page.screenshot({ path: `docs/screenshots/v2-${process.env.CAPTURE}-${width}.jpg` });
@@ -384,7 +383,7 @@ test('manual preview recovers from a missing API without a stale confirmation', 
 
 test('cancel editing and recover from empty results', async ({ page }) => {
   await openWorkspace(page);
-  await page.getByText('Profile', { exact: true }).click();
+  await page.getByText('Research brief', { exact: true }).click();
   await page.getByPlaceholder('Alex Chen').fill('Discard me');
   await page.getByRole('button', { name: /cancel editing/i }).click();
   await page.route('**/api/discover-researchers',r=>r.fulfill({json:{professors:[]}}),{times:1});
@@ -463,7 +462,7 @@ test('quick guest search needs only a topic and passes an optional country', asy
     field: 'Any discipline', researchInterests: 'attention and social decision-making',
     preferredCountries: ['CA'], methods: [], preferencePreset: 'balanced',
   });
-  await expect(page.getByRole('button', { name: 'Profile' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Research brief' }).first()).toBeVisible();
 });
 
 test('one-tap example searches without form input, even on a phone', async ({ page }) => {
@@ -555,11 +554,13 @@ for (const width of [375, 768, 1440]) {
     await expect(cards).toHaveCount(2);
     await check('discover');
     await expect(cards.first().getByRole('heading').first()).toBeInViewport();
-    await page.getByRole('button', { name: 'Filter results', exact: true }).click();
+    await page.getByRole('button', { name: 'More filters', exact: true }).click();
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
-    await drawer.getByLabel('Department').selectOption('Cognitive Neuroscience');
+    await drawer.getByLabel('Department or field').fill('Cognitive Neuroscience');
+    const filteredRequest=page.waitForRequest('**/api/discover-researchers');
     await drawer.getByRole('button', { name: 'Show results' }).click();
+    expect((await filteredRequest).postDataJSON().studentProfile.indexFilters.department).toBe('Cognitive Neuroscience');
     await expect(cards).toHaveCount(1);
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(cards).toHaveCount(2);
@@ -632,7 +633,6 @@ test('guest expands a limited sample and inspects the new source record on mobil
   await expect(page.getByText('Dr. Ada Memory').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.getByRole('button', { name: 'View profile' }).first().click();
-  await page.getByRole('button',{name:'Sources',exact:true}).click();
   await page.getByText('Identity and source records').click();
   await expect(page.getByText(/Conflicting records/)).toBeVisible();
   await page.keyboard.press('Escape');
@@ -704,7 +704,7 @@ for (const width of [375, 1440]) {
     await page.getByLabel('Application stage').scrollIntoViewIfNeeded();
     expect(await page.locator('main').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
     if (process.env.CAPTURE_PHASE5) await page.screenshot({ path: 'docs/screenshots/phase5/saved-' + info.project.name + '-' + width + '.jpg' });
-    await page.getByText(/Reading list, application filters/).click();
+    await page.getByText(/Application filters and exports/).click();
     for (const name of ['Export CSV', 'Export report', 'Download full workspace JSON']) {
       const pending = page.waitForEvent('download');
       await page.getByRole('button', { name, exact: true }).click();
@@ -718,13 +718,13 @@ for (const width of [375, 1440]) {
     }
     await page.reload();
     await saved.click();
-    await page.getByText(/Reading list, application filters/).click();
+    await page.getByText(/Application filters and exports/).click();
     await page.getByLabel('Filter by stage').selectOption('Contacted');
     await page.getByLabel('Search researchers').fill('priority');
     await page.getByText(/Manage application · Contacted/).first().click();
     await expect(page.getByLabel('Private notes')).toHaveValue('Attend lab meeting');
     await expect(page.getByLabel('Read', { exact: true })).toBeChecked();
-    await page.getByRole('button', { name: /Reading list ·/ }).click();
+    await page.getByRole('button', { name: /Saved papers \(/ }).click();
     await expect(page.getByLabel('Why I saved this paper')).toHaveValue('Read before meeting');
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await page.getByText(/Manage application · Contacted/).first().click();
@@ -788,7 +788,6 @@ test('AA scan and keyboard navigation', async ({page}) => {
   await scan();
   await page.getByRole('button',{name:'View profile'}).first().click();
   await expect(page.getByRole('main')).toBeVisible();
-  await page.getByRole('button',{name:'Sources',exact:true}).click();
   await page.getByRole('main').getByText('How matching works').click();
   await expect(page.getByRole('main').getByText(/Topics come first/).first()).toBeVisible();
   await scan();
@@ -1004,16 +1003,16 @@ test('failed logout retains A and a tab change invalidates delayed saves', async
 
 test('saved research profiles persist and can be reused or forgotten', async ({page})=>{
   await openWorkspace(page);
-  await page.getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('button',{name:'Research brief',exact:true}).click();
   await page.getByText(/Research profiles \(0\)/).click();
   await page.getByRole('button',{name:'Save current profile'}).click();
   await page.reload();
-  await page.getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('button',{name:'Research brief',exact:true}).click();
   await page.getByText(/Research profiles \(1\)/).click();
   const request = page.waitForRequest('**/api/discover-researchers');
   await page.getByRole('button',{name:/memory consolidation attention.*Psychology/}).click();
   expect((await request).postDataJSON().studentProfile.researchInterests).toBe(studentProfile.researchInterests);
-  await page.getByRole('button',{name:'Profile',exact:true}).click();
+  await page.getByRole('button',{name:'Research brief',exact:true}).click();
   await page.getByText(/Research profiles \(1\)/).click();
   await page.getByRole('button',{name:'Forget'}).click();
   await expect(page.getByText(/Research profiles \(0\)/)).toBeVisible();
@@ -1071,6 +1070,8 @@ test('keyboard and accessibility across profile sections, shortlist, comparison 
   await page.setViewportSize({width:375,height:812});
   await openWorkspace(page);
   const scan=async(label:string)=>{
+    // A fading save notification briefly blends text and background during the contrast scan.
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
     const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
     expect.soft(violations.map(v=>[v.id,v.nodes[0].target,v.nodes[0].failureSummary]),label).toEqual([]);
     expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth),label).toBe(375);
@@ -1080,7 +1081,7 @@ test('keyboard and accessibility across profile sections, shortlist, comparison 
   const trigger=first.getByRole('button',{name:'View profile'});
   await trigger.press('Enter');
   await scan('Overview');
-  for(const name of ['Publications','Opportunities','Sources','Overview']){
+  for(const name of ['Publications','Opportunities','Overview']){
     await page.getByRole('navigation',{name:'Researcher sections'}).getByRole('button',{name}).press('Enter');
     await expect(page.getByRole('region',{name,exact:true})).toBeFocused();
     if(name!=='Overview') await scan(name);
@@ -1090,8 +1091,8 @@ test('keyboard and accessibility across profile sections, shortlist, comparison 
   for(const card of await page.getByRole('article').all()) await card.getByRole('button',{name:'Compare'}).click();
   await scan('Comparison tray');
   const nav=page.getByRole('navigation',{name:'Workspace'});
-  for(const label of ['Shortlist','Profile','Compare']){
-    await nav.getByRole('button',{name:new RegExp('^'+label)}).press('Enter');
+  for(const label of ['Shortlist','Research brief','Compare']){
+    await (label==='Research brief'?page:nav).getByRole('button',{name:new RegExp('^'+label)}).press('Enter');
     await expect(page.getByRole('main')).toBeFocused();
     await scan(label);
   }
@@ -1142,4 +1143,51 @@ test('hero topic buttons start a search with the selected preferences',async({pa
   const request=page.waitForRequest('**/api/discover-researchers');
   await page.getByRole('button',{name:'Public health',exact:true}).click();
   expect((await request).postDataJSON().studentProfile).toMatchObject({researchInterests:'Public health',preferredCountries:['CA'],methods:['Survey Methods']});
+});
+
+test('rotating the field gallery preserves search preferences',async({page})=>{
+  await page.goto('/');
+  await page.locator('#quick-search-country').selectOption('US');
+  await page.getByRole('combobox',{name:'Method',exact:true}).selectOption('Survey Methods');
+  await page.getByRole('button',{name:'Next fields'}).click();
+  const request=page.waitForRequest('**/api/discover-researchers');
+  await page.getByRole('button',{name:'Climate science',exact:true}).click();
+  expect((await request).postDataJSON().studentProfile).toMatchObject({researchInterests:'Climate science',preferredCountries:['US'],methods:['Survey Methods']});
+});
+
+test('workbench keeps discovery in view while switching researchers and undoing removal',async ({page})=>{
+  await openWorkspace(page,10);
+  const pane=page.getByRole('complementary');
+  const cards=page.getByRole('article');
+  const first=cards.first();
+  await expect(page.getByRole('navigation',{name:'Workspace'}).getByRole('button')).toHaveCount(3);
+  await first.getByRole('button',{name:'View profile'}).press('ArrowDown');
+  await expect(pane).toHaveAccessibleName(/Ben Attention/);
+  await expect(cards.nth(1).getByRole('button',{name:'View profile'})).toBeFocused();
+  await cards.last().getByRole('button',{name:'View profile'}).click();
+  await expect(page.getByLabel('Search researchers')).toBeInViewport();
+  await expect(pane.getByRole('heading').first()).toBeInViewport();
+  await page.getByLabel('Recruiting status').selectOption('Open');
+  await expect(cards).toHaveCount(0);
+  await page.getByLabel('Recruiting status').selectOption('Unknown');
+  await expect(cards).toHaveCount(10);
+  await first.getByRole('button',{name:'Save',exact:true}).click();
+  await first.getByRole('button',{name:'Saved',exact:true}).click();
+  await page.getByRole('button',{name:'Undo'}).click();
+  await expect(first.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
+});
+
+test('undo restores shortlist notes and the brief returns to the same list',async ({page})=>{
+  await openWorkspace(page);
+  await page.getByRole('article').first().getByRole('button',{name:'Save',exact:true}).click();
+  await page.getByRole('button',{name:'Shortlist 1'}).click();
+  await page.getByText(/Manage application · Exploring/).click();
+  await page.getByLabel('Private notes').fill('Follow up on the latest study');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Saved',exact:true}).click();
+  await page.getByRole('button',{name:'Undo'}).click();
+  await page.getByRole('button',{name:'Research brief'}).click();
+  await page.getByRole('button',{name:'Cancel editing'}).click();
+  await page.getByText(/Manage application · Exploring/).click();
+  await expect(page.getByLabel('Private notes')).toHaveValue('Follow up on the latest study');
 });

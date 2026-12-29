@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "psychology",
+  "sociology",
+  "political science",
+  "history",
+  "biology",
+  "mathematics",
+  "english",
+  "anthropology",
+  "economics",
+  "philosophy"
+ ],
+ "roster": [
+  [
+   [
+    "Jeffrey Burke",
+    "uconn",
+    "https://psychology.uconn.edu/person/jeffrey-burke/"
+   ],
+   [
+    "Silvia Clement-Lam",
+    "uconn",
+    "https://psychology.uconn.edu/person/silvia-clement-lam/"
+   ],
+   [
+    "Gerry Altmann",
+    "uconn",
+    "https://psychology.uconn.edu/person/gerry-altmann/"
+   ],
+   [
+    "Rhiannon Smith",
+    "uconn",
+    "https://psychology.uconn.edu/person/rhiannon-smith/"
+   ],
+   [
+    "James Dixon",
+    "uconn",
+    "https://psychology.uconn.edu/person/james-dixon/"
+   ],
+   [
+    "Matthew Heinly",
+    "uconn",
+    "https://psychology.uconn.edu/person/matthew-heinly/"
+   ],
+   [
+    "Inge-Marie Eigsti",
+    "uconn",
+    "https://psychology.uconn.edu/person/inge-marie-eigsti/"
+   ],
+   [
+    "Chi-Ming Chen",
+    "uconn",
+    "https://psychology.uconn.edu/person/chi-ming-chen/"
+   ],
+   [
+    "Whitney Tabor",
+    "uconn",
+    "https://psychology.uconn.edu/person/whitney-tabor/"
+   ],
+   [
+    "Alexandra Paxton",
+    "uconn",
+    "https://psychology.uconn.edu/person/alexandra-paxton/"
+   ]
+  ],
+  [
+   [
+    "Louise Roth",
+    "arizona",
+    "https://sociology.arizona.edu/person/louise-roth"
+   ],
+   [
+    "Charles Gomez",
+    "arizona",
+    "https://sociology.arizona.edu/person/charles-gomez"
+   ],
+   [
+    "Yongren Shi",
+    "arizona",
+    "https://sociology.arizona.edu/person/yongren-shi"
+   ],
+   [
+    "Jeff Sallaz",
+    "arizona",
+    "https://sociology.arizona.edu/person/jeff-sallaz"
+   ],
+   [
+    "Jane Zavisca",
+    "arizona",
+    "https://sociology.arizona.edu/person/jane-zavisca"
+   ],
+   [
+    "Lisa A. Keister",
+    "duke",
+    "https://scholars.duke.edu/person/lkeister"
+   ],
+   [
+    "Wenhao Jiang",
+    "duke",
+    "https://scholars.duke.edu/person/wenhao.jiang"
+   ],
+   [
+    "Daniel Scott Smith",
+    "duke",
+    "https://scholars.duke.edu/person/daniel.scott.smith"
+   ],
+   [
+    "Jen'nan Read",
+    "duke",
+    "https://scholars.duke.edu/person/jennan.read"
+   ],
+   [
+    "Scott Michael Lynch",
+    "duke",
+    "https://scholars.duke.edu/person/scott.lynch"
+   ]
+  ],
+  [
+   [
+    "Tejas Parasher",
+    "ucla",
+    "https://polisci.ucla.edu/person/tejas-parasher/"
+   ],
+   [
+    "Efr\u00e9n P\u00e9rez",
+    "ucla",
+    "https://polisci.ucla.edu/person/efren-perez/"
+   ],
+   [
+    "Michael Lofchie",
+    "ucla",
+    "https://polisci.ucla.edu/person/michael-lofchie/"
+   ],
+   [
+    "Michael Chwe",
+    "ucla",
+    "https://polisci.ucla.edu/person/michael-chwe/"
+   ],
+   [
+    "Jonathan Homola",
+    "ucla",
+    "https://polisci.ucla.edu/person/jonathan-homola/"
+   ],
+   [
+    "Michael J. Coppedge",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/michael-j-coppedge"
+   ],
+   [
+    "Dan Lindley",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/dan-lindley"
+   ],
+   [
+    "Vincent Phillip Mu\u00f1oz",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/vincent-phillip-munoz"
+   ],
+   [
+    "Victoria Tin-bor Hui",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/victoria-tin-bor-hui"
+   ],
+   [
+    "David Cortez",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/david-cortez"
+   ]
+  ],
+  [
+   [
+    "Mustafa Aksakal",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?netid=ma846/"
+   ],
+   [
+    "John R McNeill",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014Ri2hAAC"
+   ],
+   [
+    "Anna von der Goltz",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014TjmXAAS"
+   ],
+   [
+    "Adam Rothman",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RXHCAA4"
+   ],
+   [
+    "Mike Amezcua",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/0031Q00002FzxDFQAZ/"
+   ],
+   [
+    "Indrani Chatterjee",
+    "virginia",
+    "https://history.virginia.edu/people/indrani-chatterjee"
+   ],
+   [
+    "J. E. Lendon",
+    "virginia",
+    "https://history.virginia.edu/people/j-e-lendon"
+   ],
+   [
+    "Xiaoyuan Liu",
+    "virginia",
+    "https://history.virginia.edu/people/xiaoyuan-liu"
+   ],
+   [
+    "William Hitchcock",
+    "virginia",
+    "https://history.virginia.edu/people/william-hitchcock"
+   ],
+   [
+    "Sean Cronan",
+    "virginia",
+    "https://history.virginia.edu/people/sean-cronan"
+   ]
+  ],
+  [
+   [
+    "James D. Lawrey",
+    "gmu",
+    "https://science.gmu.edu/directory/james-lawrey"
+   ],
+   [
+    "Malda Kocache",
+    "gmu",
+    "https://science.gmu.edu/directory/malda-kocache"
+   ],
+   [
+    "Valerie Olmo",
+    "gmu",
+    "https://science.gmu.edu/directory/valerie-olmo"
+   ],
+   [
+    "Rebecca E. Forkner",
+    "gmu",
+    "https://science.gmu.edu/directory/rebecca-forkner"
+   ],
+   [
+    "Aarthi Narayanan",
+    "gmu",
+    "https://science.gmu.edu/directory/aarthi-narayanan"
+   ],
+   [
+    "Maurine Neiman",
+    "uiowa",
+    "https://biology.uiowa.edu/people/maurine-neiman"
+   ],
+   [
+    "Steven Green",
+    "uiowa",
+    "https://biology.uiowa.edu/people/steven-green"
+   ],
+   [
+    "Chi-Lien Cheng",
+    "uiowa",
+    "https://biology.uiowa.edu/people/chi-lien-cheng"
+   ],
+   [
+    "Bryan Phillips",
+    "uiowa",
+    "https://biology.uiowa.edu/people/bryan-phillips"
+   ],
+   [
+    "Katheryn Rothenberg",
+    "uiowa",
+    "https://biology.uiowa.edu/people/katheryn-rothenberg"
+   ]
+  ],
+  [
+   [
+    "Lin Ge",
+    "msstate",
+    "https://www.math.msstate.edu/directory/lge"
+   ],
+   [
+    "Matt McBride",
+    "msstate",
+    "https://www.math.msstate.edu/directory/mmcbride"
+   ],
+   [
+    "Chuanxi Qian",
+    "msstate",
+    "https://www.math.msstate.edu/directory/cqian"
+   ],
+   [
+    "Vaidyanathan Sivaraman",
+    "msstate",
+    "https://www.math.msstate.edu/directory/vsivaraman"
+   ],
+   [
+    "Snehalatha Ballamoole",
+    "msstate",
+    "https://www.math.msstate.edu/directory/sballamoole"
+   ],
+   [
+    "Tri Lai",
+    "unl",
+    "https://math.unl.edu/person/tri-lai/"
+   ],
+   [
+    "Yu Jin",
+    "unl",
+    "https://math.unl.edu/person/yu-jin/"
+   ],
+   [
+    "Jamie Radcliffe",
+    "unl",
+    "https://math.unl.edu/person/jamie-radcliffe/"
+   ],
+   [
+    "Bo Deng",
+    "unl",
+    "https://math.unl.edu/person/bo-deng/"
+   ],
+   [
+    "Xavier P\u00e9rez Gim\u00e9nez",
+    "unl",
+    "https://math.unl.edu/person/xavier-perez-gimenez/"
+   ]
+  ],
+  [
+   [
+    "Emily Lordi",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/emily-lordi"
+   ],
+   [
+    "Allison Schachter",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/allison-schachter"
+   ],
+   [
+    "Rachel Teukolsky",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/rachel-teukolsky"
+   ],
+   [
+    "Anthony Reed",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/anthony-reed"
+   ],
+   [
+    "Mark Schoenfield",
+    "vanderbilt",
+    "https://as.vanderbilt.edu/english/bio/mark-schoenfield"
+   ],
+   [
+    "Joel Burges",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/burges_joel/index.html"
+   ],
+   [
+    "Jeffrey Q.",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/mccune-jeffrey/index.html"
+   ],
+   [
+    "Jason Middleton",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/middleton_jason/index.html"
+   ],
+   [
+    "Melissa Balmain",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/balmain_melissa/index.html"
+   ],
+   [
+    "Sarah L Higley",
+    "rochester",
+    "https://sas.rochester.edu/eng/people/faculty/higley_sarah/index.html"
+   ]
+  ],
+  [
+   [
+    "Michael A. Adler",
+    "smu",
+    "https://www.smu.edu/dedman/academics/departments/anthropology/people/faculty/adler"
+   ],
+   [
+    "David J. Meltzer",
+    "smu",
+    "https://www.smu.edu/dedman/academics/departments/anthropology/people/faculty/meltzer"
+   ],
+   [
+    "Neely Laurenzo Myers",
+    "smu",
+    "https://www.smu.edu/dedman/academics/departments/anthropology/people/faculty/myers"
+   ],
+   [
+    "Matthew Abel",
+    "smu",
+    "https://www.smu.edu/dedman/academics/departments/anthropology/people/faculty/abel"
+   ],
+   [
+    "Maryann R. Cairns",
+    "smu",
+    "https://www.smu.edu/dedman/academics/departments/anthropology/people/faculty/cairns"
+   ],
+   [
+    "Matthew Pawlowicz",
+    "vcu",
+    "https://worldstudies.vcu.edu/directory/faculty/anthropology/pawlowicz.html"
+   ],
+   [
+    "Asli Akkaya",
+    "vcu",
+    "https://worldstudies.vcu.edu/directory/faculty/anthropology/asli-akkaya.html"
+   ],
+   [
+    "Amy Rector",
+    "vcu",
+    "https://worldstudies.vcu.edu/directory/faculty/anthropology/rector.html"
+   ],
+   [
+    "Kamilia Rahmouni",
+    "vcu",
+    "https://worldstudies.vcu.edu/directory/faculty/anthropology/rahmouni.html"
+   ],
+   [
+    "Christopher M. Stevenson",
+    "vcu",
+    "https://worldstudies.vcu.edu/directory/faculty/anthropology/stevenson.html"
+   ]
+  ],
+  [
+   [
+    "David Mushinski",
+    "colostate",
+    "https://economics.colostate.edu/people/mushinsk/"
+   ],
+   [
+    "Daniele Tavani",
+    "colostate",
+    "https://economics.colostate.edu/people/dtavani/"
+   ],
+   [
+    "Stephan Weiler",
+    "colostate",
+    "https://economics.colostate.edu/people/sweiler/"
+   ],
+   [
+    "Zachary Schaller",
+    "colostate",
+    "https://economics.colostate.edu/people/zach387/"
+   ],
+   [
+    "Ramaa Vasudevan",
+    "colostate",
+    "https://economics.colostate.edu/people/ramaa/"
+   ],
+   [
+    "Tim Komarek",
+    "colostate",
+    "https://economics.colostate.edu/people/tkomarek/"
+   ],
+   [
+    "Niroj Bhattarai",
+    "colostate",
+    "https://economics.colostate.edu/people/niroj/"
+   ],
+   [
+    "Anita Alves Pena",
+    "colostate",
+    "https://economics.colostate.edu/people/aalves/"
+   ],
+   [
+    "Guy Numa",
+    "colostate",
+    "https://economics.colostate.edu/people/gnuma/"
+   ],
+   [
+    "Terrence Iverson",
+    "colostate",
+    "https://economics.colostate.edu/people/iversont/"
+   ]
+  ],
+  [
+   [
+    "Abraham Roth",
+    "osu",
+    "https://philosophy.osu.edu/people/roth.263"
+   ],
+   [
+    "Alexander Petrov",
+    "osu",
+    "https://philosophy.osu.edu/people/petrov.11"
+   ],
+   [
+    "Michael Neblo",
+    "osu",
+    "https://philosophy.osu.edu/people/neblo.1"
+   ],
+   [
+    "Benjamin McKean",
+    "osu",
+    "https://philosophy.osu.edu/people/mckean.41"
+   ],
+   [
+    "Declan Smithies",
+    "osu",
+    "https://philosophy.osu.edu/people/smithies.2"
+   ],
+   [
+    "Jada Wiggleton-Little",
+    "osu",
+    "https://philosophy.osu.edu/people/wiggleton-little.1"
+   ],
+   [
+    "Tristram McPherson",
+    "osu",
+    "https://philosophy.osu.edu/people/mcpherson.164"
+   ],
+   [
+    "Justin D'Arms",
+    "osu",
+    "https://philosophy.osu.edu/people/darms.1"
+   ],
+   [
+    "Lisa Downing",
+    "osu",
+    "https://philosophy.osu.edu/people/downing.110"
+   ],
+   [
+    "Shannon Winnubst",
+    "osu",
+    "https://philosophy.osu.edu/people/winnubst.1"
+   ]
+  ]
+ ]
+}

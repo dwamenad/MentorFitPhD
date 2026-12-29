@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "anthropology",
+  "economics",
+  "cognitive neuroscience",
+  "artificial intelligence",
+  "biomedical engineering",
+  "sociology",
+  "cancer biology",
+  "political science",
+  "urban planning",
+  "educational psychology"
+ ],
+ "roster": [
+  [
+   [
+    "Mudit Trivedi",
+    "stanford",
+    "https://anthropology.stanford.edu/people/mudit-trivedi"
+   ],
+   [
+    "Andrew Bauer",
+    "stanford",
+    "https://anthropology.stanford.edu/people/andrew-bauer"
+   ],
+   [
+    "Angela Garcia",
+    "stanford",
+    "https://anthropology.stanford.edu/people/angela-garcia"
+   ],
+   [
+    "Sharika Thiranagama",
+    "stanford",
+    "https://anthropology.stanford.edu/people/sharika-thiranagama"
+   ],
+   [
+    "Duana Fullwiley",
+    "stanford",
+    "https://anthropology.stanford.edu/people/duana-fullwiley"
+   ],
+   [
+    "Matthew Kohrman",
+    "stanford",
+    "https://anthropology.stanford.edu/people/matthew-kohrman"
+   ],
+   [
+    "Barbara L. Voss",
+    "stanford",
+    "https://anthropology.stanford.edu/people/barbara-l-voss"
+   ],
+   [
+    "Lochlann Ross Jain",
+    "stanford",
+    "https://anthropology.stanford.edu/people/lochlann-ross-jain"
+   ],
+   [
+    "Miyako Inoue",
+    "stanford",
+    "https://anthropology.stanford.edu/people/miyako-inoue"
+   ],
+   [
+    "Serkan Yolaçan",
+    "stanford",
+    "https://anthropology.stanford.edu/people/serkan-yolacan"
+   ]
+  ],
+  [
+   [
+    "Jay Cizeski",
+    "wmich",
+    "https://wmich.edu/economics/directory/cizeski-jay"
+   ],
+   [
+    "Debasri Mukherjee",
+    "wmich",
+    "https://wmich.edu/economics/directory/mukherjee"
+   ],
+   [
+    "Wei-Chiao Huang",
+    "wmich",
+    "https://wmich.edu/economics/directory/huang"
+   ],
+   [
+    "Rodrigo Aranda",
+    "wmich",
+    "https://wmich.edu/economics/directory/aranda"
+   ],
+   [
+    "Susan Pozo",
+    "wmich",
+    "https://wmich.edu/economics/directory/pozo"
+   ],
+   [
+    "Tate Twinam",
+    "wm",
+    "https://www.wm.edu/as/economics/faculty-directory/twinam_t.php"
+   ],
+   [
+    "Zhao Han",
+    "wm",
+    "https://www.wm.edu/as/economics/faculty-directory/han_z.php"
+   ],
+   [
+    "David Klinowski",
+    "wm",
+    "https://www.wm.edu/as/economics/faculty-directory/klinoswki.david.php"
+   ],
+   [
+    "Peter McHenry",
+    "wm",
+    "https://www.wm.edu/as/economics/faculty-directory/mchenry_p.php"
+   ],
+   [
+    "Jennifer M. Mellor",
+    "wm",
+    "https://www.wm.edu/as/economics/faculty-directory/mellor_j.php"
+   ]
+  ],
+  [
+   [
+    "Ken Paller",
+    "northwestern",
+    "https://psychology.northwestern.edu/people/faculty/core/profiles/ken-paller.html"
+   ],
+   [
+    "Satoru Suzuki",
+    "northwestern",
+    "https://psychology.northwestern.edu/people/faculty/core/profiles/satoru-suzuki.html"
+   ],
+   [
+    "Katie Insel",
+    "northwestern",
+    "https://psychology.northwestern.edu/people/faculty/core/profiles/katie-insel.html"
+   ],
+   [
+    "Mark Beeman",
+    "northwestern",
+    "https://psychology.northwestern.edu/people/faculty/core/profiles/mark-beeman.html"
+   ],
+   [
+    "Paul Reber",
+    "northwestern",
+    "https://psychology.northwestern.edu/people/faculty/core/profiles/paul-reber.html"
+   ],
+   [
+    "Vicky Lai",
+    "arizona",
+    "https://psychology.arizona.edu/person/vicky-lai"
+   ],
+   [
+    "Arne Ekstrom",
+    "arizona",
+    "https://psychology.arizona.edu/person/arne-ekstrom"
+   ],
+   [
+    "Janet Nicol",
+    "arizona",
+    "https://psychology.arizona.edu/person/janet-nicol"
+   ],
+   [
+    "Evan MacLean",
+    "arizona",
+    "https://psychology.arizona.edu/person/evan-maclean"
+   ],
+   [
+    "Jessica Andrews-Hanna",
+    "arizona",
+    "https://psychology.arizona.edu/person/jessica-andrews-hanna"
+   ]
+  ],
+  [
+   [
+    "Brenna Argall",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/argall-brenna.html"
+   ],
+   [
+    "Emma Alexander",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/alexander-emma.html"
+   ],
+   [
+    "Han Liu",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/liu-han.html"
+   ],
+   [
+    "Chris Riesbeck",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/riesbeck-chris.html"
+   ],
+   [
+    "Manling Li",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/li-manling.html"
+   ],
+   [
+    "Uri Wilensky",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/wilensky-uri.html"
+   ],
+   [
+    "Michael Rubenstein",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/rubenstein-michael.html"
+   ],
+   [
+    "Ian Horswill",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/horswill-ian.html"
+   ],
+   [
+    "Ken Forbus",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/forbus-ken.html"
+   ],
+   [
+    "V.S. Subrahmanian",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/subrahmanian-vs.html"
+   ]
+  ],
+  [
+   [
+    "Alexander McGhee",
+    "arizona",
+    "https://bme.engineering.arizona.edu/faculty-staff/faculty/alexander-mcghee"
+   ],
+   [
+    "Ali Bilgin",
+    "arizona",
+    "https://bme.engineering.arizona.edu/faculty-staff/faculty/ali-bilgin"
+   ],
+   [
+    "Jenna Rickus",
+    "arizona",
+    "https://bme.engineering.arizona.edu/faculty-staff/faculty/jenna-rickus"
+   ],
+   [
+    "Erika D. Eggers",
+    "arizona",
+    "https://bme.engineering.arizona.edu/faculty-staff/faculty/erika-eggers"
+   ],
+   [
+    "Elizabeth Hutchinson",
+    "arizona",
+    "https://bme.engineering.arizona.edu/faculty-staff/faculty/elizabeth-hutchinson"
+   ],
+   [
+    "Xi Chen",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/chen-xi.html"
+   ],
+   [
+    "Shu Liu",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/liu-shu.html"
+   ],
+   [
+    "Julius P. A. Dewald",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/affiliated/dewald-julius.html"
+   ],
+   [
+    "Colin Hisey",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/hisey-colin.html"
+   ],
+   [
+    "Jonathan Rivnay",
+    "northwestern",
+    "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/rivnay-jonathan.html"
+   ]
+  ],
+  [
+   [
+    "Fumilayo Showers",
+    "uconn",
+    "https://sociology.uconn.edu/person/fumilayo-showers-2/"
+   ],
+   [
+    "Laura Bunyan",
+    "uconn",
+    "https://sociology.uconn.edu/person/laura-bunyan/"
+   ],
+   [
+    "Salvador Vidal-Ortiz",
+    "uconn",
+    "https://sociology.uconn.edu/person/salvador-vidal-ortiz-2/"
+   ],
+   [
+    "Phoebe Godfrey",
+    "uconn",
+    "https://sociology.uconn.edu/person/phoebe-godfrey/"
+   ],
+   [
+    "Elizabeth Jacobs",
+    "uconn",
+    "https://sociology.uconn.edu/person/elizabeth-jacobs/"
+   ],
+   [
+    "Minwoo Jung",
+    "luc",
+    "https://www.luc.edu/sociology/faculty/profiles/minwoojungphd.shtml"
+   ],
+   [
+    "Anne Figert",
+    "luc",
+    "https://www.luc.edu/sociology/faculty/profiles/annefigertphd.shtml"
+   ],
+   [
+    "Maria Akchurin",
+    "luc",
+    "https://www.luc.edu/sociology/faculty/profiles/mariaakchurinphd.shtml"
+   ],
+   [
+    "Teresa Gonzales",
+    "luc",
+    "https://www.luc.edu/sociology/faculty/profiles/teresagonzalesphd.shtml"
+   ],
+   [
+    "Cristian L. Paredes",
+    "luc",
+    "https://www.luc.edu/sociology/faculty/profiles/cristianlparedesphd.shtml"
+   ]
+  ],
+  [
+   [
+    "Roy Zent",
+    "vanderbilt",
+    "https://medschool.vanderbilt.edu/cancer-biology/person/roy-zent-ph-d/"
+   ],
+   [
+    "Robert Coffey",
+    "vanderbilt",
+    "https://medschool.vanderbilt.edu/cancer-biology/person/robert-coffey-m-d/"
+   ],
+   [
+    "James Oliver McIntyre",
+    "vanderbilt",
+    "https://medschool.vanderbilt.edu/cancer-biology/person/james-oliver-mcintyre-m-a-ph-d/"
+   ],
+   [
+    "Eben Rosenthal",
+    "vanderbilt",
+    "https://medschool.vanderbilt.edu/cancer-biology/person/eben-rosenthal-m-d/"
+   ],
+   [
+    "Youngmin Anna Lee",
+    "vanderbilt",
+    "https://medschool.vanderbilt.edu/cancer-biology/person/youngmin-anna-lee-m-d-ph-d/"
+   ],
+   [
+    "Yan Dong",
+    "wayne",
+    "https://cancerbiologyprogram.med.wayne.edu/profile/ig4838"
+   ],
+   [
+    "Ana deCarvalho",
+    "wayne",
+    "https://cancerbiologyprogram.med.wayne.edu/profile/dt8357"
+   ],
+   [
+    "Hugo Jimenez",
+    "wayne",
+    "https://cancerbiologyprogram.med.wayne.edu/profile/hs1147"
+   ],
+   [
+    "Ramandeep Rattan",
+    "wayne",
+    "https://cancerbiologyprogram.med.wayne.edu/profile/ga2779"
+   ],
+   [
+    "Maik Huettemann",
+    "wayne",
+    "https://cancerbiologyprogram.med.wayne.edu/profile/ah6179"
+   ]
+  ],
+  [
+   [
+    "Vasiliki Fouka",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/vasiliki-fouka"
+   ],
+   [
+    "Condoleezza Rice",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/condoleezza-rice"
+   ],
+   [
+    "Daniel Ho",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/daniel-ho"
+   ],
+   [
+    "Yiqing Xu",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/yiqing-xu"
+   ],
+   [
+    "Jens Hainmueller",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/jens-hainmueller"
+   ],
+   [
+    "Amanda Helen Kennard",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/amanda-helen-kennard"
+   ],
+   [
+    "Beatriz Magaloni",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/beatriz-magaloni"
+   ],
+   [
+    "Lauren Davenport",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/lauren-davenport"
+   ],
+   [
+    "Jean Oi",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/jean-oi"
+   ],
+   [
+    "Lisa Blaydes",
+    "stanford",
+    "https://politicalscience.stanford.edu/people/lisa-blaydes"
+   ]
+  ],
+  [
+   [
+    "Shujuan Li",
+    "arizona",
+    "https://www.capla.arizona.edu/faculty-staff/shujuan-li"
+   ],
+   [
+    "Bo Yang",
+    "arizona",
+    "https://www.capla.arizona.edu/faculty-staff/bo-yang"
+   ],
+   [
+    "Daniel Kuhlmann",
+    "arizona",
+    "https://www.capla.arizona.edu/faculty-staff/daniel-kuhlmann"
+   ],
+   [
+    "Jonathan Jae-an Crisman",
+    "arizona",
+    "https://www.capla.arizona.edu/faculty-staff/jonathan-jae-crisman"
+   ],
+   [
+    "Atticus Jaramillo",
+    "arizona",
+    "https://www.capla.arizona.edu/faculty-staff/atticus-jaramillo"
+   ],
+   [
+    "Walter Nicholls",
+    "uci",
+    "https://socialecology.uci.edu/faculty/wnicholl"
+   ],
+   [
+    "Richard Matthew",
+    "uci",
+    "https://socialecology.uci.edu/faculty/rmatthew"
+   ],
+   [
+    "Eli Knaap",
+    "uci",
+    "https://socialecology.uci.edu/faculty/eknaap"
+   ],
+   [
+    "Ajay Garde",
+    "uci",
+    "https://socialecology.uci.edu/faculty/agarde"
+   ],
+   [
+    "María G. Rendón",
+    "uci",
+    "https://socialecology.uci.edu/faculty/mgrendon"
+   ]
+  ],
+  [
+   [
+    "Bree Jimenez",
+    "baylor",
+    "https://edp.moody.baylor.edu/bree-jimenez"
+   ],
+   [
+    "Nicholas F. Benson",
+    "baylor",
+    "https://schoolpsychology.moody.baylor.edu/person/nick-benson-phd-ncsp-lp"
+   ],
+   [
+    "Sarah S. Mire",
+    "baylor",
+    "https://schoolpsychology.moody.baylor.edu/person/sarah-mire-phd-lp-ncsp-lsp"
+   ],
+   [
+    "Mack D. Burke",
+    "baylor",
+    "https://edp.moody.baylor.edu/mack-burke"
+   ],
+   [
+    "Eric L. Robinson",
+    "baylor",
+    "https://schoolpsychology.moody.baylor.edu/person/eric-robinson-phd-lsp"
+   ],
+   [
+    "Wilfridah Mucherah",
+    "bsu",
+    "https://www.bsu.edu/academics/collegesanddepartments/educational-psychology/about-us/faculty-and-staff-directory/mucherahwilfridah"
+   ],
+   [
+    "Janise Stone",
+    "bsu",
+    "https://www.bsu.edu/academics/collegesanddepartments/educational-psychology/about-us/faculty-and-staff-directory/stonejanise"
+   ],
+   [
+    "Sarah Harry",
+    "bsu",
+    "https://www.bsu.edu/academics/collegesanddepartments/educational-psychology/about-us/faculty-and-staff-directory/harrysarah"
+   ],
+   [
+    "Janay Sander",
+    "bsu",
+    "https://www.bsu.edu/academics/collegesanddepartments/educational-psychology/about-us/faculty-and-staff-directory/sanderjanay"
+   ],
+   [
+    "Serena Shim",
+    "bsu",
+    "https://www.bsu.edu/academics/collegesanddepartments/educational-psychology/about-us/faculty-and-staff-directory/shimsungok"
+   ]
+  ]
+ ]
+}

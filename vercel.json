@@ -3,8 +3,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/ingest-profile.ts": { "maxDuration": 30 },
+    "api/faculty-index.ts": { "includeFiles": "server/faculty/us-*.json.gz" },
+    "api/ingest-profile.ts": { "maxDuration": 30, "includeFiles": "server/faculty/us-*.json.gz" },
     "api/discover-researchers.ts": {
+      "includeFiles": "server/faculty/us-*.json.gz",
       "maxDuration": 60
     },
     "api/advisor-awards.ts": {

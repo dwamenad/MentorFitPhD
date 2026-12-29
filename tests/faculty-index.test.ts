@@ -77,9 +77,9 @@ test('guest directory bounds input and fails closed when disabled',async()=>{
 });
 
 test('reviewed PhD sources are country scoped, paged and distinct',()=>{
-  const now=Date.parse('2026-12-24');
+  const now=Array.from(faculty()).reduce((latest,p)=>Math.max(latest,Date.parse(p.checked)),0);
   const keys = new Set<string>();
-  const hosts = new Set(['ed261.u-paris.fr','www.nottingham.ac.uk','hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
+  const hosts = new Set(['neuroscience.wustl.edu','sasn.rutgers.edu','ed261.u-paris.fr','www.nottingham.ac.uk','hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
     'projects.gradschool.duke.edu','academiccatalog.umd.edu','www.grad.ubc.ca',
     'staffprofiles.bournemouth.ac.uk','www.sheffield.ac.uk','business-school.exeter.ac.uk',
     'comp.anu.edu.au','about.uq.edu.au','www.memphis.edu','www.coastal.edu',
@@ -124,10 +124,12 @@ test('reviewed PhD sources are country scoped, paged and distinct',()=>{
   assert.equal(supervisors({country:'US',query:'Hossein Abbasi',institution:'UMD'},now)?.total,0);
   assert.equal(supervisors({country:'GB',query:'denes szuc'},now)?.records[0]?.name,'Dénes Szücs');
   assert.equal(supervisors({country:'CA',query:'finance',institution:'uottawa'},now)?.records.filter(r=>r.name==='Kaouthar Lajili').length,1);
-  assert.equal(supervisors({country:'US',query:'Brundage'},now)?.records.length,0);
+  const brundage=supervisors({country:'US',query:'Brundage'},now)!.records;
+  assert.equal(brundage.length,1);
+  assert.ok('source' in brundage[0] && brundage[0].source.includes('catalog.tamu.edu') && !brundage[0].confirmed);
   assert.equal(supervisors({country:'AU',query:'',institution:'WVU'},now)?.records.length,0);
   assert.equal(supervisors({country:'GB',query:''},now+180*86400000)?.profiles,0);
-  assert.equal(supervisors({country:'GB',query:''},now-4*86400000-1)?.profiles,0);
+  assert.equal(supervisors({country:'GB',query:''},Date.parse('2026-12-20')-1)?.profiles,0);
   for(const country of ['UK','__proto__',null,[]]) assert.equal(supervisors({country,query:''}),undefined);
 
 });
@@ -156,7 +158,13 @@ test('US campus search reconciles all research institutions and separates facult
   assert.equal(supervisors({...input,country:'AU'},now),undefined);
   assert.equal(supervisors({...input,mode:'people',unit:'bogus'},now),undefined);
   assert.equal(supervisors({...input,mode:'people',unit:'220978',doctoral:true},now)?.total,0);
-  assert.equal(supervisors({...input,mode:'people',unit:'220862'},Date.parse('2027-06-20'))?.total,0);
+  // Each Memphis listing ages out separately at the 180-day boundary.
+  const memphis=Array.from(faculty('US')).filter(r=>r.unit==='220862' && !r.grant);
+  for(const day of ['2027-06-25','2027-06-26','2027-06-27']){
+    const at=Date.parse(day);
+    const active=memphis.filter(r=>Date.parse(r.checked)+180*86400000>at && (!r.expiry || Date.parse(r.expiry)>at));
+    assert.equal(supervisors({...input,mode:'people',unit:'220862'},at)?.total,active.length);
+  }
   assert.ok(supervisors({...input,mode:'people',unit:'220862'},Date.parse('2027-01-02'))!.total! < 422);
 });
 
@@ -164,7 +172,8 @@ test('guest API distinguishes an unreviewed US institution from an invalid ID',a
   const lookup=(unit:string)=>guest(new Request('https://example.test/api/faculty-index',{
     method:'POST',body:JSON.stringify({country:'US',query:'',unit}),
   }));
-  const result=await lookup('222178');
+  assert.ok((await (await lookup('222178')).json()).total>0);
+  const result=await lookup('108269');
   assert.equal(result.status,200);
   assert.equal((await result.json()).total,0);
   assert.equal((await lookup('000000')).status,400);
@@ -182,7 +191,7 @@ test('award leads require opt-in and never qualify as doctoral supervision',()=>
   assert.equal(supervisors({...input,unit:'142115',doctoral:true},now)?.total,0);
   assert.equal(supervisors({...input,unit:'193900',doctoral:true},now)?.total,128);
   assert.equal(supervisors({...input,unit:'104151',doctoral:true},now)?.total,23);
-  assert.equal(supervisors({...input,unit:'193900'},now+180*86400000)?.total,0);
+  assert.equal(supervisors({...input,unit:'193900'},Date.parse('2026-12-25')+180*86400000)?.total,0);
 });
 
 import {topicSupervisors} from '../server/faculty/supervisors';
@@ -200,4 +209,48 @@ test('topic discovery prioritizes specific supervision evidence and respects geo
   assert.deepEqual(topicSupervisors('memory','',['FR'],Date.parse('2027-07-01')),[]);
   assert.equal((await queryFaculty({mode:'topic',selected:['XX'],query:'memory',discipline:''})).status,400);
   assert.equal(topicSupervisors('minimum wage','',[],date)[0].connection,'field');
+});
+
+test('campus rosters separate doctoral advising from graduate faculty membership', () => {
+  const rows = Array.from(faculty('US'));
+  const ohio = rows.find(p=>p.unit==='204796' && p.name==='Amanda Agnew');
+  assert.ok(ohio?.confirmed && ohio.role.includes('Category P'));
+  assert.ok(!rows.some(p=>p.unit==='204796' && p.name==='Laura Boucher' && p.confirmed));
+  const florida = rows.find(p=>p.unit==='134130' && p.name==='Jessica Elana Aaron');
+  assert.ok(florida && !florida.confirmed && !florida.grant);
+  assert.equal(florida.subjects[0][0],'Spanish and Portuguese Studies');
+  assert.ok(new Set(rows.filter(p=>!p.grant && p.unit).map(p=>p.unit)).size>=688);
+});
+
+test('official doctoral mentorship stays distinct from departmental affiliation', () => {
+  const rows = Array.from(faculty('US')).filter(p=>!p.grant);
+  assert.ok(rows.some(p=>p.unit==='131450' && p.name==='Lori Day' && p.confirmed && p.subjects[0][0].includes('Clinical Psychology')));
+  assert.ok(rows.some(p=>p.unit==='209807' && p.name==='Suresh Singh' && !p.confirmed && p.subjects[0][0]==='Computer Science'));
+  assert.ok(!rows.some(p=>p.subjects.some(([,u])=>/\b(qatar|stage|stg)\./.test(new URL(u).hostname))));
+});
+
+test('Buffalo doctoral mentor roster is scoped to the PhD program and admissions cycle', () => {
+  const rows = Array.from(faculty('US')).filter(p=>p.unit==='196088' && p.confirmed);
+  const mentors = rows.filter(p=>p.role.includes('Fall 2027'));
+  assert.equal(mentors.length,14);
+  assert.equal(new Set(mentors.map(p=>p.subjects[0][0])).size,4);
+  assert.ok(mentors.some(p=>p.name==='Rebecca Ashare' && p.subjects[0][0]==='Clinical Psychology'));
+  assert.ok(mentors.every(p=>p.subjects[0][1].startsWith('https://arts-sciences.buffalo.edu/psychology/')));
+});
+
+test('doctoral evidence stays at the named campus and medical specialties do not imply advising', () => {
+  const rows = Array.from(faculty('US')).filter(p=>!p.grant);
+  const mentors = rows.filter(p=>p.unit==='190576' && p.confirmed && p.role.includes('2027–28'));
+  assert.equal(mentors.length,4);
+  assert.ok(mentors.some(p=>p.name==='Evelyn Behar'));
+  assert.ok(rows.some(p=>p.unit==='190594' && p.name==='Evelyn Behar' && !p.confirmed));
+  assert.ok(rows.some(p=>p.unit==='160755' && p.name==='Abigail E Chaffin' && !p.confirmed && p.subjects[0][0]==='Plastic Surgery'));
+});
+
+test('multi-campus mentorship lists require affiliation evidence and dissertation chairs are scoped', () => {
+  const rows=Array.from(faculty('US')).filter(p=>!p.grant);
+  const network=rows.filter(p=>p.subjects.some(([,u])=>u.includes('ireach.georgetown.edu')));
+  assert.ok(network.length>0 && network.every(p=>p.role.includes('Georgetown University')));
+  assert.ok(!rows.some(p=>p.name==='Mina Sedrak' && p.unit==='131496'));
+  assert.ok(rows.some(p=>p.name==='Scott McCalla' && p.unit==='484613' && p.confirmed && p.role.includes('dissertation chair')));
 });

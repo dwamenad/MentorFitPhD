@@ -1,3 +1,4 @@
+import {identityIssue} from '../../src/lib/faculty-identity.js';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Appointment, FacultyRecord, DirectoryPage } from '../../src/lib/faculty-index.js';
 import { latestYear, pageSize } from '../../src/lib/faculty-index.js';
@@ -24,7 +25,7 @@ export class Roster {
     const institution = row.NM_ENTIDADE_ENSINO?.trim();
     const program = row.NM_PROGRAMA_IES?.trim();
     if (String(year) !== row.AN_BASE || !/^\d+$/.test(id || '') || !role ||
-        !institution || !program || !name?.includes(' ') || /\d/.test(name) ||
+        !institution || !program || !name?.includes(' ') || identityIssue(name) || /\d/.test(name) ||
         !row.NM_GRAU_PROGRAMA || !row.NM_AREA_CONHECIMENTO) {
       this.rejected++;
       return;
@@ -109,6 +110,6 @@ export function search(db: DatabaseSync, params: NonNullable<ReturnType<typeof p
       const person: FacultyRecord = JSON.parse(String(m.data));
       const slots = new Set(String(m.slots).split(',').map(Number));
       return { ...person, appointments:person.appointments.filter((_,i) => slots.has(i)) };
-    }),
+    }).filter(p=>!identityIssue(p.name)),
   };
 }

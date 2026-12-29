@@ -1,0 +1,152 @@
+{
+  "checked": "2026-12-26",
+  "files": {
+    "0.html": {
+      "url": "https://catalog.tamu.edu/undergraduate/faculty/",
+      "unit": "228723",
+      "sha256": "ef905ee32be16f0bab3f86bf78d538c12750260ac4ebe58d5ff673bdd64967b3"
+    },
+    "1.html": {
+      "url": "https://guide.wisc.edu/faculty/",
+      "unit": "240444",
+      "sha256": "d8e84e57c38a815a9fdf1137e42827d11a26988c81b5a9439f19f1d8ebf73990"
+    },
+    "3.html": {
+      "url": "https://catalog.uark.edu/undergraduatecatalog/faculty/",
+      "unit": "106397",
+      "sha256": "6bc9306788f93e600a3a91bdb7972408c51bfe32fa384beb97d45e3d6e0f49a3"
+    },
+    "4.html": {
+      "url": "https://catalog.colostate.edu/general-catalog/faculty/",
+      "unit": "126818",
+      "sha256": "163f0c12b66ebc751d1faa82395f0f6761f9d07b1547973a4a5b72522c77fb62"
+    },
+    "5.html": {
+      "url": "https://catalog.oregonstate.edu/faculty/",
+      "unit": "209542",
+      "sha256": "d70a942da2d9d6f051716c4c7cb87cc40163b2130873d580125f150fef7b99a1"
+    },
+    "6.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/liberal-arts/faculty/",
+      "unit": "228778",
+      "sha256": "71211e7ea94b692fc2690108e49512021c763d31fbefa591490bd62fdeb05192"
+    },
+    "7.html": {
+      "url": "https://catalog.uark.edu/graduatecatalog/faculty/",
+      "unit": "106397",
+      "sha256": "37e5150b7bbe72c22d862a039a1c93ca26eecb25e7034af43b0a29d6833eb4e6"
+    },
+    "9.html": {
+      "url": "https://catalog.gmu.edu/about-mason/faculty/",
+      "unit": "232186",
+      "sha256": "a69b8e8e5979f2743d220474bd4041ac79d3a3825f77d8548f6b9469a1ef6308"
+    },
+    "11.html": {
+      "url": "https://catalog.uab.edu/graduate/aboutuab/faculty/",
+      "unit": "100663",
+      "sha256": "efa8d5f7c3db05aa5fb70b3f34fa6adad31b44dff89f3c39931d72e4b6361b1d"
+    },
+    "13.html": {
+      "url": "https://catalog.iastate.edu/faculty/",
+      "unit": "153603",
+      "sha256": "59c0dee3fee17ed0b9bc40dd749e527e11de87aee3491c77754d6cb6af27eb14"
+    },
+    "14.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/architecture/faculty/",
+      "unit": "228778",
+      "sha256": "bb4f975d1bfd9c510bd14671fea1dfa49ccd8000236dfc94544f3d88d2e685f2"
+    },
+    "15.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/business/faculty/",
+      "unit": "228778",
+      "sha256": "7338ca911a11b371b88ac20140202d0682ccbee5374b2cf23cc0ccc46a66782e"
+    },
+    "16.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/civic-leadership/faculty/",
+      "unit": "228778",
+      "sha256": "956ca487f8f868050a94b35cad7ba13cafc617fab6a79866662aad16f83e75f3"
+    },
+    "17.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/communication/faculty/",
+      "unit": "228778",
+      "sha256": "631ff7d421ef122e927078a4f23ead4f383ffdcedc0b0079a06e311a25426185"
+    },
+    "18.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/education/faculty/",
+      "unit": "228778",
+      "sha256": "dd43309e3321aee4a4a8546548fdf3febdebb31a81027a6ae9c2a09580567412"
+    },
+    "19.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/engineering/faculty/",
+      "unit": "228778",
+      "sha256": "d9249606e6fca253508c4a82f6ddac05f91f20805b8e3bdda8c55d7f6d47392d"
+    },
+    "20.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/fine-arts/faculty/",
+      "unit": "228778",
+      "sha256": "11548953f5f1341e40009256e1fc8073c7cf76dbf68e4e4d814936ffd4e17874"
+    },
+    "21.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/geosciences/faculty/",
+      "unit": "228778",
+      "sha256": "227111f05f618d6b0bddc0386e36b18565dd08e3623db96f4308290374c63c16"
+    },
+    "22.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/natural-sciences/faculty/",
+      "unit": "228778",
+      "sha256": "a239d712359be2dd87ac69ad45130d134c41f2869156594a737a33663dff269f"
+    },
+    "23.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/nursing/faculty/",
+      "unit": "228778",
+      "sha256": "b1ac5f4d2ad779887f656716c863fd42f609910a11c3a01ce2b3b48fdaa188b8"
+    },
+    "24.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/pharmacy/faculty/",
+      "unit": "228778",
+      "sha256": "1e0ec4b392c98ee5e88065a5c6aee2bfb6863dc74858a362f3a649725ed5bc3e"
+    },
+    "25.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/public-affairs/faculty/",
+      "unit": "228778",
+      "sha256": "3a580bc425b4c40a383d7e1d89abbede889928f3d53572a90a36b27d3f29b031"
+    },
+    "26.html": {
+      "url": "https://catalog.utexas.edu/undergraduate/colleges-schools/social-work/faculty/",
+      "unit": "228778",
+      "sha256": "fbd3137b6df4c058a7611d07bfcf0e13c52f4d8e82edecb94173ef2675ef47f1"
+    },
+    "nih2025.zip": {
+      "url": "https://reporter.nih.gov/exporter/projects/download/2025",
+      "sha256": "feab4e89ef7e04d3a76c62a95964730a52eb77f8c8914b9dede2be72f92313d7"
+    },
+    "nsf2026.zip": {
+      "url": "https://www.nsf.gov/awardsearch/download-awards",
+      "sha256": "f53fe4a39fe968c79f84606262b8de42cfc5142db2accb7e33490fb6e63559d5"
+    },
+    "nsf2025.zip": {
+      "url": "https://www.nsf.gov/awardsearch/download-awards",
+      "sha256": "36ad5da2d13113d5d4b21ce3e77be3ec3d05e8c791248f4a9ce61399c07dffaa"
+    },
+    "nsf2024.zip": {
+      "url": "https://www.nsf.gov/awardsearch/download-awards",
+      "sha256": "a592910d9c8b4430093b1e2f6f590d8bf9dd99181363ab7984e60c4ad797188e"
+    },
+    "nsf2023.zip": {
+      "url": "https://www.nsf.gov/awardsearch/download-awards",
+      "sha256": "42e9567bc0d367c669769d07dc95200c1ac196fc6487a65b3e42b73142eca335"
+    },
+    "nsf2022.zip": {
+      "url": "https://www.nsf.gov/awardsearch/download-awards",
+      "sha256": "4a2c7fdcd1f1bd2aa5ba33224c965a5616092eef3616cfcc606fbe38eb2acfb7"
+    },
+    "nsf2021.zip": {
+      "url": "https://www.nsf.gov/awardsearch/download-awards",
+      "sha256": "ca16ac1ffa85c0600a550b684a28c7f51d4a2a041457aacac28745c36a181d0b"
+    },
+    "neh.csv": {
+      "url": "https://nehopendatastorage.blob.core.windows.net/nehopendata/NEH_Grants2020s.csv",
+      "sha256": "282d57424db81a75502c2e3a1c3a78d8f2397a3062f79d8d7557fec51ac28bcf"
+    }
+  }
+}

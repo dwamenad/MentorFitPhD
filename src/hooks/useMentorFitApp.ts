@@ -327,10 +327,10 @@ export function useMentorFitApp() {
   const protectedIds = useRef<string[]>([]);
   protectedIds.current = [...shortlistIds, ...comparisonIds];
   const applyDiscovery = (keepPool:boolean, payload: Awaited<ReturnType<typeof discoverResearchers>>) => {
-    const discovered = payload.professors ?? [];
+    const discovered = [...(payload.professors ?? []),...(payload.leads ?? [])];
     setProfessors(current => {
       const retained=keepPool ? current.filter(p=>p.profileOrigin==='discovery').map(p=>p.id) : [];
-      return mergeDiscoveredProfessors(current,[...discovered,...(payload.leads ?? [])],[...protectedIds.current,...retained],payload.discoveryMeta?.generatedAt);
+      return mergeDiscoveredProfessors(current,discovered,[...protectedIds.current,...retained],payload.discoveryMeta?.generatedAt);
     });
     setDiscoveryMeta(payload.discoveryMeta ?? null);
     const degraded = payload.discoveryMeta?.sources.some(source => source.source === 'openAlex' && source.status === 'degraded');
@@ -338,7 +338,7 @@ export function useMentorFitApp() {
     return discovered.length;
   };
 
-  const refreshRecommendations = async (profile: StudentProfile, expanded = false, keepPool = false) => {
+  const refreshRecommendations = async (profile: StudentProfile, expanded = false, keepPool = false, publications=false, page?:number) => {
     search.current?.abort();
     const controller = new AbortController();
     search.current = controller;
@@ -346,9 +346,22 @@ export function useMentorFitApp() {
     recordUsage('discoveryStarted');
     setIsDiscoveringRecommendations(true);
     try {
-      const payload = await discoverResearchers(profile, controller.signal, expanded);
+      const payload = await discoverResearchers(profile, controller.signal, expanded, publications,page);
       if (controller.signal.aborted) return;
-      applyDiscovery(keepPool || expanded,payload);
+      if(publications) {
+        const additions=payload.professors ?? [];
+        if(additions.length) {
+          setProfessors(current=>sanitizePersistedProfessors([...current,...additions]));
+          setDiscoveryState(payload.partial ? 'partial' : 'ready');
+        }
+        const message=additions.length
+          ? 'Checked '+additions.length+' researchers from publications. Related work may appear under additional leads.'
+          : 'No additional publication matches. Your directory results are unchanged.';
+        if(payload.partial) toast.warning((payload.discoveryMeta?.sources.some(s=>s.detail.includes('cached OpenAlex'))
+          ? 'No usable live results. Using cached OpenAlex publications. '
+          : 'Some publication sources did not respond. ')+message);
+        else toast.info(message);
+       } else applyDiscovery(page===undefined && (keepPool || expanded),payload);
       const sources = payload.discoveryMeta?.sources ?? [];
       const partial = payload.partial || sources.some(s => s.status === 'degraded');
       recordUsage(partial ? 'partial' : 'completed', performance.now() - started,
@@ -356,6 +369,12 @@ export function useMentorFitApp() {
     } catch (error) {
       if (controller.signal.aborted) return;
       recordUsage('failed', performance.now() - started);
+      if(publications) {
+        toast.error(error instanceof Error && error.name==='RateLimitError'
+          ? 'Publication search reached its request limit. Try later. Your directory results are unchanged.'
+          : 'Publication search unavailable. Your directory results are unchanged.');
+        return;
+      }
       setDiscoveryState('error');
       if (!navigator.onLine) toast.error('Offline. Reconnect and try again.');
       else if (error instanceof Error && error.name === 'RateLimitError') toast.error(error.message);
@@ -482,13 +501,13 @@ export function useMentorFitApp() {
     void refreshRecommendations(normalizedProfile);
   };
 
-  const handleRefreshRecommendations = (expanded = false) => {
+  const handleRefreshRecommendations = (expanded = false,publications=false,page?:number) => {
     if (!studentProfile) {
       return;
     }
 
     setBootstrapProfile(null);
-    if (studentProfile.researchInterests.trim()) void refreshRecommendations(studentProfile, expanded, true);
+    if (studentProfile.researchInterests.trim()) void refreshRecommendations(studentProfile, expanded, true,publications,page);
   };
 
   const handleSignup = async (name: string, email: string, password: string) => {
@@ -550,6 +569,7 @@ export function useMentorFitApp() {
     applyWorkspace(emptyWorkspace);
     try {
       localStorage.removeItem(draftPrefix+"saved");
+      localStorage.removeItem(draftPrefix+"saved.searches");
       for (const key of Object.keys(sessionStorage)) {
         if (key.startsWith(draftPrefix)) sessionStorage.removeItem(key);
       }
@@ -591,10 +611,21 @@ export function useMentorFitApp() {
       if (!window.confirm('Remove this advisor and delete their application notes, checklist and reading list?')) return;
       setProfessors(records => records.map(p => p.id === professorId ? { ...p, application: undefined } : p));
     }
-    if (!shortlistIds.includes(professorId) && shortlistIds.length < limit) recordUsage('shortlistSaved');
+    if (shortlistIds.includes(professorId)) {
+      const previous=professors.find(p=>p.id===professorId)?.application;
+      const owner=session.current;
+      toast.success('Removed from shortlist.', {action:{label:'Undo',onClick:()=>{
+        if(owner!==session.current || owner.signal.aborted)return;
+        const workspace=currentWorkspace.current();
+        const record=workspace.professors.find(p=>p.id===professorId);
+        if(!record || workspace.shortlistIds.includes(professorId))return;
+        if(workspace.shortlistIds.length>=limit){toast.error('Your saved list is full.');return}
+        if(previous && !record.application)setProfessors(rows=>rows.map(p=>p.id===professorId?{...p,application:previous}:p));
+        setShortlistIds(ids=>Array.from(new Set([...ids,professorId])));
+      }}});
+    } else if(shortlistIds.length < limit) recordUsage('shortlistSaved');
     setShortlistIds((current) => {
       if (current.includes(professorId)) {
-        toast.success('Removed from shortlist.');
         return current.filter((id) => id !== professorId);
       }
 
@@ -630,15 +661,15 @@ export function useMentorFitApp() {
     try {await addAdvisor(person,action)} finally {setSelecting(false)}
   };
 
-  function showFaculty(query:string,country:string,doctoral:boolean,rows:Supervisor[],more:boolean,offset:number) {
+  function showFaculty(query:string,country:string,doctoral:boolean,rows:Supervisor[],more:boolean,offset:number,indexFilters?:StudentProfile['indexFilters']) {
     if (staleTab.current) return;
     const base=studentProfile ?? {...guestProfile('','',false),browseOnly:true};
-    const profile={...base,directoryQuery:query,directoryMore:more,directoryOffset:offset,
+    const profile={...base,indexFilters,directoryQuery:query,directoryMore:more,directoryOffset:offset,
       preferredCountries:normalizePreferredCountries([country]),doctoralOnly:doctoral};
-    const records:Professor[]=rows.map(row=>({
+    const records:Professor[]=rows.map(row=>row.candidate ?? ({
       id:'roster-'+encodeURIComponent([row.name,row.institution].join('|')), fullName:row.name,
-      institution:row.institution, department:row.field, countryCode:row.country, directory:row,
-      profileOrigin:'discovery',sourceType:'Faculty Page',retrievedAt:row.checked,urls:{},publications:[],
+      institution:row.institution, department:row.grant?'':row.field, countryCode:row.country, directory:row,
+      profileOrigin:'discovery',sourceType:row.grant?undefined:'Faculty Page',retrievedAt:row.checked,urls:{faculty:row.profileUrl},publications:[],
     }));
     search.current?.abort();
     setIsDiscoveringRecommendations(false);
@@ -664,7 +695,7 @@ export function useMentorFitApp() {
   const addAdvisor = async (person:Parameters<AdvisorAction>[0] | string,action:string) => {
     const profile=studentProfile ?? {...guestProfile('','',false),browseOnly:true};
     const signal=session.current.signal;
-    const {professor:p}=await ingestProfessorUrl(typeof person==='string'?person:person.source,profile,signal,typeof person==='string'?undefined:person);
+    const p=typeof person!=='string' && person.candidate ? person.candidate : (await ingestProfessorUrl(typeof person==='string'?person:person.source,profile,signal,typeof person==='string'?undefined:person)).professor;
     if(signal.aborted || staleTab.current) throw Error('Workspace changed.');
     const {professors,shortlistIds,comparisonIds}=currentWorkspace.current();
     const prior=professors.find(old=>old.id===p.id);
@@ -677,7 +708,7 @@ export function useMentorFitApp() {
     if (!studentProfile) {
       setStudentProfile(profile);
       setBootstrapProfile(null);
-      toast.message('Add your interests in Profile to assess research alignment.');
+      toast.message('Add your interests in your Research brief to assess research alignment.');
     }
     setProfessors(pool);
     if(action==='Save' && !shortlistIds.includes(record.id)) handleToggleShortlist(record.id);

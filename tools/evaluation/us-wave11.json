@@ -1,0 +1,530 @@
+{
+ "fields": [
+  "political science",
+  "psychology",
+  "history",
+  "mathematics",
+  "anthropology",
+  "computer science",
+  "chemistry",
+  "sociology"
+ ],
+ "roster": [
+  [
+   [
+    "Lorrie Frasure",
+    "ucla",
+    "https://polisci.ucla.edu/person/lorrie-frasure/"
+   ],
+   [
+    "Jonathan M. King",
+    "uga",
+    "https://spia.uga.edu/faculty-member/jonathan-m-king/"
+   ],
+   [
+    "Ricardo Ram\u00edrez",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/ricardo-ramirez"
+   ],
+   [
+    "Davide Panagia",
+    "ucla",
+    "https://polisci.ucla.edu/person/davide-panagia/"
+   ],
+   [
+    "Laura Uribe",
+    "uga",
+    "https://spia.uga.edu/faculty-member/laura-uribe/"
+   ],
+   [
+    "Ken Kollman",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/ken-kollman"
+   ],
+   [
+    "Luwei Ying",
+    "ucla",
+    "https://polisci.ucla.edu/person/luwei-ying/"
+   ],
+   [
+    "Jessica A. Schoenherr",
+    "uga",
+    "https://spia.uga.edu/faculty-member/jessica-a-schoenherr/"
+   ],
+   [
+    "Thomas Kellenberg",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/thomas-kellenberg"
+   ],
+   [
+    "Michael Ross",
+    "ucla",
+    "https://polisci.ucla.edu/person/michael-ross/"
+   ],
+   [
+    "Joseph M. Parent",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/joseph-m-parent"
+   ],
+   [
+    "Chris Tausanovitch",
+    "ucla",
+    "https://polisci.ucla.edu/person/chris-tausanovitch/"
+   ],
+   [
+    "Jazmin Sierra",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/jazmin-sierra"
+   ],
+   [
+    "Leslie Johns",
+    "ucla",
+    "https://polisci.ucla.edu/person/leslie-johns/"
+   ],
+   [
+    "An\u00edbal P\u00e9rez-Li\u00f1\u00e1n",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/anibal-perez-linan"
+   ],
+   [
+    "Giulia Sissa",
+    "ucla",
+    "https://polisci.ucla.edu/person/giulia-sissa/"
+   ],
+   [
+    "Christina Wolbrecht",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/christina-wolbrecht"
+   ],
+   [
+    "Angela Farizo McCarthy",
+    "nd",
+    "https://politicalscience.nd.edu/people/faculty/angela-farizo-mccarthy"
+   ]
+  ],
+  [
+   [
+    "Lori Gresham",
+    "uconn",
+    "https://psychology.uconn.edu/person/lori-greshmam/"
+   ],
+   [
+    "Elliot Berkman",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/psychology/all/berkman"
+   ],
+   [
+    "Vicki Magley",
+    "uconn",
+    "https://psychology.uconn.edu/person/vicki-magley/"
+   ],
+   [
+    "Jagdeep Bala",
+    "uoregon",
+    "https://cas.uoregon.edu/directory/psychology/all/jagdeep"
+   ],
+   [
+    "Roslyn Fitch",
+    "uconn",
+    "https://psychology.uconn.edu/person/roslyn-holly-fitch/"
+   ],
+   [
+    "Zhichao Xia",
+    "uconn",
+    "https://psychology.uconn.edu/person/zhichao-xia/"
+   ],
+   [
+    "Robert Astur",
+    "uconn",
+    "https://psychology.uconn.edu/person/robert-astur/"
+   ],
+   [
+    "Felicia Pratto",
+    "uconn",
+    "https://psychology.uconn.edu/person/felicia-pratto/"
+   ],
+   [
+    "Amy Gorin",
+    "uconn",
+    "https://psychology.uconn.edu/person/amy-gorin/"
+   ],
+   [
+    "Kimberli Treadwell",
+    "uconn",
+    "https://psychology.uconn.edu/person/kimberli-treadwell/"
+   ]
+  ],
+  [
+   [
+    "Kelsey Moore",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/003UH000006XKz0YAG/kelsey-moore"
+   ],
+   [
+    "Sarah Milov",
+    "virginia",
+    "https://history.virginia.edu/people/sarah-milov"
+   ],
+   [
+    "Victoria Broadus",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/00336000014TnfVAAS/victoria-rose-broadus"
+   ],
+   [
+    "Fahad Ahmad Bishara",
+    "virginia",
+    "https://history.virginia.edu/people/fahad-ahmad-bishara"
+   ],
+   [
+    "Amy E. Leonard",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014TwghAAC"
+   ],
+   [
+    "James La Fleur",
+    "virginia",
+    "https://history.virginia.edu/people/james-la-fleur"
+   ],
+   [
+    "Aviel Roshwald",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014RY3VAAW"
+   ],
+   [
+    "Kyrill Kunakhovich",
+    "virginia",
+    "https://history.virginia.edu/people/kyrill-kunakhovich"
+   ],
+   [
+    "Ananya Chakravarti",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014SrmJAAS"
+   ],
+   [
+    "Claudrena N. Harold",
+    "virginia",
+    "https://history.virginia.edu/people/claudrena-n-harold"
+   ],
+   [
+    "G\u00e1bor \u00c1goston",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?netid=agostong/"
+   ],
+   [
+    "Erin Lambert",
+    "virginia",
+    "https://history.virginia.edu/people/erin-lambert"
+   ],
+   [
+    "Maurice Jackson",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/00336000014RkhSAAS/maurice-jackson"
+   ],
+   [
+    "Joshua M. White",
+    "virginia",
+    "https://history.virginia.edu/people/joshua-m-white"
+   ],
+   [
+    "Meredith McKittrick",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/faculty-profile?id=00336000014Ri3aAAC"
+   ],
+   [
+    "Lean Sweeney",
+    "virginia",
+    "https://history.virginia.edu/people/lean-sweeney"
+   ],
+   [
+    "Mireya Loza",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/0031Q00002FzgIUQAZ/"
+   ],
+   [
+    "Elizabeth R. Varon",
+    "virginia",
+    "https://history.virginia.edu/people/elizabeth-r-varon"
+   ],
+   [
+    "Nefertiti Takla",
+    "georgetown",
+    "https://gufaculty360.georgetown.edu/s/contact/003UH000003zifBYAQ/nefertiti-takla"
+   ],
+   [
+    "Paul D. Halliday",
+    "virginia",
+    "https://history.virginia.edu/people/paul-d-halliday"
+   ]
+  ],
+  [
+   [
+    "Paul Barloon",
+    "iastate",
+    "https://math.iastate.edu/profiles/paul-barloon/"
+   ],
+   [
+    "Amanda Henson",
+    "unl",
+    "https://math.unl.edu/person/amanda-henson/"
+   ]
+  ],
+  [
+   [
+    "Eleanora A. Reber",
+    "uncw",
+    "https://www.uncw.edu/profiles/r/rebere.html"
+   ],
+   [
+    "Kris Sabbi",
+    "fsu",
+    "https://anthro.fsu.edu/person/kris-sabbi"
+   ],
+   [
+    "Angela Castillo Ardila",
+    "washington",
+    "https://anthropology.washington.edu/people/angela-castillo-ardila"
+   ],
+   [
+    "Karen B. Strier",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/strier-karen/"
+   ],
+   [
+    "Choeeta Chakrabarti",
+    "fsu",
+    "https://anthro.fsu.edu/person/choeeta-chakrabarti"
+   ],
+   [
+    "Claire Wendland",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/wendland-claire/"
+   ],
+   [
+    "Oswaldo Medina-Ram\u00edrez",
+    "fsu",
+    "https://anthro.fsu.edu/person/oswaldo-medina-ramirez"
+   ],
+   [
+    "Dean Falk",
+    "fsu",
+    "https://anthro.fsu.edu/person/dean-falk"
+   ]
+  ],
+  [
+   [
+    "Adelaida Alban Medlock",
+    "drexel",
+    "https://drexel.edu/cci/about/directory/M/Medlock-Adelaida-Alban/"
+   ],
+   [
+    "Joseph Alejandro Gallego Mejia",
+    "drexel",
+    "https://drexel.edu/cci/about/directory/G/Gallego-Mejia--Joseph%20Alejandro/"
+   ]
+  ],
+  [
+   [
+    "Matthew Zimmt",
+    "brown",
+    "https://chemistry.brown.edu/people/matthew-b-zimmt"
+   ],
+   [
+    "Swadeshmukul Santra",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/swadeshmukul-santra/"
+   ],
+   [
+    "Weijun Gui",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/weijun-gui/"
+   ],
+   [
+    "Yihang Wang",
+    "case",
+    "https://chemistry.case.edu/faculty/yihang-wang"
+   ],
+   [
+    "Jerome Robinson",
+    "brown",
+    "https://chemistry.brown.edu/people/jerome-r-robinson"
+   ],
+   [
+    "Jack Ballantyne",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/jack-ballantyne/"
+   ],
+   [
+    "Carlos A. Casta\u00f1eda",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/castaneda-carlos-a-/"
+   ],
+   [
+    "Irene Nga Wing Lee",
+    "case",
+    "https://chemistry.case.edu/faculty/irene-lee"
+   ],
+   [
+    "Matthieu Baudelet",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/matthieu-baudelet/"
+   ],
+   [
+    "Mathew M Maye",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/maye-mathew-m/"
+   ],
+   [
+    "Genevi\u00e8ve Sauv\u00e9",
+    "case",
+    "https://chemistry.case.edu/faculty/genevieve-sauve"
+   ],
+   [
+    "Qun Huo",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/qun-huo/"
+   ],
+   [
+    "James Hougland",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/hougland-james/"
+   ],
+   [
+    "Carlos E. Crespo-Hern\u00e1ndez",
+    "case",
+    "https://chemistry.case.edu/faculty/carlos-crespo-hernandez"
+   ],
+   [
+    "Shengli Zou",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/shengli-zou/"
+   ],
+   [
+    "Robert P. Doyle",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/doyle-robert/"
+   ],
+   [
+    "Shane M. Parker",
+    "case",
+    "https://chemistry.case.edu/faculty/shane-parker"
+   ],
+   [
+    "John Gordon",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/john-gordon/"
+   ],
+   [
+    "Xiaoran Hu",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/xiaoran-hu/"
+   ],
+   [
+    "Rekha Srinivasan",
+    "case",
+    "https://chemistry.case.edu/faculty/rekha-srinivasan"
+   ],
+   [
+    "Dmitry Kolpashchikov",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/dmitry-kolpashchikov/"
+   ],
+   [
+    "Atanu Acharya",
+    "syracuse",
+    "https://artsandsciences.syracuse.edu/people/faculty/atanu-acharya/"
+   ],
+   [
+    "Thomas Gray",
+    "case",
+    "https://chemistry.case.edu/faculty/thomas-gray"
+   ],
+   [
+    "Denisia Popolan-Vaida",
+    "ucf",
+    "https://sciences.ucf.edu/chemistry/person/denisia-popolan-vaida/"
+   ]
+  ],
+  [
+   [
+    "Dan Schrage",
+    "usc",
+    "https://dornsife.usc.edu/profile/dan-schrage/"
+   ],
+   [
+    "Paul Lichterman",
+    "usc",
+    "https://dornsife.usc.edu/profile/paul-lichterman/"
+   ],
+   [
+    "Timothy Biblarz",
+    "usc",
+    "https://dornsife.usc.edu/profile/tim-biblarz/"
+   ],
+   [
+    "Deisy Del Real",
+    "usc",
+    "https://dornsife.usc.edu/profile/deisy-del-real/"
+   ],
+   [
+    "Maureen Eger",
+    "usc",
+    "https://dornsife.usc.edu/profile/maureen-eger/"
+   ],
+   [
+    "Juliana McGene",
+    "usc",
+    "https://dornsife.usc.edu/profile/juliana-mc-gene/"
+   ],
+   [
+    "Dan Lainer-Vos",
+    "usc",
+    "https://dornsife.usc.edu/profile/dan-lainer-vos/"
+   ],
+   [
+    "David Brady",
+    "usc",
+    "https://priceschool.usc.edu/faculty/directory/david-brady/"
+   ],
+   [
+    "Manuel Pastor",
+    "usc",
+    "https://dornsife.usc.edu/profile/manuel-pastor/"
+   ],
+   [
+    "Manuel Castells",
+    "usc",
+    "https://dornsife.usc.edu/profile/manuel-castells/"
+   ],
+   [
+    "Karen Sternheimer",
+    "usc",
+    "https://dornsife.usc.edu/profile/karen-sternheimer/"
+   ],
+   [
+    "Dowell Myers",
+    "usc",
+    "https://dornsife.usc.edu/profile/dowell-myers/"
+   ],
+   [
+    "Leah Gose",
+    "usc",
+    "https://dornsife.usc.edu/profile/leah-gose/"
+   ],
+   [
+    "Lynne Casper",
+    "usc",
+    "https://dornsife.usc.edu/profile/lynne-casper/"
+   ],
+   [
+    "Nina Eliasoph",
+    "usc",
+    "https://dornsife.usc.edu/profile/nina-eliasoph/"
+   ],
+   [
+    "Peer C. Fiss",
+    "usc",
+    "https://dornsife.usc.edu/profile/peer-fiss/"
+   ]
+  ]
+ ]
+}

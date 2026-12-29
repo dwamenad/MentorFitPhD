@@ -15,7 +15,7 @@ export function MyProfile({profile,storageKey,onSave,onCancel,edits,onEdit}:{pro
   };
   const patch=(values:Partial<StudentProfile>)=>onEdit({profile:{...draft,...values},methods,tags});
   return <div className="mx-auto max-w-2xl space-y-4">
-    <h1 className="font-serif text-3xl font-semibold">My Profile</h1>
+    <h1 className="font-serif text-3xl font-semibold">Research brief</h1>
     <p className="text-sm text-muted-foreground">Research interests are required. All other fields are optional. Keep personal details out of search terms.</p>
     {edits && <p className="text-sm font-medium text-accent">Unsaved changes stay here while you switch tabs. Save before reloading.</p>}
     <form className="mf-panel grid min-w-0 grid-cols-1 gap-4 rounded-xl p-4 text-sm font-medium sm:p-6" onSubmit={e=>{

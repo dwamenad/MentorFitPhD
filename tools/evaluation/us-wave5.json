@@ -1,0 +1,536 @@
+{
+ "fields": [
+  "english",
+  "political science",
+  "philosophy",
+  "biology",
+  "economics",
+  "chemistry",
+  "computer science",
+  "anthropology",
+  "history",
+  "mathematics"
+ ],
+ "roster": [
+  [
+   [
+    "Olivia Lingyi Xu",
+    "yale",
+    "https://english.yale.edu/people/tenured-and-tenure-track-faculty-assistant-professors/olivia-lingyi-xu"
+   ],
+   [
+    "Pericles Lewis",
+    "yale",
+    "https://english.yale.edu/people/professors/pericles-lewis"
+   ],
+   [
+    "Caleb Smith",
+    "yale",
+    "https://english.yale.edu/people/tenured-and-tenure-track-faculty-professors-officers/caleb-smith"
+   ],
+   [
+    "Sunny Xiang",
+    "yale",
+    "https://english.yale.edu/people/tenured-and-tenure-track-faculty-associate-professors/sunny-xiang"
+   ],
+   [
+    "Alison Bechdel",
+    "yale",
+    "https://english.yale.edu/people/professors-practice-creative-writers/alison-bechdel"
+   ],
+   [
+    "Sarah Stillman",
+    "yale",
+    "https://english.yale.edu/people/professors-practice-creative-writers/sarah-stillman"
+   ],
+   [
+    "Juno Jill Richards",
+    "yale",
+    "https://english.yale.edu/people/tenured-and-tenure-track-faculty-associate-professors/juno-jill-richards"
+   ],
+   [
+    "Anne Fadiman",
+    "yale",
+    "https://english.yale.edu/people/professors-practice-creative-writers/anne-fadiman"
+   ],
+   [
+    "Anastasia Eccles",
+    "yale",
+    "https://english.yale.edu/people/tenured-and-tenure-track-faculty-assistant-professors/anastasia-eccles"
+   ],
+   [
+    "Jessica Brantley",
+    "yale",
+    "https://english.yale.edu/people/tenured-and-tenure-track-faculty-professors/jessica-brantley"
+   ]
+  ],
+  [
+   [
+    "P. Aronow",
+    "yale",
+    "https://politicalscience.yale.edu/people/p-aronow"
+   ],
+   [
+    "Kate Baldwin",
+    "yale",
+    "https://politicalscience.yale.edu/people/kate-baldwin"
+   ],
+   [
+    "Jennifer Gandhi",
+    "yale",
+    "https://politicalscience.yale.edu/people/jennifer-gandhi"
+   ],
+   [
+    "Peter Buisseret",
+    "yale",
+    "https://politicalscience.yale.edu/people/peter-buisseret"
+   ],
+   [
+    "Luca Bellodi",
+    "yale",
+    "https://politicalscience.yale.edu/people/luca-bellodi"
+   ],
+   [
+    "Ana De La O Torres",
+    "yale",
+    "https://politicalscience.yale.edu/people/ana-de-la-o-torres"
+   ],
+   [
+    "Bruce Ackerman",
+    "yale",
+    "https://politicalscience.yale.edu/people/bruce-ackerman"
+   ],
+   [
+    "Bryan Garsten",
+    "yale",
+    "https://politicalscience.yale.edu/people/bryan-garsten"
+   ],
+   [
+    "Kevin DeLuca",
+    "yale",
+    "https://politicalscience.yale.edu/people/kevin-deluca"
+   ],
+   [
+    "Dimitrios Halikias",
+    "yale",
+    "https://politicalscience.yale.edu/people/dimitrios-halikias"
+   ]
+  ],
+  [
+   [
+    "Timothy Clarke",
+    "yale",
+    "https://philosophy.yale.edu/profile/timothy-clarke"
+   ],
+   [
+    "Sun-Joo Shin",
+    "yale",
+    "https://philosophy.yale.edu/profile/sun-joo-shin"
+   ],
+   [
+    "Jacob McNulty",
+    "yale",
+    "https://philosophy.yale.edu/profile/jacob-mcnulty"
+   ],
+   [
+    "Claudia Dumitru",
+    "yale",
+    "https://philosophy.yale.edu/profile/claudia-dumitru"
+   ],
+   [
+    "Robin Dembroff",
+    "yale",
+    "https://philosophy.yale.edu/profile/robin-dembroff"
+   ],
+   [
+    "Robert Gooding-Williams",
+    "yale",
+    "https://philosophy.yale.edu/profile/robert-gooding-williams"
+   ],
+   [
+    "Joshua Knobe",
+    "yale",
+    "https://philosophy.yale.edu/profile/joshua-knobe"
+   ],
+   [
+    "L.A. Paul",
+    "yale",
+    "https://philosophy.yale.edu/profile/la-paul"
+   ],
+   [
+    "Thomas Pogge",
+    "yale",
+    "https://philosophy.yale.edu/profile/thomas-pogge"
+   ],
+   [
+    "Michael Della Rocca",
+    "yale",
+    "https://philosophy.yale.edu/profile/michael-della-rocca"
+   ]
+  ],
+  [
+   [
+    "Mohamed A. F. Noor",
+    "duke",
+    "https://scholars.duke.edu/person/noor"
+   ],
+   [
+    "Paul Mitaari Magwene",
+    "duke",
+    "https://scholars.duke.edu/person/paul.magwene"
+   ],
+   [
+    "Gregory Allan Wray",
+    "duke",
+    "https://scholars.duke.edu/person/gwray"
+   ],
+   [
+    "Susanne B Haga",
+    "duke",
+    "https://scholars.duke.edu/person/susanne.haga"
+   ],
+   [
+    "Christoph F. Schmidt",
+    "duke",
+    "https://scholars.duke.edu/person/Christoph.Schmidt"
+   ],
+   [
+    "Christine M. Drea",
+    "duke",
+    "https://scholars.duke.edu/person/cdrea"
+   ],
+   [
+    "Nina Tang Sherwood",
+    "duke",
+    "https://scholars.duke.edu/person/nina.sherwood"
+   ],
+   [
+    "Arnaldo Carreira-Rosario",
+    "duke",
+    "https://scholars.duke.edu/person/Arnaldo.Carreira_Rosario"
+   ],
+   [
+    "Francois M. Lutzoni",
+    "duke",
+    "https://scholars.duke.edu/person/francois.lutzoni"
+   ],
+   [
+    "L. Ryan Baugh",
+    "duke",
+    "https://scholars.duke.edu/person/ryan.baugh"
+   ]
+  ],
+  [
+   [
+    "Federico C Huneeus",
+    "duke",
+    "https://scholars.duke.edu/person/federico.huneeus"
+   ],
+   [
+    "Marjorie B. McElroy",
+    "duke",
+    "https://scholars.duke.edu/person/mcelroy"
+   ],
+   [
+    "Bocar A Ba",
+    "duke",
+    "https://scholars.duke.edu/person/bocar.ba"
+   ],
+   [
+    "Bahar Leventoglu",
+    "duke",
+    "https://scholars.duke.edu/person/bahar.leventoglu"
+   ],
+   [
+    "Emily A Cuddy",
+    "duke",
+    "https://scholars.duke.edu/person/emily.cuddy"
+   ],
+   [
+    "Allan Collard-Wexler",
+    "duke",
+    "https://scholars.duke.edu/person/allan.collard.wexler"
+   ],
+   [
+    "Attila Ambrus",
+    "duke",
+    "https://scholars.duke.edu/person/attila.ambrus"
+   ],
+   [
+    "Michelle P. Connolly",
+    "duke",
+    "https://scholars.duke.edu/person/connolly"
+   ],
+   [
+    "Lawrence Kreicher",
+    "duke",
+    "https://scholars.duke.edu/person/lawrence.kreicher"
+   ],
+   [
+    "Kyle Jurado",
+    "duke",
+    "https://scholars.duke.edu/person/kyle.jurado"
+   ]
+  ],
+  [
+   [
+    "Charlie T. Cox",
+    "duke",
+    "https://scholars.duke.edu/person/charlie.cox"
+   ],
+   [
+    "Benjamin J. Wiley",
+    "duke",
+    "https://scholars.duke.edu/person/benjamin.wiley"
+   ],
+   [
+    "Emily R. Derbyshire",
+    "duke",
+    "https://scholars.duke.edu/person/emily.derbyshire"
+   ],
+   [
+    "Michael J. Therien",
+    "duke",
+    "https://scholars.duke.edu/person/michael.therien"
+   ],
+   [
+    "Matthew L Becker",
+    "duke",
+    "https://scholars.duke.edu/person/Matthew.Becker"
+   ],
+   [
+    "Weitao Yang",
+    "duke",
+    "https://scholars.duke.edu/person/weitao.yang"
+   ],
+   [
+    "Stephen L Craig",
+    "duke",
+    "https://scholars.duke.edu/person/stephen.craig"
+   ],
+   [
+    "Edwin Alfonzo",
+    "duke",
+    "https://scholars.duke.edu/person/edwin.alfonzo"
+   ],
+   [
+    "David N. Beratan",
+    "duke",
+    "https://scholars.duke.edu/person/david.beratan"
+   ],
+   [
+    "Aaron D. Franklin",
+    "duke",
+    "https://scholars.duke.edu/person/aaron.franklin"
+   ]
+  ],
+  [
+   [
+    "Xiaowei Yang",
+    "duke",
+    "https://scholars.duke.edu/person/xiaowei.yang"
+   ],
+   [
+    "Debmalya Panigrahi",
+    "duke",
+    "https://scholars.duke.edu/person/debmalya.panigrahi"
+   ],
+   [
+    "Kristin V Stephens-Martinez",
+    "duke",
+    "https://scholars.duke.edu/person/Kristin.Stephens-Martinez"
+   ],
+   [
+    "Brandon Fain",
+    "duke",
+    "https://scholars.duke.edu/person/brandon.fain"
+   ],
+   [
+    "Alexander Steiger",
+    "duke",
+    "https://scholars.duke.edu/person/alexander.steiger"
+   ],
+   [
+    "Pardis Emami-Naeini",
+    "duke",
+    "https://scholars.duke.edu/person/pardis.emami_naeini"
+   ],
+   [
+    "Lisa Wills",
+    "duke",
+    "https://scholars.duke.edu/person/Lisa.Wills"
+   ],
+   [
+    "Monica Agrawal",
+    "duke",
+    "https://scholars.duke.edu/person/monica.agrawal"
+   ],
+   [
+    "Xiaobai Sun",
+    "duke",
+    "https://scholars.duke.edu/person/xiaobai.sun"
+   ],
+   [
+    "Michael Reiter",
+    "duke",
+    "https://scholars.duke.edu/person/Michael.Reiter"
+   ]
+  ],
+  [
+   [
+    "Emiko Ohnuki-Tierney",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/ohnuki-tierney-emiko/"
+   ],
+   [
+    "Falina Enriquez",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/enriquez-falina/"
+   ],
+   [
+    "Fumie Iizuka",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/iizuka-fumie/"
+   ],
+   [
+    "J. Mark Kenoyer",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/kenoyer-j-mark/"
+   ],
+   [
+    "Travis Pickering",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/pickering-travis/"
+   ],
+   [
+    "Veronika Kusumaryati",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/kusumaryati-veronika/"
+   ],
+   [
+    "Margaret Bryer",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/bryer-margaret/"
+   ],
+   [
+    "John Hawks",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/hawks-john/"
+   ],
+   [
+    "Leonie Schulte",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/schulte-leonie/"
+   ],
+   [
+    "Maria Lepowsky",
+    "wisc",
+    "https://www.anthropology.wisc.edu/staff/lepowsky-maria/"
+   ]
+  ],
+  [
+   [
+    "David Brakke",
+    "osu",
+    "https://history.osu.edu/people/brakke.2"
+   ],
+   [
+    "Stephanie J. Shaw",
+    "osu",
+    "https://history.osu.edu/people/Shaw.1"
+   ],
+   [
+    "Christopher Otter",
+    "osu",
+    "https://history.osu.edu/people/Otter.4"
+   ],
+   [
+    "Joan E. Cashin",
+    "osu",
+    "https://history.osu.edu/people/cashin.2"
+   ],
+   [
+    "Daniel Rivers",
+    "osu",
+    "https://history.osu.edu/people/rivers.91"
+   ],
+   [
+    "Yiğit Akin",
+    "osu",
+    "https://history.osu.edu/people/akin.16"
+   ],
+   [
+    "Sarah Van Beurden",
+    "osu",
+    "https://history.osu.edu/people/van-beurden.1"
+   ],
+   [
+    "Heather J. Tanner",
+    "osu",
+    "https://history.osu.edu/people/tanner.87"
+   ],
+   [
+    "Ryan Fontanilla",
+    "osu",
+    "https://history.osu.edu/people/fontanilla.1"
+   ],
+   [
+    "Lydia Walker",
+    "osu",
+    "https://history.osu.edu/people/walker.1380"
+   ]
+  ],
+  [
+   [
+    "Sanjeevi Krishnan",
+    "osu",
+    "https://math.osu.edu/people/krishnan.118"
+   ],
+   [
+    "Kenneth Ng",
+    "osu",
+    "https://math.osu.edu/people/ng.499"
+   ],
+   [
+    "Thomas O'Leary-Roseberry",
+    "osu",
+    "https://math.osu.edu/people/oleary-roseberry.1"
+   ],
+   [
+    "Alexandro Luna",
+    "osu",
+    "https://math.osu.edu/people/luna.165"
+   ],
+   [
+    "Rima Chatterjee",
+    "osu",
+    "https://math.osu.edu/people/chatterjee.198"
+   ],
+   [
+    "Maria Han Veiga",
+    "osu",
+    "https://math.osu.edu/people/hanveiga.1"
+   ],
+   [
+    "Micah Chrisman",
+    "osu",
+    "https://math.osu.edu/people/chrisman.76"
+   ],
+   [
+    "Beibei Liu",
+    "osu",
+    "https://math.osu.edu/people/liu.11302"
+   ],
+   [
+    "Sergei Korotkikh",
+    "osu",
+    "https://math.osu.edu/people/korotkikh.1"
+   ],
+   [
+    "Crichton Ogle",
+    "osu",
+    "https://math.osu.edu/people/ogle.1"
+   ]
+  ]
+ ]
+}

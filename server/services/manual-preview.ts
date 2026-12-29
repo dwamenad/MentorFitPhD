@@ -1,5 +1,5 @@
 import { campusKey, personKey } from '../../src/lib/appointments.js';
-import { directoryMatch } from '../faculty/supervisors.js';
+import { directoryMatch, profileByUrl } from '../faculty/supervisors.js';
 import { resolveAuthor, fetchOpenAlexAuthorWorks, buildDiscoveryQueries } from './openalex.js';
 import { buildDiscoveredProfessor } from '../discovery.js';
 import { buildProfessorProfile, computeMatch, type SourcePreview } from '../../src/lib/mentor-engine.js';
@@ -18,7 +18,7 @@ export function validProfile(value: unknown): value is StudentProfile {
     && Object.values(p.preferences).every(Number.isFinite));
 }
 
-export async function manualPreview(url: string, profile: StudentProfile, fixture?: SourcePreview, selection?: unknown) {
+export async function manualPreview(url: string, profile: StudentProfile, fixture?: SourcePreview, selection?: unknown, enrich=false) {
   let parsed: URL;
   try {
     if (url.length > 2048) throw new Error();
@@ -29,7 +29,7 @@ export async function manualPreview(url: string, profile: StudentProfile, fixtur
   }
   const selected=selection as Record<string,unknown> | undefined;
   const row=selected && typeof selected.name==='string' && typeof selected.institution==='string' && typeof selected.country==='string'
-    ? directoryMatch(selected.name,selected.institution,selected.country,url) : undefined;
+    ? directoryMatch(selected.name,selected.institution,selected.country,url) : selection || fixture ? undefined : profileByUrl(parsed.href);
   if (selection && !row) return {status:400,body:{error:'Directory entry unavailable. Refresh the directory.'}};
   const preview:SourcePreview = row ? {title:row.name,headings:[],description:row.field,fetched:true,
     sourceType:'Faculty Page',sourceReliability:.85,retrievedAt:row.checked} : {...(fixture ?? await fetchSourcePreview(parsed.href))};
@@ -40,9 +40,9 @@ export async function manualPreview(url: string, profile: StudentProfile, fixtur
   let professor = buildProfessorProfile(parsed.href, preview, profile);
   professor.retrievedAt = preview.retrievedAt;
   if (row) professor={...professor,id:'roster-'+encodeURIComponent([row.name,row.institution].join('|')),
-    fullName:row.name,institution:row.institution,department:row.field,countryCode:row.country,directory:row,urls:{}};
+    fullName:row.name,institution:row.institution,department:row.grant?'':row.field,countryCode:row.country,directory:row,urls:{faculty:row.profileUrl}};
   const orcid=preview.sourceType==='ORCID' ? parsed.pathname.split('/')[1] : preview.linkedOrcid;
-  if (!fixture && (row || orcid)) {
+  if (enrich && !fixture && (row || orcid)) {
     const name=row?.name ?? (preview.sourceType==='ORCID'?preview.title:professor.fullName) ?? '';
     const candidate=await resolveAuthor(name,row?.institution,orcid).catch(()=>undefined);
     if (candidate) {

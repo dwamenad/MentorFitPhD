@@ -9,9 +9,8 @@ const input = 'block mt-1 w-full min-w-0 rounded-lg border bg-background px-3 py
 const label = 'block min-w-0 text-xs font-semibold text-muted-foreground';
 const action = 'min-h-10 text-sm font-semibold text-accent hover:underline';
 
-export function SavedTools({ records, stage, onStage, reading, onReading }: {
+export function SavedTools({ records, stage, onStage }: {
   records: Professor[]; stage: string; onStage: (s: string) => void;
-  reading: boolean; onReading: (v: boolean) => void;
 }) {
   const unread = records.flatMap(p => application(p).papers).filter(p => !p.read).length;
   return <div className="flex flex-wrap items-center gap-2">
@@ -19,7 +18,7 @@ export function SavedTools({ records, stage, onStage, reading, onReading }: {
       <option value="">All stages</option>
       {stages.map(s => <option key={s}>{s}</option>)}
     </select>
-    <Button variant={reading ? 'default' : 'outline'} aria-pressed={reading} onClick={() => onReading(!reading)}>Reading list · {unread} unread</Button>
+    <span className="text-sm">{unread} unread papers</span>
     <div className="flex flex-wrap gap-4 sm:ml-auto">
       <button className={action} disabled={!records.length} onClick={() => download('mentorfit-saved.csv', exportText(records, true))}>Export CSV</button>
       <button className={action} disabled={!records.length} onClick={() => download('mentorfit-saved.txt', exportText(records, false))}>Export report</button>
@@ -38,7 +37,7 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
   const text = draft(professor, profile);
   const papers = <section className="space-y-3">
     <h3 className="font-serif text-xl">Reading list</h3>
-    {!a.papers.length && <p className="text-sm text-muted-foreground">Open View profile, then Research to save papers here.</p>}
+    {!a.papers.length && <p className="text-sm text-muted-foreground">Open View profile, then Publications to save papers here.</p>}
     {a.papers.map((paper, index) => {
       const url = paperUrl(paper.id);
       const update = (changes: Partial<typeof paper>) => patch({ papers: a.papers.map((p,i) => i === index ? { ...p, ...changes } : p) });
@@ -61,7 +60,7 @@ export function ApplicationEditor({ professor, profile, onChange, reading }: {
   </article>;
   return <details className="rounded-xl border bg-card p-3 text-sm [overflow-wrap:anywhere]">
     <summary className="cursor-pointer py-1 font-semibold text-accent">
-      <span>Manage application · {a.stage}</span>{a.deadline && ' · ' + a.deadline}
+      <span className="mr-3">Private notes · {a.papers.length} saved {a.papers.length===1?'paper':'papers'}</span><span>Manage application · {a.stage}</span>{a.deadline && ' · ' + a.deadline}
     </summary>
     <div className="mt-4 grid min-w-0 gap-5 md:grid-cols-2">
       <section className="min-w-0 space-y-3">
