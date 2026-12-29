@@ -23,6 +23,8 @@ def main():
         if not args.fetch or not log.exists() or log.stat().st_size==before:break
     run('roster-headings')
     run('department-candidates','--mapped-only',*(['--snapshot'] if args.snapshot else []))
-    if args.snapshot:run('researcher-registry')
+    if args.snapshot:
+        run('roster-supplement')
+        run('researcher-registry')
 
 if __name__=='__main__':main()

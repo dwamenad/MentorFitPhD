@@ -17,7 +17,7 @@ function review(source:string,name:string,url?:string,school?:string,field?:stri
   if(reason){n.excluded++;rejects.push({source,name,url,reason})}
   return !reason;
 }
-for(const file of ['directory','profile-subjects','research-profiles','us-people','us-index','us-rosters','us-profiles','us-departments','us-candidates','us-publications','local-papers']){
+for(const file of ['directory','profile-subjects','research-profiles','us-people','us-index','us-rosters','us-profiles','us-departments','us-supplement','us-candidates','us-publications','local-papers']){
   const packed=file.startsWith('us-')&&file!=='us-people'||file==='local-papers';
   const path=file==='local-papers'?'.data/mentorfit/publication-index.json.gz':dir+file+'.json'+(packed?'.gz':'');
   if(!existsSync(path)&&file==='local-papers')continue;
@@ -30,7 +30,7 @@ for(const file of ['directory','profile-subjects','research-profiles','us-people
   }else if(data.records){
     data.records=data.records.filter(({professor:p}:{professor:{fullName:string;institution:string}})=>review(file,p.fullName,undefined,p.institution));
   }else if(file==='us-people')data=data.filter((r:{name:string})=>review(file,r.name));
-  else data=data.filter((r:string[])=>packed?review(file,r[1],file==='us-departments'?r[5]:undefined,file==='us-candidates'?r[2]:units.get(r[0])?.name,file==='us-departments'?r[3]:undefined,units.get(r[0])?.host):review(file,r[0],undefined,r[1],r[3]));
+  else data=data.filter((r:string[])=>packed?review(file,r[1],file==='us-departments'?r[5]:undefined,file==='us-candidates'?r[2]:units.get(r[0])?.name,['us-departments','us-supplement'].includes(file)?r[3]:undefined,units.get(r[0])?.host):review(file,r[0],undefined,r[1],r[3]));
   if(apply&&packed&&file!=='local-papers'&&rejects.length>before){
     if(!data.length&&!data.people?.length&&!data.records?.length)throw Error('Empty index');
     writeFileSync(audit+'/'+file+'.gz',bytes);

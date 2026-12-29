@@ -15,6 +15,8 @@ def campus():
     for unit,name,field,profile,date,*_ in load('us-profiles'):
         yield unit,name,'Profile',field,profile,profile,date
     yield from load('us-departments')
+    for unit,name,role,field,directory,date in load('us-supplement'):
+        yield unit,name,role,field,directory,None,date
 
 def independent_orcid(unit,url):
     if not url:return set()
