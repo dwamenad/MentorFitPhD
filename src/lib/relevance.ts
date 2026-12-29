@@ -1,3 +1,4 @@
+import {programFor} from './program-evidence.js';
 import { conflictsWithDiscipline } from './discipline.js';
 import type { Professor, Publication, StudentProfile } from '../types.js';
 import { reviewed, reviews, memorial, validDirectory, verifiedFaculty, lastPublicationYear } from './appointments.js';
@@ -81,7 +82,7 @@ export function doctoral(p:Professor) {
   const row=p.directory;
   if (!row || !validDirectory(p)) return false;
   const indexed=reviews.find(r=>r.institution===row.institution && r.name===row.name);
-  return Boolean(row.confirmed && (!indexed || indexed.doctoral));
+  return Boolean(row.confirmed && programFor(row) && (!indexed || indexed.doctoral));
 }
 
 export function alignmentLabel(match:import('../types.js').MatchResult, p:Professor) {

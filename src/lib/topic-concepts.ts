@@ -1,7 +1,8 @@
 // Directional subtopics for discovery. A child does not imply every sibling.
 // Keep broader or adjacent fields out of the direct-topic tier.
 const subfields:Record<string,string[]> = {
-  'machine learning':['deep learning','supervised learning','unsupervised learning','transfer learning','federated learning'],
+  'business':['business administration','business analytics','corporate finance','financial accounting','managerial accounting','supply chain management','marketing strategy','organizational behavior','entrepreneurship','strategic management','consumer behavior','operations management'],
+  'machine learning':['statistical learning','representation learning','graph neural networks','deep learning','supervised learning','unsupervised learning','transfer learning','federated learning'],
   'psychology':['cognitive psychology','social psychology','developmental psychology','psychological science','psychological research'],
   'biology':['genomics','molecular genetics','cell signaling','cell signalling','evolutionary ecology','microbial ecology','gene expression'],
   'chemistry':['chemical synthesis','organic synthesis','catalysis','electrochemistry','photochemistry','analytical chemistry'],

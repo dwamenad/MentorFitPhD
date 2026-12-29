@@ -152,8 +152,8 @@ test('US campus search reconciles all research institutions and separates facult
       assert.equal(supervisors({country:'US',query:'',unit:row.id},now)?.total,row.listed);
     }
   }
-  assert.deepEqual([ids.size,populated,listed,eligible],[891,118,9095,4023]);
-  assert.equal(supervisors({...input,doctoral:true},now)?.total,12);
+  assert.deepEqual([ids.size,populated,listed,eligible],[891,118,9095,201]);
+  assert.equal(supervisors({...input,doctoral:true},now)?.total,7);
   assert.equal(supervisors({...input,institution:'198419',query:'Computer Science'},now)?.total,1);
   assert.equal(supervisors({...input,country:'AU'},now),undefined);
   assert.equal(supervisors({...input,mode:'people',unit:'bogus'},now),undefined);
@@ -185,7 +185,7 @@ test('award leads require opt-in and never qualify as doctoral supervision',()=>
   const count=supervisors(input,now)!.total!;
   const expanded=supervisors({...input,grants:true,offset:count},now)!;
   assert.ok(expanded.total!>count && expanded.records.every(r=>'grant' in r && r.grant && !r.confirmed));
-  assert.equal(supervisors({...input,grants:true,doctoral:true},now)?.total,4023);
+  assert.equal(supervisors({...input,grants:true,doctoral:true},now)?.total,201);
   assert.equal(supervisors({...input,grants:'true'},now),undefined);
   assert.equal(supervisors({...input,grants:true,country:'GB'},now),undefined);
   assert.equal(supervisors({...input,unit:'142115',doctoral:true},now)?.total,0);
@@ -252,5 +252,5 @@ test('multi-campus mentorship lists require affiliation evidence and dissertatio
   const network=rows.filter(p=>p.subjects.some(([,u])=>u.includes('ireach.georgetown.edu')));
   assert.ok(network.length>0 && network.every(p=>p.role.includes('Georgetown University')));
   assert.ok(!rows.some(p=>p.name==='Mina Sedrak' && p.unit==='131496'));
-  assert.ok(rows.some(p=>p.name==='Scott McCalla' && p.unit==='484613' && p.confirmed && p.role.includes('dissertation chair')));
+  assert.ok(rows.some(p=>p.name==='Scott McCalla' && p.unit==='484613' && !p.confirmed && p.role.includes('dissertation chair')));
 });

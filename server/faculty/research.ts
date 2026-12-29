@@ -46,7 +46,7 @@ function postings(country:string) {
   if(cached) return cached;
   const map=new Map<string,Entry[]>();
   function add(row:Listing) {
-    if(identityIssue(row.name,row.profileUrl,row.institution))return;
+    if(/emeritus|appointment requires confirmation/i.test(row.role) || identityIssue(row.name,row.profileUrl,row.institution))return;
     for(const [field,source,end] of row.subjects) {
       const label=' '+canonical(field)+' ';
       const expiry=end||row.expiry;
@@ -59,7 +59,10 @@ function postings(country:string) {
       }
     }
   }
-  for(const row of faculty(country)) add(row);
+  for(const {supplemental,...row} of faculty(country)){
+    add(row);
+    if(supplemental) add({...row,confirmed:false,role:'Research profile',subjects:supplemental});
+  }
   // A standalone profile never inherits eligibility from a similarly named roster entry.
   for(const description of descriptions) if(description[2]===country) add(listing(description));
   if(country==='US') {
@@ -131,12 +134,20 @@ export function researchListings(profile:StudentProfile, expanded:boolean,
       // For a discipline query, a dedicated appointment with an official
       // profile outranks a passing reference in another department's bio.
       const appointment=primary ? (row.profileUrl ? 36 : 12) : 0;
-      const score=appointment+(exact||complete?100:0)+(specific ? 18 : detail ? 14 : 0)+(row.grant?0:25)+(primary||contains(focus)?65:exact?55:complete?45:0)+
+      // Reward corroborating subfields, not repetition of a query or an
+      // unrelated supervisor credential. Penalize long mixed-topic tag lists.
+      const depth=new Set(subtopics(focus).filter(contains)).size;
+      const technical=/^(artificial intelligence|ai|machine learning)$/.test(focus);
+      const method=technical && /\b(neural networks?|algorithms?|explainable|interpretable|adversarial|optimization|robustness|statistical learning|transformers?|reinforcement learning|trustworthy|generative models?)\b/.test(label);
+      const specialization=exact && !row.grant ? Math.min(3,depth)*16 + (method?28:0)
+        + (focus==='business' && depth?36:0) - (technical && field.split(/[,;]/).length>5 && !method ? 24:0)
+        - (/teaching professor|lecturer|adjunct|instructor/i.test(row.role)?15:0) : 0;
+      const score=specialization+appointment+(exact||complete?100:0)+(specific ? 18 : detail ? 14 : 0)+(row.grant?0:25)+(primary||contains(focus)?65:exact?55:complete?45:0)+
         (row.confirmed?5:0)+(primary?words.length:shared)*2+(profile.methods??[]).filter(m=>contains(canonical(m))).length;
       const key=JSON.stringify([row.country,row.unit || campusKey(row.institution),personKey(row.name)]);
       if((hits.get(key)?.score??-1)>=score) continue;
       const {subjects,acronym,...person}=row;
-      hits.set(key,{score,record:{...person,field,source,connection:exact||complete?'topic':'field'}});
+      hits.set(key,{score,record:{...person,topicStrength:specialization,field,source,connection:exact||complete?'topic':'field'}});
     }
   }
   const seen=new Map<string,number>();

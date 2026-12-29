@@ -1,5 +1,5 @@
 import {identityIssue} from '../src/lib/faculty-identity.js';
-import { appointment, reconcile, campusKey, memorial } from '../src/lib/appointments.js';
+import { appointment, reconcile, campusKey, personKey, memorial } from '../src/lib/appointments.js';
 import { directoryMatch } from './faculty/supervisors.js';
 import { relevance } from '../src/lib/relevance.js';
 import { getCountryLabel, normalizePreferredCountries } from '../src/lib/countries.js';
@@ -251,6 +251,20 @@ function buildBio(name: string, institution: string, department: string, author:
   ].filter(Boolean).join(' '));
 }
 
+export function matchesByline(author:OpenAlexAuthor, work:OpenAlexWork){
+  const id=author.id.split('/').pop();
+  const byline=work.authorships?.filter(a=>a.author?.id?.split('/').pop()===id);
+  if(!id || byline?.length!==1)return false;
+  const {author:credit,institutions}=byline[0];
+  if(credit?.orcid && author.orcid && normalizeOrcid(credit.orcid)!==normalizeOrcid(author.orcid))return false;
+  if(credit?.display_name && author.display_name && personKey(credit.display_name)!==personKey(author.display_name))return false;
+  const campuses=[...(author.last_known_institutions??[]),...(author.affiliations??[])
+    .filter(a=>!work.publication_year || a.years.includes(work.publication_year)).map(a=>a.institution)];
+  const comparable=(institutions??[]).filter(i=>i.id || i.display_name);
+  return !comparable.length || !campuses.length || comparable.some(i=>campuses.some(c=>
+    i.id && c.id ? i.id===c.id : !!i.display_name && !!c.display_name && campusKey(i.display_name)===campusKey(c.display_name)));
+}
+
 export async function buildDiscoveredProfessor(candidate: CandidateAuthor, preferredCountries: string[], publicGuest = false, topicQuery='', sample?:{author:OpenAlexAuthor;recent:OpenAlexWork[];related:OpenAlexWork[]}): Promise<DiscoveryBuildResult | null> {
   const [author, recent,related] = sample ? [sample.author,sample.recent,sample.related] as const : await Promise.all([
     fetchOpenAlexAuthor(candidate.authorId),
@@ -262,7 +276,7 @@ export async function buildDiscoveredProfessor(candidate: CandidateAuthor, prefe
     throw new Error('Mismatched author record');
   }
   const works = [...new Map([...candidate.matchedWorks, ...related,...recent]
-    .filter(work => work.authorships?.some(a => a.author?.id?.split('/').pop() === candidate.authorId))
+    .filter(work => matchesByline(author,work))
     .map(work => [work.id, work])).values()];
   if (works.length === 0) {
     return null;

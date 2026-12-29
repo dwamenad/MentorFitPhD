@@ -1,6 +1,6 @@
 import {candidates} from '../faculty/candidates.js';
 import {equivalentTopics} from '../../src/lib/topic-concepts.js';
-import {personKey} from '../../src/lib/appointments.js';
+import {campusKey,personKey} from '../../src/lib/appointments.js';
 import {identityIssue} from '../../src/lib/faculty-identity.js';
 import {matchesIndexFilters} from '../../src/lib/index-filters.js';
 import {readFile} from 'node:fs/promises';
@@ -18,6 +18,12 @@ export function rankIndexed(records:IndexedAuthor[],profile:StudentProfile,now=D
   return records.flatMap(({expires,professor:p})=>{
     if(identityIssue(p.fullName,undefined,p.institution)||!matchesIndexFilters(p,profile.indexFilters) || !(expires>now) || memorial(p) || (profile.doctoralOnly && !doctoral(p))) return [];
     if(profile.preferredCountries.length && !profile.preferredCountries.some(code=>code===p.countryCode))return [];
+    const identity=p.identityResolution;
+    const id=identity?.identifiers.openAlexId?.split('/').pop();
+    if(identity?.possibleDuplicateIds?.length || p.claims?.some(c=>c.conflict) ||
+      identity?.warnings?.some(w=>w.includes('Conflicting ORCID')) ||
+      (id && p.id.startsWith('openalex-') && p.id.toLowerCase()!=='openalex-'+id.toLowerCase()))return [];
+    if(p.affiliationHistory?.length && !p.affiliationHistory.some(a=>campusKey(a.institution)===campusKey(p.institution)))return [];
     const scores=p.publications.map(work=>relevance(profile,work).score);
     const strong=scores.filter(score=>score>=55);
     if(!strong.length)return [];

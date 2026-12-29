@@ -22,7 +22,7 @@ function current(reviewed: number, now: number, expiry?:string) {
 
 // Use the same reviewed roles for browsing and discovery.
 function countryIndex(country: string, projects=false) {
-  return Array.from(projects ? usProjects() : faculty(country)).map(({subjects, acronym, ...person}) => {
+  return Array.from(projects ? usProjects() : faculty(country)).map(({subjects, supplemental, acronym, ...person}) => {
     const school = words(person.institution + ' ' + acronym);
     const tokens = [...school, ...words(person.name)];
     const evidence = subjects.map(([field,source,end]) => ({field,source,end,terms:words(field)}));

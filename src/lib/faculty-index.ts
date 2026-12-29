@@ -22,7 +22,7 @@ export const countries = {
 export type Supervisor = {
   name: string; country: keyof typeof countries; field: string; institution: string;
   candidate?: import('../types.js').Professor;
-  profileUrl?: string; connection?: 'field'|'topic'; grant?: boolean; confirmed: boolean; role: string; source: string; checked: string;
+  topicStrength?:number; profileUrl?: string; connection?: 'field'|'topic'; grant?: boolean; confirmed: boolean; role: string; source: string; checked: string;
 };
 export type School = {
   id:string; name:string; city:string; state:string; fields:string[]; host:string;

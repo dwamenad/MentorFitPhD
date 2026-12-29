@@ -1,7 +1,7 @@
 import {identityIssue} from '../../src/lib/faculty-identity.js';
 import rows from './directory.json' with {type:'json'};
 import profiles from './research-profiles.json' with {type:'json'};
-import { listing } from './directory.js';
+import { assessListing, listing } from './directory.js';
 import { usCatalog } from './us-index.js';
 
 // Keep reviewed research descriptions independent of the synced role snapshot.
@@ -19,10 +19,16 @@ export function* faculty(country?: string) {
     const person=listing(row);
     const extra=research.get(key(row));
     if (extra && extra[6]>=row[6]) person.subjects.push(...listing(extra).subjects);
-    yield person;
+    const assessed=assessListing(person);
+
+    if(assessed.confirmed && assessed.subjects.length<person.subjects.length){
+      // Keep additional biography text out of the program evidence.
+      assessed.supplemental=person.subjects.filter(pair=>!assessed.subjects.includes(pair));
+    }
+    yield assessed;
   }
-  if (!country || country==='US') yield* usCatalog();
+  if (!country || country==='US') for(const person of usCatalog()) yield assessListing(person);
   for (const row of profiles) {
-    if (!identityIssue(row[0]) && (!country || row[2]===country) && !roster.has(key(row))) yield listing(row);
+    if (!identityIssue(row[0]) && (!country || row[2]===country) && !roster.has(key(row))) yield assessListing(listing(row));
   }
 }

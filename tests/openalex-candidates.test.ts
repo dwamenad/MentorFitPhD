@@ -17,10 +17,10 @@ test('local authors have stable IDs and no inferred teaching roles',async t=>{
   const all=candidates({now});
   assert.equal(new Set(all.map(r=>r.candidate!.id)).size,all.length);
   // Snapshot checks run after the last observation in this release.
-  // Identity audit removed 96 evidence rows across 88 author IDs.
+  // Four additional IDs had inconsistent names at the same campus.
   assert.ok(all.every(r=>!identityIssue(r.name)));
-  assert.equal(all.length,69113);
-  assert.equal(all.filter(r=>r.candidate!.publications.length).length,55707);
+  assert.equal(all.length,69109);
+  assert.equal(all.filter(r=>r.candidate!.publications.length).length,55703);
   assert.ok(all.every(r=>!r.confirmed && !r.candidate!.directory));
   const sample=all.find(r=>!r.candidate!.publications.length && r.name.length>5)!;
   assert.ok(sample);

@@ -1,3 +1,4 @@
+import {programFor} from '@/lib/program-evidence';
 import { ingestProfessorUrl } from '@/lib/api';
 import { programTerms, affiliationLabel, memorial, reviewed, validDirectory } from '@/lib/appointments';
 import { MatchStatus } from './MatchStatus';
@@ -127,7 +128,7 @@ export function ResearcherDetailPanel({
           <a className="text-sm text-accent underline" target="_blank" rel="noreferrer" href={'https://www.google.com/search?q='+encodeURIComponent([professor.institution,professor.department,'PhD admissions funding'].join(' '))}>Find doctoral admissions and funding</a>}
         {source && <a href={source.url} target="_blank" rel="noreferrer" className="block text-sm text-accent underline">{source.label} · check openings</a>}
         <p className="text-sm">{affiliationLabel(professor)} · {review ? <a className="text-accent underline" href={review.faculty} target="_blank" rel="noreferrer">{professor.institution} · checked {review.checked}</a> : professor.institution}</p>
-        <p className="text-sm">Supervisor eligibility · {doctoral(professor)?(review?'Potential PhD mentor listed':'Doctoral role documented'):'Unverified'}</p>
+        <p className="text-sm">Supervisor eligibility · {doctoral(professor)?'PhD mentor · '+programFor(professor.directory!):'Unverified'}</p>
         {professor.candidateEvidence && !validDirectory(professor) && <p className="text-sm">{professor.publications.length?'Publication candidate':'OpenAlex author'} · Reported affiliation only. Confirm the current appointment with the university.</p>}
         {validDirectory(professor) && professor.directory && <a className="block text-sm text-accent underline" target="_blank" rel="noreferrer" href={professor.directory.source}>{professor.directory.role} · checked {professor.directory.checked}</a>}
         {professor.directory?.grant && <a href={professor.directory.source} target="_blank" rel="noreferrer" className="block underline">Project record · faculty appointment unverified</a>}

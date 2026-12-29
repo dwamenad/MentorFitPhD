@@ -283,6 +283,8 @@ export function Dashboard({
         case 'overall':
         default:
           return Number(!!leftProfessor.retainedFromPreviousSearch) - Number(!!rightProfessor.retainedFromPreviousSearch) || Number(right.subscores.topic>=55)-Number(left.subscores.topic>=55)
+            || (activeTab==='ranked' ?
+              (rightProfessor.directory?.topicStrength??0)-(leftProfessor.directory?.topicStrength??0) : 0)
             || Number(doctoral(rightProfessor))-Number(doctoral(leftProfessor)) || right.overallScore - left.overallScore;
       }
     });
@@ -505,7 +507,7 @@ export function Dashboard({
                   />
                       {activeTab==='ranked' && <select aria-label="Recruiting status" className="min-h-11 rounded-lg border bg-card px-2" value={recruiting} onChange={event=>setRecruiting(event.target.value)}>
                         <option value="">All recruiting statuses</option>
-                        {['Open','Closed','Unknown'].map(status=><option key={status}>{status}</option>)}
+                        {['Open','Listed','Closed','Unknown'].map(status=><option key={status}>{status}</option>)}
                       </select>}
                       {activeTab==='ranked' && !studentProfile.directoryQuery && <>
                         <button aria-pressed={doctoralOnly} disabled={isDiscoveringRecommendations}

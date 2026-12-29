@@ -1,3 +1,4 @@
+import {programFor} from '@/lib/program-evidence';
 
 import { rankedReadings } from '@/lib/decision-brief';
 import { alignmentLabel } from '@/lib/relevance';
@@ -53,7 +54,7 @@ export function ProfessorCard({ professor, match, profile, isCompared, isShortli
       <div className="my-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <strong className="text-accent">{professor.candidateEvidence==='semantic'?'Semantic lead':!professor.publications.length && professor.directory?.connection ? (professor.directory.connection==='topic'?(professor.directory.grant?'Project topic':'Directory topic'):'Related field'):alignmentLabel(match,professor)}</strong>
         <span>Recruiting · {recruitingStatus(getAdmissionRecord(professor),profile)}</span>
-        <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">{doctoral(professor)?'Doctoral advisor listed':'Supervision unverified'}</span>
+        <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">{doctoral(professor)?'PhD mentor · '+programFor(professor.directory!):'Supervision unverified'}</span>
         {Boolean(professor.identityResolution?.possibleDuplicateIds.length) && <span>Possible duplicate · check identity</span>}
       </div>
       {verifiedFaculty(professor) ? <strong className="text-sm text-accent">Verified faculty listing</strong> :

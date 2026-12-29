@@ -16,7 +16,17 @@ const normalize=(s:string)=>' '+s.normalize('NFD').replace(/\p{M}/gu,'').toLower
 function entries(){
   if(!cache){
     const rows:Evidence[]=JSON.parse(gunzipSync(readFileSync(join(process.cwd(),'server/faculty/us-candidates.json.gz'))).toString());
-    cache=rows.filter(row=>!identityIssue(row[1],undefined,row[2])).map(row=>({row,start:Date.parse(row[7]),end:Date.parse(row[8]),name:personKey(row[1]),school:campusKey(row[2]),title:normalize(row[5]||'')}));
+    // Reject inconsistent bylines even on name-only searches. Never pool
+    // two different identities under a single author ID at a campus.
+    const identities=new Map<string,string>();
+    for(const [id,name,campus,unit] of rows){
+      const key=id+'|'+(unit||campusKey(campus));
+      const signature=personKey(name)+'|'+campusKey(campus);
+      identities.set(key,identities.has(key) && identities.get(key)!==signature?'':signature);
+    }
+    cache=rows.filter(([id,,campus,unit,work,title])=>/^A[0-9]+$/.test(id) &&
+      !!identities.get(id+'|'+(unit||campusKey(campus))) && !!campus.trim() &&
+      (!title || /^W[0-9]+$/.test(work))).filter(row=>!identityIssue(row[1],undefined,row[2])).map(row=>({row,start:Date.parse(row[7]),end:Date.parse(row[8]),name:personKey(row[1]),school:campusKey(row[2]),title:normalize(row[5]||'')}));
   }
   return cache;
 }
@@ -56,7 +66,7 @@ export function candidates({name='',institution='',unit,filters,topic,now=Date.n
     // For equally good name hits prefer an affiliation with a documented
     // paper. Switch the complete byline, never transfer works between schools.
     if(!hit || score>hit.score || (score===hit.score && !hit.works.length && work && title))found.set(id,{entry,score,works:work && title?[entry]:[]});
-    else if(work && title && hit.entry.row[2]===campus && score===hit.score && !hit.works.some(w=>w.row[4]===work))hit.works.push(entry);
+    else if(work && title && hit.entry.row[2]===campus && hit.entry.row[3]===code && hit.entry.name===entry.name && score===hit.score && !hit.works.some(w=>w.row[4]===work))hit.works.push(entry);
   }
   // Keep a many-author paper from occupying the entire first page.
   const seen=new Map<string,number>();
