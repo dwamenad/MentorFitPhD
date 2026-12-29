@@ -37,13 +37,19 @@ export function* usCatalog():Generator<Listing> {
   const additions=[...usProfiles()];
   const replaced=new Set(additions.map(p=>p.unit+'|'+p.name));
   yield* additions;
-  for(const row of departmentListings())if(!replaced.has(row.unit+'|'+row.name))yield row;
+  for(const row of departmentListings()){
+    const key=row.unit+'|'+row.name;
+    if(replaced.has(key))continue;
+    yield row;
+    // Prefer the named profile to a generic roster. Never inherit a role.
+    replaced.add(key);
+  }
   const {people,sources}=release();
   for(const [unit,name,role,field,index] of people)
-    if(!identityIssue(name) && (field!=='University faculty' || !replaced.has(unit+'|'+name))) yield {...base(unit,name),role,subjects:[[field,sources[index]]]};
+    if(!identityIssue(name) && (!['University faculty','Faculty roster'].includes(field) || !replaced.has(unit+'|'+name))) yield {...base(unit,name),role,subjects:[[field,sources[index]]]};
   rosters ??= JSON.parse(gunzipSync(readFileSync(join(process.cwd(),'server/faculty/us-rosters.json.gz'))).toString('utf8'));
   for(const [unit,name,role,field,index,confirmed] of rosters.people)
-    if(!identityIssue(name) && (confirmed || field!=='University faculty' || !replaced.has(unit+'|'+name))) yield {...base(unit,name),role,confirmed,checked:rosters.checked,subjects:[[field,rosters.sources[index]]]};
+    if(!identityIssue(name) && (confirmed || !['University faculty','Faculty roster'].includes(field) || !replaced.has(unit+'|'+name))) yield {...base(unit,name),role,confirmed,checked:rosters.checked,subjects:[[field,rosters.sources[index]]]};
 }
 export function* usProjects():Generator<Listing> {
   for(const [unit,name,projects] of release().investigators) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {academicSubject, identityIssue} from '../src/lib/faculty-identity';
+import {academicSubject, identityIssue, nameVariant} from '../src/lib/faculty-identity';
 import {validDirectory,verifiedFaculty} from '../src/lib/appointments';
 import {doctoral} from '../src/lib/relevance';
 import {buildWorkspaceState} from '../src/lib/workspace';
@@ -39,4 +39,15 @@ test('real faculty suggestions never return the RPI department as a person',asyn
  assert.equal(status,200);
  assert.ok('records' in body);
  for(const r of body.records)if('confirmed' in r)assert.ok(!identityIssue(r.name,r.profileUrl,r.institution,r.field));
+});
+
+test('missing middle names and compatible initials are suggestions, never identity joins',async()=>{
+  assert.ok(nameVariant('ana diaz','ana maria diaz'));
+  assert.ok(nameVariant('ana m diaz','ana maria diaz'));
+  assert.ok(!nameVariant('ana p diaz','ana maria diaz'));
+  assert.ok(!nameVariant('ana diaz','ann diaz'));
+  assert.ok(!nameVariant('ana psychology diaz','ana diaz'));
+  assert.ok(!nameVariant('diaz','ana diaz'));
+  const {body}=await queryFaculty({mode:'suggest',country:'US',query:'Owen Biesel'});
+  assert.ok('records' in body && body.records.some(r=>r.name==='Owen D. Biesel' && 'confirmed' in r && !r.confirmed));
 });

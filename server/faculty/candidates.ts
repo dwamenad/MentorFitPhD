@@ -20,14 +20,14 @@ function entries(){
   }
   return cache;
 }
-type Search={name?:string;institution?:string;unit?:string;filters?:unknown;topic?:{direct:string[];related:string[];field:string};now?:number};
+type Search={name?:string;institution?:string;unit?:string;filters?:unknown;topic?:{direct:string[];related:string[];field:string;titleOnly?:boolean};now?:number};
 export function candidates({name='',institution='',unit,filters,topic,now=Date.now()}:Search){
   const required=indexFilters(filters);
   if(required?.evidence==="faculty" || required?.projects || required?.department)return [];
   const check=compileFilters(required);
   const terms=personKey(name).split(' ').filter(Boolean);
   const school=campusKey(institution);
-  const semantic=topic ? semanticWorks(topic.direct[0]) : undefined;
+  const semantic=topic && !topic.titleOnly ? semanticWorks(topic.direct[0]) : undefined;
   // Alternative phrases bridge vocabulary gaps for narrowly defined concepts.
   if(topic && semantic && !semantic.size){
     for(const phrase of topic.direct.slice(1,5)){
@@ -38,12 +38,12 @@ export function candidates({name='',institution='',unit,filters,topic,now=Date.n
   const found=new Map<string,{entry:Entry;score:number;works:Entry[]}>();
   for(const entry of entries()){
     const [id,,campus,code,work,title]=entry.row;
-    if(now<entry.start || now>=entry.end || (unit && unit!==code))continue;
+    if(!(entry.start<=now && now<entry.end) || (unit && unit!==code))continue;
     if(school && !(' '+entry.school+' ').includes(' '+school+' '))continue;
     if(check && !check(campus,title||''))continue;
     let score=0;
     if(topic){
-      if(!title || !work)continue;
+      if(!title || !work || !/^W\d+$/.test(work))continue;
       const has=(phrase:string)=>entry.title.includes(' '+phrase+' ');
       const similarity=semantic?.get(work)??0;
       score=topic.direct.some(has)?3:topic.related.some(has)?2:similarity;
@@ -56,7 +56,7 @@ export function candidates({name='',institution='',unit,filters,topic,now=Date.n
     // For equally good name hits prefer an affiliation with a documented
     // paper. Switch the complete byline, never transfer works between schools.
     if(!hit || score>hit.score || (score===hit.score && !hit.works.length && work && title))found.set(id,{entry,score,works:work && title?[entry]:[]});
-    else if(work && title && hit.entry.row[2]===campus && score===hit.score)hit.works.push(entry);
+    else if(work && title && hit.entry.row[2]===campus && score===hit.score && !hit.works.some(w=>w.row[4]===work))hit.works.push(entry);
   }
   // Keep a many-author paper from occupying the entire first page.
   const seen=new Map<string,number>();

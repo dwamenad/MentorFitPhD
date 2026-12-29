@@ -1,3 +1,6 @@
+import {candidates} from '../faculty/candidates.js';
+import {equivalentTopics} from '../../src/lib/topic-concepts.js';
+import {personKey} from '../../src/lib/appointments.js';
 import {identityIssue} from '../../src/lib/faculty-identity.js';
 import {matchesIndexFilters} from '../../src/lib/index-filters.js';
 import {readFile} from 'node:fs/promises';
@@ -22,11 +25,26 @@ export function rankIndexed(records:IndexedAuthor[],profile:StudentProfile,now=D
   }).sort((a,b)=>b.score-a.score).slice(0,30).map(row=>row.p);
 }
 
+// When the detailed author cache expires, retain only literal title evidence
+// from the independently dated US bylines. No inferred appointment or role.
+export function titleFallback(profile:StudentProfile, now=Date.now()) {
+  const query=personKey(profile.researchInterests);
+  if(query.length<3 || profile.doctoralOnly ||
+    (profile.preferredCountries.length && !profile.preferredCountries.includes('US')))return [];
+  const direct=equivalentTopics(query);
+  return candidates({filters:profile.indexFilters, now,
+    topic:{direct,related:[],field:profile.field,titleOnly:true}})
+    .slice(0,30).map(row=>row.candidate!);
+}
+
 export async function cachedPublications(profile:StudentProfile) {
   const file=process.env.VERCEL==='1' ? join(process.cwd(),'server/faculty/us-publications.json.gz') : paperPath;
   try{
     const snapshot=JSON.parse(gunzipSync(await readFile(file)).toString('utf8'));
-    if(snapshot.version!==1)return [];
-    return rankIndexed(snapshot.records,profile);
-  }catch{return []}
+    if(snapshot.version===1){
+      const matches=rankIndexed(snapshot.records,profile);
+      if(matches.length)return matches;
+    }
+  }catch{ /* The detailed cache is optional. */ }
+  return titleFallback(profile);
 }

@@ -1,3 +1,4 @@
+import {nameVariant} from '../../src/lib/faculty-identity.js';
 import {indexFilters} from '../../src/lib/index-filters.js';
 import { countries } from '../../src/lib/faculty-index.js';
 import { personKey } from '../../src/lib/appointments.js';
@@ -26,6 +27,7 @@ export async function queryFaculty(input: unknown) {
     const pages=(country?[country]:Object.keys(countries)).map(code=>supervisors({includeAuthors:true,indexFilters:filters,country:code,query:term,offset,doctoral:doctoral===true}));
     const records=pages.flatMap(page=>page?.records ?? []).filter((row):row is import('../../src/lib/faculty-index.js').Supervisor=>'confirmed' in row && (!row.grant || !!filters?.projects));
     records.sort((a,b)=>Number(personKey(b.name)===term)-Number(personKey(a.name)===term) ||
+      Number(nameVariant(term,personKey(b.name)))-Number(nameVariant(term,personKey(a.name))) ||
       Number(b.confirmed)-Number(a.confirmed));
     return {status:200,body:{records,more:pages.some(page=>page?.more),total:pages.reduce((n,v)=>n+(v?.total??0),0),
       profiles:pages.reduce((n,v)=>n+(v?.profiles??0),0),latest:0,built:''}};

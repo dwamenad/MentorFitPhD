@@ -1,3 +1,4 @@
+import {nameVariant} from '../../src/lib/faculty-identity.js';
 import {candidates} from './candidates.js';
 import {compileFilters,indexFilters} from '../../src/lib/index-filters.js';
 import { relatedField } from '../../src/lib/discipline.js';
@@ -90,8 +91,10 @@ export function supervisors(input: Record<string,unknown>, now = Date.now()): Fa
   }
   // Partition before pagination so a common surname cannot bury an exact
   // match. Cap both prefixes at the requested page boundary.
-  const exact:Supervisor[]=[],others:Supervisor[]=[];
+  const exact:Supervisor[]=[],variants:Supervisor[]=[],others:Supervisor[]=[];
   const nameQuery=main.join(' ');
+  const queryKey=personKey(query);
+  const middle=main.slice(1,-1);
   let profiles = 0, total = 0, confirmed = 0, built = '';
   for (const {person, school:institutionWords, tokens, evidence, reviewed} of combined) {
     if (person.grant && ((!grants && !projectsOnly) || doctoral)) continue;
@@ -103,10 +106,12 @@ export function supervisors(input: Record<string,unknown>, now = Date.now()): Fa
     if (authorsOnly || (doctoral && !person.confirmed) || !matches(school,institutionWords)) continue;
     // All unmatched terms must occur in the same program as the linked evidence.
     const remaining = main.filter(term => !tokens.some(word => word.startsWith(term)));
-    const hit = evidence.find(item => (!item.end || Date.parse(item.end)>now) && matches(remaining,item.terms) && (!required || required(person.institution,item.field,person.grant)));
+    const variant=main.length>=2 && (remaining.length===0 || remaining.every(t=>middle.includes(t))) &&
+      nameVariant(queryKey,personKey(person.name));
+    const hit = evidence.find(item => (!item.end || Date.parse(item.end)>now) && (variant || matches(remaining,item.terms)) && (!required || required(person.institution,item.field,person.grant)));
     if (!hit) continue;
     total++;
-    const bucket=main.length>1 && words(person.name).join(' ')===nameQuery ? exact : others;
+    const bucket=main.length>1 && words(person.name).join(' ')===nameQuery ? exact : variant ? variants : others;
     if(bucket.length<offset+pageSize)bucket.push({...person, field:hit.field, source:hit.source});
   }
   const authors:Supervisor[]=[];
@@ -117,7 +122,7 @@ export function supervisors(input: Record<string,unknown>, now = Date.now()): Fa
       else authors.push(row);
     }
   }
-  const records=exact.concat(others,authors).slice(offset,offset+pageSize);
+  const records=exact.concat(variants,others,authors).slice(offset,offset+pageSize);
   return { records, more:total > offset+pageSize, profiles, latest:profiles, built, total, confirmed };
 }
 

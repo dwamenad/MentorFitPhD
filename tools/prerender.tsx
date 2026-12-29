@@ -42,7 +42,10 @@ const titleTag = /<title>.*?<\/title>/;
 const root = '<div id="root"></div>';
 if (!template.includes(root) || !template.match(titleTag)) throw Error('Unexpected Vite template');
 // Keep the static copy readable, but expose controls to keyboard users only once interactive.
-const disabledHome = home.replace(/<(button|input|select|textarea|form)\b/g, '<$1 inert');
+const disabledHome = home
+  .replace(/<form\b/g, '<form inert aria-hidden="true"')
+  .replace(/<(button|input|select|textarea)\b/g, '<$1 inert disabled')
+  .replaceAll('quick-search-', 'static-search-');
 writeFileSync('dist/index.html', template
   .replace(titleTag, metadata('/', 'MentorFit — Find your PhD advisor',
     'Search for PhD advisors by topic, name or university. Explore faculty profiles, check research evidence and compare your shortlist for free.'))

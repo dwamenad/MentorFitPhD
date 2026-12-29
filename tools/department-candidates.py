@@ -61,6 +61,16 @@ def structured_cards(unit,url,doc):
             field,role=pairs.popitem()
             yield name,role,field,link
 
+def personal_slug(name,path):
+    # Require a surname token or a complete first-name/initial + surname
+    # slug. Substrings such as "lee" in "college" are not corroboration.
+    parts=norm(name)
+    if len(parts)<2 or len(parts[-1])<3:return False
+    leaf=re.sub(r'\.(?:php|html?|aspx?)$', '',path.rstrip('/').split('/')[-1],flags=re.I)
+    slug=helpers['url_words'](leaf)
+    first,last=parts[0],parts[-1]
+    return last in slug or ''.join(slug) in {first+last,first[0]+last,last+first,last+first[0]}
+
 def mapped_cards(unit,url,doc,labels):
     # Navigation is only a hint. Require the department in the page heading
     # or within the same individual card. Keep labels from adjacent cards out.
@@ -89,9 +99,7 @@ def mapped_cards(unit,url,doc,labels):
             parts=urlsplit(link)
         except ValueError:continue
         if not allowed(unit,link) or parts.query or link.rstrip('/')==url.rstrip('/'):continue
-        words=helpers['url_words'](parts.path)
-        surname=norm(name)[-1]
-        if len(surname)<3 or surname not in words:continue
+        if parts.fragment or not personal_slug(name,parts.path):continue
         for el in list(a.iterancestors())[:5]:
             lines=[clean(s) for s in el.itertext() if clean(s)]
             if len(lines)>20 or helpers['invalid'].search(' '.join(lines)):break
@@ -116,6 +124,11 @@ def mapped_cards(unit,url,doc,labels):
                 tail=[role,subject]+tail[1:]
             if role.startswith('Clinical Associate '):role=role.replace('Clinical Associate ','Associate Clinical ')
             if role.startswith('Research Associate '):role=role.replace('Research Associate ','Associate Research ')
+            # Some CMS cards repeat the department after the rank. Only
+            # strip it when it agrees with the independently backed heading.
+            explicit=appointment.fullmatch(role)
+            if explicit and any(tokens(f)==tokens(explicit[1]) for f in backed):
+                role=role[:role.index('Professor')+len('Professor')]
             if not re.fullmatch(r'(?:(?:Assistant|Associate|Full) )?(?:(?:Research|Teaching|Clinical|Distinguished|University) )?Professor(?: and (?:Department Chair|Director of Graduate Studies|Associate Chair))?',role):break
             local={f for f in fields if any(tokens(f)==tokens(t) for t in tail[1:3])}
             evidence=local or backed
@@ -185,9 +198,14 @@ def main():
     hosts=collections.Counter(s['host'] for s in schools.values())
     candidates=collections.defaultdict(dict)
     known=set()
+    generic=set()
     for file in ['us-rosters','us-index']:
-        for unit,n,*_ in json.load(gzip.open(root/(file+'.json.gz')))['people']:
-            known.add((unit,tuple(norm(n))))
+        for unit,n,role,field,index,*confirmed in json.load(gzip.open(root/(file+'.json.gz')))['people']:
+            key=unit,tuple(norm(n))
+            if field in ('University faculty','Faculty roster') and not any(confirmed):
+                generic.add(key)
+            else:
+                known.add(key)
     for unit,n,*_ in json.load(gzip.open(root/'us-profiles.json.gz')):
         known.add((unit,tuple(norm(n))))
     for file in ['directory','research-profiles','profile-subjects']:
@@ -266,6 +284,7 @@ def main():
             date=datetime.datetime.fromtimestamp(path.stat().st_mtime,datetime.timezone.utc).date().isoformat()
             for name,role,field,link in rows:
                 key=unit,tuple(norm(name))
+                if key in generic and (len(key[1])<2 or not personal_slug(name,urlsplit(link).path)):continue
                 if key not in known:
                     candidates[key].setdefault(profile_key(link),[unit,name,role,field,url,link,date])
     with (work/'mapped-extraction.csv').open('w',newline='') as stream:
@@ -274,7 +293,7 @@ def main():
         writer.writerows(diagnostics)
     prior={(r[0],tuple(norm(r[1]))):r for r in previous}
     # Withhold ambiguous middle-name variants, never merge namesakes.
-    short=collections.Counter((u,n[0],n[-1]) for u,n in known|set(candidates) if len(n)>=2)
+    short=collections.Counter((u,n[0],n[-1]) for u,n in known|generic|set(candidates) if len(n)>=2)
     out=[]
     with (work/'department-conflicts.csv').open('w',newline='') as stream:
         writer=csv.writer(stream)

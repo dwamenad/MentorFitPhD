@@ -163,3 +163,19 @@ test('discipline aliases apply only to a complete field and preserve narrow qual
     indexFilters:{institution:'',department:'Psychological Sciences',method:'',projects:false,evidence:'faculty'}},true);
   assert.ok(result.leads.some(p=>p.directory?.connection==='topic' && p.directory.field==='Psychological Sciences'));
 });
+
+test('offline title matches require fresh bylines and never establish supervision',async()=>{
+  const {titleFallback}=await import('../server/services/paper-index');
+  const input={...profile,researchInterests:'artificial intelligence'};
+  const now=Date.parse('2026-12-29T12:00:00Z');
+  const rows=titleFallback(input,now);
+  assert.ok(rows.length>0);
+  for(const p of rows){
+    assert.ok(!p.directory && p.candidateEvidence==='topic' && p.publications.length);
+    assert.equal(new Set(p.publications.map(w=>w.id)).size,p.publications.length);
+    for(const w of p.publications)assert.match(w.id!,/^https:\/\/openalex.org\/W[0-9]+$/);
+  }
+  assert.deepEqual(titleFallback({...input,doctoralOnly:true},now),[]);
+  assert.deepEqual(titleFallback({...input,preferredCountries:['CA']},now),[]);
+  assert.deepEqual(titleFallback(input,Date.parse('2100-01-01')),[]);
+});

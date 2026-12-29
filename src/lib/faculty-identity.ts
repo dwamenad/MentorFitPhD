@@ -30,3 +30,17 @@ export function identityIssue(name:string,profileUrl?:string,school?:string,fiel
   }
   return undefined;
 }
+
+// Suggest plausible variants only. Never use this to join records, assign
+// appointments or open a single identity without the applicant's choice.
+export function nameVariant(queryKey:string, nameKey:string) {
+  const q=queryKey.split(' '), n=nameKey.split(' ');
+  if(q.length<2 || n.length<2 || q[0].length<2 || q[0]!==n[0] ||
+    q.at(-1)!==n.at(-1) || queryKey===nameKey)return false;
+  if(q.length===2)return true;
+  if(n.length===2)return q.slice(1,-1).every(part=>part.length===1);
+  return q.length===n.length && q.slice(1,-1).every((part,i)=>{
+    const other=n[i+1];
+    return part===other || (part.length===1 || other.length===1) && part[0]===other[0];
+  });
+}

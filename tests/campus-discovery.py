@@ -14,6 +14,15 @@ class Departments(unittest.TestCase):
         self.assertTrue(blocked('https://example.edu/colleges/engineering/'))
         self.assertFalse(blocked('https://example.edu/departments/chemistry/people/ada-lovelace/'))
 
+    def test_compact_personal_slug(self):
+        def cards(slug,role):
+            doc=html.fromstring(f'<html><title>Psychology Faculty</title><article><a href="/people/{slug}">Jane Smith</a><p>{role}</p></article></html>')
+            return list(extract('186131',url,doc,['Psychology']))
+        self.assertEqual(cards('jsmith','Professor of Psychology')[0][:3],('Jane Smith','Professor','Psychology'))
+        self.assertFalse(cards('blacksmith','Professor'))
+        self.assertFalse(cards('jsmith','Professor of History'))
+        self.assertFalse(cards('jsmith','Professor Emeritus'))
+
     def test_discovery_cooldown(self):
         import tempfile,json
         from pathlib import Path

@@ -1,4 +1,4 @@
-import {academicSubject,identityIssue} from '../lib/faculty-identity.js';
+import {academicSubject,identityIssue,nameVariant} from '../lib/faculty-identity.js';
 import type {IndexFilters} from '@/lib/index-filters';
 import {useImperativeHandle} from 'react';
 import { campusAndField, topicAlias } from '@/lib/search-focus';
@@ -86,8 +86,9 @@ export function DiscoverySearch({indexFilters,controls,directoryQuery,directoryM
         const data=await searchFaculty({mode:'suggest',indexFilters,country,query:term,institution:'',historical:false,doctoral,offset:0},request.signal);
         const matches=data.records.filter((p):p is Supervisor=>'confirmed' in p);
         const exact=matches.filter(r=>personKey(r.name)===personKey(term) || r.candidate?.id==='openalex-'+term.toLowerCase());
-        if (exact.length===1 && !exact[0].grant && !identityIssue(exact[0].name,exact[0].profileUrl,exact[0].institution,exact[0].field)) return await choose(exact[0],'View profile');
-        if (matches.length && (/^(?:university|college|department|school|université|institute) of | (?:university|college|institute)$/i.test(term) ||
+        const variants=matches.some(r=>nameVariant(personKey(term),personKey(r.name)));
+        if (!variants && exact.length===1 && !exact[0].grant && !identityIssue(exact[0].name,exact[0].profileUrl,exact[0].institution,exact[0].field)) return await choose(exact[0],'View profile');
+        if (matches.length && (variants || /^(?:university|college|department|school|université|institute) of | (?:university|college|institute)$/i.test(term) ||
             matches.some(p=>campusAndField(term,p.institution,p.field) || (' '+personKey(p.name)+' ').includes(' '+personKey(term)+' ') || (' '+personKey(p.institution)+' ').includes(' '+personKey(term)+' ')))) {
           if (workspace.showFaculty) {
             workspace.showFaculty(term,country,doctoral,matches,data.more,0,indexFilters);
