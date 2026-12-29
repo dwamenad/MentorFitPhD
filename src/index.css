@@ -468,6 +468,8 @@ article.mf-panel button {border-radius:24px}
   .intro,.composer,.field-art {animation:arrive .5s cubic-bezier(.16,.8,.25,1) backwards}
   .field-art:nth-child(2) {animation-delay:.06s}
   .field-art:nth-child(3) {animation-delay:.12s}
+  /* The static landing page already played the entrance before React took over. */
+  [data-prerendered] .home :is(.intro,.composer,.field-art) {animation:none}
   .field-art img {transition:transform .85s cubic-bezier(.2,.65,.2,1)}
   .field-art:hover img {transform:scale(1.08)}
   .field-art svg,.action,.filter-bar>button,.gallery-head button,article.mf-panel {transition:all .24s}

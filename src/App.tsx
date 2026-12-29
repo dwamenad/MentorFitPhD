@@ -1,5 +1,4 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
-import { MotionConfig, motion } from 'motion/react';
+import { Component, lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { Toaster } from 'sonner';
 
@@ -34,6 +33,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
+const WorkspaceFrame = lazy(() => import('./components/WorkspaceFrame'));
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
 const Onboarding = lazy(() => import('./components/Onboarding').then(m => ({ default: m.Onboarding })));
 const BuildStatusDialog = lazy(() => import('./components/BuildStatusDialog').then(m => ({ default: m.BuildStatusDialog })));
@@ -43,16 +43,21 @@ export default function App() {
   const app = useMentorFitApp();
   const [buildStatusOpen, setBuildStatusOpen] = useState(false);
 
+  // Keep the public HTML visible until the browser has resolved the saved session.
+  useLayoutEffect(() => {
+    if (!app.isAuthLoading) document.getElementById('public-home')?.remove();
+  }, [app.isAuthLoading]);
+
+  if (app.isAuthLoading && document.getElementById('public-home')) return null;
   if (app.isAuthLoading) return <p role="status" className="p-6">Loading workspace…</p>;
 
   return (
     <ErrorBoundary>
       <DirectoryWorkspace.Provider value={app}>
-      <MotionConfig reducedMotion="user">
         <Suspense fallback={<p role="status" className="p-6">Loading workspace…</p>}>
           <div className="min-h-screen bg-background font-sans text-foreground selection:bg-accent/15">
               {app.view === 'landing' ? (
-                <motion.div key="landing" initial={false} animate={{ opacity: 1 }}>
+                <div key="landing">
                   <Landing onAdvisor={app.actions.selectAdvisor}
                     onSignOut={app.actions.handleSignOut}
                     onStart={app.actions.handleStart}
@@ -64,17 +69,17 @@ export default function App() {
                     onOpenPricing={() => app.setPricingDialogOpen(true)}
                     onOpenBuildStatus={() => setBuildStatusOpen(true)}
                   />
-                </motion.div>
+                </div>
               ) : null}
 
               {app.view === 'onboarding' ? (
-                <motion.div key="onboarding" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                <WorkspaceFrame onboarding>
                   <Onboarding draftPrefix={app.draftPrefix} onCancel={() => app.actions.setView(app.studentProfile ? 'dashboard' : 'landing')} onComplete={app.actions.handleOnboardingComplete} initialData={app.studentProfile} />
-                </motion.div>
+                </WorkspaceFrame>
               ) : null}
 
               {app.view === 'dashboard' && app.studentProfile ? (
-                <motion.div key={app.authUser?.id ?? "guest"} initial={false} animate={{ opacity: 1 }}>
+                <WorkspaceFrame key={app.authUser?.id ?? "guest"}>
                   <Dashboard onAdvisor={app.actions.selectAdvisor}
                     onRunProfile={app.actions.handleOnboardingComplete} profileKey={app.draftPrefix+"saved"}
                     facultyIndex={app.authConfig.facultyIndex} brazilIndex={app.authConfig.brazilIndex}
@@ -103,7 +108,7 @@ export default function App() {
                     onSignOut={app.actions.handleSignOut}
                     onDownloadReport={app.actions.handleDownloadReport}
                   />
-                </motion.div>
+                </WorkspaceFrame>
               ) : null}
 
             <Suspense fallback={<p role="status">Loading dialog…</p>}>
@@ -133,7 +138,6 @@ export default function App() {
             <Toaster position="bottom-right" offset={80} mobileOffset={{ bottom: 120 }} />
           </div>
         </Suspense>
-      </MotionConfig>
       </DirectoryWorkspace.Provider>
     </ErrorBoundary>
   );

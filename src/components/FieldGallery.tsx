@@ -19,7 +19,11 @@ export function FieldGallery({search}:{search:(topic:string)=>void}) {
       {[0,1,2].map(offset=>{
         const [title,image]=fields[(first+offset)%fields.length];
         return <button type="button" key={first+'-'+image} className="field-art" onClick={()=>search(title)}>
-          <img src={'/fields/'+image+'.webp'} alt="" width="1080" height="820"/>
+          <img src={`/fields/${image}-800.webp`}
+            srcSet={`/fields/${image}-480.webp 480w, /fields/${image}-800.webp 800w, /fields/${image}.webp 1080w`}
+            sizes="(max-width: 680px) 94vw, (max-width: 1440px) 31vw, 440px"
+            fetchPriority={offset === 0 ? 'high' : 'auto'}
+            loading={offset === 0 ? 'eager' : 'lazy'} alt="" width="1080" height="820"/>
           <span>{title}<ArrowUpRight aria-hidden="true"/></span>
         </button>
       })}

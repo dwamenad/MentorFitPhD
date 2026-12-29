@@ -68,6 +68,11 @@ export function Landing({
         <footer className="mx-auto max-w-7xl px-5 py-6 text-sm text-muted-foreground md:px-10">
           <p>Guest work stays in this browser. Searches go to MentorFit and academic sources. Leave out private details. Reset your workspace before leaving a shared device.</p>
           <button className="min-h-11 underline" onClick={onOpenBuildStatus}>Service status</button>
+          <nav aria-label="About MentorFit" className="flex flex-wrap gap-x-5 underline">
+            <a className="py-3" href="/privacy/">Privacy</a>
+            <a className="py-3" href="/terms/">Terms</a>
+            <a className="py-3" href="/methodology/">Methodology</a>
+          </nav>
           <UsageControls />
         </footer>
       </main>

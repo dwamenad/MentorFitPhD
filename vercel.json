@@ -26,10 +26,6 @@
     {
       "source": "/api/:route((?!faculty-index$|discover-researchers$|ingest-profile$|advisor-awards$|guest-status$).*)",
       "destination": "/api/guest-status?route=:route"
-    },
-    {
-      "source": "/((?!api/.*).*)",
-      "destination": "/index.html"
     }
   ]
 }
