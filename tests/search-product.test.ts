@@ -179,3 +179,14 @@ test('offline title matches require fresh bylines and never establish supervisio
   assert.deepEqual(titleFallback({...input,preferredCountries:['CA']},now),[]);
   assert.deepEqual(titleFallback(input,Date.parse('2100-01-01')),[]);
 });
+
+test('shared subtopics alone do not earn a discipline specialization bonus',async()=>{
+  const {researchListings}=await import('../server/faculty/research');
+  const {subtopics}=await import('../src/lib/topic-concepts');
+  researchListings({...profile,researchInterests:'sociology'},true,rows=>{
+    const shared=rows.filter(d=>!d.grant && !/sociology/i.test(d.field) &&
+      subtopics('sociology').some(term=>d.field.toLowerCase().includes(term)));
+    assert.ok(shared.length);
+    assert.ok(shared.every(d=>(d.topicStrength??0)<=0));
+  });
+});

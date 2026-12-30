@@ -33,10 +33,25 @@ export function* departmentListings():Generator<Listing> {
     yield {...base(unit,name),role,checked,profileUrl,subjects:[[field,directory]]};
   }
 }
+// The department directory is the evidence. Shared sources must never be
+// resolved as individual profile URLs or confer doctoral eligibility.
+type SupplementRow=[string,string,string,string,string,string];
+let supplement:SupplementRow[];
+export function* rosterSupplement():Generator<Listing> {
+  supplement ??= JSON.parse(gunzipSync(readFileSync(join(process.cwd(),'server/faculty/us-supplement.json.gz'))).toString('utf8'));
+  for(const [unit,name,role,field,directory,checked] of supplement){
+    const school=units.get(unit);
+    if(!school || identityIssue(name,undefined,school.name,field))continue;
+    const source=new URL(directory);
+    if(source.protocol!=='https:' || !('.'+source.hostname).endsWith('.'+school.host))continue;
+    yield {...base(unit,name),role,checked,subjects:[[field,directory]]};
+  }
+}
 export function* usCatalog():Generator<Listing> {
   const additions=[...usProfiles()];
   const replaced=new Set(additions.map(p=>p.unit+'|'+p.name));
   yield* additions;
+  yield* rosterSupplement();
   for(const row of departmentListings()){
     const key=row.unit+'|'+row.name;
     if(replaced.has(key))continue;

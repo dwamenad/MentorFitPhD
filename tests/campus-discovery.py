@@ -23,6 +23,20 @@ class Departments(unittest.TestCase):
         self.assertFalse(cards('jsmith','Professor of History'))
         self.assertFalse(cards('jsmith','Professor Emeritus'))
 
+    def test_directory_only_evidence(self):
+        mod=runpy.run_path('tools/roster-supplement.py')
+        parse=mod['roster_name']
+        self.assertEqual(parse('Jane Smith, Ed.D.'),'Jane Smith')
+        self.assertEqual(parse('Smith, Jane'),'Jane Smith')
+        self.assertFalse(parse('Department Directory'))
+        def sample(title,extra=''):
+            doc=html.fromstring(f'<html><title>History Faculty</title><article class="person"><h3>Jane Smith</h3><div>{title}</div>{extra}</article></html>')
+            return list(mod['cards']('186131',url,doc,'History'))
+        self.assertEqual(sample('Assistant Professor'),[('Jane Smith','Assistant Professor','')])
+        self.assertFalse(sample('Professor Emerita'))
+        self.assertFalse(sample('Professor of Chemistry'))
+        self.assertFalse(sample('Professor','<h3>Alan Smith</h3><div>Professor</div>'))
+
     def test_discovery_cooldown(self):
         import tempfile,json
         from pathlib import Path

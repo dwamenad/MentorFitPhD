@@ -254,3 +254,23 @@ test('multi-campus mentorship lists require affiliation evidence and dissertatio
   assert.ok(!rows.some(p=>p.name==='Mina Sedrak' && p.unit==='131496'));
   assert.ok(rows.some(p=>p.name==='Scott McCalla' && p.unit==='484613' && !p.confirmed && p.role.includes('dissertation chair')));
 });
+
+test('supplemental roster entries preserve evidence without claiming individual profiles or supervision',async()=>{
+  const {rosterSupplement}=await import('../server/faculty/us-index');
+  const seen=new Set<string>();
+  for(const row of rosterSupplement()){
+    const key=row.unit+'|'+row.name;
+    assert.ok(!seen.has(key));
+    seen.add(key);
+    assert.equal(row.confirmed,false);
+    assert.equal(row.profileUrl,undefined);
+    assert.equal(row.grant,undefined);
+    assert.match(row.role,/Professor/);
+    const [field,source]=row.subjects[0];
+    assert.ok(field.length>=3 && Number.isFinite(Date.parse(row.checked)));
+    const url=new URL(source);
+    assert.equal(url.protocol,'https:');
+    assert.ok(('.'+url.hostname).endsWith('.'+schools.find(s=>s.id===row.unit)?.host));
+  }
+  assert.ok(seen.size>0);
+});

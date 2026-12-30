@@ -136,7 +136,11 @@ export function researchListings(profile:StudentProfile, expanded:boolean,
       const appointment=primary ? (row.profileUrl ? 36 : 12) : 0;
       // Reward corroborating subfields, not repetition of a query or an
       // unrelated supervisor credential. Penalize long mixed-topic tag lists.
-      const depth=new Set(subtopics(focus).filter(contains)).size;
+      // A shared subtopic alone (e.g. social mobility) cannot establish
+      // disciplinary specialization. Keep it eligible without the bonus.
+      const explicitDiscipline=disciplines.some(contains);
+      const depth=disciplines.length && !explicitDiscipline && focus!=='business'
+        ? 0 : new Set(subtopics(focus).filter(contains)).size;
       const technical=/^(artificial intelligence|ai|machine learning)$/.test(focus);
       const method=technical && /\b(neural networks?|algorithms?|explainable|interpretable|adversarial|optimization|robustness|statistical learning|transformers?|reinforcement learning|trustworthy|generative models?)\b/.test(label);
       const specialization=exact && !row.grant ? Math.min(3,depth)*16 + (method?28:0)
