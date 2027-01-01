@@ -17,6 +17,7 @@ test('built SPA and Express share an origin without browser route mocks', async 
   await cards.first().getByRole('button', { name: 'Save', exact: true }).click();
   for (let i = 0; i < 4; i++) await cards.nth(i).getByRole('button', { name: 'Compare', exact: true }).click();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByText('4/4 selected')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /compare 4 researchers/i }).click();
@@ -64,6 +65,7 @@ test('real sessions keep guest, A and B separate on a shared browser', async ({p
   await expect(button('View profile').first()).toBeVisible();
   expect((await page.request.post('/api/auth/login',{data:a})).ok()).toBe(true);
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(button('Saved')).toHaveCount(1);
   expect((await workspace()).shortlistIds).toHaveLength(1);
 });
@@ -100,6 +102,7 @@ test('Discover accepts a university, department and immediate name submission wi
   await expect(page.getByRole('main',{name:/researcher profile/})).toBeVisible();
   await expect(page.getByText(/Add your own research interests/).first()).toBeVisible();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await page.getByRole('button',{name:/Back to results/}).click();
   await expect(page.getByText('Strong match')).toHaveCount(0);
   await page.getByRole('button',{name:'Research brief',exact:true}).click();

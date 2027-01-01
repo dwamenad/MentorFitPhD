@@ -85,9 +85,7 @@ export function useMentorFitApp() {
   const [hasHydratedSession, setHasHydratedSession] = useState(false);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [pricingDialogOpen, setPricingDialogOpen] = useState(false);
-  const [view, setView] = useState<'landing' | 'onboarding' | 'dashboard'>(() =>
-    initialState.studentProfile ? 'dashboard' : 'landing',
-  );
+  const [view, setView] = useState<'landing' | 'onboarding' | 'dashboard'>('landing');
 
   const buildLocalWorkspace = () =>
     buildWorkspaceState({
@@ -101,7 +99,7 @@ export function useMentorFitApp() {
   const search = useRef<AbortController | null>(null);
   useEffect(() => () => search.current?.abort(), []);
 
-  const applyWorkspace = (workspace: WorkspaceState | null) => {
+  const applyWorkspace = (workspace: WorkspaceState | null, resume = false) => {
     search.current?.abort();
     setDiscoveryState("idle");
     const normalizedWorkspace = normalizeWorkspaceState(workspace);
@@ -118,7 +116,8 @@ export function useMentorFitApp() {
     setComparisonIds(nextComparisonIds);
     setIsDiscoveringRecommendations(false);
     setBootstrapProfile(hasDiscoveryPool(nextProfessors) ? null : nextStudentProfile);
-    setView(nextStudentProfile ? 'dashboard' : 'landing');
+    // Restoring saved data on load must not navigate away from the homepage.
+    setView(resume && nextStudentProfile ? 'dashboard' : 'landing');
   };
 
   const revision = useRef<string | null>(null);
@@ -211,7 +210,7 @@ export function useMentorFitApp() {
         const draft = normalizeWorkspaceState(JSON.parse(raw));
         if (content(draft) !== saved.current && window.confirm('Restore unsynced changes for this account? Sync will pause so you can export them. Cancel loads the server copy.')) {
           revision.current = null;
-          applyWorkspace(draft);
+          applyWorkspace(draft, interactive);
           toast.warning('Sync paused. Export your edits before leaving.', { duration: Infinity });
           return;
         }
@@ -223,7 +222,7 @@ export function useMentorFitApp() {
       const legacy = guestWorkspace(true);
       if (!isWorkspaceEmpty(legacy) && window.confirm('Recover earlier browser records for this account? Sync will stay paused for review and export.')) {
         revision.current = null;
-        applyWorkspace(legacy);
+        applyWorkspace(legacy, interactive);
         toast.warning('Sync paused. Export your recovered records before leaving.', { duration: Infinity });
         return;
       }
@@ -233,11 +232,11 @@ export function useMentorFitApp() {
       if (guest.shortlistIds.length > getShortlistLimit(payload.user)) {
         toast.warning('Guest list exceeds this plan. It remains available after sign-out.');
       } else if (window.confirm('Copy this guest workspace, including notes and reading lists, to your empty account? Only continue if this is your data.')) {
-        applyWorkspace(guest);
+        applyWorkspace(guest, interactive);
         return;
       }
     }
-    applyWorkspace(remote);
+    applyWorkspace(remote, interactive);
   }
 
   const mayWriteGuest = hasHydratedSession && !authUser;
@@ -433,11 +432,11 @@ export function useMentorFitApp() {
   }, [hasHydratedSession, authUser?.id, studentProfile, professors, discoveryMeta, shortlistIds, comparisonIds]);
 
   useEffect(() => {
-    if (!bootstrapProfile?.researchInterests.trim() || bootstrapProfile.browseOnly) return;
+    if (view !== 'dashboard' || !bootstrapProfile?.researchInterests.trim() || bootstrapProfile.browseOnly) return;
     void refreshRecommendations(bootstrapProfile);
     const current = search.current;
     return () => current?.abort();
-  }, [bootstrapProfile]);
+  }, [bootstrapProfile, view]);
 
   useEffect(() => {
     if (!hasHydratedSession || isAuthLoading) {

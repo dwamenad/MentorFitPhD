@@ -121,6 +121,7 @@ test('core product flow persists through refresh', async ({ page }) => {
   expect(download.suggestedFilename()).toContain('mentorfit');
 
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByRole('main',{name:/Ada Memory researcher profile/})).toBeVisible();
   await page.getByRole('button',{name:/Back to results/}).click();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
@@ -328,6 +329,7 @@ async function openWorkspace(page: Page, count = 2) {
     localStorage.setItem('mentorfit.professors', JSON.stringify(pool));
   }, { profile: studentProfile, pool });
   await page.goto('/');
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByRole('button', { name: /view profile/i })).toHaveCount(count);
 }
 
@@ -363,6 +365,7 @@ test('four selections survive reload and can be cleared', async ({ page }) => {
   for (let i = 0; i < 4; i++) await compare.first().click();
   await expect(page.getByText('4/4 selected')).toBeVisible();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByText('4/4 selected')).toBeVisible();
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(compare).toHaveCount(5);
@@ -407,6 +410,7 @@ test('cancel editing and recover from empty results', async ({ page }) => {
 test('a saved profile without a pool finishes automatic discovery', async ({ page }) => {
   await page.addInitScript(profile => localStorage.setItem('mentorfit.student-profile', JSON.stringify(profile)), studentProfile);
   await page.goto('/');
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByRole('button', { name: /view profile/i })).toHaveCount(2);
 });
 
@@ -607,6 +611,7 @@ test('saved profiles survive discovery refresh with a different pool', async ({ 
   await page.getByRole('button',{name:'Search',exact:true}).click();
   await expect(page.getByText('Previous search')).toBeVisible();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await page.getByRole('navigation').getByRole('button', { name: /^Shortlist/ }).click();
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' })).toBeVisible();
 });
@@ -658,6 +663,7 @@ test('profile deep link restores the researcher and preserves the filtered resul
   await expect(page.getByLabel('Search researchers')).toHaveValue('Ada');
   await page.getByRole('button', { name: 'View profile' }).first().click();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(dialog).toHaveAccessibleName(/Ada Memory/);
   await expect(dialog.locator('dl').filter({hasText:'Faculty listing'}).getByText('Unknown',{exact:true})).toBeVisible();
 });
@@ -717,6 +723,7 @@ for (const width of [375, 1440]) {
       expect(data).toContain('https://openalex.org/W10');
     }
     await page.reload();
+    await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
     await saved.click();
     await page.getByText(/Application filters and exports/).click();
     await page.getByLabel('Filter by stage').selectOption('Contacted');
@@ -731,6 +738,7 @@ for (const width of [375, 1440]) {
     page.once('dialog', d => d.accept());
     await page.getByRole('button', { name: 'Delete application data' }).click();
     await page.reload();
+    await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
     await saved.click();
     await expect(page.getByText(/Manage application · Exploring/)).toBeVisible();
     await expect(page.getByLabel('Private notes')).toHaveValue('');
@@ -742,6 +750,7 @@ test('guest longlist survives reload with four independent comparison slots', as
   for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Save', exact: true }).first().click();
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Compare', exact: true, pressed: false }).first().click();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByRole('button',{name:/^Shortlist 6$/})).toBeVisible();
   await expect(page.getByText('4/4 selected')).toBeVisible();
   await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: /^Shortlist/ }).click();
@@ -757,6 +766,7 @@ test('a stale tab cannot erase the newer selection', async ({ page, context }) =
   await expect(other.getByText(/Another tab changed/).first()).toBeVisible();
   await other.getByRole('button', { name: 'Save', exact: true }).last().click();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByRole('article').filter({ hasText: 'Ada Memory' }).getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
 });
 
@@ -807,6 +817,7 @@ for (const width of [375,768,1440]) {
       localStorage.setItem('mentorfit.shortlist-ids',JSON.stringify(pool.slice(0,40).map((p:any)=>p.id)));
     });
     await page.reload();
+    await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
     await page.addStyleTag({content:'html {font-size: 125% !important}'});
     await page.getByRole('navigation').getByRole('button',{name:/^Shortlist/}).click();
     const buttons = page.getByRole('button',{name:'View profile'});
@@ -896,6 +907,7 @@ test('guest plans and optional feedback disclose only local counts', async ({pag
   await consent.uncheck();
   expect(await stats()).toBeNull();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await page.getByRole('button',{name:'View profile'}).first().click();
   await expect(page.getByRole('main').getByText(/useful research match/)).toHaveCount(0);
   expect(await stats()).toBeNull();
@@ -905,6 +917,7 @@ test('expired metrics are removed without clearing workspace', async ({page}) =>
   await openWorkspace(page);
   await page.evaluate(()=>localStorage.setItem('mentorfit.usage.v1', JSON.stringify({since:Date.now()-31*86400000})));
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByRole('button',{name:'View profile'})).toHaveCount(2);
   expect(await page.evaluate(()=>localStorage.getItem('mentorfit.usage.v1'))).toBeNull();
 });
@@ -924,6 +937,7 @@ test('sign-out isolates A from empty B and restores A', async ({ page }) => {
     return r.fulfill({json:{workspace:r.request().postDataJSON().workspace}});
   });
   await page.goto('/');
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await page.getByRole('button',{name:'Workspace menu'}).click();
   await page.getByRole('button',{name:'Sign out'}).click();
   await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible({timeout:3000});
@@ -936,6 +950,7 @@ test('sign-out isolates A from empty B and restores A', async ({ page }) => {
   await expect(page.getByText('Dr. Ada Memory')).toHaveCount(0);
   actor='A';
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
 });
 
@@ -976,6 +991,7 @@ test('failed logout retains A and a tab change invalidates delayed saves', async
   await page.route('**/api/auth/me',r=>r.fulfill({json:{user:{id:actor,name:actor,plan:'free'},workspace:actor==='A'?remote:null,authConfig:{accountsEnabled:true}}}));
   await page.route('**/api/auth/logout',r=>r.fulfill({status:503,json:{error:'Unavailable'}}));
   await page.goto('/');
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await page.getByRole('button',{name:'Workspace menu'}).click();
   await page.getByRole('button',{name:'Sign out'}).click();
   await expect(page.getByText(/Sign-out could not be confirmed/)).toBeVisible();
@@ -1007,6 +1023,7 @@ test('saved research profiles persist and can be reused or forgotten', async ({p
   await page.getByText(/Research profiles \(0\)/).click();
   await page.getByRole('button',{name:'Save current profile'}).click();
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await page.getByRole('button',{name:'Research brief',exact:true}).click();
   await page.getByText(/Research profiles \(1\)/).click();
   const request = page.waitForRequest('**/api/discover-researchers');
@@ -1210,4 +1227,19 @@ test('doctoral evidence recovery keeps the topic and country on a phone',async({
   await page.getByRole('button',{name:'Include unverified roles'}).click();
   await expect(page.getByRole('article').first()).toBeVisible();
   expect(sent.at(-1)).toMatchObject({researchInterests:'working memory',preferredCountries:['US'],doctoralOnly:false});
+});
+
+test('returning visitors land on home and can resume a saved search', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button', {name:'Try an example'}).click();
+  await page.getByText('Saved searches (0)').click();
+  await page.getByRole('button', {name:'Save current search'}).click();
+  await expect(page.getByText('Saved searches (1)')).toBeVisible();
+  const query = await page.getByLabel('Search researchers', {exact:true}).inputValue();
+  await page.reload();
+  await expect(page.getByRole('form', {name:'Quick advisor search'})).toBeVisible();
+  await page.getByRole('button', {name:'Return to workspace'}).click();
+  await expect(page.getByLabel('Search researchers', {exact:true})).toHaveValue(query);
+  await expect(page.getByText('Saved searches (1)')).toBeVisible();
+  await expect(page.getByRole('article').first()).toBeVisible();
 });

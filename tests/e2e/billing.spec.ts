@@ -31,6 +31,7 @@ test('local subscription lifecycle preserves saved work and limits free accounts
   expect(await send('customer.subscription.updated',{id:subscription,customer,status:'active'})).toMatchObject({plan:'pro'});
   expect(await send('customer.subscription.deleted',{id:subscription,customer})).toMatchObject({plan:'free',subscriptionStatus:'canceled'});
   await page.reload();
+  await page.getByRole('button', {name:'Return to workspace', exact:true}).click();
   await expect(page.getByRole('button',{name:/^Shortlist 6$/})).toBeVisible();
   await page.getByRole('button',{name:'Save',exact:true}).first().click();
   await expect(page.getByText(/saved list is full/).first()).toBeVisible();
