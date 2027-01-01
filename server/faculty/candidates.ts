@@ -1,6 +1,7 @@
 import {identityIssue} from '../../src/lib/faculty-identity.js';
 import {semanticWorks} from './semantic.js';
-import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {join} from 'node:path';
 import {memorial,personKey,campusKey} from '../../src/lib/appointments.js';
@@ -13,7 +14,7 @@ type Evidence=[string,string,string,string|null,string,string|null,number|null,s
 type Entry={row:Evidence;start:number;end:number;name:string;school:string;title:string};
 let cache:Entry[]|undefined;
 const normalize=(s:string)=>' '+s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
-function entries(){
+export function entries(){
   if(!cache){
     const rows:Evidence[]=JSON.parse(gunzipSync(readFileSync(join(process.cwd(),'server/faculty/us-candidates.json.gz'))).toString());
     // Reject inconsistent bylines even on name-only searches. Never pool
@@ -30,6 +31,43 @@ function entries(){
   }
   return cache;
 }
+// Offline validation keeps name-only authors out of the topic scan. A source
+// change invalidates the projection and restores the exact full-scan path.
+export function candidateVersion(){
+  return createHash('sha256').update(readFileSync(join(process.cwd(),'server/faculty/us-candidates.json.gz'))).digest('hex');
+}
+type TopicIndex={words:Map<string,number[]>;works:Map<string,number[]>;rows:Entry[]};
+let topicIndex:TopicIndex|undefined;
+function topicEntries(phrases:string[],semantic?:Map<string,number>){
+  if(!topicIndex){
+    const path=join(process.cwd(),'server/faculty/us-title-index.json.gz');
+    const snapshot:{version:string;rows:Entry[]}|undefined=existsSync(path)?JSON.parse(gunzipSync(readFileSync(path)).toString()):undefined;
+    const rows=snapshot?.version===candidateVersion()?snapshot.rows:entries().filter(e=>e.row[5]);
+    const words=new Map<string,number[]>(),works=new Map<string,number[]>();
+    function add(index:Map<string,number[]>,key:string,i:number){
+      const list=index.get(key);
+      if(list)list.push(i);else index.set(key,[i]);
+    }
+    rows.forEach((entry,i)=>{
+      add(works,entry.row[4],i);
+      for(const word of new Set(entry.title.trim().split(' ')))add(words,word,i);
+    });
+    topicIndex={words,works,rows};
+  }
+  const {words,works,rows}=topicIndex;
+  const found=new Set<number>();
+  for(const phrase of phrases){
+    let rare:number[]|undefined;
+    for(const word of phrase.trim().split(' ')){
+      const indices=words.get(word)??[];
+      if(!rare||indices.length<rare.length)rare=indices;
+    }
+    for(const i of rare??[])found.add(i);
+  }
+  if(semantic)for(const id of semantic.keys())for(const i of works.get(id)??[])found.add(i);
+  return [...found].sort((a,b)=>a-b).map(i=>rows[i]);
+}
+
 type Search={name?:string;institution?:string;unit?:string;filters?:unknown;topic?:{direct:string[];related:string[];field:string;titleOnly?:boolean};now?:number};
 export function candidates({name='',institution='',unit,filters,topic,now=Date.now()}:Search){
   const required=indexFilters(filters);
@@ -46,7 +84,7 @@ export function candidates({name='',institution='',unit,filters,topic,now=Date.n
     }
   }
   const found=new Map<string,{entry:Entry;score:number;works:Entry[]}>();
-  for(const entry of entries()){
+  for(const entry of topic?topicEntries([...topic.direct,...topic.related],semantic):entries()){
     const [id,,campus,code,work,title]=entry.row;
     if(!(entry.start<=now && now<entry.end) || (unit && unit!==code))continue;
     if(school && !(' '+entry.school+' ').includes(' '+school+' '))continue;
@@ -65,7 +103,11 @@ export function candidates({name='',institution='',unit,filters,topic,now=Date.n
     const hit=found.get(id);
     // For equally good name hits prefer an affiliation with a documented
     // paper. Switch the complete byline, never transfer works between schools.
-    if(!hit || score>hit.score || (score===hit.score && !hit.works.length && work && title))found.set(id,{entry,score,works:work && title?[entry]:[]});
+    // With no work on either record, prefer a mapped campus to an
+    // unmapped umbrella institution for the same author and byline.
+    const campusTie=hit && !topic && score===hit.score && !hit.works.length && !work &&
+      hit.entry.name===entry.name && !hit.entry.row[3] && !!code;
+    if(!hit || score>hit.score || campusTie || (score===hit.score && !hit.works.length && work && title))found.set(id,{entry,score,works:work && title?[entry]:[]});
     else if(work && title && hit.entry.row[2]===campus && hit.entry.row[3]===code && hit.entry.name===entry.name && score===hit.score && !hit.works.some(w=>w.row[4]===work))hit.works.push(entry);
   }
   // Keep a many-author paper from occupying the entire first page.

@@ -1,0 +1,702 @@
+[
+  {
+    "name": "Josh Alman",
+    "school": "Columbia University in the City of New York",
+    "topic": "theory of computing",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor of Computer Science"
+  },
+  {
+    "name": "Alexandr Andoni",
+    "school": "Columbia University in the City of New York",
+    "topic": "algorithmic foundations of massive data",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Elias Bareinboim",
+    "school": "Columbia University in the City of New York",
+    "topic": "causal inference",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Peter N Belhumeur",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer vision",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "David Blei",
+    "school": "Columbia University in the City of New York",
+    "topic": "statistical machine learning",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor, Joint with Statistics"
+  },
+  {
+    "name": "Andrew Blumberg",
+    "school": "Columbia University in the City of New York",
+    "topic": "topological and geometric data analysis",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor, Joint with Mathematics"
+  },
+  {
+    "name": "Luca Carloni",
+    "school": "Columbia University in the City of New York",
+    "topic": "system-on-chip (soc) platforms",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor and Department Chair"
+  },
+  {
+    "name": "Augustin Chaintreau",
+    "school": "Columbia University in the City of New York",
+    "topic": "networked algorithms",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Stephen A. Edwards",
+    "school": "Columbia University in the City of New York",
+    "topic": "compilers",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Steven K Feiner",
+    "school": "Columbia University in the City of New York",
+    "topic": "human-computer interaction",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Wang Family Professor of Computer Science (in Dental Medicine)"
+  },
+  {
+    "name": "Roxana Geambasu",
+    "school": "Columbia University in the City of New York",
+    "topic": "distributed systems",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Luis Gravano",
+    "school": "Columbia University in the City of New York",
+    "topic": "databases",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Julia B. Hirschberg",
+    "school": "Columbia University in the City of New York",
+    "topic": "computational linguistics/natural language processing",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Percy K. and Vida L. W. Hudson Professor of Computer Science"
+  },
+  {
+    "name": "Daniel J Hsu",
+    "school": "Columbia University in the City of New York",
+    "topic": "algorithmic statistics",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Gail E Kaiser",
+    "school": "Columbia University in the City of New York",
+    "topic": "software systems",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Martha A Kim",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer architecture",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "David Knowles",
+    "school": "Columbia University in the City of New York",
+    "topic": "machine learning",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Yunzhu Li",
+    "school": "Columbia University in the City of New York",
+    "topic": "robotics",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Tal G Malkin",
+    "school": "Columbia University in the City of New York",
+    "topic": "cryptography",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Kathleen McKeown",
+    "school": "Columbia University in the City of New York",
+    "topic": "natural language processing",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Henry and Gertrude Rothschilds Professor of Computer Science"
+  },
+  {
+    "name": "Vishal Misra",
+    "school": "Columbia University in the City of New York",
+    "topic": "networking",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "RKS Family Professor of Computer Science"
+  },
+  {
+    "name": "Shree K Nayar",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer vision",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "T. C. Chang Professor of Computer Science"
+  },
+  {
+    "name": "Jason Nieh",
+    "school": "Columbia University in the City of New York",
+    "topic": "operating systems",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Christos H Papadimitriou",
+    "school": "Columbia University in the City of New York",
+    "topic": "algorithms",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "The Donovan Family Professor"
+  },
+  {
+    "name": "Itsik G Pe'er",
+    "school": "Columbia University in the City of New York",
+    "topic": "computational biology",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Baishakhi Ray",
+    "school": "Columbia University in the City of New York",
+    "topic": "software testing",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Kenneth A Ross",
+    "school": "Columbia University in the City of New York",
+    "topic": "database systems",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Tim Roughgarden",
+    "school": "Columbia University in the City of New York",
+    "topic": "theory of computing",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Dan Rubenstein",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer networks",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Henning G Schulzrinne",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer networks",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Julian Clarence Levi Professor"
+  },
+  {
+    "name": "Silvia Sellán",
+    "school": "Columbia University in the City of New York",
+    "topic": "geometry processing",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Assistant Professor"
+  },
+  {
+    "name": "Rocco A. Servedio",
+    "school": "Columbia University in the City of New York",
+    "topic": "computational complexity theory",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Simha Sethumadhavan",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer architecture",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Clifford Stein",
+    "school": "Columbia University in the City of New York",
+    "topic": "algorithms",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor, Joint with Industrial Engineering and Operations Research"
+  },
+  {
+    "name": "Salvatore J Stolfo",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer security",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Morysa Engineering Professor for a Connected Humanity"
+  },
+  {
+    "name": "Bjarne Stroustrup",
+    "school": "Columbia University in the City of New York",
+    "topic": "distributed systems",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Vladimir Vapnik",
+    "school": "Columbia University in the City of New York",
+    "topic": "machine learning",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Carl Vondrick",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer vision",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "YM Associate Professor of Computer Science"
+  },
+  {
+    "name": "Zishen Wan",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer architecture",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Jeannette M Wing",
+    "school": "Columbia University in the City of New York",
+    "topic": "trustworthy ai",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Executive Vice President for Research, Professor of Computer Science"
+  },
+  {
+    "name": "Eugene Wu",
+    "school": "Columbia University in the City of New York",
+    "topic": "database",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Junfeng Yang",
+    "school": "Columbia University in the City of New York",
+    "topic": "operating systems",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Professor"
+  },
+  {
+    "name": "Mihalis Yannakakis",
+    "school": "Columbia University in the City of New York",
+    "topic": "algorithms",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Percy K. and Vida L. W. Hudson Professor of Computer Science"
+  },
+  {
+    "name": "Zhou Yu",
+    "school": "Columbia University in the City of New York",
+    "topic": "natural language processing",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "Henry Yuen",
+    "school": "Columbia University in the City of New York",
+    "topic": "quantum computation",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Srivani Family Associate Professor of Computer Science"
+  },
+  {
+    "name": "Zhuo Zhang",
+    "school": "Columbia University in the City of New York",
+    "topic": "software security",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Assistant Professor"
+  },
+  {
+    "name": "Changxi Zheng",
+    "school": "Columbia University in the City of New York",
+    "topic": "computer graphics",
+    "source": "https://www.cs.columbia.edu/people/faculty/",
+    "role": "Associate Professor"
+  },
+  {
+    "name": "David Shmoys",
+    "school": "Cornell University",
+    "topic": "critical and humanistic approaches computing",
+    "source": "https://infosci.cornell.edu/research/critical-and-humanistic-approaches-computing",
+    "role": "Laibe/Acheson Professor of Business Management &amp; Leadership Studies"
+  },
+  {
+    "name": "Giulia Guidi",
+    "school": "Cornell University",
+    "topic": "scientific computing",
+    "source": "https://www.cs.cornell.edu/research/scientific-computing",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Phoebe Sengers",
+    "school": "Cornell University",
+    "topic": "infrastructure studies",
+    "source": "https://infosci.cornell.edu/research/infrastructure-studies",
+    "role": "Professor of Information Science"
+  },
+  {
+    "name": "Volodymyr Kuleshov",
+    "school": "Cornell University",
+    "topic": "computational biology",
+    "source": "https://www.cs.cornell.edu/research/computational-biology",
+    "role": "Joan Eliasoph, M.D. Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Kevin Ellis",
+    "school": "Cornell University",
+    "topic": "programming languages",
+    "source": "https://www.cs.cornell.edu/research/programming-languages",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Yian Yin",
+    "school": "Cornell University",
+    "topic": "network science",
+    "source": "https://infosci.cornell.edu/research/network-science",
+    "role": "Assistant Professor of Information Science"
+  },
+  {
+    "name": "Noah Snavely",
+    "school": "Cornell University",
+    "topic": "computer graphics",
+    "source": "https://www.cs.cornell.edu/research/graphics",
+    "role": "Professor of Computer Science"
+  },
+  {
+    "name": "Tarleton Gillespie",
+    "school": "Cornell University",
+    "topic": "ai auditing and accountability",
+    "source": "https://infosci.cornell.edu/research/ai-auditing-and-accountability",
+    "role": "Affiliated Professor in the Department of Communication and Department of Information Science"
+  },
+  {
+    "name": "Ari Juels",
+    "school": "Cornell University",
+    "topic": "systems and networking",
+    "source": "https://www.cs.cornell.edu/research/systems-and-networking",
+    "role": "Weill Family Foundation and Joan and Sanford I. Weill Professor of Computer Science"
+  },
+  {
+    "name": "Martin T. Wells",
+    "school": "Cornell University",
+    "topic": "model selection",
+    "source": "https://stat.cornell.edu/research/model-selection",
+    "role": "Charles A. Alexander Professor of Statistical Sciences"
+  },
+  {
+    "name": "David Ruppert",
+    "school": "Cornell University",
+    "topic": "asymptotic statistics",
+    "source": "https://stat.cornell.edu/research/asymptotic-statistics",
+    "role": "Andrew Schultz Jr. Professor of Engineering, School of Operations Research and Information Engineering, Professor of Statistics and Data Science"
+  },
+  {
+    "name": "Wendy Ju",
+    "school": "Cornell University",
+    "topic": "ubiquitous computing",
+    "source": "https://infosci.cornell.edu/research/ubiquitous-computing",
+    "role": "Professor of Information Science , Founding/Inaugural department member of Design Tech"
+  },
+  {
+    "name": "François Guimbretière",
+    "school": "Cornell University",
+    "topic": "human robot interaction",
+    "source": "https://infosci.cornell.edu/research/human-robot-interaction",
+    "role": "Professor of Information Science"
+  },
+  {
+    "name": "David Williamson",
+    "school": "Cornell University",
+    "topic": "computational approaches studying people and society",
+    "source": "https://infosci.cornell.edu/research/computational-approaches-studying-people-and-society",
+    "role": "Professor of Information Science, Director of the School of Operations Research and Information Engineering"
+  },
+  {
+    "name": "Dan Kowal",
+    "school": "Cornell University",
+    "topic": "spatial analysis",
+    "source": "https://stat.cornell.edu/research/spatial-analysis",
+    "role": "Associate Professor of Statistics and Data Science, Director of Undergraduate Studies, Statistics and Data Science"
+  },
+  {
+    "name": "Daniel Susser",
+    "school": "Cornell University",
+    "topic": "philosophy technology",
+    "source": "https://infosci.cornell.edu/research/philosophy-technology",
+    "role": "Associate Professor of Information Science"
+  },
+  {
+    "name": "Preston Culbertson",
+    "school": "Cornell University",
+    "topic": "machine learning",
+    "source": "https://www.cs.cornell.edu/research/machine-learning",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Cristian Danescu-Niculescu-Mizil",
+    "school": "Cornell University",
+    "topic": "digital humanities and cultural analytics",
+    "source": "https://infosci.cornell.edu/research/digital-humanities-and-cultural-analytics",
+    "role": "Professor of Information Science"
+  },
+  {
+    "name": "Benjamin Shestakofsky",
+    "school": "Cornell University",
+    "topic": "artificial intelligence",
+    "source": "https://infosci.cornell.edu/research/artificial-intelligence",
+    "role": "Assistant Professor of Information Science"
+  },
+  {
+    "name": "Licong Lin",
+    "school": "Cornell University",
+    "topic": "high dimensional statistics",
+    "source": "https://stat.cornell.edu/research/high-dimensional-statistics",
+    "role": "Assistant Professor of Statistics and Data Science"
+  },
+  {
+    "name": "Cristobal Cheyre",
+    "school": "Cornell University",
+    "topic": "human centered natural language processing",
+    "source": "https://infosci.cornell.edu/research/human-centered-natural-language-processing",
+    "role": "Assistant Professor of Information Science"
+  },
+  {
+    "name": "Rachit Agarwal",
+    "school": "Cornell University",
+    "topic": "computer architecture",
+    "source": "https://www.cs.cornell.edu/research/architecture",
+    "role": "Associate Professor of Computer Science"
+  },
+  {
+    "name": "Immanuel Trummer",
+    "school": "Cornell University",
+    "topic": "database systems",
+    "source": "https://www.cs.cornell.edu/research/database-systems",
+    "role": "Associate Professor of Computer Science"
+  },
+  {
+    "name": "Ahmed El Alaoui",
+    "school": "Cornell University",
+    "topic": "stochastic processes",
+    "source": "https://stat.cornell.edu/research/stochastic-processes",
+    "role": "Assistant Professor of Statistics and Data Science"
+  },
+  {
+    "name": "Nicola Dell",
+    "school": "Cornell University",
+    "topic": "human computer interaction",
+    "source": "https://www.cs.cornell.edu/research/human-interaction",
+    "role": "Associate Professor of Information Science"
+  },
+  {
+    "name": "Marten Wegkamp",
+    "school": "Cornell University",
+    "topic": "empirical processes",
+    "source": "https://stat.cornell.edu/research/empirical-processes",
+    "role": "Professor of Statistics and Data Science"
+  },
+  {
+    "name": "Tanzeem Choudhury",
+    "school": "Cornell University",
+    "topic": "data science",
+    "source": "https://infosci.cornell.edu/research/data-science",
+    "role": "Roger and Joelle Burnell Professor in Integrated Health and Technology, Chief of Health Innovation"
+  },
+  {
+    "name": "Helen Nissenbaum",
+    "school": "Cornell University",
+    "topic": "human computer interaction design",
+    "source": "https://infosci.cornell.edu/research/human-computer-interaction-design",
+    "role": "Andrew H. and Ann R. Tisch Professor of Information Science"
+  },
+  {
+    "name": "Sasha Golovnev",
+    "school": "Cornell University",
+    "topic": "theory of computing",
+    "source": "https://www.cs.cornell.edu/research/theory-computing",
+    "role": "Associate Professor of Computer Science"
+  },
+  {
+    "name": "Alexandra Silva",
+    "school": "Cornell University",
+    "topic": "software engineering",
+    "source": "https://www.cs.cornell.edu/research/software-engineering",
+    "role": "Professor of Computer Science"
+  },
+  {
+    "name": "Chris Csíkszentmihályi",
+    "school": "Cornell University",
+    "topic": "art and technology",
+    "source": "https://infosci.cornell.edu/research/art-and-technology",
+    "role": "Associate Professor of Information Science"
+  },
+  {
+    "name": "Jelena Bradic",
+    "school": "Cornell University",
+    "topic": "machine learning",
+    "source": "https://stat.cornell.edu/research/machine-learning",
+    "role": "Professor of Statistics and Data Science"
+  },
+  {
+    "name": "Fred B. Schneider",
+    "school": "Cornell University",
+    "topic": "tech and law",
+    "source": "https://infosci.cornell.edu/research/tech-and-law",
+    "role": "Samuel B. Eckert Professor of Computer Science"
+  },
+  {
+    "name": "Karen Levy",
+    "school": "Cornell University",
+    "topic": "ai ethics and policy",
+    "source": "https://infosci.cornell.edu/research/ai-ethics-and-policy",
+    "role": "Associate Professor of Information Science"
+  },
+  {
+    "name": "Rafael Pass",
+    "school": "Cornell University",
+    "topic": "computer security",
+    "source": "https://www.cs.cornell.edu/research/security",
+    "role": "Professor of Computer Science"
+  },
+  {
+    "name": "Kristina Monakhova",
+    "school": "Cornell University",
+    "topic": "computational biology",
+    "source": "https://www.cs.cornell.edu/research/computational-biology",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Éva Tardos",
+    "school": "Cornell University",
+    "topic": "network science",
+    "source": "https://infosci.cornell.edu/research/network-science",
+    "role": "Jacob Gould Schurman Professor of Computer Science"
+  },
+  {
+    "name": "Abe Davis",
+    "school": "Cornell University",
+    "topic": "computer graphics",
+    "source": "https://www.cs.cornell.edu/research/graphics",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Alex Conway",
+    "school": "Cornell University",
+    "topic": "systems and networking",
+    "source": "https://www.cs.cornell.edu/research/systems-and-networking",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Jiawei Ge",
+    "school": "Cornell University",
+    "topic": "asymptotic statistics",
+    "source": "https://stat.cornell.edu/research/asymptotic-statistics",
+    "role": "Assistant Professor of Statistics and Data Science"
+  },
+  {
+    "name": "Rajalakshmi Nandakumar",
+    "school": "Cornell University",
+    "topic": "ubiquitous computing",
+    "source": "https://infosci.cornell.edu/research/ubiquitous-computing",
+    "role": "Assistant Professor of Information Science"
+  },
+  {
+    "name": "Kuan Fang",
+    "school": "Cornell University",
+    "topic": "machine learning",
+    "source": "https://www.cs.cornell.edu/research/machine-learning",
+    "role": "Assistant Professor of Computer Science"
+  },
+  {
+    "name": "Tapan Parikh",
+    "school": "Cornell University",
+    "topic": "ethics law and policy",
+    "source": "https://infosci.cornell.edu/research/ethics-law-and-policy",
+    "role": "Associate Professor of Information Science"
+  },
+  {
+    "name": "David Mimno",
+    "school": "Cornell University",
+    "topic": "digital humanities and cultural analytics",
+    "source": "https://infosci.cornell.edu/research/digital-humanities-and-cultural-analytics",
+    "role": "Professor of Information Science, Department Chair"
+  },
+  {
+    "name": "James Booth",
+    "school": "Cornell University",
+    "topic": "bayesian analysis",
+    "source": "https://stat.cornell.edu/research/bayesian-analysis",
+    "role": "Professor of Statistics and Data Science, Department Chair"
+  },
+  {
+    "name": "Adrian Sampson",
+    "school": "Cornell University",
+    "topic": "computer architecture",
+    "source": "https://www.cs.cornell.edu/research/architecture",
+    "role": "Associate Professor of Computer Science"
+  },
+  {
+    "name": "Rene Kizilcec",
+    "school": "Cornell University",
+    "topic": "education and technology",
+    "source": "https://infosci.cornell.edu/research/education-and-technology",
+    "role": "Associate Professor of Information Science"
+  },
+  {
+    "name": "Susan Fussell",
+    "school": "Cornell University",
+    "topic": "computer supported cooperative work",
+    "source": "https://infosci.cornell.edu/research/computer-supported-cooperative-work",
+    "role": "Professor of Information Science and Communications, Director of Graduate Studies"
+  },
+  {
+    "name": "Aditya Vashistha",
+    "school": "Cornell University",
+    "topic": "human computer interaction",
+    "source": "https://www.cs.cornell.edu/research/human-interaction",
+    "role": "Associate Professor of Information Science"
+  },
+  {
+    "name": "Thijs Roumen",
+    "school": "Cornell University",
+    "topic": "fabrication",
+    "source": "https://infosci.cornell.edu/research/fabrication",
+    "role": "Assistant Professor of Information Science"
+  },
+  {
+    "name": "Robbert van Renesse",
+    "school": "Cornell University",
+    "topic": "computer security",
+    "source": "https://www.cs.cornell.edu/research/security",
+    "role": "Professor of Computer Science"
+  },
+  {
+    "name": "Larry Blume",
+    "school": "Cornell University",
+    "topic": "human ai interaction",
+    "source": "https://infosci.cornell.edu/research/human-ai-interaction",
+    "role": "Professor of Information Science, Distinguished Arts &amp; Sciences Professor of Economics, Associate Dean for Academic Affairs, Cornell Bowers"
+  },
+  {
+    "name": "Anil Damle",
+    "school": "Cornell University",
+    "topic": "scientific computing",
+    "source": "https://www.cs.cornell.edu/research/scientific-computing",
+    "role": "Associate Professor of Computer Science"
+  }
+]

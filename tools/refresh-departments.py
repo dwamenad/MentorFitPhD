@@ -22,9 +22,11 @@ def main():
         run('expand-campus-map','--expand',*(['--fetch'] if args.fetch else []))
         if not args.fetch or not log.exists() or log.stat().st_size==before:break
     run('roster-headings')
+    run('department-evidence',*(['--fetch'] if args.fetch else []))
     run('department-candidates','--mapped-only',*(['--snapshot'] if args.snapshot else []))
     if args.snapshot:
         run('roster-supplement')
+        subprocess.run(['node','--import','tsx','tools/build-department-evidence.ts'],check=True)
         run('researcher-registry')
 
 if __name__=='__main__':main()

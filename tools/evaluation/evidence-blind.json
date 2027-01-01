@@ -1,0 +1,702 @@
+[
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Economics",
+  "topic": "labor economics",
+  "name": "Corinne Low",
+  "source": "https://bepp.wharton.upenn.edu/profile/corlow/"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Economics",
+  "topic": "macroeconomics",
+  "name": "Joao F. Gomes",
+  "source": "https://fnce.wharton.upenn.edu/profile/gomesj/"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Economics",
+  "topic": "international trade",
+  "name": "Jessie Handbury",
+  "source": "https://real-estate.wharton.upenn.edu/profile/handbury/"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Economics",
+  "topic": "public economics",
+  "name": "Arthur Van Benthem",
+  "source": "https://executiveeducation.wharton.upenn.edu/faculty/arthur-van-benthem/"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Economics",
+  "topic": "behavioral economics",
+  "name": "Judd B. Kessler",
+  "source": "https://executiveeducation.wharton.upenn.edu/faculty/judd-b-kessler/"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Psychology",
+  "topic": "memory",
+  "name": "Nicole Rust",
+  "source": "https://psychology.sas.upenn.edu/people/nicole-rust"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Psychology",
+  "topic": "decision making",
+  "name": "Sudeep Bhatia",
+  "source": "https://psychology.sas.upenn.edu/people/sudeep-bhatia"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Psychology",
+  "topic": "developmental psychology",
+  "name": "Sara Jaffee",
+  "source": "https://psychology.sas.upenn.edu/people/sara-jaffee"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Psychology",
+  "topic": "social psychology",
+  "name": "Geoffrey Goodwin",
+  "source": "https://psychology.sas.upenn.edu/people/geoffrey-goodwin"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Psychology",
+  "topic": "cognitive neuroscience",
+  "name": "Michael Kahana",
+  "source": "https://psychology.sas.upenn.edu/people/michael-kahana"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Chemistry",
+  "topic": "organic synthesis",
+  "name": "Marisa Kozlowski",
+  "source": "https://almanac.upenn.edu/articles/marisa-kozlowski-editor-in-chief-organic-letters"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Chemistry",
+  "topic": "physical chemistry",
+  "name": "Christopher B. Murray",
+  "source": "https://pikprofessors.upenn.edu/meet-the-professors/christopher-murray"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Chemistry",
+  "topic": "chemical biology",
+  "name": "Cornelius Taabazuing",
+  "source": "https://www.cceb.upenn.edu/biocbiop/research-interests.html"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Chemistry",
+  "topic": "inorganic chemistry",
+  "name": "Thomas E. Mallouk",
+  "source": "https://viest.upenn.edu/people/thomas-e-mallouk"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Chemistry",
+  "topic": "catalysis",
+  "name": "Neil Tomson",
+  "source": "https://almanac.upenn.edu/articles/neil-c.-tomson-mira-for-early-stage-investigators-grant"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Physics",
+  "topic": "astrophysics",
+  "name": "Bhuvnesh Jain",
+  "source": "https://datascience.sas.upenn.edu/people/bhuvnesh-jain"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Physics",
+  "topic": "particle physics",
+  "name": "I. Joseph Kroll",
+  "source": "https://almanac.upenn.edu/articles/i-joseph-kroll-fay-r-and-eugene-l-langberg-professor-of-physics-and-astronomy"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Physics",
+  "topic": "condensed matter physics",
+  "name": "Bo Zhen",
+  "source": "https://almanac.upenn.edu/articles/bo-zhen-jin-k-lee-presidential-associate-professor-of-physics-and-astronomy"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Physics",
+  "topic": "biophysics",
+  "name": "Gregory Bowman",
+  "source": "https://pikprofessors.upenn.edu/meet-the-professors/Gregory-Bowman"
+ },
+ {
+  "school": "University of Pennsylvania",
+  "discipline": "Physics",
+  "topic": "quantum optics",
+  "name": "Liang Feng",
+  "source": "https://www.viper.upenn.edu/people/featured-faculty"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Economics",
+  "topic": "labor economics",
+  "name": "Michèle Belot",
+  "source": "https://economics.cornell.edu/michele-belot"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Economics",
+  "topic": "macroeconomics",
+  "name": "Ryan Chahrour",
+  "source": "https://economics.cornell.edu/ryan-chahrour"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Economics",
+  "topic": "international trade",
+  "name": "Nancy Chau",
+  "source": "https://economics.cornell.edu/nancy-chau"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Economics",
+  "topic": "public economics",
+  "name": "Maria Fitzpatrick",
+  "source": "https://economics.cornell.edu/maria-fitzpatrick"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Economics",
+  "topic": "behavioral economics",
+  "name": "Ted O’Donoghue",
+  "source": "https://economics.cornell.edu/ted-odonoghue"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Psychology",
+  "topic": "memory",
+  "name": "Khena M. Swallow",
+  "source": "https://psychology.cornell.edu/khena-m-swallow"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Psychology",
+  "topic": "decision making",
+  "name": "Valerie Reyna",
+  "source": "https://psychology.cornell.edu/valerie-reyna"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Psychology",
+  "topic": "developmental psychology",
+  "name": "Stephen Ceci",
+  "source": "https://psychology.cornell.edu/stephen-ceci"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Psychology",
+  "topic": "social psychology",
+  "name": "Vivian Zayas",
+  "source": "https://assembly.cornell.edu/vivian-zayas"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Psychology",
+  "topic": "cognitive neuroscience",
+  "name": "Charles Brainerd",
+  "source": "https://psychology.cornell.edu/charles-brainerd"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Chemistry",
+  "topic": "organic synthesis",
+  "name": "Tristan Lambert",
+  "source": "https://chemistry.cornell.edu/tristan-lambert"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Chemistry",
+  "topic": "physical chemistry",
+  "name": "Nandini Ananth",
+  "source": "https://chemistry.cornell.edu/nandini-ananth"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Chemistry",
+  "topic": "chemical biology",
+  "name": "Jeremy M. Baskin",
+  "source": "https://chemistry.cornell.edu/jeremy-m-baskin"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Chemistry",
+  "topic": "inorganic chemistry",
+  "name": "Kyle M. Lancaster",
+  "source": "https://chemistry.cornell.edu/kyle-m-lancaster"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Chemistry",
+  "topic": "catalysis",
+  "name": "Geoffrey W. Coates",
+  "source": "https://chemistry.cornell.edu/geoffrey-w-coates"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Physics",
+  "topic": "astrophysics",
+  "name": "Michael Niemack",
+  "source": "https://physics.cornell.edu/michael-niemack"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Physics",
+  "topic": "particle physics",
+  "name": "Julia Thom-Levy",
+  "source": "https://physics.cornell.edu/julia-thom-levy"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Physics",
+  "topic": "condensed matter physics",
+  "name": "Daniel Ralph",
+  "source": "https://physics.cornell.edu/daniel-ralph"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Physics",
+  "topic": "biophysics",
+  "name": "Eric Siggia",
+  "source": "https://physics.cornell.edu/eric-siggia"
+ },
+ {
+  "school": "Cornell University",
+  "discipline": "Physics",
+  "topic": "quantum optics",
+  "name": "Erich Mueller",
+  "source": "https://www.lassp.cornell.edu/people/erich-mueller"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Economics",
+  "topic": "labor economics",
+  "name": "Evan Rose",
+  "source": "https://economics.uchicago.edu/directory/evan-rose"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Economics",
+  "topic": "macroeconomics",
+  "name": "Mikhail Golosov",
+  "source": "https://economics.uchicago.edu/directory/mikhail-golosov"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Economics",
+  "topic": "international trade",
+  "name": "Rodrigo Adão",
+  "source": "https://bfi.uchicago.edu/scholar/rodrigo-adao/"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Economics",
+  "topic": "public economics",
+  "name": "Joshua Gottlieb",
+  "source": "https://bfi.uchicago.edu/scholar/joshua-gottlieb-2/"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Economics",
+  "topic": "behavioral economics",
+  "name": "Eric Zwick",
+  "source": "https://bfi.uchicago.edu/people/eric-zwick/"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Psychology",
+  "topic": "memory",
+  "name": "Edward K. Vogel",
+  "source": "https://psychology.uchicago.edu/directory/edward-k-vogel"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Psychology",
+  "topic": "decision making",
+  "name": "Howard Nusbaum",
+  "source": "https://cns.uchicago.edu/faculty/howard-nusbaum"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Psychology",
+  "topic": "developmental psychology",
+  "name": "Lin Bian",
+  "source": "https://psychology.uchicago.edu/directory/lin-bian"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Psychology",
+  "topic": "social psychology",
+  "name": "Katherine D. Kinzler",
+  "source": "https://psychology.uchicago.edu/directory/katherine-d-kinzler"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Psychology",
+  "topic": "cognitive neuroscience",
+  "name": "Yuan Chang Leong",
+  "source": "https://psychology.uchicago.edu/directory/yuan-chang-leong"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Chemistry",
+  "topic": "organic synthesis",
+  "name": "Mark Levin",
+  "source": "https://chemistry.uchicago.edu/mark-levin"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Chemistry",
+  "topic": "physical chemistry",
+  "name": "Steven Sibener",
+  "source": "https://jfi.uchicago.edu/people/profile/steven-sibener/"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Chemistry",
+  "topic": "chemical biology",
+  "name": "Raymond Moellering",
+  "source": "https://chemistry.uchicago.edu/faculty/raymond-moellering"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Chemistry",
+  "topic": "inorganic chemistry",
+  "name": "Michael Hopkins",
+  "source": "https://chemistry.uchicago.edu/faculty/michael-hopkins"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Chemistry",
+  "topic": "catalysis",
+  "name": "Viresh Rawal",
+  "source": "https://chemistry.uchicago.edu/faculty/viresh-rawal"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Physics",
+  "topic": "astrophysics",
+  "name": "Scott Wakely",
+  "source": "https://physics.uchicago.edu/people/profile/scott-wakely/"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Physics",
+  "topic": "particle physics",
+  "name": "LianTao Wang",
+  "source": "https://corporate.uchicago.edu/faculty/liantao-wang"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Physics",
+  "topic": "condensed matter physics",
+  "name": "Pavel Wiegmann",
+  "source": "https://physics.uchicago.edu/people/profile/pavel-wiegmann/"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Physics",
+  "topic": "biophysics",
+  "name": "Suri Vaikuntanathan",
+  "source": "https://chemistry.uchicago.edu/suri-vaikuntanathan"
+ },
+ {
+  "school": "University of Chicago",
+  "discipline": "Physics",
+  "topic": "quantum optics",
+  "name": "Aashish Clerk",
+  "source": "https://pme.uchicago.edu/directory/aashish-clerk"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Economics",
+  "topic": "labor economics",
+  "name": "Robert Garlick",
+  "source": "https://scholars.duke.edu/person/robert.garlick"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Economics",
+  "topic": "macroeconomics",
+  "name": "John Coleman",
+  "source": "https://fhm.fuqua.duke.edu/faculty/john-coleman"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Economics",
+  "topic": "international trade",
+  "name": "Evgenii Fadeev",
+  "source": "https://www.fuqua.duke.edu/faculty/evgenii-fadeev"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Economics",
+  "topic": "public economics",
+  "name": "Peter Arcidiacono",
+  "source": "https://public.econ.duke.edu/~psarcidi/cvtemp.pdf#page=1"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Economics",
+  "topic": "behavioral economics",
+  "name": "Lisa A. Gennetian",
+  "source": "https://scholars.duke.edu/person/Lisa.Gennetian"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Psychology",
+  "topic": "memory",
+  "name": "Elizabeth J. Marsh",
+  "source": "https://scholars.duke.edu/person/emarsh"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Psychology",
+  "topic": "decision making",
+  "name": "Gregory Samanez-Larkin",
+  "source": "https://lb-www.fuqua.duke.edu/faculty/gregory-samanez-larkin"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Psychology",
+  "topic": "developmental psychology",
+  "name": "Steven R. Asher",
+  "source": "https://scholars.duke.edu/person/asher/expertise"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Psychology",
+  "topic": "social psychology",
+  "name": "Tanya Chartrand",
+  "source": "https://pitch.fuqua.duke.edu/faculty/tanya-chartrand"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Psychology",
+  "topic": "cognitive neuroscience",
+  "name": "Kevin S. LaBar",
+  "source": "https://scholars.duke.edu/person/klabar"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Chemistry",
+  "topic": "organic synthesis",
+  "name": "Jiyong Hong",
+  "source": "https://scholars.duke.edu/person/jiyong.hong"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Chemistry",
+  "topic": "physical chemistry",
+  "name": "Kevin D. Welsher",
+  "source": "https://scholars.duke.edu/person/kevin.welsher/teaching-mentoring"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Chemistry",
+  "topic": "chemical biology",
+  "name": "Dewey G. McCafferty",
+  "source": "https://scholars.duke.edu/person/dewey.mccafferty"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Chemistry",
+  "topic": "inorganic chemistry",
+  "name": "Kathy Franz",
+  "source": "https://sites.duke.edu/franzlab/people/kathy-franz/"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Chemistry",
+  "topic": "catalysis",
+  "name": "Ross A. Widenhoefer",
+  "source": "https://scholars.duke.edu/person/ross.widenhoefer"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Physics",
+  "topic": "astrophysics",
+  "name": "Michael A. Troxel",
+  "source": "https://fitzpatrick.duke.edu/research/faculty/michael-troxel/"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Physics",
+  "topic": "particle physics",
+  "name": "Kate Scholberg",
+  "source": "https://provost.duke.edu/profile/kate-scholberg/"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Physics",
+  "topic": "condensed matter physics",
+  "name": "Divine Kumah",
+  "source": "https://dmi.duke.edu/people/faculty/divine-kumah"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Physics",
+  "topic": "biophysics",
+  "name": "Stephen Teitsworth",
+  "source": "https://dmi.duke.edu/people/faculty/stephen-teitsworth"
+ },
+ {
+  "school": "Duke University",
+  "discipline": "Physics",
+  "topic": "quantum optics",
+  "name": "Marko Cetina",
+  "source": "https://scholars.duke.edu/person/Marko.Cetina/teaching-mentoring"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Economics",
+  "topic": "labor economics",
+  "name": "Basit Zafar",
+  "source": "https://irwg.umich.edu/directory/basit-zafar"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Economics",
+  "topic": "macroeconomics",
+  "name": "Matthew Shapiro",
+  "source": "https://mrdrc.isr.umich.edu/researcher/matthew-d-shapiro/"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Economics",
+  "topic": "international trade",
+  "name": "Wei Xiang",
+  "source": "https://lsa.umich.edu/econ/people/faculty/wei-xiang.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Economics",
+  "topic": "public economics",
+  "name": "Amanda Kowalski",
+  "source": "https://lsa.umich.edu/econ/people/faculty/aekowals.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Economics",
+  "topic": "behavioral economics",
+  "name": "Kevin Carney",
+  "source": "https://prod.lsa.umich.edu/econ/people/faculty/kevin-carney.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Psychology",
+  "topic": "memory",
+  "name": "Natalie Tronson",
+  "source": "https://lsa.umich.edu/psych/people/faculty/ntronson.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Psychology",
+  "topic": "decision making",
+  "name": "Richard Gonzalez",
+  "source": "https://lsa.umich.edu/psych/people/faculty/gonzo.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Psychology",
+  "topic": "developmental psychology",
+  "name": "Justin Jager",
+  "source": "https://lsa.umich.edu/psych/people/faculty/jagerj.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Psychology",
+  "topic": "social psychology",
+  "name": "Allison Earl",
+  "source": "https://lsa.umich.edu/psych/people/faculty/anearl.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Psychology",
+  "topic": "cognitive neuroscience",
+  "name": "Thad Polk",
+  "source": "https://lsa.umich.edu/psych/people/faculty/tpolk.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Chemistry",
+  "topic": "organic synthesis",
+  "name": "Anna Mapp",
+  "source": "https://prod.lsa.umich.edu/chem/people/faculty/amapp.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Chemistry",
+  "topic": "physical chemistry",
+  "name": "Roseanne Sension",
+  "source": "https://lsa.umich.edu/chem/people/faculty/rsension.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Chemistry",
+  "topic": "chemical biology",
+  "name": "Brandon Ruotolo",
+  "source": "https://prod.lsa.umich.edu/chem/people/faculty/bruotolo.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Chemistry",
+  "topic": "inorganic chemistry",
+  "name": "Nicolai Lehnert",
+  "source": "https://lsa.umich.edu/chem/people/faculty/lehnertn.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Chemistry",
+  "topic": "catalysis",
+  "name": "Pavel Nagorny",
+  "source": "https://lsa.umich.edu/chem/people/faculty/nagorny.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Physics",
+  "topic": "astrophysics",
+  "name": "Dragan Huterer",
+  "source": "https://lsa.umich.edu/litp/people/faculty/huterer.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Physics",
+  "topic": "particle physics",
+  "name": "Henriette Elvang",
+  "source": "https://lsa.umich.edu/physics/people/tenure-track-faculty/elvang.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Physics",
+  "topic": "condensed matter physics",
+  "name": "Xiaoming Mao",
+  "source": "https://lsa.umich.edu/cscs/people/affiliated-faculty/xiaoming-mao.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Physics",
+  "topic": "biophysics",
+  "name": "David Lubensky",
+  "source": "https://lsa.umich.edu/biophysics/people/affiliated-faculty/david-lubensky.html"
+ },
+ {
+  "school": "University of Michigan-Ann Arbor",
+  "discipline": "Physics",
+  "topic": "quantum optics",
+  "name": "Mackillo Kira",
+  "source": "https://micde.umich.edu/member/mackillo-kira/"
+ }
+]

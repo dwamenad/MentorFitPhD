@@ -22,7 +22,17 @@ test('guest topic searches are local, including expansion and empty results',asy
       assert.match(p.id,/^openalex-a[0-9]+$/);
       continue;
     }
-    assert.deepEqual(p.publications,[]);
+    assert.deepEqual(p.publications,p.directory.research?.publications ?? []);
+    if(p.publications.length){
+      assert.ok(!p.directory.grant);
+      assert.match(p.directory.research.source,/^https:\/\//);
+      for(const work of p.publications){
+        if(work.id.startsWith('https://openalex.org/')){
+          assert.match(work.id,/^https:\/\/openalex\.org\/W\d+$/);
+          assert.ok(p.directory.research.identity?.added.includes(work.title));
+        }else assert.match(work.id,/^https:\/\/doi\.org\/10\./);
+      }
+    }
     assert.match(p.directory.source,/^https:/);
   }
   for(const p of (await run('psychology',true,true)).leads) assert.ok(p.directory.confirmed && !p.directory.grant);

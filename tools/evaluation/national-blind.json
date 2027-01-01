@@ -1,0 +1,702 @@
+[
+  {
+    "school": "Harvard University",
+    "discipline": "Economics",
+    "topic": "labor economics",
+    "name": "Lawrence Katz",
+    "source": "https://www.economics.harvard.edu/people/lawrence-katz"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Economics",
+    "topic": "macroeconomics",
+    "name": "Ludwig Straub",
+    "source": "https://www.economics.harvard.edu/people/ludwig-straub"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Economics",
+    "topic": "international trade",
+    "name": "Marc Melitz",
+    "source": "https://www.economics.harvard.edu/people/marc-melitz"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Economics",
+    "topic": "public economics",
+    "name": "Edward Glaeser",
+    "source": "https://www.economics.harvard.edu/people/edward-glaeser"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Economics",
+    "topic": "behavioral economics",
+    "name": "Michael I. Norton",
+    "source": "https://inequality.hks.harvard.edu/people/michael-i-norton"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Psychology",
+    "topic": "memory",
+    "name": "Daniel L. Schacter",
+    "source": "https://psychology.fas.harvard.edu/people/daniel-l-schacter"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Psychology",
+    "topic": "decision making",
+    "name": "Jennifer Susan Lerner",
+    "source": "https://psychology.fas.harvard.edu/people/jennifer-susan-lerner"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Psychology",
+    "topic": "developmental psychology",
+    "name": "Elika Bergelson",
+    "source": "https://psychology.fas.harvard.edu/people/elika-bergelson"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Psychology",
+    "topic": "social psychology",
+    "name": "Daniel Gilbert",
+    "source": "https://psychology.fas.harvard.edu/people/daniel-gilbert"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Psychology",
+    "topic": "cognitive neuroscience",
+    "name": "Talia Konkle",
+    "source": "https://psychology.fas.harvard.edu/people/talia-konkle"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Chemistry",
+    "topic": "organic synthesis",
+    "name": "Richard Y. Liu",
+    "source": "https://www.chemistry.harvard.edu/people/richard-liu"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Chemistry",
+    "topic": "physical chemistry",
+    "name": "Hongkun Park",
+    "source": "https://www.chemistry.harvard.edu/physical-chemistry-0"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Chemistry",
+    "topic": "chemical biology",
+    "name": "Christina Woo",
+    "source": "https://www.mcb.harvard.edu/directory/christina-woo/"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Chemistry",
+    "topic": "inorganic chemistry",
+    "name": "Theodore Betley",
+    "source": "https://www.chemistry.harvard.edu/people/theodore-betley"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Chemistry",
+    "topic": "catalysis",
+    "name": "Eric Jacobsen",
+    "source": "https://www.chemistry.harvard.edu/people/eric-jacobsen"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Physics",
+    "topic": "astrophysics",
+    "name": "Lars Hernquist",
+    "source": "https://astronomy.fas.harvard.edu/people/lars-hernquist"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Physics",
+    "topic": "particle physics",
+    "name": "Matthew D. Schwartz",
+    "source": "https://www.physics.harvard.edu/people/facpages/schwartz"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Physics",
+    "topic": "condensed matter physics",
+    "name": "Amir Yacoby",
+    "source": "https://www.physics.harvard.edu/people/facpages/yacoby"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Physics",
+    "topic": "biophysics",
+    "name": "Vinothan N. Manoharan",
+    "source": "https://www.physics.harvard.edu/people/facpages/manoharan"
+  },
+  {
+    "school": "Harvard University",
+    "discipline": "Physics",
+    "topic": "quantum optics",
+    "name": "Susanne Yelin",
+    "source": "https://www.physics.harvard.edu/people/facpages/yelin"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Economics",
+    "topic": "labor economics",
+    "name": "Joseph Altonji",
+    "source": "https://cowles.yale.edu/people/joseph-altonji"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Economics",
+    "topic": "macroeconomics",
+    "name": "David Argente",
+    "source": "https://som.yale.edu/faculty-research/faculty-directory/david-argente"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Economics",
+    "topic": "international trade",
+    "name": "Lorenzo Caliendo",
+    "source": "https://faculty.som.yale.edu/lorenzocaliendo/"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Economics",
+    "topic": "public economics",
+    "name": "Matthew Kotchen",
+    "source": "https://cbey.yale.edu/our-community/matthew-kotchen"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Economics",
+    "topic": "behavioral economics",
+    "name": "Jason Abaluck",
+    "source": "https://som.yale.edu/faculty-research/faculty-directory/jason-abaluck"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Psychology",
+    "topic": "memory",
+    "name": "Kia Nobre",
+    "source": "https://psychology.yale.edu/people/kia-nobre"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Psychology",
+    "topic": "decision making",
+    "name": "Robb Rutledge",
+    "source": "https://news.yale.edu/2021/10/26/office-hours-robb-rutledge"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Psychology",
+    "topic": "developmental psychology",
+    "name": "Frank Keil",
+    "source": "https://morse.yale.edu/profile/frank-keil-0"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Psychology",
+    "topic": "social psychology",
+    "name": "Melissa Ferguson",
+    "source": "https://psychology.yale.edu/people/melissa-ferguson"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Psychology",
+    "topic": "cognitive neuroscience",
+    "name": "Marvin M Chun",
+    "source": "https://medicine.yale.edu/profile/marvin-chun/"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Chemistry",
+    "topic": "organic synthesis",
+    "name": "Seth Herzon",
+    "source": "https://medicine.yale.edu/profile/seth-herzon/"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Chemistry",
+    "topic": "physical chemistry",
+    "name": "Eric Arsenault",
+    "source": "https://chem.yale.edu/profile/eric-arsenault"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Chemistry",
+    "topic": "chemical biology",
+    "name": "Stacy Malaker",
+    "source": "https://chem.yale.edu/profile/stacy-malaker"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Chemistry",
+    "topic": "inorganic chemistry",
+    "name": "Patrick Holland",
+    "source": "https://chem.yale.edu/profile/patrick-holland"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Chemistry",
+    "topic": "catalysis",
+    "name": "Scott Miller",
+    "source": "https://medicine.yale.edu/profile/scott-miller/"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Physics",
+    "topic": "astrophysics",
+    "name": "Daisuke Nagai",
+    "source": "https://physics.yale.edu/profile/daisuke-nagai"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Physics",
+    "topic": "particle physics",
+    "name": "Ian Moult",
+    "source": "https://physics.yale.edu/profile/ian-moult"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Physics",
+    "topic": "condensed matter physics",
+    "name": "Nicholas Read",
+    "source": "https://engineering.yale.edu/academic-study/departments/applied-physics/people/nicholas-read"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Physics",
+    "topic": "biophysics",
+    "name": "Benjamin Machta",
+    "source": "https://physics.yale.edu/profile/benjamin-machta"
+  },
+  {
+    "school": "Yale University",
+    "discipline": "Physics",
+    "topic": "quantum optics",
+    "name": "Shruti Puri",
+    "source": "https://engineering.yale.edu/research-and-faculty/faculty-directory/shruti-puri"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Economics",
+    "topic": "labor economics",
+    "name": "Paul Oyer",
+    "source": "https://www.gsb.stanford.edu/faculty-research/faculty/paul-oyer"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Economics",
+    "topic": "macroeconomics",
+    "name": "Christopher Tonetti",
+    "source": "https://www.gsb.stanford.edu/faculty-research/faculty/christopher-tonetti"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Economics",
+    "topic": "international trade",
+    "name": "Kyle Bagwell",
+    "source": "https://economics.stanford.edu/people/kyle-bagwell"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Economics",
+    "topic": "public economics",
+    "name": "Luigi Pistaferri",
+    "source": "https://economics.stanford.edu/people/luigi-pistaferri"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Economics",
+    "topic": "behavioral economics",
+    "name": "B. Douglas Bernheim",
+    "source": "https://inequality.stanford.edu/about/people/b-douglas-bernheim"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Psychology",
+    "topic": "memory",
+    "name": "Anthony Wagner",
+    "source": "https://postdocs.stanford.edu/prism/potential-mentors-prism-candidates/anthony-wagner"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Psychology",
+    "topic": "decision making",
+    "name": "Brian Knutson",
+    "source": "https://psychology.stanford.edu/people/brian-knutson"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Psychology",
+    "topic": "developmental psychology",
+    "name": "Jelena Obradović",
+    "source": "https://ed.stanford.edu/faculty/jelenao"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Psychology",
+    "topic": "social psychology",
+    "name": "Jon Krosnick",
+    "source": "https://psychology.stanford.edu/people/jon-krosnick"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Psychology",
+    "topic": "cognitive neuroscience",
+    "name": "Vinod Menon",
+    "source": "https://med.stanford.edu/profiles/4560"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Chemistry",
+    "topic": "organic synthesis",
+    "name": "Noah Burns",
+    "source": "https://chemistry.stanford.edu/people/noah-burns"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Chemistry",
+    "topic": "physical chemistry",
+    "name": "Todd Martinez",
+    "source": "https://chemistry.stanford.edu/people/todd-martinez"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Chemistry",
+    "topic": "chemical biology",
+    "name": "Steven Banik",
+    "source": "https://chemistry.stanford.edu/people/steven-banik-0"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Chemistry",
+    "topic": "inorganic chemistry",
+    "name": "Hemamala Karunadasa",
+    "source": "https://chemistry.stanford.edu/people/hemamala-karunadasa-0"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Chemistry",
+    "topic": "catalysis",
+    "name": "Robert Waymouth",
+    "source": "https://chemistry.stanford.edu/people/robert-waymouth"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Physics",
+    "topic": "astrophysics",
+    "name": "Risa Wechsler",
+    "source": "https://physics.stanford.edu/people/risa-wechsler"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Physics",
+    "topic": "particle physics",
+    "name": "Giorgio Gratta",
+    "source": "https://physics.stanford.edu/people/giorgio-gratta"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Physics",
+    "topic": "condensed matter physics",
+    "name": "Steven Kivelson",
+    "source": "https://physics.stanford.edu/people/steven-kivelson"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Physics",
+    "topic": "biophysics",
+    "name": "Stephen Quake",
+    "source": "https://www.med.stanford.edu/profiles/stephen-quake"
+  },
+  {
+    "school": "Stanford University",
+    "discipline": "Physics",
+    "topic": "quantum optics",
+    "name": "Benjamin Lev",
+    "source": "https://physics.stanford.edu/people/benjamin-lev"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Economics",
+    "topic": "labor economics",
+    "name": "Leah Platt Boustan",
+    "source": "https://lboustan.scholar.princeton.edu/"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Economics",
+    "topic": "macroeconomics",
+    "name": "Mark A. Aguiar",
+    "source": "https://jrc.princeton.edu/people/mark-aguiar"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Economics",
+    "topic": "international trade",
+    "name": "Gene M. Grossman",
+    "source": "https://huocollege.princeton.edu/people/gene-m-grossman"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Economics",
+    "topic": "public economics",
+    "name": "Owen M. Zidar",
+    "source": "https://jrc.princeton.edu/people/owen-zidar"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Economics",
+    "topic": "behavioral economics",
+    "name": "Roland Benabou",
+    "source": "https://www.princeton.edu/~rbenabou/papers/papers/"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Psychology",
+    "topic": "memory",
+    "name": "Alin Coman",
+    "source": "https://psychology.princeton.edu/people/alin-coman"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Psychology",
+    "topic": "decision making",
+    "name": "Eldar Shafir",
+    "source": "https://psychology.princeton.edu/people/eldar-shafir"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Psychology",
+    "topic": "developmental psychology",
+    "name": "Casey Lew-Williams",
+    "source": "https://psych.princeton.edu/news-events/2025/casey-lew-williams-professor-princeton-university"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Psychology",
+    "topic": "social psychology",
+    "name": "Molly Crockett",
+    "source": "https://psychology.princeton.edu/people/molly-crockett"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Psychology",
+    "topic": "cognitive neuroscience",
+    "name": "Jesse Gomez",
+    "source": "https://dof.princeton.edu/people/jesse-gomez"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Chemistry",
+    "topic": "organic synthesis",
+    "name": "Erik J. Sorensen",
+    "source": "https://chemistry.princeton.edu/faculty-research/faculty/erik-j-sorensen/"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Chemistry",
+    "topic": "physical chemistry",
+    "name": "Marissa Weichman",
+    "source": "https://chemistry.princeton.edu/faculty-research/faculty/marissa-weichman/"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Chemistry",
+    "topic": "chemical biology",
+    "name": "Michael Hecht",
+    "source": "https://chemistry.princeton.edu/faculty-research/faculty/michael-hecht/"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Chemistry",
+    "topic": "inorganic chemistry",
+    "name": "Leslie M. Schoop",
+    "source": "https://materials.princeton.edu/people/leslie-m-schoop"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Chemistry",
+    "topic": "catalysis",
+    "name": "Paul Chirik",
+    "source": "https://chemistry.princeton.edu/faculty-research/faculty/paul-chirik/"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Physics",
+    "topic": "astrophysics",
+    "name": "Jo Dunkley",
+    "source": "https://phy.princeton.edu/people/jo-dunkley"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Physics",
+    "topic": "particle physics",
+    "name": "Christopher G. Tully",
+    "source": "https://tully.scholar.princeton.edu/"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Physics",
+    "topic": "condensed matter physics",
+    "name": "Shinsei Ryu",
+    "source": "https://phy.princeton.edu/people/shinsei-ryu"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Physics",
+    "topic": "biophysics",
+    "name": "Thomas Gregor",
+    "source": "https://phy.princeton.edu/people/thomas-gregor"
+  },
+  {
+    "school": "Princeton University",
+    "discipline": "Physics",
+    "topic": "quantum optics",
+    "name": "Hakan Tureci",
+    "source": "https://engineering.princeton.edu/faculty/hakan-tureci"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Economics",
+    "topic": "labor economics",
+    "name": "Elisa Jácome",
+    "source": "https://www.ipr.northwestern.edu/who-we-are/faculty-experts/jacome.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Economics",
+    "topic": "macroeconomics",
+    "name": "Giorgio Primiceri",
+    "source": "https://economics.northwestern.edu/people/directory/giorgio-primiceri.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Economics",
+    "topic": "international trade",
+    "name": "Kiminori Matsuyama",
+    "source": "https://economics.northwestern.edu/people/directory/kiminori-matsuyama.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Economics",
+    "topic": "public economics",
+    "name": "Nicola Bianchi",
+    "source": "https://www.kellogg.northwestern.edu/academics-research/faculty/bianchi_nicola/"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Economics",
+    "topic": "behavioral economics",
+    "name": "Yuval Salant",
+    "source": "https://www.kellogg.northwestern.edu/academics-research/faculty/salant_yuval/"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Psychology",
+    "topic": "memory",
+    "name": "David Rapp",
+    "source": "https://sesp.northwestern.edu/people/faculty/david-rapp.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Psychology",
+    "topic": "decision making",
+    "name": "Maryam Kouchaki",
+    "source": "https://www.kellogg.northwestern.edu/academics-research/faculty/kouchaki_maryam/"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Psychology",
+    "topic": "developmental psychology",
+    "name": "Yang Qu",
+    "source": "https://iamh.northwestern.edu/people/affiliates/yang-qu.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Psychology",
+    "topic": "social psychology",
+    "name": "Galen Bodenhausen",
+    "source": "https://psychology.northwestern.edu/people/faculty/core/profiles/galen-bodenhausen.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Psychology",
+    "topic": "cognitive neuroscience",
+    "name": "Jordan Grafman",
+    "source": "https://news.northwestern.edu/for-journalists/faculty-experts/expert/jordan-h-grafman-phd"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Chemistry",
+    "topic": "organic synthesis",
+    "name": "SonBinh T. Nguyen",
+    "source": "https://ciera.northwestern.edu/directory/sonbinh-nguyen/"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Chemistry",
+    "topic": "physical chemistry",
+    "name": "Franz M. Geiger",
+    "source": "https://chemistry.northwestern.edu/people/faculty/profiles/franz-geiger.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Chemistry",
+    "topic": "chemical biology",
+    "name": "Xiaoyu Zhang",
+    "source": "https://chemistry.northwestern.edu/people/faculty/profiles/xiaoyu-zhang.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Chemistry",
+    "topic": "inorganic chemistry",
+    "name": "Bryan Hunter",
+    "source": "https://chemistry.northwestern.edu/people/faculty/profiles/bryan-hunter.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Chemistry",
+    "topic": "catalysis",
+    "name": "Tobin J. Marks",
+    "source": "https://chemistry.northwestern.edu/people/faculty/profiles/tobin-marks.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Physics",
+    "topic": "astrophysics",
+    "name": "Claude-André Faucher-Giguère",
+    "source": "https://physics.northwestern.edu/people/faculty/core-faculty/claude-andre-faucher-giguere.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Physics",
+    "topic": "particle physics",
+    "name": "Ian Low",
+    "source": "https://physics.northwestern.edu/people/faculty/core-faculty/ian-low.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Physics",
+    "topic": "condensed matter physics",
+    "name": "Jens Koch",
+    "source": "https://physics.northwestern.edu/people/faculty/core-faculty/jens-koch.html"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Physics",
+    "topic": "biophysics",
+    "name": "Krishna Shrinivas",
+    "source": "https://news.northwestern.edu/for-journalists/faculty-experts/expert/krishna-shrinivas"
+  },
+  {
+    "school": "Northwestern University",
+    "discipline": "Physics",
+    "topic": "quantum optics",
+    "name": "Nathaniel P. Stern",
+    "source": "https://appliedphysics.northwestern.edu/people/faculty/nathaniel-p-stern.html"
+  }
+]

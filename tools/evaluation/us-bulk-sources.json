@@ -1,0 +1,802 @@
+[
+ {
+  "name": "Antonio José Bacelar da Silva",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/antonio-jose-bacelar-da-silva",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Associate Professor of Brazil Studies and Linguistic Anthropology"
+ },
+ {
+  "name": "Xiao Luo",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/xiao-luo",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Kate Masur",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/kate-masur.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "John D. MacArthur Professor, Professor of History"
+ },
+ {
+  "name": "Timothy Hallett",
+  "school": "University of Notre Dame",
+  "topic": "sociology",
+  "url": "https://sociology.nd.edu/people/timothy-hallett/",
+  "src": "https://sociology.nd.edu/people/faculty/",
+  "role": "Professor"
+ },
+ {
+  "name": "Yingni Guo",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/yingni.guo",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Associate Professor of Economics"
+ },
+ {
+  "name": "Christopher Jaroniec",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/jaroniec.1",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Arts and Sciences Distinguished Professor and Associate Dean for Research and Creative Inquiry"
+ },
+ {
+  "name": "Gavriil Tsechpenakis",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/gtsechpe.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Thomas K. Park",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/thomas-k-park",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Professor, Anthropology"
+ },
+ {
+  "name": "Jeffrey Richman",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/jeffrey-richman",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "David Shyovitz",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/david-shyovitz.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Atalia Omer",
+  "school": "University of Notre Dame",
+  "topic": "sociology",
+  "url": "https://sociology.nd.edu/people/atalia-omer/",
+  "src": "https://sociology.nd.edu/people/faculty/",
+  "role": "Professor"
+ },
+ {
+  "name": "Wendy A Morrison",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/wendy.morrison",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Assistant Professor of Economics"
+ },
+ {
+  "name": "Matthew Wu",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/wu.6250",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Bedrich Benes",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/bbenes.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Professor and Associate Department Head"
+ },
+ {
+  "name": "David Gilman Romano",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/david-gilman-romano",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Nicholas and Athena Karabots Professor of Greek Archaeology"
+ },
+ {
+  "name": "David Weld",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/david-weld",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Taco Terpstra",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/affiliated-faculty/taco-terpstra.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Associate Professor of Classics"
+ },
+ {
+  "name": "Elizabeth McClintock",
+  "school": "University of Notre Dame",
+  "topic": "sociology",
+  "url": "https://sociology.nd.edu/people/elizabeth-mcclintock/",
+  "src": "https://sociology.nd.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Steven G. Medema",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/steven.medema",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "George Family Research Professor"
+ },
+ {
+  "name": "Jane Jackman",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/jackman.14",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Professor and Department Chair"
+ },
+ {
+  "name": "Ming Yin",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/mingyin.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Ronald Towner",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/ronald-towner",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Associate Professor, Anthropology"
+ },
+ {
+  "name": "David Morrison",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/david-morrison",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Lauren Stokes",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/lauren-stokes.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Jason Springs",
+  "school": "University of Notre Dame",
+  "topic": "sociology",
+  "url": "https://sociology.nd.edu/people/jason-springs/",
+  "src": "https://sociology.nd.edu/people/faculty/",
+  "role": "Professor"
+ },
+ {
+  "name": "Gregor Jarosch",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/Gregor.Jarosch",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Professor of Economics"
+ },
+ {
+  "name": "Ross Dalbey",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/dalbey.1",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Professor"
+ },
+ {
+  "name": "Sotirios Nousias",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/snousias.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Kevin C and Suzanne L Kahn New Frontiers Assistant Professor of Computer Science"
+ },
+ {
+  "name": "Linda Green",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/linda-green",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Professor, Anthropology"
+ },
+ {
+  "name": "Brendan Bowler",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/brendan-bowler",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Kevin Boyle",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/kevin-boyle.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "William Smith Mason Professor of American History / Department Chair"
+ },
+ {
+  "name": "Abigail Ocobock",
+  "school": "University of Notre Dame",
+  "topic": "sociology",
+  "url": "https://sociology.nd.edu/people/abigail-ocobock/",
+  "src": "https://sociology.nd.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Anna Bykhovskaya",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/Anna.Bykhovskaya",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Assistant Professor of Economics"
+ },
+ {
+  "name": "Joshua Goldberger",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/goldberger.4",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Kimberly Professor"
+ },
+ {
+  "name": "Dongyan Xu",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/dxu.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Samuel D. Conte Professor of Computer Science"
+ },
+ {
+  "name": "Takeshi Inomata",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/takeshi-inomata",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Regents Professor"
+ },
+ {
+  "name": "Andrea Young",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/andrea-young",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Ji-Yeon Yuh",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/ji-yeon-yuh.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Thomas J. Nechyba",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/nechyba",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Professor of Economics"
+ },
+ {
+  "name": "Felix Raps",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/raps.2",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "H. E. Dunsmore",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/bxd.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Maribel Alvarez",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/maribel-alvarez",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Associate Professor, Anthropology"
+ },
+ {
+  "name": "Prateek Agrawal",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/prateek-agrawal",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Ken Alder",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/ken-alder.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Professor of History, Milton H. Wilson Professor in the Humanities"
+ },
+ {
+  "name": "Erica Field",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/field.erica",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "James B. Duke Distinguished Professor of Economics"
+ },
+ {
+  "name": "Rafael Brüschweiler",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/bruschweiler.1",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Professor and Ohio Research Scholar"
+ },
+ {
+  "name": "Sooyeon Jeong",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/sooyeonj.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Richard W. Stoffle",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/richard-w-stoffle",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Professor, Anthropology"
+ },
+ {
+  "name": "Andreas Ludwig",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/andreas-ludwig",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Jeff Eden",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/jeff-eden.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Andrea Lanteri",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/andrea.lanteri",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Associate Professor of Economics"
+ },
+ {
+  "name": "Jon Parquette",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/parquette.1",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Professor"
+ },
+ {
+  "name": "Vamsi Addanki",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/vaddank.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Denis Provencher",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/denis-provencher",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Professor of French and Italian"
+ },
+ {
+  "name": "Xi Dong",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/xi-dong",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Paul Gillingham",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/paul-gillingham.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Professor of History, Director of Graduate Studies"
+ },
+ {
+  "name": "Atila Abdulkadiroglu",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/atila.abdulkadiroglu",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Garonzik Family Distinguished Professor"
+ },
+ {
+  "name": "Buddini Iroshika Karawdeniya",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/karawdeniya.1",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Yongle Zhang",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/yonglezh.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Deina A. Rabie",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/deina-rabie",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Assistant Professor, Anthropology"
+ },
+ {
+  "name": "Clifford Johnson",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/clifford-johnson",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Michaela Kleber",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/michaela-kleber.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Adam M Rosen",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/adam.rosen",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Professor of Economics"
+ },
+ {
+  "name": "Josie Nardo",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/nardo.11",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Eugene H. Spafford",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/spaf.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Distinguished Professor"
+ },
+ {
+  "name": "Robin C. Reineke",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/robin-c-reineke",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Associate Professor, Anthropology"
+ },
+ {
+  "name": "Matthew Fisher",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/matthew-fisher",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Sean Hanretta",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/sean-hanretta.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Arnaud Maurel",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/arnaud.maurel",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Professor of Economics"
+ },
+ {
+  "name": "Ryan J. Yoder",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/yoder.157",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Professor"
+ },
+ {
+  "name": "Tianyi Zhang",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/tianyi.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Patrick D. Lyons",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/patrick-d-lyons",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Professor of Anthropology"
+ },
+ {
+  "name": "Dirk Bouwmeester",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/dirk-bouwmeester",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Barbara Newman",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/affiliated-faculty/barbara-newman.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Professor of English; John Evans Professor of Latin"
+ },
+ {
+  "name": "Pengpeng Xiao",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/Pengpeng.Xiao",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Assistant Professor of Economics"
+ },
+ {
+  "name": "Jeffrey Slater",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/slater.86",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Benjamin J. Delaware",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/bendy.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Janelle Lamoreaux",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/janelle-lamoreaux",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Associate Professor, Anthropology"
+ },
+ {
+  "name": "Cenke Xu",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/cenke-xu",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Keith Woodhouse",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/keith-woodhouse.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Ellen E Meade",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/ellen.meade",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Research Professor of Economics"
+ },
+ {
+  "name": "Faith Wyzgoski",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/wyzgoski.1",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Jason Wu",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/jasonwu.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Peter Kuniholm",
+  "school": "University of Arizona",
+  "topic": "anthropology",
+  "url": "https://anthropology.arizona.edu/person/peter-kuniholm",
+  "src": "https://anthropology.arizona.edu/people/faculty",
+  "role": "Professor of Anthropology"
+ },
+ {
+  "name": "Omar A. Saleh",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/omar-saleh",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Joel Mokyr",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/joel-mokyr.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Robert H. Strotz Professor of Arts and Sciences and Professor of Economics and History"
+ },
+ {
+  "name": "Rachel Kranton",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/rachel.kranton",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "James B. Duke Distinguished Professor of Economics"
+ },
+ {
+  "name": "Vladislav Belyy",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/belyy.1",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Ilia Sucholutsky",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/isucholu.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "David Stuart",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/david-stuart",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Martha Biondi",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/affiliated-faculty/martha-biondi.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Professor of African American Studies"
+ },
+ {
+  "name": "Matthias Kehrig",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/matthias.kehrig",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Associate Professor of Economics"
+ },
+ {
+  "name": "Amanda Hummon",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/hummon.1",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Professor"
+ },
+ {
+  "name": "Changhee Jung",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/chjung.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Samuel D. Conte Associate Professor of Computer Science"
+ },
+ {
+  "name": "Caitlin Casey",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/caitlin-casey",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Brett Gadsden",
+  "school": "Northwestern University",
+  "topic": "history",
+  "url": "https://history.northwestern.edu/people/faculty/core-faculty/brett-gadsden.html",
+  "src": "https://history.northwestern.edu/people/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "David McAdams",
+  "school": "Duke University",
+  "topic": "economics",
+  "url": "https://scholars.duke.edu/person/david.mcadams",
+  "src": "https://econ.duke.edu/people/other-faculty/regular-rank-faculty",
+  "role": "Robert A. Bandeen Distinguished Professor of Business Administration"
+ },
+ {
+  "name": "Sohang Kundu",
+  "school": "Ohio State University-Main Campus",
+  "topic": "chemistry",
+  "url": "https://chemistry.osu.edu/people/kundu.78",
+  "src": "https://chemistry.osu.edu/people",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Ahmed Qureshi",
+  "school": "Purdue University-Main Campus",
+  "topic": "computer science",
+  "url": "https://www.cs.purdue.edu/people/faculty/qureshi7.html",
+  "src": "https://www.cs.purdue.edu/people/faculty/index.html",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Nathaniel Craig",
+  "school": "University of California-Santa Barbara",
+  "topic": "physics",
+  "url": "https://www.physics.ucsb.edu/people/nathaniel-craig",
+  "src": "https://www.physics.ucsb.edu/people/faculty",
+  "role": "Professor"
+ }
+]

@@ -1,0 +1,502 @@
+[
+  {
+    "name": "Mark Munzinger",
+    "school": "Radford University",
+    "topic": "History"
+  },
+  {
+    "name": "Davorka Gulisija",
+    "school": "University of New Mexico-Main Campus",
+    "topic": "Biology"
+  },
+  {
+    "name": "Jocelyn Cullity",
+    "school": "University of South Alabama",
+    "topic": "English"
+  },
+  {
+    "name": "Robert Nazarian",
+    "school": "Fairfield University",
+    "topic": "Physics"
+  },
+  {
+    "name": "Alexander van der Linden",
+    "school": "University of Nevada-Reno",
+    "topic": "Biology"
+  },
+  {
+    "name": "Lorenzo Alvisi",
+    "school": "Cornell University",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Danny Ingold",
+    "school": "Muskingum University",
+    "topic": "Biology"
+  },
+  {
+    "name": "Petra Kraus",
+    "school": "Clarkson University",
+    "topic": "Biology"
+  },
+  {
+    "name": "Aggie Rieger",
+    "school": "Mississippi State University",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Terry Britt",
+    "school": "The University of Texas at Tyler",
+    "topic": "Communication"
+  },
+  {
+    "name": "Matthew Bereza",
+    "school": "St. John Fisher University",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Jan-Henry Gray",
+    "school": "Adelphi University",
+    "topic": "English"
+  },
+  {
+    "name": "Carissa Cascio",
+    "school": "University of Kansas",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Srishti Slaria",
+    "school": "Illinois State University",
+    "topic": "Economics"
+  },
+  {
+    "name": "Scott Pierce",
+    "school": "University of Connecticut",
+    "topic": "Chemistry"
+  },
+  {
+    "name": "Wesley K. G. Assun\u00e7\u00e3o",
+    "school": "North Carolina State University at Raleigh",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Wendy Rawlings",
+    "school": "The University of Alabama",
+    "topic": "English"
+  },
+  {
+    "name": "Christopher J. Bae",
+    "school": "University of Hawaii System Office",
+    "topic": "Anthropology"
+  },
+  {
+    "name": "Maha Allouzi",
+    "school": "Kent State University at Kent",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Eric LaRock",
+    "school": "Oakland University",
+    "topic": "Philosophy"
+  },
+  {
+    "name": "Tara Johnson",
+    "school": "Indiana University of Pennsylvania-Main Campus",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Malikah Abdullah-Israel",
+    "school": "Norfolk State University",
+    "topic": "Biology"
+  },
+  {
+    "name": "Joshua Sbicca",
+    "school": "Colorado State University-Fort Collins",
+    "topic": "Sociology"
+  },
+  {
+    "name": "Jolina Ruckert",
+    "school": "Lewis & Clark College",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Christa Taylor",
+    "school": "Southern Arkansas University Main Campus",
+    "topic": "Biology"
+  },
+  {
+    "name": "Petra H. Huentemeyer",
+    "school": "Michigan Technological University",
+    "topic": "Physics"
+  },
+  {
+    "name": "Brock Cutler",
+    "school": "Radford University",
+    "topic": "History"
+  },
+  {
+    "name": "Scott L. Collins",
+    "school": "University of New Mexico-Main Campus",
+    "topic": "Biology"
+  },
+  {
+    "name": "Christopher Raczkowski",
+    "school": "University of South Alabama",
+    "topic": "English"
+  },
+  {
+    "name": "Shawn Rafalski",
+    "school": "Fairfield University",
+    "topic": "Mathematics"
+  },
+  {
+    "name": "Davide Baldan",
+    "school": "University of Nevada-Reno",
+    "topic": "Biology"
+  },
+  {
+    "name": "David Bindel",
+    "school": "Cornell University",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Alistair Hattingh",
+    "school": "Muskingum University",
+    "topic": "History"
+  },
+  {
+    "name": "Susan Bailey",
+    "school": "Clarkson University",
+    "topic": "Biology"
+  },
+  {
+    "name": "Michael Pratte",
+    "school": "Mississippi State University",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Joseph Provencher",
+    "school": "The University of Texas at Tyler",
+    "topic": "Communication"
+  },
+  {
+    "name": "\u00d6zge Kanta\u015f",
+    "school": "St. John Fisher University",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Rene Steinke",
+    "school": "Adelphi University",
+    "topic": "English"
+  },
+  {
+    "name": "KEVIN MULLINIX",
+    "school": "University of Kansas",
+    "topic": "Political Science"
+  },
+  {
+    "name": "Susan Chen",
+    "school": "Illinois State University",
+    "topic": "Economics"
+  },
+  {
+    "name": "Thomas Seery",
+    "school": "University of Connecticut",
+    "topic": "Chemistry"
+  },
+  {
+    "name": "Rada Chirkova",
+    "school": "North Carolina State University at Raleigh",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Deborah Weiss",
+    "school": "The University of Alabama",
+    "topic": "English"
+  },
+  {
+    "name": "Christian E. Peterson",
+    "school": "University of Hawaii System Office",
+    "topic": "Anthropology"
+  },
+  {
+    "name": "Gregory S. DeLozier",
+    "school": "Kent State University at Kent",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Michael Doan",
+    "school": "Oakland University",
+    "topic": "Philosophy"
+  },
+  {
+    "name": "Margaret Reardon",
+    "school": "Indiana University of Pennsylvania-Main Campus",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Krishnan Prabhakaran",
+    "school": "Norfolk State University",
+    "topic": "Biology"
+  },
+  {
+    "name": "Pete Taylor",
+    "school": "Colorado State University-Fort Collins",
+    "topic": "Sociology"
+  },
+  {
+    "name": "Jerusha Detweiler-Bedell",
+    "school": "Lewis & Clark College",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Jesse Filbrun",
+    "school": "Southern Arkansas University Main Campus",
+    "topic": "Biology"
+  },
+  {
+    "name": "Ranjit Pati",
+    "school": "Michigan Technological University",
+    "topic": "Physics"
+  },
+  {
+    "name": "Suzanne Ament",
+    "school": "Radford University",
+    "topic": "History"
+  },
+  {
+    "name": "Kenneth D. Whitney",
+    "school": "University of New Mexico-Main Campus",
+    "topic": "Biology"
+  },
+  {
+    "name": "Nicole O'Connell",
+    "school": "University of South Alabama",
+    "topic": "English"
+  },
+  {
+    "name": "Laura McSweeney",
+    "school": "Fairfield University",
+    "topic": "Mathematics"
+  },
+  {
+    "name": "Angela Smilanich",
+    "school": "University of Nevada-Reno",
+    "topic": "Biology"
+  },
+  {
+    "name": "Florentina Bunea",
+    "school": "Cornell University",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Karen Dunak",
+    "school": "Muskingum University",
+    "topic": "History"
+  },
+  {
+    "name": "Stefanie Kring",
+    "school": "Clarkson University",
+    "topic": "Biology"
+  },
+  {
+    "name": "Jarrod Moss",
+    "school": "Mississippi State University",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Erik Gustafson",
+    "school": "The University of Texas at Tyler",
+    "topic": "Communication"
+  },
+  {
+    "name": "Laura Phelan",
+    "school": "St. John Fisher University",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Lahney Preston-Matto",
+    "school": "Adelphi University",
+    "topic": "English"
+  },
+  {
+    "name": "CLAYTON MCLAUGHLIN WEBB",
+    "school": "University of Kansas",
+    "topic": "Political Science"
+  },
+  {
+    "name": "German Blanco Lobo",
+    "school": "Illinois State University",
+    "topic": "Economics"
+  },
+  {
+    "name": "Clyde Cady",
+    "school": "University of Connecticut",
+    "topic": "Chemistry"
+  },
+  {
+    "name": "William Enck",
+    "school": "North Carolina State University at Raleigh",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Kellie Wells",
+    "school": "The University of Alabama",
+    "topic": "English"
+  },
+  {
+    "name": "Eirik Saethre",
+    "school": "University of Hawaii System Office",
+    "topic": "Anthropology"
+  },
+  {
+    "name": "Arvind K. Bansal",
+    "school": "Kent State University at Kent",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Mark Navin",
+    "school": "Oakland University",
+    "topic": "Philosophy"
+  },
+  {
+    "name": "Anson E. Long",
+    "school": "Indiana University of Pennsylvania-Main Campus",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Suresh Subedi",
+    "school": "Norfolk State University",
+    "topic": "Biology"
+  },
+  {
+    "name": "Lynn Hempel",
+    "school": "Colorado State University-Fort Collins",
+    "topic": "Sociology"
+  },
+  {
+    "name": "Brian Detweiler-Bedell",
+    "school": "Lewis & Clark College",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Jeremy Chamberlain",
+    "school": "Southern Arkansas University Main Campus",
+    "topic": "Biology"
+  },
+  {
+    "name": "Ravindra Pandey",
+    "school": "Michigan Technological University",
+    "topic": "Physics"
+  },
+  {
+    "name": "Matthew Oyos",
+    "school": "Radford University",
+    "topic": "History"
+  },
+  {
+    "name": "Marcy E. Litvak",
+    "school": "University of New Mexico-Main Campus",
+    "topic": "Biology"
+  },
+  {
+    "name": "Annmarie Guzy",
+    "school": "University of South Alabama",
+    "topic": "English"
+  },
+  {
+    "name": "David R. Winn",
+    "school": "Fairfield University",
+    "topic": "Physics"
+  },
+  {
+    "name": "Vladimir Pravosudov",
+    "school": "University of Nevada-Reno",
+    "topic": "Biology"
+  },
+  {
+    "name": "Claire Cardie",
+    "school": "Cornell University",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Laura Hilton",
+    "school": "Muskingum University",
+    "topic": "History"
+  },
+  {
+    "name": "Katie Benson",
+    "school": "Clarkson University",
+    "topic": "Biology"
+  },
+  {
+    "name": "Andrew Jarosz",
+    "school": "Mississippi State University",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Yezi Hu",
+    "school": "The University of Texas at Tyler",
+    "topic": "Communication"
+  },
+  {
+    "name": "Ryan Thibodeau",
+    "school": "St. John Fisher University",
+    "topic": "Psychology"
+  },
+  {
+    "name": "Emily Luan",
+    "school": "Adelphi University",
+    "topic": "English"
+  },
+  {
+    "name": "JACK ZHANG",
+    "school": "University of Kansas",
+    "topic": "Political Science"
+  },
+  {
+    "name": "David L Cleeton",
+    "school": "Illinois State University",
+    "topic": "Economics"
+  },
+  {
+    "name": "Islam Mosa",
+    "school": "University of Connecticut",
+    "topic": "Chemistry"
+  },
+  {
+    "name": "Edward Gehringer",
+    "school": "North Carolina State University at Raleigh",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "David Deutsch",
+    "school": "The University of Alabama",
+    "topic": "English"
+  },
+  {
+    "name": "Ty P. K\u0101wika Tengan",
+    "school": "University of Hawaii System Office",
+    "topic": "Anthropology"
+  },
+  {
+    "name": "Feodor F. Dragan",
+    "school": "Kent State University at Kent",
+    "topic": "Computer Science"
+  },
+  {
+    "name": "Fritz J. McDonald",
+    "school": "Oakland University",
+    "topic": "Philosophy"
+  },
+  {
+    "name": "Mark McGowan",
+    "school": "Indiana University of Pennsylvania-Main Campus",
+    "topic": "Psychology"
+  },
+  {
+    "name": "J. Megan Woltz",
+    "school": "Norfolk State University",
+    "topic": "Biology"
+  }
+]

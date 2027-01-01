@@ -25,6 +25,13 @@ export const kingProfile='https://campus.und.edu/directory/index.html/employee/a
 export function programFor(row:Pick<Supervisor,'role'|'source'|'field'|'name'|'institution'>){
   if(!row.source.startsWith('https://') || /emerit|former|retired/i.test(row.role))return;
   if(row.source===kingProfile && row.name==='Alan King' && row.institution==='University of North Dakota')return 'Clinical Psychology';
+  if(row.role==='PhD program faculty'){
+    if(row.institution==='New York University' && row.field==='Neural Science' &&
+      row.source==='https://med.nyu.edu/research/vilcek-institute-graduate-biomedical-sciences/phd-program/phd-neural-science/faculty')return row.field;
+    if(row.institution==='Case Western Reserve University' && row.field==='Clinical Psychology' &&
+      row.source==='https://psychsciences.case.edu/graduate/clinical-psych/admissions-information/accepting-students/')return row.field;
+    return;
+  }
   if(!/PhD|ED 261 thesis supervisor/i.test(row.role))return;
   const match=programs.find(([pattern])=>pattern.test(row.source.slice(8)));
   return match ? match[1] || row.field : undefined;

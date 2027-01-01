@@ -212,3 +212,13 @@ export function projectProfile(unit:string|undefined,name:string,award:string,no
        now>=reviewed && now<reviewed+180*86400000) return link[3];
   }
 }
+
+type DepartmentEvidence=[string,string,string,string,string,string,boolean];
+let evidenceRows:DepartmentEvidence[];
+export function* departmentEvidence(existing=false):Generator<Listing>{
+  evidenceRows??=JSON.parse(gunzipSync(readFileSync(join(process.cwd(),'server/faculty/us-department-evidence.json.gz'))).toString());
+  for(const [unit,name,field,source,profileUrl,checked,alreadyListed] of evidenceRows){
+    if(alreadyListed!==existing)continue;
+    yield {...base(unit,name),checked,role:'Department faculty listing',profileUrl:profileUrl||undefined,subjects:[[field,source]]};
+  }
+}

@@ -12,15 +12,14 @@ import type {FacultyPage,Supervisor} from '../src/lib/faculty-index';
 
 const profile={field:'Any discipline',researchInterests:'machine learning',methods:[],preferredCountries:['US']} as StudentProfile;
 test('local authors have stable IDs and no inferred teaching roles',async t=>{
-  const now=Date.parse('2026-12-29T02:00:00Z');
+  const now=Date.parse('2026-12-30T19:00:00Z');
   t.mock.timers.enable({apis:['Date'],now});
   const all=candidates({now});
   assert.equal(new Set(all.map(r=>r.candidate!.id)).size,all.length);
   // Snapshot checks run after the last observation in this release.
-  // Four additional IDs had inconsistent names at the same campus.
   assert.ok(all.every(r=>!identityIssue(r.name)));
-  assert.equal(all.length,69109);
-  assert.equal(all.filter(r=>r.candidate!.publications.length).length,55703);
+  assert.equal(all.length,95961);
+  assert.equal(all.filter(r=>r.candidate!.publications.length).length,82997);
   assert.ok(all.every(r=>!r.confirmed && !r.candidate!.directory));
   const sample=all.find(r=>!r.candidate!.publications.length && r.name.length>5)!;
   assert.ok(sample);
@@ -33,7 +32,7 @@ test('local authors have stable IDs and no inferred teaching roles',async t=>{
 });
 
 test('publication filtering scopes the entire pool and respects supervision boundaries',t=>{
-  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-29T02:00:00Z')});
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-30T19:00:00Z')});
   const p={...profile,indexFilters:indexFilters({evidence:'authors'})};
   const one=directoryDiscovery(p,true);
   const two=directoryDiscovery(p,true,1);
@@ -57,7 +56,7 @@ test('directional subfields and related topics have distinct scores',()=>{
 });
 
 test('publication candidates cannot displace directory results',async t=>{
-  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-29T02:00:00Z')});
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-30T19:00:00Z')});
   const {researchListings}=await import('../server/faculty/research');
   for(const expanded of [false,true]){
     const result=directoryDiscovery(profile,expanded);
@@ -69,7 +68,7 @@ test('publication candidates cannot displace directory results',async t=>{
 });
 
 test('semantic evidence is work-specific and requires supported query terms',async t=>{
-  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-29T02:00:00Z')});
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-30T19:00:00Z')});
   const {semanticWorks}=await import('../server/faculty/semantic');
   const works=semanticWorks('brain imaging');
   assert.ok(works.size>0);
@@ -82,4 +81,14 @@ test('semantic evidence is work-specific and requires supported query terms',asy
     assert.ok(!row.confirmed && !row.candidate!.directory);
     assert.ok(row.candidate!.publications.every(p=>works.has(p.id.split('/').pop()!)));
   }
+});
+
+test('an unscoped author lookup prefers a mapped campus to an umbrella label without claiming an appointment',()=>{
+  const now=Date.parse('2026-12-30T19:00:00Z');
+  const [row]=candidates({name:'A5107849308',now});
+  assert.equal(row?.unit,'110705');
+  assert.equal(row?.confirmed,false);
+  assert.equal(row?.candidate?.publications.length,0);
+  const [system]=candidates({name:'A5107849308',institution:'University of California System',now});
+  assert.equal(system?.institution,'University of California System');
 });

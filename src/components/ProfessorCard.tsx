@@ -52,7 +52,8 @@ export function ProfessorCard({ professor, match, profile, isCompared, isShortli
         </details>
       </div>
       <div className="my-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <strong className="text-accent">{professor.candidateEvidence==='semantic'?'Semantic lead':!professor.publications.length && professor.directory?.connection ? (professor.directory.connection==='topic'?(professor.directory.grant?'Project topic':'Directory topic'):'Related field'):alignmentLabel(match,professor)}</strong>
+        <strong className="text-accent">{professor.directory?.semanticProfile ? 'Related profile · semantic similarity' : professor.directory?.matchedResearch && professor.directory.research?.interests.includes(professor.directory.matchedResearch)
+          ? 'Research interest listed' : professor.candidateEvidence==='semantic'?'Semantic lead':!professor.publications.length && professor.directory?.connection ? (professor.directory.connection==='topic'?(professor.directory.grant?'Project topic':'University-listed topic'):'Related field'):alignmentLabel(match,professor)}</strong>
         <span>Recruiting · {recruitingStatus(getAdmissionRecord(professor),profile)}</span>
         <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">{doctoral(professor)?'PhD mentor · '+programFor(professor.directory!):'Supervision unverified'}</span>
         {Boolean(professor.identityResolution?.possibleDuplicateIds.length) && <span>Possible duplicate · check identity</span>}
@@ -62,8 +63,13 @@ export function ProfessorCard({ professor, match, profile, isCompared, isShortli
       {professor.directory && (!lead || professor.directory.connection) && <p className="text-sm">
         <a className="underline" href={professor.directory.source} target="_blank" rel="noreferrer">{professor.directory.grant?'Project investigator · faculty role unverified':'University listing'}</a>
         {professor.directory.connection==='field'?' · Related field':' '} · {professor.directory.field}{!lead && '. Publication fit unknown.'}</p>}
+      {professor.directory?.matchedResearch && professor.directory.research && <p className="text-sm">
+        <a className="underline" href={professor.directory.research.source} target="_blank" rel="noreferrer">
+          {professor.directory.research.interests.includes(professor.directory.matchedResearch)?'Research interest':'Publication'}
+        </a> · {professor.directory.matchedResearch}
+      </p>}
       {direct.length>0 && <p className="text-sm">{direct.length} relevant {direct.length===1?'paper':'papers'} on {terms.join(', ')}</p>}
-      {lead && <p className="flex min-w-0 gap-1 text-sm text-muted-foreground">
+      {lead && lead.publication.title!==professor.directory?.matchedResearch && <p className="flex min-w-0 gap-1 text-sm text-muted-foreground">
         {lead.url ? <a className="min-w-0 truncate underline" href={lead.url} target="_blank" rel="noreferrer">{lead.publication.title}</a>
           : <span className="min-w-0 truncate">{lead.publication.title}</span>}
         <span className="shrink-0">· {lead.publication.year || 'Undated'}</span>

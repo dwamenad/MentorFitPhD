@@ -1,3 +1,4 @@
+import {withResearch} from './campus-research.js';
 import {nameVariant} from '../../src/lib/faculty-identity.js';
 import {candidates} from './candidates.js';
 import {compileFilters,indexFilters} from '../../src/lib/index-filters.js';
@@ -8,8 +9,8 @@ import { hasFacultyIndex } from './location.js';
 import schools from './us-schools.json' with { type: 'json' };
 import { countries, pageSize, type Supervisor, type FacultyPage } from '../../src/lib/faculty-index.js';
 import { fold } from './index.js';
-import { departmentListings, usProjects } from './us-index.js';
-import { faculty } from './coverage.js';
+import { departmentListings, departmentEvidence, usProjects } from './us-index.js';
+import { faculty,previousListings } from './coverage.js';
 
 const words = (text: string): string[] => fold(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 const matches = (terms: string[], tokens: string[]) =>
@@ -22,7 +23,7 @@ function current(reviewed: number, now: number, expiry?:string) {
 
 // Use the same reviewed roles for browsing and discovery.
 function countryIndex(country: string, projects=false) {
-  return Array.from(projects ? usProjects() : faculty(country)).map(({subjects, supplemental, acronym, ...person}) => {
+  return Array.from(projects ? usProjects() : country==='US' ? [...faculty(country),...previousListings] : faculty(country)).map(({subjects, supplemental, acronym, ...person}) => {
     const school = words(person.institution + ' ' + acronym);
     const tokens = [...school, ...words(person.name)];
     const evidence = subjects.map(([field,source,end]) => ({field,source,end,terms:words(field)}));
@@ -122,7 +123,7 @@ export function supervisors(input: Record<string,unknown>, now = Date.now()): Fa
       else authors.push(row);
     }
   }
-  const records=exact.concat(variants,others,authors).slice(offset,offset+pageSize);
+  const records=exact.concat(variants,others,authors).slice(offset,offset+pageSize).map(row=>withResearch(row,now));
   return { records, more:total > offset+pageSize, profiles, latest:profiles, built, total, confirmed };
 }
 
@@ -138,15 +139,17 @@ export function profileByUrl(url:string,now=Date.now()) {
   if(!hasFacultyIndex())return;
   if(!profilesByUrl){
     profilesByUrl=new Map();
-    for(const {subjects,acronym,...person} of departmentListings()){
+    for(const {subjects,acronym,...person} of [...departmentListings(),...departmentEvidence(),...departmentEvidence(true)]){
       if(!person.profileUrl)continue;
       const key=new URL(person.profileUrl).href;
       const [[field,source]]=subjects;
+      const prior=profilesByUrl.get(key);
+      if(prior && prior.name===person.name && prior.institution===person.institution)continue;
       profilesByUrl.set(key,profilesByUrl.has(key)?null:{...person,field,source});
     }
   }
   const row=profilesByUrl.get(url);
-  if(row && current(Date.parse(row.checked),now))return row;
+  if(row && current(Date.parse(row.checked),now))return withResearch(row,now);
 }
 
 export function directoryMatch(name:string, institution:string, country:string, source?:string) {
@@ -165,10 +168,20 @@ export function directoryMatch(name:string, institution:string, country:string, 
   }
   const matches=(lookup.get(directoryKey(name,institution))??[]).filter(({person,reviewed,evidence})=>
     current(reviewed,Date.now(),person.expiry) && (!source || evidence.some(e=>e.source===source)));
+  // A department card has its own source and cannot borrow a doctoral role.
+  if(!matches.length && source && country==='US'){
+    const independent=[];
+    for(const {subjects,acronym,...person} of departmentEvidence(true)){
+      if(person.name!==name || person.institution!==institution || !current(Date.parse(person.checked),Date.now()))continue;
+      const [[field,url]]=subjects;
+      if(url===source)independent.push({...person,field,source});
+    }
+    if(independent.length===1)return withResearch(independent[0]);
+  }
   if (matches.length!==1) return;
   const {person,evidence}=matches[0];
   const {field,source:url}=evidence.find(e=>e.source===source) ?? evidence[0];
-  return {...person,field,source:url};
+  return withResearch({...person,field,source:url});
 }
 
 // Rank separate, source-linked supervision leads. Publication scores are never

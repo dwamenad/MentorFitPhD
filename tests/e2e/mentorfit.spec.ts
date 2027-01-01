@@ -74,7 +74,7 @@ test('core product flow persists through refresh', async ({ page }) => {
   await page.getByRole('button', { name: /build profile/i }).click();
   await expect(page.getByRole('article')).toHaveCount(2);
   await expect(page.getByRole('heading', { name: 'Dr. Ada Memory' }).first()).toBeVisible();
-  await expect(page.getByText(/^(Strong|Potential) match$/).first()).toBeVisible();
+  await expect(page.getByText(/^(Repeated|Related) publication evidence$/).first()).toBeVisible();
   await expect(page.getByText('Supervision unverified').first()).toBeVisible();
 
   const firstCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Dr. Ada Memory' }) });
@@ -1190,4 +1190,24 @@ test('undo restores shortlist notes and the brief returns to the same list',asyn
   await page.getByRole('button',{name:'Cancel editing'}).click();
   await page.getByText(/Manage application · Exploring/).click();
   await expect(page.getByLabel('Private notes')).toHaveValue('Follow up on the latest study');
+});
+
+test('doctoral evidence recovery keeps the topic and country on a phone',async({page})=>{
+  await page.setViewportSize({width:375,height:812});
+  const sent: {researchInterests:string;doctoralOnly?:boolean;preferredCountries:string[]}[]=[];
+  await page.route('**/api/discover-researchers',route=>{
+    const p=route.request().postDataJSON().studentProfile;
+    sent.push(p);
+    return route.fulfill({json:{professors:p.doctoralOnly?[]:[{...discoveredProfessors[0],countryCode:'US',country:'United States'}]}});
+  });
+  await page.goto('/');
+  const form=page.getByRole('form',{name:'Quick advisor search'});
+  await form.getByLabel('Country').selectOption('US');
+  await form.getByRole('textbox').fill('working memory');
+  await form.getByRole('textbox').press('Enter');
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await page.getByRole('button',{name:'Doctoral advisors',exact:true}).click();
+  await page.getByRole('button',{name:'Include unverified roles'}).click();
+  await expect(page.getByRole('article').first()).toBeVisible();
+  expect(sent.at(-1)).toMatchObject({researchInterests:'working memory',preferredCountries:['US'],doctoralOnly:false});
 });

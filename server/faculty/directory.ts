@@ -5,7 +5,7 @@ export const header = ['Name','Institution','Country','Field or project','Eviden
   'Checked','Source URL','Expires','Acronym','IPEDS ID'];
 export const divider = ' ◆ ';
 export type Listing = Omit<Supervisor,'source'|'field'> & {
-  supplemental?:string[][]; subjects: string[][]; unit?: string; acronym: string; expiry?: string;
+  researchBase?:string[]; supplemental?:string[][]; subjects: string[][]; unit?: string; acronym: string; expiry?: string;
 };
 
 // Only validated public fields from the reviewed snapshot belong in search responses.

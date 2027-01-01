@@ -126,7 +126,7 @@ test('short AI queries retrieve whole terms and preserve compound qualifiers',()
   assert.ok(!researchPhrases('AI ethics').direct.includes('machine learning'));
   assert.ok(!researchPhrases('chair').direct.includes('artificial intelligence'));
   assert.ok(researchListings(make('AI ethics'),true).filter(r=>r.directory?.connection==='topic')
-    .every(r=>/\bethics\b/i.test(r.directory?.field ?? r.department)));
+    .every(r=>/\bethics\b/i.test(r.directory?.matchedResearch ?? r.directory?.field ?? r.department)));
 });
 
 test('diagnostic ranking includes omitted candidates without changing results',()=>{

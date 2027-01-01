@@ -1,0 +1,301 @@
+group,name,school,topic,source,covered,before40,after40,before150,after150
+fresh,Josh Alman,Columbia University in the City of New York,theory of computing,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Tim Roughgarden,Columbia University in the City of New York,theory of computing,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Sasha Golovnev,Cornell University,theory of computing,https://www.cs.cornell.edu/research/theory-computing,1,0,0,0,0
+fresh,Alexandr Andoni,Columbia University in the City of New York,algorithmic foundations of massive data,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Elias Bareinboim,Columbia University in the City of New York,causal inference,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Peter N Belhumeur,Columbia University in the City of New York,computer vision,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Shree K Nayar,Columbia University in the City of New York,computer vision,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Carl Vondrick,Columbia University in the City of New York,computer vision,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,David Blei,Columbia University in the City of New York,statistical machine learning,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Andrew Blumberg,Columbia University in the City of New York,topological and geometric data analysis,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Luca Carloni,Columbia University in the City of New York,system-on-chip (soc) platforms,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Augustin Chaintreau,Columbia University in the City of New York,networked algorithms,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Stephen A. Edwards,Columbia University in the City of New York,compilers,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Steven K Feiner,Columbia University in the City of New York,human-computer interaction,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Roxana Geambasu,Columbia University in the City of New York,distributed systems,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Bjarne Stroustrup,Columbia University in the City of New York,distributed systems,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Luis Gravano,Columbia University in the City of New York,databases,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Julia B. Hirschberg,Columbia University in the City of New York,computational linguistics/natural language processing,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Daniel J Hsu,Columbia University in the City of New York,algorithmic statistics,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Gail E Kaiser,Columbia University in the City of New York,software systems,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Martha A Kim,Columbia University in the City of New York,computer architecture,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Simha Sethumadhavan,Columbia University in the City of New York,computer architecture,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Zishen Wan,Columbia University in the City of New York,computer architecture,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Rachit Agarwal,Cornell University,computer architecture,https://www.cs.cornell.edu/research/architecture,1,0,0,0,0
+fresh,Adrian Sampson,Cornell University,computer architecture,https://www.cs.cornell.edu/research/architecture,1,0,0,0,0
+fresh,David Knowles,Columbia University in the City of New York,machine learning,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Vladimir Vapnik,Columbia University in the City of New York,machine learning,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Preston Culbertson,Cornell University,machine learning,https://www.cs.cornell.edu/research/machine-learning,1,0,0,0,0
+fresh,Jelena Bradic,Cornell University,machine learning,https://stat.cornell.edu/research/machine-learning,0,0,0,0,0
+fresh,Kuan Fang,Cornell University,machine learning,https://www.cs.cornell.edu/research/machine-learning,1,0,0,0,0
+fresh,Yunzhu Li,Columbia University in the City of New York,robotics,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Tal G Malkin,Columbia University in the City of New York,cryptography,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Kathleen McKeown,Columbia University in the City of New York,natural language processing,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Zhou Yu,Columbia University in the City of New York,natural language processing,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Vishal Misra,Columbia University in the City of New York,networking,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Jason Nieh,Columbia University in the City of New York,operating systems,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Junfeng Yang,Columbia University in the City of New York,operating systems,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Christos H Papadimitriou,Columbia University in the City of New York,algorithms,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Clifford Stein,Columbia University in the City of New York,algorithms,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Mihalis Yannakakis,Columbia University in the City of New York,algorithms,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Itsik G Pe'er,Columbia University in the City of New York,computational biology,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Volodymyr Kuleshov,Cornell University,computational biology,https://www.cs.cornell.edu/research/computational-biology,1,0,0,0,0
+fresh,Kristina Monakhova,Cornell University,computational biology,https://www.cs.cornell.edu/research/computational-biology,1,0,0,0,0
+fresh,Baishakhi Ray,Columbia University in the City of New York,software testing,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Kenneth A Ross,Columbia University in the City of New York,database systems,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Immanuel Trummer,Cornell University,database systems,https://www.cs.cornell.edu/research/database-systems,1,0,0,0,0
+fresh,Dan Rubenstein,Columbia University in the City of New York,computer networks,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Henning G Schulzrinne,Columbia University in the City of New York,computer networks,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Silvia Sellán,Columbia University in the City of New York,geometry processing,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Rocco A. Servedio,Columbia University in the City of New York,computational complexity theory,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Salvatore J Stolfo,Columbia University in the City of New York,computer security,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Rafael Pass,Cornell University,computer security,https://www.cs.cornell.edu/research/security,1,0,0,0,0
+fresh,Robbert van Renesse,Cornell University,computer security,https://www.cs.cornell.edu/research/security,1,0,0,0,0
+fresh,Jeannette M Wing,Columbia University in the City of New York,trustworthy ai,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Eugene Wu,Columbia University in the City of New York,database,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Henry Yuen,Columbia University in the City of New York,quantum computation,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Zhuo Zhang,Columbia University in the City of New York,software security,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Changxi Zheng,Columbia University in the City of New York,computer graphics,https://www.cs.columbia.edu/people/faculty/,0,0,0,0,0
+fresh,Noah Snavely,Cornell University,computer graphics,https://www.cs.cornell.edu/research/graphics,1,0,0,0,0
+fresh,Abe Davis,Cornell University,computer graphics,https://www.cs.cornell.edu/research/graphics,1,0,0,0,0
+fresh,David Shmoys,Cornell University,critical and humanistic approaches computing,https://infosci.cornell.edu/research/critical-and-humanistic-approaches-computing,1,0,0,0,0
+fresh,Giulia Guidi,Cornell University,scientific computing,https://www.cs.cornell.edu/research/scientific-computing,1,0,0,0,0
+fresh,Anil Damle,Cornell University,scientific computing,https://www.cs.cornell.edu/research/scientific-computing,1,0,0,0,0
+fresh,Phoebe Sengers,Cornell University,infrastructure studies,https://infosci.cornell.edu/research/infrastructure-studies,1,0,0,0,0
+fresh,Kevin Ellis,Cornell University,programming languages,https://www.cs.cornell.edu/research/programming-languages,1,0,0,0,0
+fresh,Yian Yin,Cornell University,network science,https://infosci.cornell.edu/research/network-science,1,0,0,0,0
+fresh,Éva Tardos,Cornell University,network science,https://infosci.cornell.edu/research/network-science,1,0,0,0,0
+fresh,Tarleton Gillespie,Cornell University,ai auditing and accountability,https://infosci.cornell.edu/research/ai-auditing-and-accountability,1,0,0,0,0
+fresh,Ari Juels,Cornell University,systems and networking,https://www.cs.cornell.edu/research/systems-and-networking,1,0,0,0,0
+fresh,Alex Conway,Cornell University,systems and networking,https://www.cs.cornell.edu/research/systems-and-networking,1,0,0,0,0
+fresh,Martin T. Wells,Cornell University,model selection,https://stat.cornell.edu/research/model-selection,0,0,0,0,0
+fresh,David Ruppert,Cornell University,asymptotic statistics,https://stat.cornell.edu/research/asymptotic-statistics,0,0,0,0,0
+fresh,Jiawei Ge,Cornell University,asymptotic statistics,https://stat.cornell.edu/research/asymptotic-statistics,0,0,0,0,0
+fresh,Wendy Ju,Cornell University,ubiquitous computing,https://infosci.cornell.edu/research/ubiquitous-computing,1,0,0,0,0
+fresh,Rajalakshmi Nandakumar,Cornell University,ubiquitous computing,https://infosci.cornell.edu/research/ubiquitous-computing,1,0,0,0,0
+fresh,François Guimbretière,Cornell University,human robot interaction,https://infosci.cornell.edu/research/human-robot-interaction,1,0,0,0,0
+fresh,David Williamson,Cornell University,computational approaches studying people and society,https://infosci.cornell.edu/research/computational-approaches-studying-people-and-society,1,0,0,0,0
+fresh,Dan Kowal,Cornell University,spatial analysis,https://stat.cornell.edu/research/spatial-analysis,0,0,0,0,0
+fresh,Daniel Susser,Cornell University,philosophy technology,https://infosci.cornell.edu/research/philosophy-technology,1,0,0,0,0
+fresh,Cristian Danescu-Niculescu-Mizil,Cornell University,digital humanities and cultural analytics,https://infosci.cornell.edu/research/digital-humanities-and-cultural-analytics,1,0,0,0,0
+fresh,David Mimno,Cornell University,digital humanities and cultural analytics,https://infosci.cornell.edu/research/digital-humanities-and-cultural-analytics,1,0,0,0,0
+fresh,Benjamin Shestakofsky,Cornell University,artificial intelligence,https://infosci.cornell.edu/research/artificial-intelligence,1,0,0,0,0
+fresh,Licong Lin,Cornell University,high dimensional statistics,https://stat.cornell.edu/research/high-dimensional-statistics,0,0,0,0,0
+fresh,Cristobal Cheyre,Cornell University,human centered natural language processing,https://infosci.cornell.edu/research/human-centered-natural-language-processing,1,0,0,0,0
+fresh,Ahmed El Alaoui,Cornell University,stochastic processes,https://stat.cornell.edu/research/stochastic-processes,1,0,0,0,0
+fresh,Nicola Dell,Cornell University,human computer interaction,https://www.cs.cornell.edu/research/human-interaction,1,0,0,0,0
+fresh,Aditya Vashistha,Cornell University,human computer interaction,https://www.cs.cornell.edu/research/human-interaction,1,0,0,0,0
+fresh,Marten Wegkamp,Cornell University,empirical processes,https://stat.cornell.edu/research/empirical-processes,0,0,0,0,0
+fresh,Tanzeem Choudhury,Cornell University,data science,https://infosci.cornell.edu/research/data-science,1,0,0,0,0
+fresh,Helen Nissenbaum,Cornell University,human computer interaction design,https://infosci.cornell.edu/research/human-computer-interaction-design,1,0,0,0,0
+fresh,Alexandra Silva,Cornell University,software engineering,https://www.cs.cornell.edu/research/software-engineering,1,0,0,0,0
+fresh,Chris Csíkszentmihályi,Cornell University,art and technology,https://infosci.cornell.edu/research/art-and-technology,1,0,0,0,0
+fresh,Fred B. Schneider,Cornell University,tech and law,https://infosci.cornell.edu/research/tech-and-law,1,0,0,0,0
+fresh,Karen Levy,Cornell University,ai ethics and policy,https://infosci.cornell.edu/research/ai-ethics-and-policy,1,0,0,0,0
+fresh,Tapan Parikh,Cornell University,ethics law and policy,https://infosci.cornell.edu/research/ethics-law-and-policy,1,0,0,0,0
+fresh,James Booth,Cornell University,bayesian analysis,https://stat.cornell.edu/research/bayesian-analysis,0,0,0,0,0
+fresh,Rene Kizilcec,Cornell University,education and technology,https://infosci.cornell.edu/research/education-and-technology,1,0,0,0,0
+fresh,Susan Fussell,Cornell University,computer supported cooperative work,https://infosci.cornell.edu/research/computer-supported-cooperative-work,1,0,0,0,0
+fresh,Thijs Roumen,Cornell University,fabrication,https://infosci.cornell.edu/research/fabrication,1,0,0,0,0
+fresh,Larry Blume,Cornell University,human ai interaction,https://infosci.cornell.edu/research/human-ai-interaction,1,0,0,0,0
+paper,Nathan J. Washington,University of Lynchburg,leadership,https://www.lynchburg.edu/people/nathan-j-washington/,1,0,0,0,54
+paper,Yahyahan Aras,Barry University,leadership,https://www.barry.edu/en/c-vitae/professors/yahyahan-aras/,1,0,0,0,58
+paper,Roni Kay M. O'Dell,California State University-San Marcos,leadership,https://www.csusm.edu/politicalscience/faculty/roni_odell.html,1,0,0,84,46
+paper,Christine Nganga,George Washington University,leadership,https://gsehd.gwu.edu/directory/christine-nganga,1,1,4,1,4
+paper,Andrew A. Hanna,University of Nebraska-Lincoln,leadership,https://business.unl.edu/person/andrew-hanna/,1,13,35,13,35
+interest,Robert S. Rubin,DePaul University,leadership,https://www.depaul.edu/faculty/robert-s-rubin,1,0,32,0,32
+interest,David M. Rylaarsdam,Calvin Theological Seminary,leadership,https://calvinseminary.edu/profile/david-m-rylaarsdam/,1,0,0,0,0
+paper,Julie Phillips,Michigan State University,decision making,https://chmfamilymedicine.msu.edu/people/julie-phillips,1,0,38,60,38
+paper,Ellis Adjei Adams,University of Notre Dame,water,https://keough.nd.edu/about/faculty-staff-directory/ellis-adjei-adams/,1,0,38,85,38
+paper,Kaycie Lane,University of Nebraska-Lincoln,water,https://engineering.unl.edu/civil/person/kaycie-lane/,1,2,4,2,4
+paper,Paolo Suating,DePaul University,water,https://www.depaul.edu/faculty/paolo-suating,1,0,0,99,47
+paper,Alison E. Moyer,Drexel University,education,https://drexel.edu/coas/faculty-research/faculty-directory/biology/Alison-Moyer/,1,0,2,0,2
+paper,Barbara Rieckhoff,DePaul University,education,https://www.depaul.edu/faculty/barbara-rieckhoff,1,22,0,22,0
+paper,Tiffany-Rose Sikorski,George Washington University,education,https://gsehd.gwu.edu/directory/tiffany-rose-sikorski,1,0,0,0,0
+paper,Saerim Kim,Suffolk University,education,https://www.suffolk.edu/academics/faculty/s/a/saerim-kim,1,0,0,0,0
+paper,Farshid Yazdi,Louisiana State University Health Sciences Center-New Orleans,education,https://www.medschool.lsuhsc.edu/DOM/Sections/Nephrology/faculty/yazdi_farshid.aspx,1,0,0,0,0
+paper,Laura Engel,George Washington University,education,https://gsehd.gwu.edu/directory/laura-engel,1,0,7,0,7
+paper,Wilson Majee,University of Missouri-Columbia,education,https://healthsciences.missouri.edu/directory/personnel/wilson-majee/,1,0,0,0,0
+paper,Hyeyoung Bang,Bowling Green State University-Main Campus,education,https://www.bgsu.edu/education-and-human-development/counseling-higher-education-leadership-foundations/faculty/hyeyoung-bang,1,0,0,0,0
+interest,Richard Kozoll,DePaul University,education,https://www.depaul.edu/faculty/richard-kozoll,1,0,0,0,0
+interest,Melanie Talaga,University of Minnesota-Duluth,education,https://scse.d.umn.edu/faculty-staff/melanie-talaga,1,0,0,0,0
+interest,Megann McGill,University of St. Augustine for Health Sciences,education,https://www.usa.edu/faculty/megann-mcgill-phd-ccc-slp/,1,0,0,0,135
+interest,Mike Daly,Drake University,education,https://www.drake.edu/cphs/faculty-staff/profiles/mike-daly,1,0,0,0,122
+interest,Robert Gyles,CUNY Hunter College,education,https://education.hunter.cuny.edu/about/faculty-staff/robert-gyles/,1,0,0,0,0
+interest,Theresa Steinbach,DePaul University,education,https://www.depaul.edu/faculty/theresa-steinbach,1,0,0,0,0
+interest,Keith W. Hallbourg,University of Massachusetts-Lowell,education,https://www.uml.edu/health-sciences/pt/faculty/hallbourg-keith.aspx,1,0,0,0,93
+interest,Leah Danielle Chrisman,Creighton University,education,https://www.creighton.edu/campus-directory/chrisman-leah-d,1,0,0,0,0
+paper,Chengcheng Zhang,Towson University,public health,https://www.towson.edu/chp/departments/health-sciences/faculty-staff/chengcheng-zhang.html,1,0,27,113,27
+interest,Kenneth K. Orie,Tulane University of Louisiana,public health,https://sph.tulane.edu/enhs/kenneth-orie,1,0,0,0,0
+interest,Sara Huston,University of Maine-System Central Office,public health,https://usm.maine.edu/directories/people/sara-huston/,1,0,16,0,16
+paper,Hannah-Hanh D. Nguyen,University of Hawaii System Office,gender,https://shidler.hawaii.edu/mir/directory/hannah-hanh-d-nguyen,1,0,0,71,53
+paper,Timothy Hayes,Florida International University,gender,https://case.fiu.edu/about/directory/profiles/hayes-timothy.html,1,0,0,132,70
+paper,Bari Bendell,Suffolk University,gender,https://www.suffolk.edu/academics/faculty/b/e/bari-bendell,1,5,0,5,44
+paper,Emma Murphy,University of Notre Dame,gender,https://keough.nd.edu/about/faculty-staff-directory/emma-murphy/,1,15,0,15,45
+interest,Noah Chaskin,Northwestern University,gender,https://english.northwestern.edu/people/faculty/chaskin-noah.html,1,0,0,144,149
+paper,Jessica Strübel,University of Rhode Island,sustainability,https://web.uri.edu/business/meet/jessica-strubel/,1,0,27,43,27
+paper,Alexis Hanna,University of Nevada-Reno,sustainability,https://www.unr.edu/business/faculty-and-staff/hanna-alexis,1,29,24,29,24
+paper,Sherry Greenberg,CUNY Hunter College,nursing,https://www.hunter.cuny.edu/hunter-bellevue-school-of-nursing/faculty/profile/sherry-greenberg/,1,0,0,0,57
+paper,Stacey Hobbick,Oregon Health & Science University,nursing,https://www.ohsu.edu/people/stacey-hobbick-dnp-med-msn-ed-rn-amb-bc-medsurg-bc-cne-chse,1,0,0,0,59
+paper,Becky Good,Baylor University,nursing,https://nursing.baylor.edu/person/becky-good-dnp-aprn-fnp-bc-cne,1,0,37,0,37
+interest,Alissa Karpuszka,Bowling Green State University-Main Campus,nursing,https://www.bgsu.edu/health-and-human-services/programs/nursing/faculty/alissa-karpuszka,1,0,0,133,0
+paper,Paula Gerstenblatt,University of Maine-System Central Office,social work,https://usm.maine.edu/directories/people/paula-gerstenblatt/,1,9,10,9,10
+paper,Adam B. Lerner,University of Massachusetts-Lowell,history,https://www.uml.edu/fahss/political-science/faculty/lerner-adam.aspx,1,0,0,0,54
+interest,Chris Erdman,Washington University in St Louis,history,https://classics.washu.edu/people/chris-erdman,1,0,14,0,14
+interest,Brian Ulrich,Shippensburg University of Pennsylvania,history,https://www.ship.edu/academics/cas/history/faculty/dr-brian-ulrich/,1,0,0,0,0
+interest,Clinton Armstrong,Concordia University-Irvine,history,https://www.cui.edu/people/clinton-armstrong/,1,0,0,0,0
+paper,Anastasiia Iun,University of Alaska Anchorage,autism,https://www.uaa.alaska.edu/academics/college-of-arts-and-sciences/departments/psychology/faculty/iun.cshtml,1,30,18,30,18
+paper,Diana Schendel,Drexel University,autism,https://drexel.edu/dornsife/academics/faculty/Diana-Schendel/,1,3,1,3,1
+paper,Cathy Binger,University of New Mexico-Main Campus,language,https://shs.unm.edu/people/faculty/cathy-binger.html,1,0,0,0,63
+paper,Patricia Mendonca,Florida Agricultural and Mechanical University,cancer,https://www.famu.edu/info/faculty-staff/profiles/cst/patricia-mendonca.php,1,0,0,106,65
+paper,Diana Hanan,DePaul University,cancer,https://www.depaul.edu/faculty/diana-hanan,1,0,0,113,70
+interest,Alaa Koleilat,Oregon Health & Science University,cancer,https://www.ohsu.edu/people/alaa-koleilat-phd-ms,1,0,0,76,119
+paper,Tyrel Starks,CUNY Hunter College,mental health,https://www.hunter.cuny.edu/artsci/psychology/faculty-and-staff/profile/tyrel-starks/,1,7,0,7,52
+paper,Stefan Czerwinski,Ohio State University-Main Campus,mental health,https://hrs.osu.edu/faculty-and-staff/faculty-directory/czerwinski-stefan,1,0,0,129,75
+paper,Cherie Noteboom,Dakota State University,artificial intelligence,https://dsu.edu/directory/noteboom-cherie.html,1,0,0,0,0
+paper,Heather Hawk,Oregon Health & Science University,artificial intelligence,https://www.ohsu.edu/people/heather-hawk-dnp-rn-cne,1,0,0,0,144
+interest,Reid F. Thompson,Oregon Health & Science University,artificial intelligence,https://www.ohsu.edu/people/reid-f-thompson-md-phd,1,0,0,0,0
+paper,Meghan Owenz,Florida International University,psychology,https://case.fiu.edu/about/directory/profiles/owenz-meghan.html,1,0,31,0,31
+interest,Melissa Green,University of St. Augustine for Health Sciences,psychology,https://www.usa.edu/faculty/melissa-green-pt-dpt/,1,0,18,0,18
+paper,Arina Pismenny,University of Nevada-Reno,pain,https://www.unr.edu/philosophy/people/arina-pismenny,1,11,21,11,21
+interest,Geraldine Martorella,Florida State University,pain,https://nursing.fsu.edu/faculty-staff/geraldine-martorella,1,0,0,44,46
+interest,Aaron Mickle,Medical College of Wisconsin,pain,https://www.mcw.edu/departments/physiology/people/aaron-mickle-phd,1,8,2,8,2
+interest,Jacqueline Kaiser,New Mexico State University-Main Campus,pain,https://schoolofnursing.nmsu.edu/facultydirectory/faculty/jacqueline-kaiser.html,1,18,10,18,10
+paper,Rachel Neff Greenley,Rosalind Franklin University of Medicine and Science,diabetes,https://www.rosalindfranklin.edu/academics/faculty/rachel-neff-greenley/,1,31,17,31,17
+interest,Hend Azhary,Michigan State University,diabetes,https://chmfamilymedicine.msu.edu/people/hend-azhary,1,5,21,5,21
+interest,Deidra Van Gilder,South Dakota State University,diabetes,https://www.sdstate.edu/directory/deidra-van-gilder,1,23,34,23,34
+paper,James Dockins,Rockhurst University,health care,https://www.rockhurst.edu/directory/james-dockins,1,27,14,27,14
+paper,Jingyi Sun,Stevens Institute of Technology,ecology,https://www.stevens.edu/profile/jsun54,1,0,0,0,42
+paper,Jeanmaire Molina,Pace University,ecology,https://www.pace.edu/profile/jeanmaire-molina?dyson,1,15,39,15,39
+interest,Elizabeth Fairchild,University of New Hampshire-Main Campus,ecology,https://colsa.unh.edu/person/elizabeth-fairchild,1,13,8,13,8
+interest,Sarah R. Michaels,Tulane University of Louisiana,ecology,https://sph.tulane.edu/trmd/sarah-r-michaels-phd,1,25,0,25,56
+paper,Kate Miller,DePaul University,physics,https://www.depaul.edu/faculty/kate_miller,1,0,20,0,20
+interest,Karl Liechty,DePaul University,physics,https://www.depaul.edu/faculty/karl-liechty,1,0,0,0,0
+paper,Elmer-Rico Mojica,Pace University,chemistry,https://www.pace.edu/profile/elmer-rico-mojica?dyson,1,0,0,0,41
+interest,Niina Ronkainen,Benedictine University,chemistry,https://ben.edu/faculty/niina-ronkainen/,1,0,0,0,0
+interest,Michael Ruane,Texas Lutheran University,chemistry,https://www.tlu.edu/people/michael-ruane/,1,0,0,0,0
+paper,Constantine Spandagos,University of New Hampshire-Main Campus,machine learning,https://colsa.unh.edu/person/constantine-spandagos,1,0,0,0,89
+paper,Dylan Brewer,Georgia Institute of Technology-Main Campus,machine learning,https://econ.gatech.edu/people/person/dylan-brewer,1,0,0,128,66
+interest,Rehab Ali,Northeastern University,machine learning,https://coe.northeastern.edu/people/ali-rehab/,1,0,0,0,0
+paper,Guy Sander,University of Minnesota-Duluth,engineering,https://scse.d.umn.edu/faculty-staff/guy-sander,1,0,39,97,39
+interest,Kirstie Plantenberg,University of Detroit Mercy,engineering,https://www.udmercy.edu/about/people/university/ces/mechanical/plantenberg-kirstie.php,1,0,0,105,0
+interest,John Paden,University of Kansas,engineering,https://eecs.ku.edu/people/john-paden,1,0,24,0,24
+paper,Anna A. Mance,Southern Methodist University,climate change,https://www.smu.edu/law/faculty/profiles/mance-anna-a,1,34,20,34,20
+interest,Nicole Ortloff,University of Holy Cross,economics,https://uhcno.edu/directory/ortloff_nicole.php,1,0,0,145,0
+interest,Sean Severe,Drake University,economics,https://www.drake.edu/zimpleman/faculty/profiles/sean-severe,1,0,38,0,38
+interest,Ethan Schmick,Marquette University,economics,https://www.marquette.edu/business/directory/ethan-schmick.php,1,0,23,0,23
+interest,Judy Smrha,Baker University,economics,https://www.bakeru.edu/directory/judy-smrha,1,0,0,52,0
+interest,Jennifer Mayo,DePaul University,economics,https://www.depaul.edu/faculty/jennifer-mayo,1,0,0,0,0
+interest,Claire Altman,University of Missouri-Columbia,migration,https://healthsciences.missouri.edu/directory/personnel/claire-altman/,1,5,2,5,2
+interest,Helen Hoffner,Holy Family University,literacy,https://www.holyfamily.edu/about/directory/hoffner-helen,1,8,2,8,2
+interest,Rozhin Hajian,University of Massachusetts-Lowell,mathematics,https://www.uml.edu/engineering/mechanical-industrial/faculty/hajian-rozhin.aspx,1,0,16,0,16
+interest,Kalyan Nadiminti,Northwestern University,race,https://english.northwestern.edu/people/faculty/nadiminti-kalyan.html,1,0,0,66,76
+interest,C. Asa Lambert,Mercer University,finance,https://business.mercer.edu/faculty-and-insights/faculty-directory/dr-c-asa-lambert/,1,0,17,93,17
+interest,David Fendrich,Widener University,memory,https://www.widener.edu/about/faculty-directory/david-fendrich,1,12,3,12,3
+interest,Deb Tech,Dakota State University,marketing,https://dsu.edu/directory/tech-deb.html,1,0,0,133,140
+interest,Chatrawee D. Shepard,Marshall University,biology,https://jcesom.marshall.edu/research/research-faculty/biomedical-sciences/chatrawee-shepard/,1,0,20,0,20
+interest,Hongbing Liu,Tulane University of Louisiana,biology,https://medicine.tulane.edu/departments/pediatrics-tulane-cancer-center/faculty/hongbing-liu-phd,1,0,0,0,0
+interest,Mohamed Kamel,University of St. Augustine for Health Sciences,obesity,https://www.usa.edu/faculty/mohamed-kamel-pt-phd/,1,10,6,10,6
+interest,Tyler Miller,South Dakota State University,aging,https://www.sdstate.edu/directory/tyler-miller,1,15,0,15,41
+interest,Jesse Cougle,Florida State University,anxiety,https://psychology.fsu.edu/person/jesse-cougle,1,32,32,32,32
+recovery,Mark Munzinger,Radford University,History,,1,0,0,0,0
+recovery,Brock Cutler,Radford University,History,,1,0,0,0,146
+recovery,Alistair Hattingh,Muskingum University,History,,1,0,0,41,102
+recovery,Suzanne Ament,Radford University,History,,1,0,0,0,0
+recovery,Karen Dunak,Muskingum University,History,,1,0,0,0,0
+recovery,Matthew Oyos,Radford University,History,,1,0,0,0,0
+recovery,Laura Hilton,Muskingum University,History,,1,0,0,0,0
+recovery,Davorka Gulisija,University of New Mexico-Main Campus,Biology,,1,0,0,0,68
+recovery,Alexander van der Linden,University of Nevada-Reno,Biology,,1,0,0,0,0
+recovery,Danny Ingold,Muskingum University,Biology,,1,0,0,0,0
+recovery,Petra Kraus,Clarkson University,Biology,,1,0,0,0,0
+recovery,Malikah Abdullah-Israel,Norfolk State University,Biology,,1,0,0,0,0
+recovery,Christa Taylor,Southern Arkansas University Main Campus,Biology,,1,0,0,0,0
+recovery,Scott L. Collins,University of New Mexico-Main Campus,Biology,,1,0,0,0,0
+recovery,Davide Baldan,University of Nevada-Reno,Biology,,1,0,0,0,0
+recovery,Susan Bailey,Clarkson University,Biology,,1,0,0,0,0
+recovery,Krishnan Prabhakaran,Norfolk State University,Biology,,1,0,0,0,0
+recovery,Jesse Filbrun,Southern Arkansas University Main Campus,Biology,,1,0,0,0,0
+recovery,Kenneth D. Whitney,University of New Mexico-Main Campus,Biology,,1,0,0,0,0
+recovery,Angela Smilanich,University of Nevada-Reno,Biology,,1,29,0,29,0
+recovery,Stefanie Kring,Clarkson University,Biology,,1,0,0,0,0
+recovery,Suresh Subedi,Norfolk State University,Biology,,1,0,0,0,0
+recovery,Jeremy Chamberlain,Southern Arkansas University Main Campus,Biology,,1,0,0,0,0
+recovery,Marcy E. Litvak,University of New Mexico-Main Campus,Biology,,1,0,0,0,0
+recovery,Vladimir Pravosudov,University of Nevada-Reno,Biology,,1,0,0,0,0
+recovery,Katie Benson,Clarkson University,Biology,,1,0,0,0,0
+recovery,J. Megan Woltz,Norfolk State University,Biology,,1,0,0,0,0
+recovery,Jocelyn Cullity,University of South Alabama,English,,1,0,0,0,0
+recovery,Jan-Henry Gray,Adelphi University,English,,1,0,0,0,0
+recovery,Wendy Rawlings,The University of Alabama,English,,1,0,0,0,0
+recovery,Christopher Raczkowski,University of South Alabama,English,,1,0,0,0,0
+recovery,Rene Steinke,Adelphi University,English,,0,0,0,0,0
+recovery,Deborah Weiss,The University of Alabama,English,,1,0,0,0,0
+recovery,Nicole O'Connell,University of South Alabama,English,,1,0,0,0,0
+recovery,Lahney Preston-Matto,Adelphi University,English,,1,0,0,0,0
+recovery,Kellie Wells,The University of Alabama,English,,1,0,0,0,0
+recovery,Annmarie Guzy,University of South Alabama,English,,1,0,0,105,0
+recovery,Emily Luan,Adelphi University,English,,1,0,0,143,0
+recovery,David Deutsch,The University of Alabama,English,,1,0,0,0,0
+recovery,Robert Nazarian,Fairfield University,Physics,,1,0,0,0,0
+recovery,Petra H. Huentemeyer,Michigan Technological University,Physics,,1,0,0,0,0
+recovery,Ranjit Pati,Michigan Technological University,Physics,,1,0,0,0,0
+recovery,Ravindra Pandey,Michigan Technological University,Physics,,1,0,0,0,0
+recovery,David R. Winn,Fairfield University,Physics,,1,0,0,0,0
+recovery,Lorenzo Alvisi,Cornell University,Computer Science,,1,0,0,0,0
+recovery,Wesley K. G. Assunção,North Carolina State University at Raleigh,Computer Science,,1,0,0,0,0
+recovery,Maha Allouzi,Kent State University at Kent,Computer Science,,1,0,0,0,0
+recovery,David Bindel,Cornell University,Computer Science,,1,0,0,0,0
+recovery,Rada Chirkova,North Carolina State University at Raleigh,Computer Science,,1,0,0,0,0
+recovery,Gregory S. DeLozier,Kent State University at Kent,Computer Science,,1,0,0,0,0
+recovery,Florentina Bunea,Cornell University,Computer Science,,1,0,0,0,0
+recovery,William Enck,North Carolina State University at Raleigh,Computer Science,,1,0,0,0,0
+recovery,Arvind K. Bansal,Kent State University at Kent,Computer Science,,1,0,0,0,0
+recovery,Claire Cardie,Cornell University,Computer Science,,1,0,0,0,0
+recovery,Edward Gehringer,North Carolina State University at Raleigh,Computer Science,,1,0,0,0,0
+recovery,Feodor F. Dragan,Kent State University at Kent,Computer Science,,1,0,0,0,0
+recovery,Aggie Rieger,Mississippi State University,Psychology,,1,0,0,0,0
+recovery,Matthew Bereza,St. John Fisher University,Psychology,,1,0,0,0,0
+recovery,Carissa Cascio,University of Kansas,Psychology,,1,0,0,0,0
+recovery,Tara Johnson,Indiana University of Pennsylvania-Main Campus,Psychology,,1,0,0,0,0
+recovery,Jolina Ruckert,Lewis & Clark College,Psychology,,1,0,0,0,0
+recovery,Michael Pratte,Mississippi State University,Psychology,,1,0,0,0,0
+recovery,Özge Kantaş,St. John Fisher University,Psychology,,1,0,0,0,0
+recovery,Margaret Reardon,Indiana University of Pennsylvania-Main Campus,Psychology,,1,0,0,0,0
+recovery,Jerusha Detweiler-Bedell,Lewis & Clark College,Psychology,,1,0,0,0,0
+recovery,Jarrod Moss,Mississippi State University,Psychology,,1,0,0,0,0
+recovery,Laura Phelan,St. John Fisher University,Psychology,,1,0,0,0,0
+recovery,Anson E. Long,Indiana University of Pennsylvania-Main Campus,Psychology,,1,0,0,74,0
+recovery,Brian Detweiler-Bedell,Lewis & Clark College,Psychology,,1,0,0,78,0
+recovery,Andrew Jarosz,Mississippi State University,Psychology,,1,0,0,0,0
+recovery,Ryan Thibodeau,St. John Fisher University,Psychology,,1,0,0,0,0
+recovery,Mark McGowan,Indiana University of Pennsylvania-Main Campus,Psychology,,1,0,0,0,0
+recovery,Terry Britt,The University of Texas at Tyler,Communication,,1,0,0,0,0
+recovery,Joseph Provencher,The University of Texas at Tyler,Communication,,1,0,0,0,133
+recovery,Erik Gustafson,The University of Texas at Tyler,Communication,,1,28,0,28,114
+recovery,Yezi Hu,The University of Texas at Tyler,Communication,,1,0,0,0,0
+recovery,Srishti Slaria,Illinois State University,Economics,,1,0,0,0,0
+recovery,Susan Chen,Illinois State University,Economics,,1,0,0,0,0
+recovery,German Blanco Lobo,Illinois State University,Economics,,1,0,0,0,0
+recovery,David L Cleeton,Illinois State University,Economics,,1,0,0,0,0
+recovery,Scott Pierce,University of Connecticut,Chemistry,,1,0,0,0,0
+recovery,Thomas Seery,University of Connecticut,Chemistry,,1,0,0,0,0
+recovery,Clyde Cady,University of Connecticut,Chemistry,,1,0,0,0,0
+recovery,Islam Mosa,University of Connecticut,Chemistry,,1,0,0,0,0
+recovery,Christopher J. Bae,University of Hawaii System Office,Anthropology,,1,0,0,122,70
+recovery,Christian E. Peterson,University of Hawaii System Office,Anthropology,,1,0,0,0,53
+recovery,Eirik Saethre,University of Hawaii System Office,Anthropology,,1,0,0,0,91
+recovery,Ty P. Kāwika Tengan,University of Hawaii System Office,Anthropology,,1,0,0,0,0
+recovery,Eric LaRock,Oakland University,Philosophy,,1,0,0,0,125
+recovery,Michael Doan,Oakland University,Philosophy,,1,0,0,0,0
+recovery,Mark Navin,Oakland University,Philosophy,,0,0,0,0,0
+recovery,Fritz J. McDonald,Oakland University,Philosophy,,1,0,0,0,138
+recovery,Joshua Sbicca,Colorado State University-Fort Collins,Sociology,,1,0,0,0,80
+recovery,Pete Taylor,Colorado State University-Fort Collins,Sociology,,1,0,0,0,0
+recovery,Lynn Hempel,Colorado State University-Fort Collins,Sociology,,1,0,0,0,127
+recovery,Shawn Rafalski,Fairfield University,Mathematics,,1,0,0,0,0
+recovery,Laura McSweeney,Fairfield University,Mathematics,,1,0,0,0,0
+recovery,KEVIN MULLINIX,University of Kansas,Political Science,,1,0,0,0,0
+recovery,CLAYTON MCLAUGHLIN WEBB,University of Kansas,Political Science,,1,0,0,0,86
+recovery,JACK ZHANG,University of Kansas,Political Science,,1,0,0,0,0

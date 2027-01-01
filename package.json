@@ -26,7 +26,10 @@
     "measure": "MEASURE=1 playwright test performance.spec.ts --project=light",
     "verify": "npm run verify:local && npm run verify:e2e",
     "faculty:sync": "tsx tools/directory-sync.ts",
-    "faculty:build": "tsx server/faculty/build.ts"
+    "faculty:build": "tsx server/faculty/build.ts",
+    "publications:check": "node tools/check-publications.mjs",
+    "publications:build": "tsx tools/build-paper-index.ts --public-snapshot",
+    "index:titles": "tsx tools/build-title-index.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.0",

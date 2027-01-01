@@ -1,0 +1,101 @@
+name,school,discipline,topic,topicRank,indexed,nameRank,disciplineRank,scopedRank,expandedRank,research,source,profile
+Nusha Keyghobadi,Western University,Biology,landscape genetics,1,True,1,0,31,31,True,https://www.uwo.ca/biology/people/faculty.html,
+Daniel Jeffery,Western University,Biology,genetics,0,True,1,32,11,11,True,https://www.uwo.ca/biology/people/faculty.html,
+Alice Boyle,Western University,Biology,grassland bird conservation,1,True,1,5,2,2,True,https://www.uwo.ca/biology/people/faculty.html,
+Sashko Damjanovski,Western University,Biology,extracellular matrix remodeling,1,True,1,0,37,37,True,https://www.uwo.ca/biology/people/faculty.html,
+Paul Mensink,Western University,Biology,marine ecology,1,True,1,0,33,33,True,https://www.uwo.ca/biology/people/faculty.html,
+Christopher Guglielmo,Western University,Biology,evolutionary physiology,1,True,1,29,10,10,True,https://www.uwo.ca/biology/people/faculty.html,
+Robert Cumming,Western University,Biology,brain metabolism,1,True,1,0,36,36,True,https://www.uwo.ca/biology/people/faculty.html,
+Alexander Timoshenko,Western University,Biology,glycobiology,2,True,1,2,1,1,True,https://www.uwo.ca/biology/people/faculty.html,
+Caroline Strang,Western University,Biology,bumblebee cognition,1,True,1,26,9,9,True,https://www.uwo.ca/biology/people/faculty.html,
+Erin Fraser,Western University,Biology,bat migration,0,True,1,0,15,15,True,https://www.uwo.ca/biology/people/faculty.html,
+Gregory Pavlov,Western University,Economics,microeconomic theory,3,True,1,30,10,10,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Tim Conley,Western University,Economics,empirical industrial organization,2,True,1,0,26,26,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Baxter Robinson,Western University,Economics,wealth inequality,1,True,1,9,3,3,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Ananth Ramanarayanan,Western University,Economics,international trade,2,True,1,3,1,1,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Tai-Yeong Chung,Western University,Economics,contract theory,1,True,1,0,25,25,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Peter Streufert,Western University,Economics,dynamic optimization,1,True,1,0,18,18,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Rory McGee,Western University,Economics,household finance,2,True,1,0,19,19,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Lance Lochner,Western University,Economics,economics of crime,2,True,1,36,12,12,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Lars Stentoft,Western University,Economics,computational finance,1,True,1,39,13,13,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Nirav Mehta,Western University,Economics,structural estimation,1,True,1,0,17,17,True,https://economics.uwo.ca/people/faculty/tenure.html,
+Paul Tremblay,Western University,Psychology,quantitative research methods,1,True,1,0,38,38,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Tremblay.html
+Marc Joanisse,Western University,Psychology,spoken language deficits,1,True,1,0,31,31,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Joanisse.html
+John Sakaluk,Western University,Psychology,psychopathology,8,True,1,0,22,22,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Sakaluk.html
+Jessica Grahn,Western University,Psychology,music cognition,0,True,1,0,17,17,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Grahn.html
+Jennifer Sutton,Western University,Psychology,spatial cognition,0,True,1,0,16,16,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Sutton.html
+Paul Gribble,Western University,Psychology,motor learning,1,True,1,0,36,36,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Gribble.html
+Ryan Stevenson,Western University,Psychology,multisensory integration,0,True,1,0,0,42,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Stevenson.html
+Samantha Joel,Western University,Psychology,relationship science,1,True,1,0,0,43,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Joel.html
+J. Bruce Morton,Western University,Psychology,cognitive control,0,True,1,0,15,15,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Morton.html
+Jesus Chavarria,Western University,Psychology,addiction,0,True,1,0,18,18,True,https://psychology.uwo.ca/people/faculty/fulltime.html,https://psychology.uwo.ca/people/faculty/Chavarria.html
+Arghya Paul,Western University,Chemistry,bioactive nanomaterials,1,True,1,3,1,1,True,https://www.uwo.ca/chem/people/faculty/index.html,https://www.uwo.ca/chem/people/faculty/bios/paul.html
+Megan G. Roberts,Western University,Chemistry,polymer surfaces,0,True,1,0,28,28,False,https://www.uwo.ca/chem/people/faculty/index.html,
+Brian L. Pagenkopf,Western University,Chemistry,reaction discovery,1,True,1,6,2,2,True,https://www.uwo.ca/chem/people/faculty/index.html,https://www.uwo.ca/chem/people/faculty/bios/pagenkopf.html
+Tsun-Kong (T.K.) Sham,Western University,Chemistry,synchrotron radiation,1,True,1,0,21,21,True,https://www.uwo.ca/chem/people/faculty/index.html,https://www.uwo.ca/chem/people/faculty/bios/sham.html
+Samantha Gateman,Western University,Chemistry,metal corrosion,0,True,1,0,19,19,True,https://www.uwo.ca/chem/people/faculty/index.html,https://www.uwo.ca/chem/people/faculty/bios/gateman.html
+Ken Yeung,Western University,Chemistry,mass spectrometry,2,True,1,27,9,9,True,https://www.uwo.ca/chem/people/faculty/index.html,https://www.uwo.ca/chem/people/faculty/bios/yeung.html
+James Noël,Western University,Chemistry,electrochemistry,1,True,1,18,6,6,True,https://www.uwo.ca/chem/people/faculty/index.html,https://www.uwo.ca/chem/people/faculty/bios/noel.html
+Martin J. Stillman,Western University,Chemistry,NMR spectroscopy,0,True,1,0,15,15,True,https://www.uwo.ca/chem/people/faculty/index.html,https://www.uwo.ca/chem/people/faculty/bios/stillman.html
+Felix Lee,Western University,Chemistry,chemistry education,0,True,1,0,27,27,False,https://www.uwo.ca/chem/people/faculty/index.html,
+Zhifeng Ding,Western University,Chemistry,analytical electrochemistry,1,True,1,0,26,26,True,https://www.uwo.ca/chem/people/faculty/index.html,https://www.uwo.ca/chem/people/faculty/bios/ding.html
+Sara Morrison,Western University,History,queenship,1,True,1,0,25,25,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Monda Halpern,Western University,History,women's history,1,True,1,0,19,19,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Alan MacEachern,Western University,History,environmental history,0,True,1,3,1,1,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Margaret McGlynn,Western University,History,Tudor England,1,True,1,39,13,13,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+James Flath,Western University,History,material culture,2,True,1,27,9,9,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Mitchell Hammond,Western University,History,medical history,1,True,1,0,18,18,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Jonathan F. Vance,Western University,History,military history,2,True,1,30,10,10,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Cody Groat,Western University,History,Indigenous governance,1,True,1,15,5,5,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Michelle A. Hamilton,Western University,History,social memory,2,True,1,0,17,17,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Marta Dyczok,Western University,History,East Central Europe,1,True,1,0,14,14,True,https://history.uwo.ca/people/faculty/full-time-faculty.html,
+Steve Lougheed,Queen's University,Biology,vertebrate biodiversity,1,True,1,0,20,20,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/steve-lougheed
+John Smol,Queen's University,Biology,ecosystem change,1,True,1,28,10,10,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/john-smol-oc-oont-frsc-frs
+Maria Aristizabal,Queen's University,Biology,epigenetic changes,1,True,1,34,12,12,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/maria-aristizabal
+Rebecca Doyle,Queen's University,Biology,microbial symbionts,1,True,1,0,15,15,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/rebecca-doyle
+Wayne Snedden,Queen's University,Biology,plant signal transduction,1,True,1,0,21,21,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/wayne-snedden
+Diane Orihel,Queen's University,Biology,environmental chemicals,0,True,1,10,4,4,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/diane-orihel
+Sharon Regan,Queen's University,Biology,plant traits,1,True,1,0,18,18,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/sharon-regan
+Jacqueline Monaghan,Queen's University,Biology,plant immunity,1,True,1,22,8,8,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/jacqueline-monaghan
+William Nelson,Queen's University,Biology,population dynamics,1,True,1,0,22,22,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/william-nelson
+Shelley Arnott,Queen's University,Biology,invasive species,1,True,1,0,19,19,True,https://biology.queensu.ca/meet-the-department/people/faculty-members,https://biology.queensu.ca/meet-the-department/people/shelley-arnott
+Abhimanyu Gupta,Queen's University,Economics,financial networks,1,True,1,2,1,1,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/abhimanyu-gupta
+Steven Lehrer,Queen's University,Economics,economics of education,1,True,1,0,20,20,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/steven-lehrer
+Shouyong Shi,Queen's University,Economics,monetary economics,2,True,1,0,18,18,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/shouyong-shi
+Sumon Majumdar,Queen's University,Economics,political economy,2,True,1,0,21,21,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/sumon-majumdar
+Beverly Lapham,Queen's University,Economics,exchange rate pass-through,1,True,1,11,4,4,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/beverly-lapham
+Christopher Cotton,Queen's University,Economics,human capital,1,True,1,20,7,7,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/christopher-cotton
+Mons Chan,Queen's University,Economics,industrial organization,2,True,1,38,13,13,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/mons-chan
+Shota Ichihashi,Queen's University,Economics,consumer privacy,1,True,1,0,17,17,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/shota-ichihashi
+Karen Ye,Queen's University,Economics,behavioral economics,3,True,1,32,11,11,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/karen-ye
+Thorsten V. Koeppl,Queen's University,Economics,blockchain economics,1,True,1,0,22,22,True,https://www.econ.queensu.ca/people/faculty,https://www.econ.queensu.ca/people/faculty/thorsten-v-koeppl
+Lee Fabrigar,Queen's University,Psychology,attitude change,0,True,1,0,15,15,False,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/lee-fabrigar
+David Hauser,Queen's University,Psychology,social cognition,1,True,1,15,5,5,True,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/david-hauser
+Vera Vine,Queen's University,Psychology,emotion regulation,0,True,1,0,30,30,True,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/vera-vine
+Meredith Chivers,Queen's University,Psychology,sexual response,1,True,1,0,19,19,True,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/meredith-chivers
+Jeffrey Wammes,Queen's University,Psychology,memory,0,True,1,0,33,33,False,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,
+Christopher Bowie,Queen's University,Psychology,neurocognition in psychosis,1,True,1,9,3,3,True,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/christopher-bowie
+Tara MacDonald,Queen's University,Psychology,attention,0,True,1,0,26,26,True,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/tara-macdonald
+Michele Morningstar,Queen's University,Psychology,emotional communication,1,True,1,0,20,20,True,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/michele-morningstar
+Tim Salomons,Queen's University,Psychology,pain,2,True,1,0,27,27,True,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/tim-salomons
+Jason Gallivan,Queen's University,Psychology,goal directed action,1,True,1,27,9,9,True,https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028,https://www.queensu.ca/psychology/people/jason-gallivan
+Hugh Horton,Queen's University,Chemistry,atomic force microscopy,1,True,1,29,10,10,True,https://www.chem.queensu.ca/Faculty?page=1,https://www.chem.queensu.ca/people/horton-hugh
+Diane Beauchemin,Queen's University,Chemistry,plasma mass spectrometry,1,True,1,17,6,6,True,https://www.chem.queensu.ca/Faculty,https://www.chem.queensu.ca/people/beauchemin-diane
+Zhe She,Queen's University,Chemistry,portable biosensors,1,True,1,0,21,21,True,https://www.chem.queensu.ca/Faculty?page=2,https://www.chem.queensu.ca/people/she-zhe
+Farnaz Heidar-Zadeh,Queen's University,Chemistry,quantum chemistry,1,True,1,20,7,7,True,https://www.chem.queensu.ca/Faculty,https://www.chem.queensu.ca/people/heidar-zadeh-farnaz
+Avena Ross,Queen's University,Chemistry,marine natural products,1,True,1,8,3,3,True,https://www.chem.queensu.ca/Faculty?page=2,https://www.chem.queensu.ca/people/ross-avena
+Graeme Howe,Queen's University,Chemistry,enzyme mechanisms,1,True,1,26,9,9,True,https://www.chem.queensu.ca/Faculty?page=1,https://www.chem.queensu.ca/people/howe-graeme
+Lucia Lee,Queen's University,Chemistry,green chemistry,1,True,1,38,13,13,True,https://www.chem.queensu.ca/Faculty?page=1,https://www.chem.queensu.ca/people/lee-lucia
+Paul Duchesne,Queen's University,Chemistry,renewable fuels,1,True,1,0,16,16,True,https://www.chem.queensu.ca/Faculty,https://www.chem.queensu.ca/people/duchesne-paul
+Chantelle Capicciotti,Queen's University,Chemistry,glycan synthesis,1,True,1,11,4,4,True,https://www.chem.queensu.ca/Faculty,https://www.chem.queensu.ca/people/capicciotti-chantelle
+Philip Jessop,Queen's University,Chemistry,switchable solvents,1,True,1,0,17,17,True,https://www.chem.queensu.ca/Faculty?page=1,https://www.chem.queensu.ca/people/jessop-philip
+Aditi Sen,Queen's University,History,food history,1,True,1,2,1,1,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/sen-aditi
+Lisa Pasolli,Queen's University,History,welfare state,1,True,1,0,20,20,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/pasolli-lisa
+Rosanne Currarino,Queen's University,History,19th century United States,1,True,1,0,25,25,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/currarino-rosanne
+Marc Epprecht,Queen's University,History,human rights,1,True,1,0,21,21,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/epprecht-marc
+Ariel Salzmann,Queen's University,History,Islamic history,1,True,1,17,6,6,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/salzmann-ariel
+Jeffrey Brison,Queen's University,History,cultural diplomacy,1,True,1,0,15,15,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/brison-jeffrey
+Jeffrey L. McNairn,Queen's University,History,legal history,1,True,1,0,16,16,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/mcnairn-jeffrey-l
+Amitava Chowdhury,Queen's University,History,British Caribbean,1,True,1,8,3,3,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/chowdhury-amitava
+Nancy E. van Deusen,Queen's University,History,Indigenous slavery,1,True,1,0,23,23,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/van-deusen-nancy-e
+Mark Stoller,Queen's University,History,digital humanities,1,True,1,0,22,22,True,https://www.queensu.ca/history/people/faculty,https://www.queensu.ca/history/people/stoller-mark

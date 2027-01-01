@@ -1,0 +1,602 @@
+[
+  {
+    "name": "Nusha Keyghobadi",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "landscape genetics"
+  },
+  {
+    "name": "Daniel Jeffery",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "genetics"
+  },
+  {
+    "name": "Alice Boyle",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "grassland bird conservation"
+  },
+  {
+    "name": "Sashko Damjanovski",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "extracellular matrix remodeling"
+  },
+  {
+    "name": "Paul Mensink",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "marine ecology"
+  },
+  {
+    "name": "Christopher Guglielmo",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "evolutionary physiology"
+  },
+  {
+    "name": "Robert Cumming",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "brain metabolism"
+  },
+  {
+    "name": "Alexander Timoshenko",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "glycobiology"
+  },
+  {
+    "name": "Caroline Strang",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "bumblebee cognition"
+  },
+  {
+    "name": "Erin Fraser",
+    "school": "Western University",
+    "discipline": "Biology",
+    "topic": "bat migration"
+  },
+  {
+    "name": "Gregory Pavlov",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "microeconomic theory"
+  },
+  {
+    "name": "Tim Conley",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "empirical industrial organization"
+  },
+  {
+    "name": "Baxter Robinson",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "wealth inequality"
+  },
+  {
+    "name": "Ananth Ramanarayanan",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "international trade"
+  },
+  {
+    "name": "Tai-Yeong Chung",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "contract theory"
+  },
+  {
+    "name": "Peter Streufert",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "dynamic optimization"
+  },
+  {
+    "name": "Rory McGee",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "household finance"
+  },
+  {
+    "name": "Lance Lochner",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "economics of crime"
+  },
+  {
+    "name": "Lars Stentoft",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "computational finance"
+  },
+  {
+    "name": "Nirav Mehta",
+    "school": "Western University",
+    "discipline": "Economics",
+    "topic": "structural estimation"
+  },
+  {
+    "name": "Paul Tremblay",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "quantitative research methods"
+  },
+  {
+    "name": "Marc Joanisse",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "spoken language deficits"
+  },
+  {
+    "name": "John Sakaluk",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "psychopathology"
+  },
+  {
+    "name": "Jessica Grahn",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "music cognition"
+  },
+  {
+    "name": "Jennifer Sutton",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "spatial cognition"
+  },
+  {
+    "name": "Paul Gribble",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "motor learning"
+  },
+  {
+    "name": "Ryan Stevenson",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "multisensory integration"
+  },
+  {
+    "name": "Samantha Joel",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "relationship science"
+  },
+  {
+    "name": "J. Bruce Morton",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "cognitive control"
+  },
+  {
+    "name": "Jesus Chavarria",
+    "school": "Western University",
+    "discipline": "Psychology",
+    "topic": "addiction"
+  },
+  {
+    "name": "Arghya Paul",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "bioactive nanomaterials"
+  },
+  {
+    "name": "Megan G. Roberts",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "polymer surfaces"
+  },
+  {
+    "name": "Brian L. Pagenkopf",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "reaction discovery"
+  },
+  {
+    "name": "Tsun-Kong (T.K.) Sham",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "synchrotron radiation"
+  },
+  {
+    "name": "Samantha Gateman",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "metal corrosion"
+  },
+  {
+    "name": "Ken Yeung",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "mass spectrometry"
+  },
+  {
+    "name": "James Noël",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "electrochemistry"
+  },
+  {
+    "name": "Martin J. Stillman",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "NMR spectroscopy"
+  },
+  {
+    "name": "Felix Lee",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "chemistry education"
+  },
+  {
+    "name": "Zhifeng Ding",
+    "school": "Western University",
+    "discipline": "Chemistry",
+    "topic": "analytical electrochemistry"
+  },
+  {
+    "name": "Sara Morrison",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "queenship"
+  },
+  {
+    "name": "Monda Halpern",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "women's history"
+  },
+  {
+    "name": "Alan MacEachern",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "environmental history"
+  },
+  {
+    "name": "Margaret McGlynn",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "Tudor England"
+  },
+  {
+    "name": "James Flath",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "material culture"
+  },
+  {
+    "name": "Mitchell Hammond",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "medical history"
+  },
+  {
+    "name": "Jonathan F. Vance",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "military history"
+  },
+  {
+    "name": "Cody Groat",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "Indigenous governance"
+  },
+  {
+    "name": "Michelle A. Hamilton",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "social memory"
+  },
+  {
+    "name": "Marta Dyczok",
+    "school": "Western University",
+    "discipline": "History",
+    "topic": "East Central Europe"
+  },
+  {
+    "name": "Steve Lougheed",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "vertebrate biodiversity"
+  },
+  {
+    "name": "John Smol",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "ecosystem change"
+  },
+  {
+    "name": "Maria Aristizabal",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "epigenetic changes"
+  },
+  {
+    "name": "Rebecca Doyle",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "microbial symbionts"
+  },
+  {
+    "name": "Wayne Snedden",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "plant signal transduction"
+  },
+  {
+    "name": "Diane Orihel",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "environmental chemicals"
+  },
+  {
+    "name": "Sharon Regan",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "plant traits"
+  },
+  {
+    "name": "Jacqueline Monaghan",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "plant immunity"
+  },
+  {
+    "name": "William Nelson",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "population dynamics"
+  },
+  {
+    "name": "Shelley Arnott",
+    "school": "Queen's University",
+    "discipline": "Biology",
+    "topic": "invasive species"
+  },
+  {
+    "name": "Abhimanyu Gupta",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "financial networks"
+  },
+  {
+    "name": "Steven Lehrer",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "economics of education"
+  },
+  {
+    "name": "Shouyong Shi",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "monetary economics"
+  },
+  {
+    "name": "Sumon Majumdar",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "political economy"
+  },
+  {
+    "name": "Beverly Lapham",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "exchange rate pass-through"
+  },
+  {
+    "name": "Christopher Cotton",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "human capital"
+  },
+  {
+    "name": "Mons Chan",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "industrial organization"
+  },
+  {
+    "name": "Shota Ichihashi",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "consumer privacy"
+  },
+  {
+    "name": "Karen Ye",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "behavioral economics"
+  },
+  {
+    "name": "Thorsten V. Koeppl",
+    "school": "Queen's University",
+    "discipline": "Economics",
+    "topic": "blockchain economics"
+  },
+  {
+    "name": "Lee Fabrigar",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "attitude change"
+  },
+  {
+    "name": "David Hauser",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "social cognition"
+  },
+  {
+    "name": "Vera Vine",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "emotion regulation"
+  },
+  {
+    "name": "Meredith Chivers",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "sexual response"
+  },
+  {
+    "name": "Jeffrey Wammes",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "memory"
+  },
+  {
+    "name": "Christopher Bowie",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "neurocognition in psychosis"
+  },
+  {
+    "name": "Tara MacDonald",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "attention"
+  },
+  {
+    "name": "Michele Morningstar",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "emotional communication"
+  },
+  {
+    "name": "Tim Salomons",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "pain"
+  },
+  {
+    "name": "Jason Gallivan",
+    "school": "Queen's University",
+    "discipline": "Psychology",
+    "topic": "goal directed action"
+  },
+  {
+    "name": "Hugh Horton",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "atomic force microscopy"
+  },
+  {
+    "name": "Diane Beauchemin",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "plasma mass spectrometry"
+  },
+  {
+    "name": "Zhe She",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "portable biosensors"
+  },
+  {
+    "name": "Farnaz Heidar-Zadeh",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "quantum chemistry"
+  },
+  {
+    "name": "Avena Ross",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "marine natural products"
+  },
+  {
+    "name": "Graeme Howe",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "enzyme mechanisms"
+  },
+  {
+    "name": "Lucia Lee",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "green chemistry"
+  },
+  {
+    "name": "Paul Duchesne",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "renewable fuels"
+  },
+  {
+    "name": "Chantelle Capicciotti",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "glycan synthesis"
+  },
+  {
+    "name": "Philip Jessop",
+    "school": "Queen's University",
+    "discipline": "Chemistry",
+    "topic": "switchable solvents"
+  },
+  {
+    "name": "Aditi Sen",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "food history"
+  },
+  {
+    "name": "Lisa Pasolli",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "welfare state"
+  },
+  {
+    "name": "Rosanne Currarino",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "19th century United States"
+  },
+  {
+    "name": "Marc Epprecht",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "human rights"
+  },
+  {
+    "name": "Ariel Salzmann",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "Islamic history"
+  },
+  {
+    "name": "Jeffrey Brison",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "cultural diplomacy"
+  },
+  {
+    "name": "Jeffrey L. McNairn",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "legal history"
+  },
+  {
+    "name": "Amitava Chowdhury",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "British Caribbean"
+  },
+  {
+    "name": "Nancy E. van Deusen",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "Indigenous slavery"
+  },
+  {
+    "name": "Mark Stoller",
+    "school": "Queen's University",
+    "discipline": "History",
+    "topic": "digital humanities"
+  }
+]

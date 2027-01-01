@@ -19,7 +19,7 @@ class Extraction(unittest.TestCase):
         fetch = extract['fetch']
         with TemporaryDirectory() as tmp, patch.dict(fetch.__globals__, work=Path(tmp)), patch('requests.Session.get') as get:
             get.return_value.__enter__.return_value.status_code = 429
-            fetch(5, {'186131': [(url, 'Ada'), (url + '-2', 'Ada')]})
+            fetch(5, {'186131': [(url, 'Ada'), (url + '-2', 'Ada')]}, work=Path(tmp))
             rows = (Path(tmp) / 'fetch-outcomes.jsonl').read_text().splitlines()
             self.assertEqual([json.loads(row)[3] for row in rows], ['HTTP 429', 'paused after 429'])
             self.assertEqual(get.call_count, 1)

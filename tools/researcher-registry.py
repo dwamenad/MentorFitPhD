@@ -18,6 +18,10 @@ def campus():
     for unit,name,role,field,directory,date in load('us-supplement'):
         yield unit,name,role,field,directory,None,date
 
+    for unit,name,field,directory,profile,date,existing in load('us-department-evidence'):
+        if not existing:
+            yield unit,name,'Department faculty listing',field,directory,profile or None,date
+
 def independent_orcid(unit,url):
     if not url:return set()
     key=Path('.cache/profile-refresh')/unit/hashlib.sha256(url.encode()).hexdigest()

@@ -1,0 +1,602 @@
+[
+  {
+    "name": "Jonathan I. Millen",
+    "school": "St. John Fisher University",
+    "discipline": "Biology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Kaitlin M. Bonner",
+    "school": "St. John Fisher University",
+    "discipline": "Biology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Thomas Crombach",
+    "school": "St. John Fisher University",
+    "discipline": "Biology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Daryl D. Hurd",
+    "school": "St. John Fisher University",
+    "discipline": "Biology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Maryann Adel Borsick Herman",
+    "school": "St. John Fisher University",
+    "discipline": "Biology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Emily Faye Kerr",
+    "school": "St. John Fisher University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Thomas A. Douglas",
+    "school": "St. John Fisher University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Alexey Ignatchenko",
+    "school": "St. John Fisher University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Kevin P. Callahan",
+    "school": "St. John Fisher University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Bradley M. Kraft",
+    "school": "St. John Fisher University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Gerald Wildenberg",
+    "school": "St. John Fisher University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Elizabeth M. Leboffe",
+    "school": "St. John Fisher University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Carol Freeman",
+    "school": "St. John Fisher University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Pasquale J. Arpaia",
+    "school": "St. John Fisher University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Erica L. Johnson",
+    "school": "St. John Fisher University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Jessica R. Robinson",
+    "school": "St. John Fisher University",
+    "discipline": "Psychology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Laura L. Phelan",
+    "school": "St. John Fisher University",
+    "discipline": "Psychology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Sara G. Goodman",
+    "school": "St. John Fisher University",
+    "discipline": "Psychology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Alexis C.D. Abbott",
+    "school": "St. John Fisher University",
+    "discipline": "Psychology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Dawn R. Rager",
+    "school": "St. John Fisher University",
+    "discipline": "Psychology",
+    "source": "https://catalog.sjf.edu/2026-2027/undergraduate/academic-information/faculty/"
+  },
+  {
+    "name": "Anna Kate Lack",
+    "school": "Wake Forest University",
+    "discipline": "Biology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Diana R. Arnett",
+    "school": "Wake Forest University",
+    "discipline": "Biology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Megan Raddatz",
+    "school": "Wake Forest University",
+    "discipline": "Biology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Sarah M. Esstman",
+    "school": "Wake Forest University",
+    "discipline": "Biology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Sheri A. Floge",
+    "school": "Wake Forest University",
+    "discipline": "Biology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Elham Ghadiri",
+    "school": "Wake Forest University",
+    "discipline": "Chemistry",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Patricia C. Dos Santos",
+    "school": "Wake Forest University",
+    "discipline": "Chemistry",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Willie L. Hinze",
+    "school": "Wake Forest University",
+    "discipline": "Chemistry",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Ulrich Bierbach",
+    "school": "Wake Forest University",
+    "discipline": "Chemistry",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Bradley T. Jones",
+    "school": "Wake Forest University",
+    "discipline": "Chemistry",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Wenjun Zhao",
+    "school": "Wake Forest University",
+    "discipline": "Mathematics",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Kenneth S. Berenhaut",
+    "school": "Wake Forest University",
+    "discipline": "Mathematics",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "William Moore",
+    "school": "Wake Forest University",
+    "discipline": "Mathematics",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Nicholas Corak",
+    "school": "Wake Forest University",
+    "discipline": "Mathematics",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Fan Yang",
+    "school": "Wake Forest University",
+    "discipline": "Mathematics",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Christian E. Waugh",
+    "school": "Wake Forest University",
+    "discipline": "Psychology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Heath L. Greene",
+    "school": "Wake Forest University",
+    "discipline": "Psychology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Eranda Jayawickreme",
+    "school": "Wake Forest University",
+    "discipline": "Psychology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Lisa Kiang",
+    "school": "Wake Forest University",
+    "discipline": "Psychology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "N. Keita. Christophe",
+    "school": "Wake Forest University",
+    "discipline": "Psychology",
+    "source": "https://bulletin.wfu.edu/undergraduate/faculty/"
+  },
+  {
+    "name": "Yasir Ahmed-Braimah",
+    "school": "Syracuse University",
+    "discipline": "Biology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Roy D. Welch",
+    "school": "Syracuse University",
+    "discipline": "Biology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Michele G. Wheatly",
+    "school": "Syracuse University",
+    "discipline": "Biology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Jason R. Wiles",
+    "school": "Syracuse University",
+    "discipline": "Biology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Sarah Kathleen Lucas",
+    "school": "Syracuse University",
+    "discipline": "Biology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Arindam (Ari) Chakraborty",
+    "school": "Syracuse University",
+    "discipline": "Chemistry",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Yan-Yeung Luk",
+    "school": "Syracuse University",
+    "discipline": "Chemistry",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Davoud Mozhdehi",
+    "school": "Syracuse University",
+    "discipline": "Chemistry",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Timothy Korter",
+    "school": "Syracuse University",
+    "discipline": "Chemistry",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Jonathan French",
+    "school": "Syracuse University",
+    "discipline": "Chemistry",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Yanjun Qian",
+    "school": "Syracuse University",
+    "discipline": "Mathematics",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Rachana Maharjan",
+    "school": "Syracuse University",
+    "discipline": "Mathematics",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Lee Kennard",
+    "school": "Syracuse University",
+    "discipline": "Mathematics",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Steven Diaz",
+    "school": "Syracuse University",
+    "discipline": "Mathematics",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Nicole L. Fonger",
+    "school": "Syracuse University",
+    "discipline": "Mathematics",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Natalie Russo",
+    "school": "Syracuse University",
+    "discipline": "Psychology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Zahra Vahedi",
+    "school": "Syracuse University",
+    "discipline": "Psychology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Afton Kapuscinski",
+    "school": "Syracuse University",
+    "discipline": "Psychology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Amy H. Criss",
+    "school": "Syracuse University",
+    "discipline": "Psychology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Lynn Lohnas",
+    "school": "Syracuse University",
+    "discipline": "Psychology",
+    "source": "https://artsandsciences.syracuse.edu/people/faculty/"
+  },
+  {
+    "name": "Barry Stephenson",
+    "school": "Mercer University",
+    "discipline": "Biology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Rebecca McKee",
+    "school": "Mercer University",
+    "discipline": "Biology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Benjamin Greulich",
+    "school": "Mercer University",
+    "discipline": "Biology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Heather Bowman Cutway",
+    "school": "Mercer University",
+    "discipline": "Biology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Katharine Northcutt",
+    "school": "Mercer University",
+    "discipline": "Biology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Kathryn Kloepper",
+    "school": "Mercer University",
+    "discipline": "Chemistry",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "David Goode",
+    "school": "Mercer University",
+    "discipline": "Chemistry",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Adam Kiefer",
+    "school": "Mercer University",
+    "discipline": "Chemistry",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Garland Crawford",
+    "school": "Mercer University",
+    "discipline": "Chemistry",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Dale Moore",
+    "school": "Mercer University",
+    "discipline": "Chemistry",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "M. Hope McIlwain",
+    "school": "Mercer University",
+    "discipline": "Mathematics",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Keith Howard",
+    "school": "Mercer University",
+    "discipline": "Mathematics",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Lee Troupe",
+    "school": "Mercer University",
+    "discipline": "Mathematics",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Jeff Pullen",
+    "school": "Mercer University",
+    "discipline": "Mathematics",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Yuanting Lu",
+    "school": "Mercer University",
+    "discipline": "Mathematics",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Doyle P. Tate",
+    "school": "Mercer University",
+    "discipline": "Psychology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Anastasia Kerr-German",
+    "school": "Mercer University",
+    "discipline": "Psychology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Amber M. Ingram",
+    "school": "Mercer University",
+    "discipline": "Psychology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Sara C. Appleby",
+    "school": "Mercer University",
+    "discipline": "Psychology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Shan Ran",
+    "school": "Mercer University",
+    "discipline": "Psychology",
+    "source": "https://liberalarts.mercer.edu/faculty-and-staff/"
+  },
+  {
+    "name": "Donald Oliver",
+    "school": "Wesleyan University",
+    "discipline": "Biology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Barry Chernoff",
+    "school": "Wesleyan University",
+    "discipline": "Biology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Frederick Cohan",
+    "school": "Wesleyan University",
+    "discipline": "Biology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Ruth Johnson",
+    "school": "Wesleyan University",
+    "discipline": "Biology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Gloster Aaron",
+    "school": "Wesleyan University",
+    "discipline": "Biology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Michael Jay Frisch",
+    "school": "Wesleyan University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Benjamin Ross Elling",
+    "school": "Wesleyan University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Michelle Chen",
+    "school": "Wesleyan University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Erika Taylor",
+    "school": "Wesleyan University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Brian Hale Northrop",
+    "school": "Wesleyan University",
+    "discipline": "Chemistry",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Felipe Ramirez",
+    "school": "Wesleyan University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Nikolas Schonsheck",
+    "school": "Wesleyan University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Constance Leidy",
+    "school": "Wesleyan University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "David Constantine",
+    "school": "Wesleyan University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Emily Stark",
+    "school": "Wesleyan University",
+    "discipline": "Mathematics",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Andrea Patalano",
+    "school": "Wesleyan University",
+    "discipline": "Psychology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Scott Plous",
+    "school": "Wesleyan University",
+    "discipline": "Psychology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Barbara Jean Juhasz",
+    "school": "Wesleyan University",
+    "discipline": "Psychology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Alexis May",
+    "school": "Wesleyan University",
+    "discipline": "Psychology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  },
+  {
+    "name": "Matthew Kurtz",
+    "school": "Wesleyan University",
+    "discipline": "Psychology",
+    "source": "https://catalog.wesleyan.edu/faculty/"
+  }
+]

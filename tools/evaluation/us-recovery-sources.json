@@ -1,0 +1,802 @@
+[
+ {
+  "name": "Mark Munzinger",
+  "school": "Radford University",
+  "topic": "History",
+  "url": "https://www.radford.edu/directory/profiles/history-department/mark-munzinger.html",
+  "src": "https://www.radford.edu/humanities-behavioral-sciences/history-department/faculty.html",
+  "role": "Professor"
+ },
+ {
+  "name": "Davorka Gulisija",
+  "school": "University of New Mexico-Main Campus",
+  "topic": "Biology",
+  "url": "https://biology.unm.edu/people/faculty/profile/gulisija_davorka.html",
+  "src": "https://biology.unm.edu/people/faculty/faculty.html",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Jocelyn Cullity",
+  "school": "University of South Alabama",
+  "topic": "English",
+  "url": "https://www.southalabama.edu/colleges/artsandsci/english/faculty/cullity.html",
+  "src": "https://www.southalabama.edu/colleges/artsandsci/english/faculty/",
+  "role": "| Associate Professor"
+ },
+ {
+  "name": "Robert Nazarian",
+  "school": "Fairfield University",
+  "topic": "Physics",
+  "url": "https://www.fairfield.edu/faculty-and-staff/profile/?username=rnazarian",
+  "src": "https://www.fairfield.edu/academics/majors-and-minors/physics/faculty/",
+  "role": "Associate Professor, Physics | Founding Director, Center for Climate, Coastal, and Marine Studies"
+ },
+ {
+  "name": "Alexander van der Linden",
+  "school": "University of Nevada-Reno",
+  "topic": "Biology",
+  "url": "https://www.unr.edu/biology/people/alexander-van-der-linden-x434036",
+  "src": "https://www.unr.edu/biology/people",
+  "role": "Associate Dean, Professor of Biology and Director of Cellular and Molecular Imaging Core"
+ },
+ {
+  "name": "Lorenzo Alvisi",
+  "school": "Cornell University",
+  "topic": "Computer Science",
+  "url": "https://www.cs.cornell.edu/people/lorenzo-alvisi",
+  "src": "https://www.cs.cornell.edu/directory?page=0",
+  "role": "Tisch University Professor of Computer Science"
+ },
+ {
+  "name": "Danny Ingold",
+  "school": "Muskingum University",
+  "topic": "Biology",
+  "url": "https://www.muskingum.edu/directory/ingold-danny",
+  "src": "https://www.muskingum.edu/academics/biology/faculty",
+  "role": "Homer A. Anderson Distinguished Professor of Natural Science"
+ },
+ {
+  "name": "Petra Kraus",
+  "school": "Clarkson University",
+  "topic": "Biology",
+  "url": "https://www.clarkson.edu/node/10007",
+  "src": "https://www.clarkson.edu/academics/schools-colleges/arts-sciences/departments/biology/faculty-staff",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Aggie Rieger",
+  "school": "Mississippi State University",
+  "topic": "Psychology",
+  "url": "https://www.psychology.msstate.edu/directory/ar3029",
+  "src": "https://www.psychology.msstate.edu/directory",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Terry Britt",
+  "school": "The University of Texas at Tyler",
+  "topic": "Communication",
+  "url": "https://www.uttyler.edu/directory/communication/britt.php",
+  "src": "https://www.uttyler.edu/academics/colleges-schools/arts-sciences/departments/communication/faculty/temp.php",
+  "role": "Associate Professor, Mass Communication"
+ },
+ {
+  "name": "Matthew Bereza",
+  "school": "St. John Fisher University",
+  "topic": "Psychology",
+  "url": "https://www.sjf.edu/profiles/profile-last-name-35817-en.html",
+  "src": "https://www.sjf.edu/major-minors/psychology/faculty/",
+  "role": "Associate Professor & Chair of the Division of Behavioral Sciences"
+ },
+ {
+  "name": "Jan-Henry Gray",
+  "school": "Adelphi University",
+  "topic": "English",
+  "url": "https://www.adelphi.edu/faculty/profiles/profile.php?PID=0938",
+  "src": "https://www.adelphi.edu/program/undergraduate/english/faculty-staff/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Carissa Cascio",
+  "school": "University of Kansas",
+  "topic": "Psychology",
+  "url": "https://psychology.ku.edu/people/carissa-cascio",
+  "src": "https://psychology.ku.edu/faculty",
+  "role": "Professor"
+ },
+ {
+  "name": "Srishti Slaria",
+  "school": "Illinois State University",
+  "topic": "Economics",
+  "url": "https://economics.illinoisstate.edu/faculty-staff/profile/?ulid=sslaria",
+  "src": "https://economics.illinoisstate.edu/faculty-staff/",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Scott Pierce",
+  "school": "University of Connecticut",
+  "topic": "Chemistry",
+  "url": "https://chemistry.uconn.edu/person/scott-pierce/",
+  "src": "https://chemistry.uconn.edu/faculty/",
+  "role": "Assistant Professor in Residence"
+ },
+ {
+  "name": "Wesley K. G. Assunção",
+  "school": "North Carolina State University at Raleigh",
+  "topic": "Computer Science",
+  "url": "https://csc.ncsu.edu/people/wguezas/",
+  "src": "https://csc.ncsu.edu/group/faculty/?alphabetical=1",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Wendy Rawlings",
+  "school": "The University of Alabama",
+  "topic": "English",
+  "url": "https://english.ua.edu/people/wendy-rawlings/",
+  "src": "https://english.ua.edu/faculty-and-staff-directory/",
+  "role": "Professor"
+ },
+ {
+  "name": "Christopher J. Bae",
+  "school": "University of Hawaii System Office",
+  "topic": "Anthropology",
+  "url": "https://anthropology.manoa.hawaii.edu/christopher-j-bae/",
+  "src": "https://anthropology.manoa.hawaii.edu/directory/",
+  "role": "Professor"
+ },
+ {
+  "name": "Maha Allouzi",
+  "school": "Kent State University at Kent",
+  "topic": "Computer Science",
+  "url": "https://www.kent.edu/cs/maha-allouzi",
+  "src": "https://www.kent.edu/cs/faculty-staff",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Eric LaRock",
+  "school": "Oakland University",
+  "topic": "Philosophy",
+  "url": "https://www.oakland.edu/phil/faculty/larock/",
+  "src": "https://www.oakland.edu/phil/faculty/index",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Tara Johnson",
+  "school": "Indiana University of Pennsylvania-Main Campus",
+  "topic": "Psychology",
+  "url": "https://www.iup.edu/psychology/faculty/johnson-tara/index.html",
+  "src": "https://www.iup.edu/psychology/faculty/index.html",
+  "role": "Professor"
+ },
+ {
+  "name": "Malikah Abdullah-Israel",
+  "school": "Norfolk State University",
+  "topic": "Biology",
+  "url": "https://www.nsu.edu/biology/faculty-and-staff/abdullah-malikah",
+  "src": "https://www.nsu.edu/Academics/Faculty-and-Academic-Divisions/Schools-and-Colleges/College-of-Science-Engineering-and-Technology/Departments/Biology/Faculty-Staff",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Joshua Sbicca",
+  "school": "Colorado State University-Fort Collins",
+  "topic": "Sociology",
+  "url": "https://sociology.colostate.edu/people/jsbicca/",
+  "src": "https://sociology.colostate.edu/people/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Jolina Ruckert",
+  "school": "Lewis & Clark College",
+  "topic": "Psychology",
+  "url": "https://college.lclark.edu/live/profiles/13325-jolina-ruckert",
+  "src": "https://college.lclark.edu/departments/psychology/faculty/",
+  "role": "Assistant Professor with Term"
+ },
+ {
+  "name": "Christa Taylor",
+  "school": "Southern Arkansas University Main Campus",
+  "topic": "Biology",
+  "url": "https://www.saumag.edu/directory/contact/taylor-christa/",
+  "src": "https://www.saumag.edu/directory/department/biology/",
+  "role": "Assistant Professor of Biology"
+ },
+ {
+  "name": "Petra H. Huentemeyer",
+  "school": "Michigan Technological University",
+  "topic": "Physics",
+  "url": "https://www.mtu.edu/physics/department/faculty/huentemeyer/",
+  "src": "https://www.mtu.edu/physics/department/faculty/index.html",
+  "role": "Distinguished Professor and Associate Chair, Physics"
+ },
+ {
+  "name": "Brock Cutler",
+  "school": "Radford University",
+  "topic": "History",
+  "url": "https://www.radford.edu/directory/profiles/history-department/brock-cutler.html",
+  "src": "https://www.radford.edu/humanities-behavioral-sciences/history-department/faculty.html",
+  "role": "Professor"
+ },
+ {
+  "name": "Scott L. Collins",
+  "school": "University of New Mexico-Main Campus",
+  "topic": "Biology",
+  "url": "https://biology.unm.edu/people/faculty/profile/collins_scott.html",
+  "src": "https://biology.unm.edu/people/faculty/faculty.html",
+  "role": "Distinguished Professor"
+ },
+ {
+  "name": "Christopher Raczkowski",
+  "school": "University of South Alabama",
+  "topic": "English",
+  "url": "https://www.southalabama.edu/colleges/artsandsci/english/faculty/raczkowski.html",
+  "src": "https://www.southalabama.edu/colleges/artsandsci/english/faculty/",
+  "role": "| Associate Professor"
+ },
+ {
+  "name": "Shawn Rafalski",
+  "school": "Fairfield University",
+  "topic": "Mathematics",
+  "url": "https://www.fairfield.edu/faculty-and-staff/profile/?username=srafalski",
+  "src": "https://www.fairfield.edu/academics/majors-and-minors/mathematics/faculty/",
+  "role": "Associate Professor, Mathematics"
+ },
+ {
+  "name": "Davide Baldan",
+  "school": "University of Nevada-Reno",
+  "topic": "Biology",
+  "url": "https://www.unr.edu/biology/people/davide-baldan",
+  "src": "https://www.unr.edu/biology/people",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "David Bindel",
+  "school": "Cornell University",
+  "topic": "Computer Science",
+  "url": "https://www.cs.cornell.edu/people/david-bindel",
+  "src": "https://www.cs.cornell.edu/directory?page=0",
+  "role": "Professor of Computer Science"
+ },
+ {
+  "name": "Alistair Hattingh",
+  "school": "Muskingum University",
+  "topic": "History",
+  "url": "https://www.muskingum.edu/directory/hattingh-alistair",
+  "src": "https://www.muskingum.edu/academics/history/faculty",
+  "role": "Associate Professor of History"
+ },
+ {
+  "name": "Susan Bailey",
+  "school": "Clarkson University",
+  "topic": "Biology",
+  "url": "https://www.clarkson.edu/node/10089",
+  "src": "https://www.clarkson.edu/academics/schools-colleges/arts-sciences/departments/biology/faculty-staff",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Michael Pratte",
+  "school": "Mississippi State University",
+  "topic": "Psychology",
+  "url": "https://www.psychology.msstate.edu/directory/msp311",
+  "src": "https://www.psychology.msstate.edu/directory",
+  "role": "Associate Professor and Associate Department Head"
+ },
+ {
+  "name": "Joseph Provencher",
+  "school": "The University of Texas at Tyler",
+  "topic": "Communication",
+  "url": "https://www.uttyler.edu/directory/communication/provencher.php",
+  "src": "https://www.uttyler.edu/academics/colleges-schools/arts-sciences/departments/communication/faculty/temp.php",
+  "role": "Assistant Professor of Communication Studies, Director of Forensics and Head Coach"
+ },
+ {
+  "name": "Özge Kantaş",
+  "school": "St. John Fisher University",
+  "topic": "Psychology",
+  "url": "https://www.sjf.edu/profiles/profile-last-name-31929-en.html",
+  "src": "https://www.sjf.edu/major-minors/psychology/faculty/",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Rene Steinke",
+  "school": "Adelphi University",
+  "topic": "English",
+  "url": "https://www.adelphi.edu/faculty/profiles/profile.php?PID=1096",
+  "src": "https://www.adelphi.edu/program/undergraduate/english/faculty-staff/",
+  "role": "Professor, Director of the MFA Program in Creative Writing"
+ },
+ {
+  "name": "KEVIN MULLINIX",
+  "school": "University of Kansas",
+  "topic": "Political Science",
+  "url": "https://kups.ku.edu/people/kevin-mullinix",
+  "src": "https://kups.ku.edu/faculty",
+  "role": "Associate Professor, Political Science"
+ },
+ {
+  "name": "Susan Chen",
+  "school": "Illinois State University",
+  "topic": "Economics",
+  "url": "https://economics.illinoisstate.edu/faculty-staff/profile/?ulid=jchen4",
+  "src": "https://economics.illinoisstate.edu/faculty-staff/",
+  "role": "Professor & Undergraduate Program Director"
+ },
+ {
+  "name": "Thomas Seery",
+  "school": "University of Connecticut",
+  "topic": "Chemistry",
+  "url": "https://chemistry.uconn.edu/person/thomas-seery/",
+  "src": "https://chemistry.uconn.edu/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Rada Chirkova",
+  "school": "North Carolina State University at Raleigh",
+  "topic": "Computer Science",
+  "url": "https://csc.ncsu.edu/people/rychirko/",
+  "src": "https://csc.ncsu.edu/group/faculty/?alphabetical=1",
+  "role": "Professor"
+ },
+ {
+  "name": "Deborah Weiss",
+  "school": "The University of Alabama",
+  "topic": "English",
+  "url": "https://english.ua.edu/people/deborah-weiss/",
+  "src": "https://english.ua.edu/faculty-and-staff-directory/",
+  "role": "Professor"
+ },
+ {
+  "name": "Christian E. Peterson",
+  "school": "University of Hawaii System Office",
+  "topic": "Anthropology",
+  "url": "https://anthropology.manoa.hawaii.edu/christian-e-peterson/",
+  "src": "https://anthropology.manoa.hawaii.edu/directory/",
+  "role": "Professor"
+ },
+ {
+  "name": "Gregory S. DeLozier",
+  "school": "Kent State University at Kent",
+  "topic": "Computer Science",
+  "url": "https://www.kent.edu/cs/gregory-s-delozier",
+  "src": "https://www.kent.edu/cs/faculty-staff",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Michael Doan",
+  "school": "Oakland University",
+  "topic": "Philosophy",
+  "url": "https://www.oakland.edu/phil/faculty/doan/",
+  "src": "https://www.oakland.edu/phil/faculty/index",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Margaret Reardon",
+  "school": "Indiana University of Pennsylvania-Main Campus",
+  "topic": "Psychology",
+  "url": "https://www.iup.edu/psychology/faculty/reardon-margaret/index.html",
+  "src": "https://www.iup.edu/psychology/faculty/index.html",
+  "role": "Associate Professor, IRB Chair"
+ },
+ {
+  "name": "Krishnan Prabhakaran",
+  "school": "Norfolk State University",
+  "topic": "Biology",
+  "url": "https://www.nsu.edu/biology/faculty-and-staff/prabhakaran-krishnan",
+  "src": "https://www.nsu.edu/Academics/Faculty-and-Academic-Divisions/Schools-and-Colleges/College-of-Science-Engineering-and-Technology/Departments/Biology/Faculty-Staff",
+  "role": "Associate Professor of Biology"
+ },
+ {
+  "name": "Pete Taylor",
+  "school": "Colorado State University-Fort Collins",
+  "topic": "Sociology",
+  "url": "https://sociology.colostate.edu/people/pltaylor/",
+  "src": "https://sociology.colostate.edu/people/",
+  "role": "Professor"
+ },
+ {
+  "name": "Jerusha Detweiler-Bedell",
+  "school": "Lewis & Clark College",
+  "topic": "Psychology",
+  "url": "https://college.lclark.edu/live/profiles/89-jerusha-detweiler-bedell",
+  "src": "https://college.lclark.edu/departments/psychology/faculty/",
+  "role": "Dean of the College and Professor of Psychology"
+ },
+ {
+  "name": "Jesse Filbrun",
+  "school": "Southern Arkansas University Main Campus",
+  "topic": "Biology",
+  "url": "https://www.saumag.edu/directory/contact/filbrun-jesse/",
+  "src": "https://www.saumag.edu/directory/department/biology/",
+  "role": "Associate Professor of Biology"
+ },
+ {
+  "name": "Ranjit Pati",
+  "school": "Michigan Technological University",
+  "topic": "Physics",
+  "url": "https://www.mtu.edu/physics/department/faculty/pati/",
+  "src": "https://www.mtu.edu/physics/department/faculty/index.html",
+  "role": "Professor, Physics"
+ },
+ {
+  "name": "Suzanne Ament",
+  "school": "Radford University",
+  "topic": "History",
+  "url": "https://www.radford.edu/directory/profiles/history-department/suzanne-ament.html",
+  "src": "https://www.radford.edu/humanities-behavioral-sciences/history-department/faculty.html",
+  "role": "Professor"
+ },
+ {
+  "name": "Kenneth D. Whitney",
+  "school": "University of New Mexico-Main Campus",
+  "topic": "Biology",
+  "url": "https://biology.unm.edu/people/faculty/profile/whitney_kenneth-d.html",
+  "src": "https://biology.unm.edu/people/faculty/faculty.html",
+  "role": "Professor"
+ },
+ {
+  "name": "Nicole O'Connell",
+  "school": "University of South Alabama",
+  "topic": "English",
+  "url": "https://www.southalabama.edu/colleges/artsandsci/english/faculty/oconnell.html",
+  "src": "https://www.southalabama.edu/colleges/artsandsci/english/faculty/",
+  "role": "| Assistant Professor"
+ },
+ {
+  "name": "Laura McSweeney",
+  "school": "Fairfield University",
+  "topic": "Mathematics",
+  "url": "https://www.fairfield.edu/faculty-and-staff/profile/?username=lmcsweeney",
+  "src": "https://www.fairfield.edu/academics/majors-and-minors/mathematics/faculty/",
+  "role": "Associate Professor, Mathematics"
+ },
+ {
+  "name": "Angela Smilanich",
+  "school": "University of Nevada-Reno",
+  "topic": "Biology",
+  "url": "https://www.unr.edu/biology/people/angela-smilanich",
+  "src": "https://www.unr.edu/biology/people",
+  "role": "Professor"
+ },
+ {
+  "name": "Florentina Bunea",
+  "school": "Cornell University",
+  "topic": "Computer Science",
+  "url": "https://www.cs.cornell.edu/people/florentina-bunea",
+  "src": "https://www.cs.cornell.edu/directory?page=0",
+  "role": "Professor of Statistics and Data Science"
+ },
+ {
+  "name": "Karen Dunak",
+  "school": "Muskingum University",
+  "topic": "History",
+  "url": "https://www.muskingum.edu/directory/dunak-karen",
+  "src": "https://www.muskingum.edu/academics/history/faculty",
+  "role": "Professor of History, Department Chair"
+ },
+ {
+  "name": "Stefanie Kring",
+  "school": "Clarkson University",
+  "topic": "Biology",
+  "url": "https://www.clarkson.edu/node/10128",
+  "src": "https://www.clarkson.edu/academics/schools-colleges/arts-sciences/departments/biology/faculty-staff",
+  "role": "Associate Professor / Laboratory Coordinator"
+ },
+ {
+  "name": "Jarrod Moss",
+  "school": "Mississippi State University",
+  "topic": "Psychology",
+  "url": "https://www.psychology.msstate.edu/directory/jmoss",
+  "src": "https://www.psychology.msstate.edu/directory",
+  "role": "Professor and Head"
+ },
+ {
+  "name": "Erik Gustafson",
+  "school": "The University of Texas at Tyler",
+  "topic": "Communication",
+  "url": "https://www.uttyler.edu/directory/communication/gustafson.php",
+  "src": "https://www.uttyler.edu/academics/colleges-schools/arts-sciences/departments/communication/faculty/temp.php",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Laura Phelan",
+  "school": "St. John Fisher University",
+  "topic": "Psychology",
+  "url": "https://www.sjf.edu/profiles/profile-last-name-2481-en.html",
+  "src": "https://www.sjf.edu/major-minors/psychology/faculty/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Lahney Preston-Matto",
+  "school": "Adelphi University",
+  "topic": "English",
+  "url": "https://www.adelphi.edu/faculty/profiles/profile.php?PID=0069",
+  "src": "https://www.adelphi.edu/program/undergraduate/english/faculty-staff/",
+  "role": "Professor"
+ },
+ {
+  "name": "CLAYTON MCLAUGHLIN WEBB",
+  "school": "University of Kansas",
+  "topic": "Political Science",
+  "url": "https://kups.ku.edu/people/clayton-webb",
+  "src": "https://kups.ku.edu/faculty",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "German Blanco Lobo",
+  "school": "Illinois State University",
+  "topic": "Economics",
+  "url": "https://economics.illinoisstate.edu/faculty-staff/profile/?ulid=gblanco",
+  "src": "https://economics.illinoisstate.edu/faculty-staff/",
+  "role": "Associate Professor & Graduate Program Director"
+ },
+ {
+  "name": "Clyde Cady",
+  "school": "University of Connecticut",
+  "topic": "Chemistry",
+  "url": "https://chemistry.uconn.edu/person/clyde-cady/",
+  "src": "https://chemistry.uconn.edu/faculty/",
+  "role": "Associate Professor in Residence"
+ },
+ {
+  "name": "William Enck",
+  "school": "North Carolina State University at Raleigh",
+  "topic": "Computer Science",
+  "url": "https://csc.ncsu.edu/people/whenck/",
+  "src": "https://csc.ncsu.edu/group/faculty/?alphabetical=1",
+  "role": "Goodnight Distinguished Professor in Security Sciences"
+ },
+ {
+  "name": "Kellie Wells",
+  "school": "The University of Alabama",
+  "topic": "English",
+  "url": "https://english.ua.edu/people/kellie-wells/",
+  "src": "https://english.ua.edu/faculty-and-staff-directory/",
+  "role": "Professor"
+ },
+ {
+  "name": "Eirik Saethre",
+  "school": "University of Hawaii System Office",
+  "topic": "Anthropology",
+  "url": "https://anthropology.manoa.hawaii.edu/eirik-saethre/",
+  "src": "https://anthropology.manoa.hawaii.edu/directory/",
+  "role": "Professor"
+ },
+ {
+  "name": "Arvind K. Bansal",
+  "school": "Kent State University at Kent",
+  "topic": "Computer Science",
+  "url": "https://www.kent.edu/cs/arvind-k-bansal",
+  "src": "https://www.kent.edu/cs/faculty-staff",
+  "role": "Professor"
+ },
+ {
+  "name": "Mark Navin",
+  "school": "Oakland University",
+  "topic": "Philosophy",
+  "url": "https://www.oakland.edu/phil/faculty/navin/",
+  "src": "https://www.oakland.edu/phil/faculty/index",
+  "role": "Professor and Chair"
+ },
+ {
+  "name": "Anson E. Long",
+  "school": "Indiana University of Pennsylvania-Main Campus",
+  "topic": "Psychology",
+  "url": "https://www.iup.edu/psychology/faculty/long-anson-e/index.html",
+  "src": "https://www.iup.edu/psychology/faculty/index.html",
+  "role": "Professor"
+ },
+ {
+  "name": "Suresh Subedi",
+  "school": "Norfolk State University",
+  "topic": "Biology",
+  "url": "https://www.nsu.edu/biology/faculty-and-staff/subedi-suresh",
+  "src": "https://www.nsu.edu/Academics/Faculty-and-Academic-Divisions/Schools-and-Colleges/College-of-Science-Engineering-and-Technology/Departments/Biology/Faculty-Staff",
+  "role": "Assistant Professor of Biology"
+ },
+ {
+  "name": "Lynn Hempel",
+  "school": "Colorado State University-Fort Collins",
+  "topic": "Sociology",
+  "url": "https://sociology.colostate.edu/people/hempel/",
+  "src": "https://sociology.colostate.edu/people/",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Brian Detweiler-Bedell",
+  "school": "Lewis & Clark College",
+  "topic": "Psychology",
+  "url": "https://college.lclark.edu/live/profiles/88-brian-detweiler-bedell",
+  "src": "https://college.lclark.edu/departments/psychology/faculty/",
+  "role": "Professor of Psychology; Executive Director of the Bates Center for Entrepreneurship and Leadership"
+ },
+ {
+  "name": "Jeremy Chamberlain",
+  "school": "Southern Arkansas University Main Campus",
+  "topic": "Biology",
+  "url": "https://www.saumag.edu/directory/contact/chamberlain-jeremy/",
+  "src": "https://www.saumag.edu/directory/department/biology/",
+  "role": "Associate Professor of Biology"
+ },
+ {
+  "name": "Ravindra Pandey",
+  "school": "Michigan Technological University",
+  "topic": "Physics",
+  "url": "https://www.mtu.edu/physics/department/faculty/pandey/",
+  "src": "https://www.mtu.edu/physics/department/faculty/index.html",
+  "role": "Professor and Department Chair, Physics"
+ },
+ {
+  "name": "Matthew Oyos",
+  "school": "Radford University",
+  "topic": "History",
+  "url": "https://www.radford.edu/directory/profiles/history-department/matthew-oyos.html",
+  "src": "https://www.radford.edu/humanities-behavioral-sciences/history-department/faculty.html",
+  "role": "Professor"
+ },
+ {
+  "name": "Marcy E. Litvak",
+  "school": "University of New Mexico-Main Campus",
+  "topic": "Biology",
+  "url": "https://biology.unm.edu/people/faculty/profile/litvak_marcy-e.html",
+  "src": "https://biology.unm.edu/people/faculty/faculty.html",
+  "role": "Professor"
+ },
+ {
+  "name": "Annmarie Guzy",
+  "school": "University of South Alabama",
+  "topic": "English",
+  "url": "https://www.southalabama.edu/colleges/artsandsci/english/faculty/guzy.html",
+  "src": "https://www.southalabama.edu/colleges/artsandsci/english/faculty/",
+  "role": "| Associate Professor"
+ },
+ {
+  "name": "David R. Winn",
+  "school": "Fairfield University",
+  "topic": "Physics",
+  "url": "https://www.fairfield.edu/faculty-and-staff/profile/?username=winn",
+  "src": "https://www.fairfield.edu/academics/majors-and-minors/physics/faculty/",
+  "role": "Professor, Physics"
+ },
+ {
+  "name": "Vladimir Pravosudov",
+  "school": "University of Nevada-Reno",
+  "topic": "Biology",
+  "url": "https://www.unr.edu/biology/people/valdimir-pravosudov",
+  "src": "https://www.unr.edu/biology/people",
+  "role": "Foundation Professor, Trevor J. McMinn Endowed Research Professor in Science"
+ },
+ {
+  "name": "Claire Cardie",
+  "school": "Cornell University",
+  "topic": "Computer Science",
+  "url": "https://www.cs.cornell.edu/people/claire-cardie",
+  "src": "https://www.cs.cornell.edu/directory?page=0",
+  "role": "John C. Ford Professor of Engineering in the Departments of Computer Science and Information Science"
+ },
+ {
+  "name": "Laura Hilton",
+  "school": "Muskingum University",
+  "topic": "History",
+  "url": "https://www.muskingum.edu/directory/hilton-laura",
+  "src": "https://www.muskingum.edu/academics/history/faculty",
+  "role": "Professor of History"
+ },
+ {
+  "name": "Katie Benson",
+  "school": "Clarkson University",
+  "topic": "Biology",
+  "url": "https://www.clarkson.edu/node/11740",
+  "src": "https://www.clarkson.edu/academics/schools-colleges/arts-sciences/departments/biology/faculty-staff",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Andrew Jarosz",
+  "school": "Mississippi State University",
+  "topic": "Psychology",
+  "url": "https://www.psychology.msstate.edu/directory/ajarosz",
+  "src": "https://www.psychology.msstate.edu/directory",
+  "role": "Associate Professor and Director of the Cognitive Science Ph.D. Program"
+ },
+ {
+  "name": "Yezi Hu",
+  "school": "The University of Texas at Tyler",
+  "topic": "Communication",
+  "url": "https://www.uttyler.edu/directory/communication/yezihu.php",
+  "src": "https://www.uttyler.edu/academics/colleges-schools/arts-sciences/departments/communication/faculty/temp.php",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "Ryan Thibodeau",
+  "school": "St. John Fisher University",
+  "topic": "Psychology",
+  "url": "https://www.sjf.edu/profiles/profile-last-name-1975-en.html",
+  "src": "https://www.sjf.edu/major-minors/psychology/faculty/",
+  "role": "Professor"
+ },
+ {
+  "name": "Emily Luan",
+  "school": "Adelphi University",
+  "topic": "English",
+  "url": "https://www.adelphi.edu/faculty/profiles/profile.php?PID=1113",
+  "src": "https://www.adelphi.edu/program/undergraduate/english/faculty-staff/",
+  "role": "Assistant Professor"
+ },
+ {
+  "name": "JACK ZHANG",
+  "school": "University of Kansas",
+  "topic": "Political Science",
+  "url": "https://kups.ku.edu/people/jack-zhang",
+  "src": "https://kups.ku.edu/faculty",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "David L Cleeton",
+  "school": "Illinois State University",
+  "topic": "Economics",
+  "url": "https://economics.illinoisstate.edu/faculty-staff/profile/?ulid=dlcleet",
+  "src": "https://economics.illinoisstate.edu/faculty-staff/",
+  "role": "Professor"
+ },
+ {
+  "name": "Islam Mosa",
+  "school": "University of Connecticut",
+  "topic": "Chemistry",
+  "url": "https://chemistry.uconn.edu/person/islam-mosa/",
+  "src": "https://chemistry.uconn.edu/faculty/",
+  "role": "Research Assistant Professor"
+ },
+ {
+  "name": "Edward Gehringer",
+  "school": "North Carolina State University at Raleigh",
+  "topic": "Computer Science",
+  "url": "https://csc.ncsu.edu/people/efg/",
+  "src": "https://csc.ncsu.edu/group/faculty/?alphabetical=1",
+  "role": "Professor"
+ },
+ {
+  "name": "David Deutsch",
+  "school": "The University of Alabama",
+  "topic": "English",
+  "url": "https://english.ua.edu/people/david-deutsch/",
+  "src": "https://english.ua.edu/faculty-and-staff-directory/",
+  "role": "Professor"
+ },
+ {
+  "name": "Ty P. Kāwika Tengan",
+  "school": "University of Hawaii System Office",
+  "topic": "Anthropology",
+  "url": "https://anthropology.manoa.hawaii.edu/ty-p-kawika-tengan/",
+  "src": "https://anthropology.manoa.hawaii.edu/directory/",
+  "role": "Professor"
+ },
+ {
+  "name": "Feodor F. Dragan",
+  "school": "Kent State University at Kent",
+  "topic": "Computer Science",
+  "url": "https://www.kent.edu/cs/feodor-f-dragan",
+  "src": "https://www.kent.edu/cs/faculty-staff",
+  "role": "Professor"
+ },
+ {
+  "name": "Fritz J. McDonald",
+  "school": "Oakland University",
+  "topic": "Philosophy",
+  "url": "https://www.oakland.edu/phil/faculty/McDonald/",
+  "src": "https://www.oakland.edu/phil/faculty/index",
+  "role": "Associate Professor"
+ },
+ {
+  "name": "Mark McGowan",
+  "school": "Indiana University of Pennsylvania-Main Campus",
+  "topic": "Psychology",
+  "url": "https://www.iup.edu/psychology/faculty/mcgowan-mark/index.html",
+  "src": "https://www.iup.edu/psychology/faculty/index.html",
+  "role": "Professor"
+ },
+ {
+  "name": "J. Megan Woltz",
+  "school": "Norfolk State University",
+  "topic": "Biology",
+  "url": "https://www.nsu.edu/biology/faculty-and-staff/megal-woltz",
+  "src": "https://www.nsu.edu/Academics/Faculty-and-Academic-Divisions/Schools-and-Colleges/College-of-Science-Engineering-and-Technology/Departments/Biology/Faculty-Staff",
+  "role": "Associate Professor"
+ }
+]

@@ -1,0 +1,802 @@
+[
+  {
+    "name": "Bruce A. Arndtsen",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "sustainable chemistry",
+    "evidence": "Synthesis/Catalysis Green and Sustainable Chemistry themes Research Description Our research",
+    "url": "https://www.mcgill.ca/chemistry/faculty/arndtsen"
+  },
+  {
+    "name": "Bruce Lennox",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "materials chemistry",
+    "evidence": "Materials Chemistry Synthesis/Catalysis Research Description Research in",
+    "url": "https://www.mcgill.ca/chemistry/faculty/bruce-lennox"
+  },
+  {
+    "name": "C.J. Li",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "green solvent",
+    "evidence": "Research Description Green Chemistry Green solvents : our lab is one",
+    "url": "https://www.mcgill.ca/chemistry/faculty/cj-li"
+  },
+  {
+    "name": "Mark P. Andrews",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "materials chemistry",
+    "evidence": "Materials Chemistry Research Description Research in my",
+    "url": "https://www.mcgill.ca/chemistry/faculty/andrews"
+  },
+  {
+    "name": "Jean-Philip Lumb",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "chemical biology",
+    "evidence": "Catalysis - Green Chemistry Chemical Biology - Materials Chemistry Materials Chemistry",
+    "url": "https://www.mcgill.ca/chemistry/faculty/jean-philip-lumb"
+  },
+  {
+    "name": "Nathan Luedtke",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "organic chemistry",
+    "evidence": "Organic Chemistry Chemical Biology Pharmacology Research Description",
+    "url": "https://www.mcgill.ca/chemistry/faculty/nathan-luedtke"
+  },
+  {
+    "name": "Matthew J. Harrington",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "green material",
+    "evidence": "Materials Chemistry Research Interests Green Materials Fabrication Inspired by Nature Living",
+    "url": "https://www.mcgill.ca/chemistry/faculty/matthew-j-harrington"
+  },
+  {
+    "name": "Paul Wiseman",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "macromolecular interaction",
+    "evidence": "with emphasis on measuring macromolecular interactions in living cells using single",
+    "url": "https://www.mcgill.ca/chemistry/faculty/paul-wiseman"
+  },
+  {
+    "name": "Maureen McKeague",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "sustainable chemistry",
+    "evidence": "Chemical Biology Green and Sustainable Chemistry Research Interests Chemical Genomics The",
+    "url": "https://www.mcgill.ca/chemistry/faculty/maureen-mckeague"
+  },
+  {
+    "name": "Marc-André Légaré",
+    "school": "McGill University",
+    "discipline": "Chemistry",
+    "topic": "computational modeling",
+    "evidence": "/ Catalysis Materials Chemistry Computational Modelling Research Interests Research in the",
+    "url": "https://www.mcgill.ca/chemistry/faculty/marc-andre-legare"
+  },
+  {
+    "name": "Mélanie Guigueno",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "natural behavior",
+    "evidence": "laboratory approaches to examine natural behaviour in natural settings and to",
+    "url": "https://www.mcgill.ca/biology/melanie-guigueno"
+  },
+  {
+    "name": "Siegfried Hekimi",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "aging molecular genetics",
+    "evidence": "Biology Areas of expertise: Molecular genetics of aging . To understand the mechanisms",
+    "url": "https://www.mcgill.ca/biology/siegfried-hekimi"
+  },
+  {
+    "name": "Arnold Hayer",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "cytoskeletal dynamics",
+    "evidence": "three main areas: (1) Cytoskeletal dynamics during autonomous and collective mammalian",
+    "url": "https://www.mcgill.ca/biology/arnold-hayer"
+  },
+  {
+    "name": "Ehab Abouheif",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "gene expression",
+    "evidence": "biology. Comparative and functional gene expression studies in ants and other",
+    "url": "https://www.mcgill.ca/biology/ehab-abouheif"
+  },
+  {
+    "name": "Frédéric Guichard",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "marine reserves design",
+    "evidence": "intertidal ecosystems and to marine reserve design . Emergence of large scale",
+    "url": "https://www.mcgill.ca/biology/frederic-guichard"
+  },
+  {
+    "name": "Gary Brouhard",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "biophysical mechanism",
+    "evidence": "are interested in the biophysical mechanisms by which cells engineer these",
+    "url": "https://www.mcgill.ca/biology/gary-brouhard"
+  },
+  {
+    "name": "Anna Hargreaves",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "species distribution",
+    "evidence": "expertise: Evolutionary ecology of species distributions and species interactions. We tackle",
+    "url": "https://www.mcgill.ca/biology/anna-hargreaves"
+  },
+  {
+    "name": "Abigail Gerhold",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "cell division",
+    "evidence": "are interested in how cell division occurs “in situ”, that is,",
+    "url": "https://www.mcgill.ca/biology/abigail-gerhold"
+  },
+  {
+    "name": "Melania Cristescu",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "aquatic ecosystem",
+    "evidence": "and mutations of organism; aquatic ecosystems .",
+    "url": "https://www.mcgill.ca/biology/melania-cristescu"
+  },
+  {
+    "name": "Lauren Chapman",
+    "school": "McGill University",
+    "discipline": "Biology",
+    "topic": "respiratory strategy",
+    "evidence": "and ecological consequences of respiratory strategies in fishes, ecophysiology, ecomorphology, adaptive",
+    "url": "https://www.mcgill.ca/biology/lauren-chapman"
+  },
+  {
+    "name": "Jordan Axt",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "intergroup bias",
+    "evidence": "people form and express intergroup bias in attitudes and behavior. I",
+    "url": "https://www.mcgill.ca/psychology/jordan-axt"
+  },
+  {
+    "name": "Rosemary C. Bagot",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "brain circuit function in depression",
+    "evidence": "the mechanisms of altered brain circuit function in depression. Epidemiological studies highlight",
+    "url": "https://www.mcgill.ca/psychology/rosemary-c-bagot"
+  },
+  {
+    "name": "Jennifer A. Bartz",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "communal behaviour",
+    "evidence": "or hinder the prosocial, communal behaviors that are vital to developing",
+    "url": "https://www.mcgill.ca/psychology/jennifer-bartz"
+  },
+  {
+    "name": "Terence J. Coderre",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "neuroplasticity",
+    "evidence": "characterization of mechanisms underlying neuroplasticity in the spinal cord dorsal",
+    "url": "https://www.mcgill.ca/psychology/terence-j-coderre"
+  },
+  {
+    "name": "Blaine Ditto",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "blood pressure",
+    "evidence": "increases and decreases in blood pressure , their psychological and autonomic",
+    "url": "https://www.mcgill.ca/psychology/blaine-ditto"
+  },
+  {
+    "name": "Melanie Dirks",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "emotional skill",
+    "evidence": "mapping the social and emotional skills children, adolescents, and young adults",
+    "url": "https://www.mcgill.ca/psychology/melanie-dirks"
+  },
+  {
+    "name": "Jorge Armony",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "emotional information",
+    "evidence": "the neural processing of emotional information and its interaction with other",
+    "url": "https://www.mcgill.ca/psychology/jorge-armony"
+  },
+  {
+    "name": "Jonathan Britt",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "motivated behavior",
+    "evidence": "the neural circuitry underlying motivated behaviours relevant to reward learning and",
+    "url": "https://www.mcgill.ca/psychology/jonathan-britt"
+  },
+  {
+    "name": "Alain Dagher",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "functional brain imaging",
+    "evidence": "main research interest is functional brain imaging using fMRI and PET scanning",
+    "url": "https://www.mcgill.ca/psychology/alain-dagher"
+  },
+  {
+    "name": "Curtis L. Baker",
+    "school": "McGill University",
+    "discipline": "Psychology",
+    "topic": "visual perception",
+    "evidence": "objective of understanding human visual perception , particularly low-level mechanisms that",
+    "url": "https://www.mcgill.ca/psychology/curtis-l-baker"
+  },
+  {
+    "name": "Shelley Clark",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "fertility dynamics",
+    "evidence": "Social demography; family and fertility dynamics ; rural and urban inequalities;",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/clark"
+  },
+  {
+    "name": "Skyler Wang",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "digital intimacy",
+    "evidence": "Technology, Human-Computer Interaction, STS, Digital Intimacy , Economic Sociology TOP OF",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/skyler-wang"
+  },
+  {
+    "name": "Jason Carmichael",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "social movement",
+    "evidence": "justice, social control, punishment, social movements , climate change concern, political",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/carmichael"
+  },
+  {
+    "name": "Eran Shor",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "human rights",
+    "evidence": "Areas Political Conflict and Human Rights ; Terrorism and Counterterrorism; the",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/shor"
+  },
+  {
+    "name": "Matthew Lange",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "ethnic violence",
+    "evidence": "Political Sociology, Comparative-Historical Sociology, Ethnic Violence , Development, Emotions. TOP OF",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/lange"
+  },
+  {
+    "name": "Elaine Weiner",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "qualitative method",
+    "evidence": "Gender, Work, Family, Law, Qualitative Methods , European Union, Central and",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/weiner"
+  },
+  {
+    "name": "Alexis Dennis",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "population health",
+    "evidence": "Areas Race and Racism, Population Health , Medical Sociology, Life Course.",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/alexis-dennis"
+  },
+  {
+    "name": "Peter McMahan",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "social network",
+    "evidence": "social hierarchy; culture; knowledge; social networks ; quantitative methods; computational methods;",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/mcmahan"
+  },
+  {
+    "name": "Thomas Soehl",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "migrant family",
+    "evidence": "Connections, Intergenerational Processes in Migrant Families TOP OF PAGE Biography PhD",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/soehl"
+  },
+  {
+    "name": "Sarah Brauner-Otto",
+    "school": "McGill University",
+    "discipline": "Sociology",
+    "topic": "family sociology",
+    "evidence": "Grants Research Areas Demography, Family Sociology , Fertility TOP OF PAGE",
+    "url": "https://www.mcgill.ca/sociology/contact-us/faculty/brauner-otto"
+  },
+  {
+    "name": "Griet Vankeerberghen",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "western han text",
+    "evidence": "has published on several Western Han texts and their social, political and",
+    "url": "https://www.mcgill.ca/history/griet-vankeerberghen"
+  },
+  {
+    "name": "Travis Bruce",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "medieval intercultural relations",
+    "evidence": "is a specialist of medieval intercultural relations . His research focuses on",
+    "url": "https://www.mcgill.ca/history/travis-bruce"
+  },
+  {
+    "name": "Gwyn Campbell",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "environmental history",
+    "evidence": "(Wales) Specialization: Economic and Environmental History of the Indian Ocean World,",
+    "url": "https://www.mcgill.ca/history/gwyn-campbell"
+  },
+  {
+    "name": "Melissa N. Shaw",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "race and ethnicity",
+    "evidence": "Canada; Black North America; Race and Ethnicity ; Modern Canada; Colonial North",
+    "url": "https://www.mcgill.ca/history/melissa-shaw"
+  },
+  {
+    "name": "Pedro Monaville",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "postcolonial congo",
+    "evidence": "focuses on colonial and postcolonial Congo , revolutionary movements, political subjectivities,",
+    "url": "https://www.mcgill.ca/history/pedro-monaville"
+  },
+  {
+    "name": "Jacob Blanc",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "human rights",
+    "evidence": "explores the overlap of human rights and social movements across 20th",
+    "url": "https://www.mcgill.ca/history/jacob-blanc"
+  },
+  {
+    "name": "Evan Vance",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "classical greece",
+    "evidence": "historian of archaic and classical Greece whose research focuses on the",
+    "url": "https://www.mcgill.ca/history/evan-vance"
+  },
+  {
+    "name": "Don Nerbas",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "politics of business",
+    "evidence": "published widely on the politics of business and the political economy of",
+    "url": "https://www.mcgill.ca/history/don-nerbas"
+  },
+  {
+    "name": "Jeremy Tai",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "modern china",
+    "evidence": "California, Santa Cruz Specialization: Modern China , Intellectual and Social History,",
+    "url": "https://www.mcgill.ca/history/jeremy-tai"
+  },
+  {
+    "name": "Kristy Ironside",
+    "school": "McGill University",
+    "discipline": "History",
+    "topic": "soviet history",
+    "evidence": "Chicago Specialization: Russian and Soviet history , History of Communism, Socialist",
+    "url": "https://www.mcgill.ca/history/kristy-ironside"
+  },
+  {
+    "name": "Germán Sciaini",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "electron diffraction",
+    "evidence": "Femtosecond electron diffraction Time-resolved structural dynamics Ultrafast high-resolution",
+    "url": "https://uwaterloo.ca/chemistry/profile/gsciaini"
+  },
+  {
+    "name": "Elizabeth Meiering",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "protein engineering",
+    "evidence": "structure, dynamics, and function Protein engineering and design Protein thermodynamics and",
+    "url": "https://uwaterloo.ca/chemistry/profile/meiering"
+  },
+  {
+    "name": "Marcel Nooijen",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "vibronic coupling",
+    "evidence": "Electronic Structure Theory Vibronic coupling and non-adiabatic nuclear dynamics Simulation",
+    "url": "https://uwaterloo.ca/chemistry/profile/nooijen"
+  },
+  {
+    "name": "Linda Nazar",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "solid state electrochemistry",
+    "evidence": "Solid state electrochemistry Li-ion Na-ion Zn-ion Mg-ion batteries",
+    "url": "https://uwaterloo.ca/chemistry/profile/lfnazar"
+  },
+  {
+    "name": "Adam Wei Tsen",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "electronic property",
+    "evidence": "Structural, optical and electronic properties of low-dimensional quantum materials Novel",
+    "url": "https://uwaterloo.ca/chemistry/profile/awtsen"
+  },
+  {
+    "name": "Scott Hopkins",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "mass spectrometry",
+    "evidence": "Clusters Quantum chemistry Spectroscopy Mass spectrometry Photodissociation Drug Discovery, Design and",
+    "url": "https://uwaterloo.ca/chemistry/profile/shopkins"
+  },
+  {
+    "name": "Derek Schipper",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "conjugated material",
+    "evidence": "Organic chemistry Synthetic methods Conjugated materials Catalysis Organic electronic materials Devices",
+    "url": "https://uwaterloo.ca/chemistry/profile/dschippe"
+  },
+  {
+    "name": "Holger Kleinke",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "inorganic material",
+    "evidence": "Inorganic materials Solid-state chemistry Thermoelectric energy conversion",
+    "url": "https://uwaterloo.ca/chemistry/profile/kleinke"
+  },
+  {
+    "name": "Xiaosong Wang",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "self-assembly",
+    "evidence": "Macromolecules Self-assembly Nanomaterials Organometallic Living polymerization Biomaterials,",
+    "url": "https://uwaterloo.ca/chemistry/profile/x335wang"
+  },
+  {
+    "name": "John Honek",
+    "school": "University of Waterloo",
+    "discipline": "Chemistry",
+    "topic": "medicinal chemistry",
+    "evidence": "Bionanomaterials Medicinal chemistry Enzymology Bioorganic chemistry Protein structure",
+    "url": "https://uwaterloo.ca/chemistry/profile/jhonek"
+  },
+  {
+    "name": "Travis Craddock",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "molecular neuroscience",
+    "evidence": "Cellular information processes, and molecular neuroscience Biophysics of neurological/neurodegenerative diseases Systems",
+    "url": "https://uwaterloo.ca/biology/profile/t2craddo"
+  },
+  {
+    "name": "Kirsten Muller",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "marine algae",
+    "evidence": "Freshwater and Marine Algae Phylogeny Taxonomy Systematics Biogeography Invasive",
+    "url": "https://uwaterloo.ca/biology/profile/kmmuller"
+  },
+  {
+    "name": "Kim Cuddington",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "environmental stochasticity",
+    "evidence": "Transient dynamics, r-tipping and environmental stochasticity Climate change impacts on understudied",
+    "url": "https://uwaterloo.ca/biology/profile/kcudding"
+  },
+  {
+    "name": "Bernard P. Duncker",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "cell cycle checkpoint",
+    "evidence": "DNA replication Cell cycle checkpoints Molecular genetics Bioinformatics",
+    "url": "https://uwaterloo.ca/biology/profile/bduncker"
+  },
+  {
+    "name": "Bruce Reed",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "developmental biology",
+    "evidence": "Cell and Developmental Biology Live-Imaging Microscopy Programmed Cell Death",
+    "url": "https://uwaterloo.ca/biology/profile/reed"
+  },
+  {
+    "name": "Kesen Ma",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "protein purification",
+    "evidence": "Microbiology Biochemistry and enzymology Protein purification and analysis Microbial physiology Fermentation",
+    "url": "https://uwaterloo.ca/biology/profile/kma"
+  },
+  {
+    "name": "Josh D. Neufeld",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "microbial ecology",
+    "evidence": "Microbiology Microbial ecology Bioinformatics Biogeochemistry Evolution Nitrogen cycle",
+    "url": "https://uwaterloo.ca/biology/profile/jneufeld"
+  },
+  {
+    "name": "Michael Power",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "aquatic ecosystem",
+    "evidence": "Threats to Aquatic Ecosystems and their Interaction Contamination &",
+    "url": "https://uwaterloo.ca/biology/profile/m3power"
+  },
+  {
+    "name": "Dale Martin",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "disease modelling",
+    "evidence": "Neuroscience and neurodegeneration Disease modeling Drug discovery, design and delivery",
+    "url": "https://uwaterloo.ca/biology/profile/d36marti"
+  },
+  {
+    "name": "Trevor Charles",
+    "school": "University of Waterloo",
+    "discipline": "Biology",
+    "topic": "plant microbe interaction",
+    "evidence": "Plant-microbe interactions Symbiotic nitrogen fixation Functional metagenomics",
+    "url": "https://uwaterloo.ca/biology/profile/tcharles"
+  },
+  {
+    "name": "Elizabeth Nilsen",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "socio communicative behavior",
+    "evidence": "resulting in less skills socio-communicative behaviour . Indeed, disrupted socio-communicative behaviour",
+    "url": "https://uwaterloo.ca/psychology/profiles/elizabeth-nilsen"
+  },
+  {
+    "name": "Daniel Smilek",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "attentional engagement",
+    "evidence": "explored various aspects of attentional engagement , such as (1) the",
+    "url": "https://uwaterloo.ca/psychology/profiles/daniel-smilek"
+  },
+  {
+    "name": "Hilary Burbank Bergsieker",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "cultural group",
+    "evidence": "from different social and cultural groups connect, collaborate, and build relationships.",
+    "url": "https://uwaterloo.ca/psychology/profiles/hilary-bergsieker"
+  },
+  {
+    "name": "Myra Fernandes",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "cognitive process",
+    "evidence": "an understanding of the cognitive processes , and brain regions, involved",
+    "url": "https://uwaterloo.ca/psychology/profiles/myra-fernandes"
+  },
+  {
+    "name": "Kate Ratliff",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "social cognition",
+    "evidence": "area of attitudes and social cognition and generally seeks to understand",
+    "url": "https://uwaterloo.ca/psychology/profiles/kate-ratliff"
+  },
+  {
+    "name": "David Moscovitch",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "social anxiety",
+    "evidence": "explores the intersection of social anxiety and the self . I",
+    "url": "https://uwaterloo.ca/psychology/profiles/david-moscovitch"
+  },
+  {
+    "name": "Megan McCarthy",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "relationship outcome",
+    "evidence": "factors, in turn, predict relationship outcomes and individual well-being. I am",
+    "url": "https://uwaterloo.ca/psychology/profiles/megan-mccarthy"
+  },
+  {
+    "name": "Wendi Adair",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "context communication",
+    "evidence": "of culture and low/high context communication on interdependent work outcomes including",
+    "url": "https://uwaterloo.ca/psychology/profiles/wendi-adair"
+  },
+  {
+    "name": "Sam Johnson",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "behavioral science",
+    "evidence": "of cognitive science and behavioural science . We use experiments and",
+    "url": "https://uwaterloo.ca/psychology/profiles/sam-johnson"
+  },
+  {
+    "name": "Derek J. Koehler",
+    "school": "University of Waterloo",
+    "discipline": "Psychology",
+    "topic": "decision making",
+    "evidence": "everyday planning, prediction, and decision making . This research includes the",
+    "url": "https://uwaterloo.ca/psychology/profiles/derek-j-koehler"
+  },
+  {
+    "name": "Suzan Ilcan",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "border studies",
+    "evidence": "teaching areas Migration and border studies Political sociology Citizenship and social",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/suzan-ilcan"
+  },
+  {
+    "name": "Daniel O'Connor",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "security and policing",
+    "evidence": "areas Research areas include: Security and policing Borders and governance Regulation and",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/daniel-oconnor"
+  },
+  {
+    "name": "Sarah Wilkins-Laflamme",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "social behavior",
+    "evidence": "Research Religion, attitudes and social behaviour Secularization, non-religion and non-belief Social",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/sarah-wilkins-laflamme"
+  },
+  {
+    "name": "Lai-Tze Fan",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "technological design",
+    "evidence": "fairness, and ethics in technological design , especially AI Facial recognition",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/lai-tze-fan"
+  },
+  {
+    "name": "Philip Boyle",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "urban governance",
+    "evidence": "areas Security Resilience Policing Urban governance Mega-event security Emergencies & disasters",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/philip-boyle"
+  },
+  {
+    "name": "Adam Ellis",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "critical criminology",
+    "evidence": "Interest Thug Criminology and critical criminology Gangs, street life, and gang-related",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/adam-ellis"
+  },
+  {
+    "name": "Martin Cooke",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "population change",
+    "evidence": "in the life course, population change and social policy. This includes",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/martin-cooke"
+  },
+  {
+    "name": "Owen Gallupe",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "decision making process",
+    "evidence": "testing Social influence dynamics Decision-making processes Politics and crime Current research",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/owen-gallupe"
+  },
+  {
+    "name": "Andrea Quinlan",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "sexual violence",
+    "evidence": "Research and Teaching Areas Sexual violence and the law Forensic science,",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/andrea-quinlan"
+  },
+  {
+    "name": "Janice Aurini",
+    "school": "University of Waterloo",
+    "discipline": "Sociology",
+    "topic": "public policy",
+    "evidence": "Areas of Expertise Culture Public Policy Qualitative Methods Sociology of Education",
+    "url": "https://uwaterloo.ca/sociology-and-legal-studies/profiles/janice-aurini"
+  },
+  {
+    "name": "Geoffrey Hayes",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "canadian army officer corps",
+    "evidence": "where I studied the Canadian Army Officer Corps during the Second World War.",
+    "url": "https://uwaterloo.ca/history/profiles/geoffrey-hayes"
+  },
+  {
+    "name": "Talena Atfield",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "material culture",
+    "evidence": "special focus on Hodinohso:ni material culture . Through her Canada Research",
+    "url": "https://uwaterloo.ca/history/profiles/talena-atfield"
+  },
+  {
+    "name": "Katherine Bruce-Lockhart",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "prison history",
+    "evidence": "research examines the global history of prisons , punishment, and human rights.",
+    "url": "https://uwaterloo.ca/history/profiles/katherine-bruce-lockhart"
+  },
+  {
+    "name": "Andrew Hunt",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "cold war culture",
+    "evidence": "music, and print culture), Cold War culture , advertising and consumerism, social",
+    "url": "https://uwaterloo.ca/history/profiles/andrew-hunt"
+  },
+  {
+    "name": "Daniel Gorman",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "british empire",
+    "evidence": "the history of the British Empire (19th and 20th centuries), modern",
+    "url": "https://uwaterloo.ca/history/profiles/daniel-gorman"
+  },
+  {
+    "name": "Gary Bruce",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "modern german history",
+    "evidence": "Research and teaching interests Modern German history Surveillance and opposition in 20",
+    "url": "https://uwaterloo.ca/history/profiles/gary-bruce"
+  },
+  {
+    "name": "Ian Milligan",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "digital history",
+    "evidence": "Key Areas of Graduate Supervision Postwar Canada Digital history Historical methodologies Internet/Web history",
+    "url": "https://uwaterloo.ca/history/profiles/ian-milligan"
+  },
+  {
+    "name": "Susan Roy",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "indigenous rights",
+    "evidence": "social and cultural history Indigenous rights and settler colonial histories Community-engaged",
+    "url": "https://uwaterloo.ca/history/profiles/susan-roy"
+  },
+  {
+    "name": "Julia Roberts",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "early canadian colonial society",
+    "evidence": "research has centred upon early Canadian colonial society , especially the concepts and",
+    "url": "https://uwaterloo.ca/history/profiles/julia-roberts"
+  },
+  {
+    "name": "Douglas Peers",
+    "school": "University of Waterloo",
+    "discipline": "History",
+    "topic": "east india company",
+    "evidence": "and why did the East India Company , a trading corporation, in",
+    "url": "https://uwaterloo.ca/history/profiles/douglas-peers"
+  }
+]

@@ -1,0 +1,101 @@
+school,discipline,topic,name,source,covered,linked_before,linked_after,rank_before,rank_after,direct_before,direct_after
+University of Pennsylvania,Economics,labor economics,Corinne Low,https://bepp.wharton.upenn.edu/profile/corlow/,False,False,False,0,0,0,0
+Cornell University,Economics,labor economics,Michèle Belot,https://economics.cornell.edu/michele-belot,False,False,False,0,0,0,0
+University of Chicago,Economics,labor economics,Evan Rose,https://economics.uchicago.edu/directory/evan-rose,False,False,False,0,0,0,0
+Duke University,Economics,labor economics,Robert Garlick,https://scholars.duke.edu/person/robert.garlick,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Economics,labor economics,Basit Zafar,https://irwg.umich.edu/directory/basit-zafar,False,False,False,0,0,0,0
+University of Pennsylvania,Economics,macroeconomics,Joao F. Gomes,https://fnce.wharton.upenn.edu/profile/gomesj/,False,False,False,0,0,0,0
+Cornell University,Economics,macroeconomics,Ryan Chahrour,https://economics.cornell.edu/ryan-chahrour,False,False,False,0,0,0,0
+University of Chicago,Economics,macroeconomics,Mikhail Golosov,https://economics.uchicago.edu/directory/mikhail-golosov,False,False,False,0,0,0,0
+Duke University,Economics,macroeconomics,John Coleman,https://fhm.fuqua.duke.edu/faculty/john-coleman,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Economics,macroeconomics,Matthew Shapiro,https://mrdrc.isr.umich.edu/researcher/matthew-d-shapiro/,False,False,False,0,0,0,0
+University of Pennsylvania,Economics,international trade,Jessie Handbury,https://real-estate.wharton.upenn.edu/profile/handbury/,False,False,False,0,0,0,0
+Cornell University,Economics,international trade,Nancy Chau,https://economics.cornell.edu/nancy-chau,False,False,False,0,0,0,0
+University of Chicago,Economics,international trade,Rodrigo Adão,https://bfi.uchicago.edu/scholar/rodrigo-adao/,False,False,False,0,0,0,0
+Duke University,Economics,international trade,Evgenii Fadeev,https://www.fuqua.duke.edu/faculty/evgenii-fadeev,True,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Economics,international trade,Wei Xiang,https://lsa.umich.edu/econ/people/faculty/wei-xiang.html,False,False,False,0,0,0,0
+University of Pennsylvania,Economics,public economics,Arthur Van Benthem,https://executiveeducation.wharton.upenn.edu/faculty/arthur-van-benthem/,False,False,False,0,0,0,0
+Cornell University,Economics,public economics,Maria Fitzpatrick,https://economics.cornell.edu/maria-fitzpatrick,False,False,False,0,0,0,0
+University of Chicago,Economics,public economics,Joshua Gottlieb,https://bfi.uchicago.edu/scholar/joshua-gottlieb-2/,False,False,False,0,0,0,0
+Duke University,Economics,public economics,Peter Arcidiacono,https://public.econ.duke.edu/~psarcidi/cvtemp.pdf#page=1,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Economics,public economics,Amanda Kowalski,https://lsa.umich.edu/econ/people/faculty/aekowals.html,False,False,False,0,0,0,0
+University of Pennsylvania,Economics,behavioral economics,Judd B. Kessler,https://executiveeducation.wharton.upenn.edu/faculty/judd-b-kessler/,False,False,False,0,0,0,0
+Cornell University,Economics,behavioral economics,Ted O’Donoghue,https://economics.cornell.edu/ted-odonoghue,False,False,False,0,0,0,0
+University of Chicago,Economics,behavioral economics,Eric Zwick,https://bfi.uchicago.edu/people/eric-zwick/,True,False,False,0,0,0,0
+Duke University,Economics,behavioral economics,Lisa A. Gennetian,https://scholars.duke.edu/person/Lisa.Gennetian,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Economics,behavioral economics,Kevin Carney,https://prod.lsa.umich.edu/econ/people/faculty/kevin-carney.html,False,False,False,0,0,0,0
+University of Pennsylvania,Psychology,memory,Nicole Rust,https://psychology.sas.upenn.edu/people/nicole-rust,False,False,False,0,0,0,0
+Cornell University,Psychology,memory,Khena M. Swallow,https://psychology.cornell.edu/khena-m-swallow,False,False,False,0,0,0,0
+University of Chicago,Psychology,memory,Edward K. Vogel,https://psychology.uchicago.edu/directory/edward-k-vogel,False,False,False,0,0,0,0
+Duke University,Psychology,memory,Elizabeth J. Marsh,https://scholars.duke.edu/person/emarsh,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Psychology,memory,Natalie Tronson,https://lsa.umich.edu/psych/people/faculty/ntronson.html,False,False,False,0,0,0,0
+University of Pennsylvania,Psychology,decision making,Sudeep Bhatia,https://psychology.sas.upenn.edu/people/sudeep-bhatia,False,False,False,0,0,0,0
+Cornell University,Psychology,decision making,Valerie Reyna,https://psychology.cornell.edu/valerie-reyna,False,False,False,0,0,0,0
+University of Chicago,Psychology,decision making,Howard Nusbaum,https://cns.uchicago.edu/faculty/howard-nusbaum,False,False,False,0,0,0,0
+Duke University,Psychology,decision making,Gregory Samanez-Larkin,https://lb-www.fuqua.duke.edu/faculty/gregory-samanez-larkin,True,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Psychology,decision making,Richard Gonzalez,https://lsa.umich.edu/psych/people/faculty/gonzo.html,False,False,False,0,0,0,0
+University of Pennsylvania,Psychology,developmental psychology,Sara Jaffee,https://psychology.sas.upenn.edu/people/sara-jaffee,False,False,False,0,0,0,0
+Cornell University,Psychology,developmental psychology,Stephen Ceci,https://psychology.cornell.edu/stephen-ceci,False,False,False,0,0,0,0
+University of Chicago,Psychology,developmental psychology,Lin Bian,https://psychology.uchicago.edu/directory/lin-bian,True,False,False,0,0,0,0
+Duke University,Psychology,developmental psychology,Steven R. Asher,https://scholars.duke.edu/person/asher/expertise,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Psychology,developmental psychology,Justin Jager,https://lsa.umich.edu/psych/people/faculty/jagerj.html,False,False,False,0,0,0,0
+University of Pennsylvania,Psychology,social psychology,Geoffrey Goodwin,https://psychology.sas.upenn.edu/people/geoffrey-goodwin,False,False,False,0,0,0,0
+Cornell University,Psychology,social psychology,Vivian Zayas,https://assembly.cornell.edu/vivian-zayas,False,False,False,0,0,0,0
+University of Chicago,Psychology,social psychology,Katherine D. Kinzler,https://psychology.uchicago.edu/directory/katherine-d-kinzler,True,False,False,0,0,0,0
+Duke University,Psychology,social psychology,Tanya Chartrand,https://pitch.fuqua.duke.edu/faculty/tanya-chartrand,True,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Psychology,social psychology,Allison Earl,https://lsa.umich.edu/psych/people/faculty/anearl.html,False,False,False,0,0,0,0
+University of Pennsylvania,Psychology,cognitive neuroscience,Michael Kahana,https://psychology.sas.upenn.edu/people/michael-kahana,False,False,False,0,0,0,0
+Cornell University,Psychology,cognitive neuroscience,Charles Brainerd,https://psychology.cornell.edu/charles-brainerd,False,False,False,0,0,0,0
+University of Chicago,Psychology,cognitive neuroscience,Yuan Chang Leong,https://psychology.uchicago.edu/directory/yuan-chang-leong,False,False,False,0,0,0,0
+Duke University,Psychology,cognitive neuroscience,Kevin S. LaBar,https://scholars.duke.edu/person/klabar,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Psychology,cognitive neuroscience,Thad Polk,https://lsa.umich.edu/psych/people/faculty/tpolk.html,False,False,False,0,0,0,0
+University of Pennsylvania,Chemistry,organic synthesis,Marisa Kozlowski,https://almanac.upenn.edu/articles/marisa-kozlowski-editor-in-chief-organic-letters,False,False,False,0,0,0,0
+Cornell University,Chemistry,organic synthesis,Tristan Lambert,https://chemistry.cornell.edu/tristan-lambert,False,False,False,0,0,0,0
+University of Chicago,Chemistry,organic synthesis,Mark Levin,https://chemistry.uchicago.edu/mark-levin,False,False,False,0,0,0,0
+Duke University,Chemistry,organic synthesis,Jiyong Hong,https://scholars.duke.edu/person/jiyong.hong,True,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Chemistry,organic synthesis,Anna Mapp,https://prod.lsa.umich.edu/chem/people/faculty/amapp.html,False,False,False,0,0,0,0
+University of Pennsylvania,Chemistry,physical chemistry,Christopher B. Murray,https://pikprofessors.upenn.edu/meet-the-professors/christopher-murray,False,False,False,0,0,0,0
+Cornell University,Chemistry,physical chemistry,Nandini Ananth,https://chemistry.cornell.edu/nandini-ananth,False,False,False,0,0,0,0
+University of Chicago,Chemistry,physical chemistry,Steven Sibener,https://jfi.uchicago.edu/people/profile/steven-sibener/,False,False,False,0,0,0,0
+Duke University,Chemistry,physical chemistry,Kevin D. Welsher,https://scholars.duke.edu/person/kevin.welsher/teaching-mentoring,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Chemistry,physical chemistry,Roseanne Sension,https://lsa.umich.edu/chem/people/faculty/rsension.html,False,False,False,0,0,0,0
+University of Pennsylvania,Chemistry,chemical biology,Cornelius Taabazuing,https://www.cceb.upenn.edu/biocbiop/research-interests.html,False,False,False,0,0,0,0
+Cornell University,Chemistry,chemical biology,Jeremy M. Baskin,https://chemistry.cornell.edu/jeremy-m-baskin,False,False,False,0,0,0,0
+University of Chicago,Chemistry,chemical biology,Raymond Moellering,https://chemistry.uchicago.edu/faculty/raymond-moellering,True,False,False,0,0,0,0
+Duke University,Chemistry,chemical biology,Dewey G. McCafferty,https://scholars.duke.edu/person/dewey.mccafferty,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Chemistry,chemical biology,Brandon Ruotolo,https://prod.lsa.umich.edu/chem/people/faculty/bruotolo.html,False,False,False,0,0,0,0
+University of Pennsylvania,Chemistry,inorganic chemistry,Thomas E. Mallouk,https://viest.upenn.edu/people/thomas-e-mallouk,False,False,False,0,0,0,0
+Cornell University,Chemistry,inorganic chemistry,Kyle M. Lancaster,https://chemistry.cornell.edu/kyle-m-lancaster,False,False,False,0,0,0,0
+University of Chicago,Chemistry,inorganic chemistry,Michael Hopkins,https://chemistry.uchicago.edu/faculty/michael-hopkins,False,False,False,0,0,0,0
+Duke University,Chemistry,inorganic chemistry,Kathy Franz,https://sites.duke.edu/franzlab/people/kathy-franz/,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Chemistry,inorganic chemistry,Nicolai Lehnert,https://lsa.umich.edu/chem/people/faculty/lehnertn.html,False,False,False,0,0,0,0
+University of Pennsylvania,Chemistry,catalysis,Neil Tomson,https://almanac.upenn.edu/articles/neil-c.-tomson-mira-for-early-stage-investigators-grant,False,False,False,0,0,0,0
+Cornell University,Chemistry,catalysis,Geoffrey W. Coates,https://chemistry.cornell.edu/geoffrey-w-coates,False,False,False,0,0,0,0
+University of Chicago,Chemistry,catalysis,Viresh Rawal,https://chemistry.uchicago.edu/faculty/viresh-rawal,False,False,False,0,0,0,0
+Duke University,Chemistry,catalysis,Ross A. Widenhoefer,https://scholars.duke.edu/person/ross.widenhoefer,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Chemistry,catalysis,Pavel Nagorny,https://lsa.umich.edu/chem/people/faculty/nagorny.html,False,False,False,0,0,0,0
+University of Pennsylvania,Physics,astrophysics,Bhuvnesh Jain,https://datascience.sas.upenn.edu/people/bhuvnesh-jain,False,False,False,0,0,0,0
+Cornell University,Physics,astrophysics,Michael Niemack,https://physics.cornell.edu/michael-niemack,False,False,False,0,0,0,0
+University of Chicago,Physics,astrophysics,Scott Wakely,https://physics.uchicago.edu/people/profile/scott-wakely/,False,False,False,0,0,0,0
+Duke University,Physics,astrophysics,Michael A. Troxel,https://fitzpatrick.duke.edu/research/faculty/michael-troxel/,False,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Physics,astrophysics,Dragan Huterer,https://lsa.umich.edu/litp/people/faculty/huterer.html,False,False,False,0,0,0,0
+University of Pennsylvania,Physics,particle physics,I. Joseph Kroll,https://almanac.upenn.edu/articles/i-joseph-kroll-fay-r-and-eugene-l-langberg-professor-of-physics-and-astronomy,False,False,False,0,0,0,0
+Cornell University,Physics,particle physics,Julia Thom-Levy,https://physics.cornell.edu/julia-thom-levy,False,False,False,0,0,0,0
+University of Chicago,Physics,particle physics,LianTao Wang,https://corporate.uchicago.edu/faculty/liantao-wang,False,False,False,0,0,0,0
+Duke University,Physics,particle physics,Kate Scholberg,https://provost.duke.edu/profile/kate-scholberg/,True,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Physics,particle physics,Henriette Elvang,https://lsa.umich.edu/physics/people/tenure-track-faculty/elvang.html,False,False,False,0,0,0,0
+University of Pennsylvania,Physics,condensed matter physics,Bo Zhen,https://almanac.upenn.edu/articles/bo-zhen-jin-k-lee-presidential-associate-professor-of-physics-and-astronomy,False,False,False,0,0,0,0
+Cornell University,Physics,condensed matter physics,Daniel Ralph,https://physics.cornell.edu/daniel-ralph,False,False,False,0,0,0,0
+University of Chicago,Physics,condensed matter physics,Pavel Wiegmann,https://physics.uchicago.edu/people/profile/pavel-wiegmann/,False,False,False,0,0,0,0
+Duke University,Physics,condensed matter physics,Divine Kumah,https://dmi.duke.edu/people/faculty/divine-kumah,True,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Physics,condensed matter physics,Xiaoming Mao,https://lsa.umich.edu/cscs/people/affiliated-faculty/xiaoming-mao.html,False,False,False,0,0,0,0
+University of Pennsylvania,Physics,biophysics,Gregory Bowman,https://pikprofessors.upenn.edu/meet-the-professors/Gregory-Bowman,False,False,False,0,0,0,0
+Cornell University,Physics,biophysics,Eric Siggia,https://physics.cornell.edu/eric-siggia,False,False,False,0,0,0,0
+University of Chicago,Physics,biophysics,Suri Vaikuntanathan,https://chemistry.uchicago.edu/suri-vaikuntanathan,False,False,False,0,0,0,0
+Duke University,Physics,biophysics,Stephen Teitsworth,https://dmi.duke.edu/people/faculty/stephen-teitsworth,True,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Physics,biophysics,David Lubensky,https://lsa.umich.edu/biophysics/people/affiliated-faculty/david-lubensky.html,False,False,False,0,0,0,0
+University of Pennsylvania,Physics,quantum optics,Liang Feng,https://www.viper.upenn.edu/people/featured-faculty,False,False,False,0,0,0,0
+Cornell University,Physics,quantum optics,Erich Mueller,https://www.lassp.cornell.edu/people/erich-mueller,False,False,False,0,0,0,0
+University of Chicago,Physics,quantum optics,Aashish Clerk,https://pme.uchicago.edu/directory/aashish-clerk,True,False,False,0,0,0,0
+Duke University,Physics,quantum optics,Marko Cetina,https://scholars.duke.edu/person/Marko.Cetina/teaching-mentoring,True,False,False,0,0,0,0
+University of Michigan-Ann Arbor,Physics,quantum optics,Mackillo Kira,https://micde.umich.edu/member/mackillo-kira/,False,False,False,0,0,0,0

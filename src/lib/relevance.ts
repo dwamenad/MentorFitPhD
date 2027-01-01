@@ -27,6 +27,13 @@ const tokens = (s:string) => terms(s).filter(t=>!broad.has(t));
 const normalize = (s:string) => ' '+s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
 const has = (s:string,phrase:string) => s.includes(' '+phrase+' ');
 
+// Keep education research discoverable without treating teaching a subject
+// as direct evidence of research specializing in that subject.
+export function teachingTitle(title:string,topic:string){
+  return !/\b(educat\w*|teach\w*|students?|classroom|pedagog\w*|curricul\w*|instruction\w*)\b/i.test(topic) &&
+    /\b(teaching (?:introductory |undergraduate )?|engaging students in |classroom activities|course design|laboratory course|education research|activation barriers to success in |curriculum development)\b/i.test(title);
+}
+
 export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'|'keywords'|'abstract'|'year'>, year=new Date().getFullYear()) {
   if (profile.browseOnly || !profile.researchInterests.trim()) return {score:0,shared:[] as string[]};
   const priority=normalize(profile.primaryTopic || '').trim();
@@ -74,6 +81,7 @@ export function relevance(profile:StudentProfile, paper:Pick<Publication,'title'
   }
   if (evidence.some(term=>has(text[0],term))) score+=6;
   if (tags.some(tag=>tokens(tag).length && found(tag.trim()))) score+=4;
+  if(teachingTitle(paper.title,question))score=Math.min(score,42);
   const age = paper.year ? year-paper.year : Infinity;
   return {score:Math.round(Math.min(100,score)*(age>10 ? .45 : age>5 ? .75 : 1)),shared};
 }
@@ -88,7 +96,7 @@ export function doctoral(p:Professor) {
 export function alignmentLabel(match:import('../types.js').MatchResult, p:Professor) {
   if (memorial(p) || match.assessment?.unassessed || !p.publications.length) return 'Unknown';
   if (match.subscores.topic<55 || match.assessment?.recentDirect===0 || reviewed(p)?.emeritus) return 'Weak match';
-  return match.assessment?.sustained && verifiedFaculty(p) ? 'Strong match' : 'Potential match';
+  return match.assessment?.sustained && verifiedFaculty(p) ? 'Repeated publication evidence' : 'Related publication evidence';
 }
 
 export function resultGroup(match:import('../types.js').MatchResult, p:Professor) {

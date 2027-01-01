@@ -129,7 +129,7 @@ def discover():
     print("Queued", sum(map(len, tasks.values())), len(tasks), flush=True)
 
 
-def fetch(limit, tasks=None):
+def fetch(limit, tasks=None, *, workers=14, work=work, allowed=allowed):
     if tasks is None:
         tasks = json.loads((work / "queue.json").read_text())
     agent = "MentorFitResearch"
@@ -226,7 +226,7 @@ def fetch(limit, tasks=None):
                 yield unit, url, type(error).__name__
                 continue
 
-    with cf.ThreadPoolExecutor(14) as pool:
+    with cf.ThreadPoolExecutor(workers) as pool:
         with (work / "fetch-outcomes.jsonl").open("a") as log:
             for batch in pool.map(campus, sorted(tasks.items(), key=lambda x: -len(x[1]))):
                 for unit, url, status in batch:

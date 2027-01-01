@@ -120,6 +120,18 @@ export function ResearcherDetailPanel({
       <section className="space-y-4 border-b pb-5">
         <h2 className="text-2xl font-semibold">Why this advisor matches</h2>
         <MatchStatus overview professor={professor} match={match} profile={profile}/>
+        {professor.directory?.research && <div className="space-y-1 text-sm">
+          {professor.directory.research.interests.length>0 && <>
+            <h3 className="font-semibold">Research interests</h3>
+            <ul className="list-disc pl-5">{professor.directory.research.interests.map(t=><li key={t}>{t}</li>)}</ul>
+          </>}
+          <a className="underline" href={professor.directory.research.source} target="_blank" rel="noreferrer">University research profile</a>
+          {professor.directory.research.identity ? <p className="flex flex-wrap gap-3">
+            <a className="underline" href={professor.directory.research.identity.orcid} target="_blank" rel="noreferrer">ORCID</a>
+            <a className="underline" href={professor.directory.research.identity.author} target="_blank" rel="noreferrer">OpenAlex author</a>
+            <a className="underline" href={professor.directory.research.identity.evidence} target="_blank" rel="noreferrer">Identity evidence</a>
+          </p> : professor.directory.research.publications.length>0 && <p>Publication links checked against Crossref author records.</p>}
+        </div>}
         {bio && <p className="text-sm leading-relaxed">{bio}</p>}
         {memorial(professor) ? <a href={memorial(professor)} className="underline">Memorial · unavailable for supervision</a> : <p>{brief.reasons}</p>}
         <h2 className="border-t pt-5 text-xl font-semibold">Can I work with this researcher?</h2>

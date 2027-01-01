@@ -1,0 +1,602 @@
+[
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Economics",
+  "name": "Miguel Acosta",
+  "source": "https://econ.wisc.edu/staff-type/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Economics",
+  "name": "Panle Barwick",
+  "source": "https://econ.wisc.edu/staff-type/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Economics",
+  "name": "Benjamin Bernard",
+  "source": "https://econ.wisc.edu/staff-type/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Economics",
+  "name": "Job Boerma",
+  "source": "https://econ.wisc.edu/staff-type/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Economics",
+  "name": "Carter Braxton",
+  "source": "https://econ.wisc.edu/staff-type/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Psychology",
+  "name": "Martha Alibali",
+  "source": "https://psych.wisc.edu/staff/alibali-martha/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Psychology",
+  "name": "Brooke Ammerman",
+  "source": "https://psych.wisc.edu/staff/ammerman-brooke/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Psychology",
+  "name": "Allyson J. Bennett",
+  "source": "https://psych.wisc.edu/staff/bennett-allyson-j/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Psychology",
+  "name": "Craig Berridge",
+  "source": "https://psych.wisc.edu/staff/berridge-craig/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Psychology",
+  "name": "Markus Brauer",
+  "source": "https://psych.wisc.edu/staff/brauer-markus/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Chemistry",
+  "name": "Kyoung-Shin Choi",
+  "source": "https://choi.chem.wisc.edu/kyoung-shin-choi/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Chemistry",
+  "name": "Zachary K. Wickens",
+  "source": "https://illuminatingdiscovery.wisc.edu/zachary-k-wickens-phd/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Chemistry",
+  "name": "Song Jin",
+  "source": "https://sjin.chem.wisc.edu/song-jin/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Chemistry",
+  "name": "Joshua J. Coon",
+  "source": "https://adrc.wisc.edu/joshua-j-coon-phd"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Chemistry",
+  "name": "Robert J. Hamers",
+  "source": "https://energy.wisc.edu/about/energy-experts/robert-j-hamers?page=0"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Physics",
+  "name": "Kevin Black",
+  "source": "https://www.physics.wisc.edu/people/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Physics",
+  "name": "Maxim G Vavilov",
+  "source": "https://www.physics.wisc.edu/people/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Physics",
+  "name": "Brian Rebel",
+  "source": "https://www.physics.wisc.edu/people/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Physics",
+  "name": "A. B. Balantekin",
+  "source": "https://www.physics.wisc.edu/people/faculty/"
+ },
+ {
+  "school": "University of Wisconsin-Madison",
+  "discipline": "Physics",
+  "name": "Uwe Bergmann",
+  "source": "https://www.physics.wisc.edu/people/faculty/"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Economics",
+  "name": "Elizabeth T Powers",
+  "source": "https://economics.illinois.edu/profile/epowers"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Economics",
+  "name": "Jing Cynthia Wu",
+  "source": "https://economics.illinois.edu/profile/wujing"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Economics",
+  "name": "Greg Howard",
+  "source": "https://economics.illinois.edu/profile/glhoward"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Economics",
+  "name": "Stephen Lawrence Parente",
+  "source": "https://economics.illinois.edu/profile/parente"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Economics",
+  "name": "Stefan Krasa",
+  "source": "https://economics.illinois.edu/profile/skrasa"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Psychology",
+  "name": "Dov Cohen",
+  "source": "https://psychology.illinois.edu/directory/profile/dovcohen"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Psychology",
+  "name": "Daniel Hyde",
+  "source": "https://psychology.illinois.edu/directory/profile/dchyde"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Psychology",
+  "name": "LaTasha R. Holden",
+  "source": "https://psychology.illinois.edu/directory/profile/lrholden"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Psychology",
+  "name": "Eleanor Seaton",
+  "source": "https://psychology.illinois.edu/directory/profile/eseaton"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Psychology",
+  "name": "D. A. Briley",
+  "source": "https://psychology.illinois.edu/directory/profile/dabriley"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Chemistry",
+  "name": "Prashant Jain",
+  "source": "https://matse.illinois.edu/people/profile/jain"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Chemistry",
+  "name": "Paul Hergenrother",
+  "source": "https://scs.illinois.edu/directory/profile/hergenro"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Chemistry",
+  "name": "Catherine J. Murphy",
+  "source": "https://chemistry.illinois.edu/spotlight/faculty/catherine-j-murphy"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Chemistry",
+  "name": "Wilfred A. van der Donk",
+  "source": "https://chemistry.illinois.edu/vddonk"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Chemistry",
+  "name": "Jefferson Kar Fai Chan",
+  "source": "https://experts.illinois.edu/en/persons/jefferson-kar-fai-chan/"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Physics",
+  "name": "Peter Adshead",
+  "source": "https://grainger.illinois.edu/about/directory/faculty/adshead"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Physics",
+  "name": "Eric Kuo",
+  "source": "https://grainger.illinois.edu/about/directory/faculty/ekuo"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Physics",
+  "name": "Jessie Shelton",
+  "source": "https://physics.illinois.edu/people/directory/profile/sheltonj"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Physics",
+  "name": "Angela Kou",
+  "source": "https://mrl.illinois.edu/directory/profile/akou"
+ },
+ {
+  "school": "University of Illinois Urbana-Champaign",
+  "discipline": "Physics",
+  "name": "Jorge Noronha",
+  "source": "https://iquist.illinois.edu/people/jorge-noronha"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Economics",
+  "name": "Mark Hoekstra",
+  "source": "https://civicleadership.utexas.edu/people/mark-hoekstra"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Economics",
+  "name": "Dean Spears",
+  "source": "https://liberalarts.utexas.edu/caps/faculty/spearsde"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Economics",
+  "name": "Jaedo Choi",
+  "source": "https://www.liberalarts.utexas.edu/prc/faculty/jc224773"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Economics",
+  "name": "Raissa Fabregas",
+  "source": "https://lbj.utexas.edu/fabregas-raissa"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Economics",
+  "name": "Leigh Linden",
+  "source": "https://lbj.utexas.edu/leigh-linden"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Psychology",
+  "name": "David S. Yeager",
+  "source": "https://liberalarts.utexas.edu/psychology/faculty/yeagerds?trk=article-ssr-frontend-pulse_little-text-block"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Psychology",
+  "name": "Jarrod Lewis-Peacock",
+  "source": "https://neuroscience.utexas.edu/directory/jarrod-lewis-peacock"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Psychology",
+  "name": "Marie Monfils",
+  "source": "https://neuroscience.utexas.edu/directory/marie-monfils"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Psychology",
+  "name": "Kathryn Paige Harden",
+  "source": "https://liberalarts.utexas.edu/psychology/faculty/kh24738"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Psychology",
+  "name": "Elliot Tucker-Drob",
+  "source": "https://liberalarts.utexas.edu/psychology/faculty/et5793"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Chemistry",
+  "name": "Eric Anslyn",
+  "source": "https://chemistry.utexas.edu/directory/eric-anslyn"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Chemistry",
+  "name": "Ken Hsu",
+  "source": "https://chemistry.utexas.edu/directory/ken-hsu"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Chemistry",
+  "name": "Zachariah Page",
+  "source": "https://chemistry.utexas.edu/directory/zachariah-page"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Chemistry",
+  "name": "Michael Rose",
+  "source": "https://chemistry.utexas.edu/directory/michael-rose"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Chemistry",
+  "name": "Dmitrii Makarov",
+  "source": "https://chemistry.utexas.edu/directory/dmitrii-makarov"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Physics",
+  "name": "Willy Fischler",
+  "source": "https://physics.utexas.edu/directory/willy-fischler"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Physics",
+  "name": "Can Kilic",
+  "source": "https://physics.utexas.edu/directory/can-kilic"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Physics",
+  "name": "Peter Onyisi",
+  "source": "https://physics.utexas.edu/directory/peter-onyisi"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Physics",
+  "name": "Vadim Kaplunovsky",
+  "source": "https://physics.utexas.edu/directory/vadim-kaplunovsky"
+ },
+ {
+  "school": "The University of Texas at Austin",
+  "discipline": "Physics",
+  "name": "Jacques Distler",
+  "source": "https://physics.utexas.edu/directory/jacques-distler"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Economics",
+  "name": "Yongmin Chen",
+  "source": "https://www.colorado.edu/faculty/chen-yongmin/"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Economics",
+  "name": "Brian Cadena",
+  "source": "https://www.colorado.edu/faculty/cadena/"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Economics",
+  "name": "Terra McKinnish",
+  "source": "https://www.colorado.edu/economics/people/faculty/terra-mckinnish"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Economics",
+  "name": "Jeffrey Zax",
+  "source": "https://www.colorado.edu/economics/people/faculty/jeffrey-zax"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Economics",
+  "name": "Jeronimo Carballo",
+  "source": "https://www.colorado.edu/economics/people/faculty/jeronimo-carballo"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Psychology",
+  "name": "Ryan Bachtell",
+  "source": "https://www.colorado.edu/behavioral-neuroscience/ryan-bachtell"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Psychology",
+  "name": "Irene Blair",
+  "source": "https://www.colorado.edu/artsandsciences/irene-blair"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Psychology",
+  "name": "Tiffany Ito",
+  "source": "https://www.colorado.edu/social-psychology/tiffany-ito"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Psychology",
+  "name": "Leaf Van Boven",
+  "source": "https://www.colorado.edu/psych-neuro/leaf-van-boven"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Psychology",
+  "name": "Joshua Correll",
+  "source": "https://www.colorado.edu/social-psychology/joshua-correll"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Chemistry",
+  "name": "Paul Ziemann",
+  "source": "https://cires.colorado.edu/people/paul-ziemann"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Chemistry",
+  "name": "Veronica Vaida",
+  "source": "https://cires.colorado.edu/people/veronica-vaida"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Chemistry",
+  "name": "Rainer Volkamer",
+  "source": "https://cires.colorado.edu/people/rainer-volkamer"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Chemistry",
+  "name": "Maciej Walczak",
+  "source": "https://www.colorado.edu/chemistry/maciej-walczak"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Chemistry",
+  "name": "Oana Luca",
+  "source": "https://www.colorado.edu/chemistry/oana-luca"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Physics",
+  "name": "Ivan I. Smalyukh",
+  "source": "https://www.colorado.edu/soft-matter-physics/people/people/ivan-i-smalyukh"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Physics",
+  "name": "Steven Pollock",
+  "source": "https://www.colorado.edu/per/people/steven-pollock"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Physics",
+  "name": "Andrew Lucas",
+  "source": "https://www.colorado.edu/physics/andrew-lucas"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Physics",
+  "name": "John Cumalat",
+  "source": "https://www.colorado.edu/physics/john-cumalat"
+ },
+ {
+  "school": "University of Colorado Boulder",
+  "discipline": "Physics",
+  "name": "Anna Hasenfratz",
+  "source": "https://www.colorado.edu/physics/anna-hasenfratz"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Economics",
+  "name": "Matthew Backus",
+  "source": "https://haas.berkeley.edu/faculty/matthew-backus/"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Economics",
+  "name": "Benjamin Schoefer",
+  "source": "https://econ.berkeley.edu/profile/benjamin-schoefer"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Economics",
+  "name": "Patrick Kline",
+  "source": "https://vcresearch.berkeley.edu/faculty/patrick-kline"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Economics",
+  "name": "Sydnee Caldwell",
+  "source": "https://haas.berkeley.edu/faculty/sydnee-caldwell/"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Economics",
+  "name": "Christopher Walters",
+  "source": "https://econ.berkeley.edu/profile/christopher-walters"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Psychology",
+  "name": "Serena Chen",
+  "source": "https://psychology.berkeley.edu/people/serena-chen/"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Psychology",
+  "name": "Silvia Bunge",
+  "source": "https://psychology.berkeley.edu/people/silvia-bunge/"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Psychology",
+  "name": "Fei Xu",
+  "source": "https://psychology.berkeley.edu/people/fei-xu"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Psychology",
+  "name": "Mariam Aly",
+  "source": "https://psychology.berkeley.edu/people/mariam-aly"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Psychology",
+  "name": "Ozlem Ayduk",
+  "source": "https://vcresearch.berkeley.edu/faculty/ozlem-ayduk"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Chemistry",
+  "name": "Eric Neuscamman",
+  "source": "https://biology.berkeley.edu/people/eric-neuscamman"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Chemistry",
+  "name": "Jonathan Rittle",
+  "source": "https://chemistry.berkeley.edu/people/jonathan-rittle"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Chemistry",
+  "name": "Alanna Schepartz",
+  "source": "https://vcresearch.berkeley.edu/faculty/alanna-schepartz"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Chemistry",
+  "name": "Thomas Maimone",
+  "source": "https://chemistry.berkeley.edu/people/Thomas-Maimone"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Chemistry",
+  "name": "Dean Toste",
+  "source": "https://chemistry.berkeley.edu/people/dean-toste"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Physics",
+  "name": "Daniel McKinsey",
+  "source": "https://vcresearch.berkeley.edu/faculty/daniel-mckinsey"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Physics",
+  "name": "Marjorie Shapiro",
+  "source": "https://physics.berkeley.edu/people/faculty/marjorie-shapiro"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Physics",
+  "name": "Hitoshi Murayama",
+  "source": "https://vcresearch.berkeley.edu/faculty/hitoshi-murayama"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Physics",
+  "name": "Liang Dai",
+  "source": "https://physics.berkeley.edu/people/faculty/liang-dai"
+ },
+ {
+  "school": "University of California-Berkeley",
+  "discipline": "Physics",
+  "name": "Yasunori Nomura",
+  "source": "https://physics.berkeley.edu/people/faculty/yasunori-nomura"
+ }
+]

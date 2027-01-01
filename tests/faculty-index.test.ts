@@ -79,10 +79,12 @@ test('guest directory bounds input and fails closed when disabled',async()=>{
 test('reviewed PhD sources are country scoped, paged and distinct',()=>{
   const now=Array.from(faculty()).reduce((latest,p)=>Math.max(latest,Date.parse(p.checked)),0);
   const keys = new Set<string>();
-  const hosts = new Set(['neuroscience.wustl.edu','sasn.rutgers.edu','ed261.u-paris.fr','www.nottingham.ac.uk','hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
+  const hosts = new Set(['www.uwo.ca','psychology.uwo.ca','economics.uwo.ca','history.uwo.ca',
+    'biology.queensu.ca','www.queensu.ca','www.econ.queensu.ca','www.chem.queensu.ca',
+    'neuroscience.wustl.edu','sasn.rutgers.edu','ed261.u-paris.fr','www.nottingham.ac.uk','hsc.wvu.edu','telfer.uottawa.ca','www.psychol.cam.ac.uk','www.utas.edu.au',
     'projects.gradschool.duke.edu','academiccatalog.umd.edu','www.grad.ubc.ca',
     'staffprofiles.bournemouth.ac.uk','www.sheffield.ac.uk','business-school.exeter.ac.uk',
-    'comp.anu.edu.au','about.uq.edu.au','www.memphis.edu','www.coastal.edu',
+    'comp.anu.edu.au','regnet.anu.edu.au','about.uq.edu.au','www.memphis.edu','www.coastal.edu',
     'graduatestudies.mines.edu','www.mtsu.edu','www.bucknell.edu','www.uwlax.edu']);
   for (const person of faculty()) {
     assert.ok(Date.parse(person.checked)<=Date.now() && person.name.trim() && !person.name.includes('@'));
@@ -160,12 +162,12 @@ test('US campus search reconciles all research institutions and separates facult
   assert.equal(supervisors({...input,mode:'people',unit:'220978',doctoral:true},now)?.total,0);
   // Each Memphis listing ages out separately at the 180-day boundary.
   const memphis=Array.from(faculty('US')).filter(r=>r.unit==='220862' && !r.grant);
-  for(const day of ['2027-06-25','2027-06-26','2027-06-27']){
+  for(const day of ['2027-01-02','2027-06-25','2027-06-26','2027-06-27']){
     const at=Date.parse(day);
     const active=memphis.filter(r=>Date.parse(r.checked)+180*86400000>at && (!r.expiry || Date.parse(r.expiry)>at));
     assert.equal(supervisors({...input,mode:'people',unit:'220862'},at)?.total,active.length);
   }
-  assert.ok(supervisors({...input,mode:'people',unit:'220862'},Date.parse('2027-01-02'))!.total! < 422);
+  assert.ok(memphis.some(r=>Date.parse(r.checked)+180*86400000<=Date.parse('2027-01-02') || (r.expiry && Date.parse(r.expiry)<=Date.parse('2027-01-02'))));
 });
 
 test('guest API distinguishes an unreviewed US institution from an invalid ID',async ()=>{
@@ -191,7 +193,12 @@ test('award leads require opt-in and never qualify as doctoral supervision',()=>
   assert.equal(supervisors({...input,unit:'142115',doctoral:true},now)?.total,0);
   assert.equal(supervisors({...input,unit:'193900',doctoral:true},now)?.total,128);
   assert.equal(supervisors({...input,unit:'104151',doctoral:true},now)?.total,23);
-  assert.equal(supervisors({...input,unit:'193900'},Date.parse('2026-12-25')+180*86400000)?.total,0);
+  // The older roster expires independently of the Dec 31 neural science roster.
+  const oldExpiry=Date.parse('2026-12-25')+180*86400000;
+  const remaining=supervisors({...input,unit:'193900'},oldExpiry)!;
+  assert.equal(remaining.total,81);
+  assert.ok(remaining.records.every(r=>'source' in r && r.source.includes('/phd-neural-science/faculty')));
+  assert.equal(supervisors({...input,unit:'193900'},Date.parse('2026-12-31')+180*86400000)?.total,0);
 });
 
 import {topicSupervisors} from '../server/faculty/supervisors';

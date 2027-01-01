@@ -1,0 +1,85 @@
+[
+  {
+    "institution": "Western University",
+    "country": "CA",
+    "department": "Biology",
+    "url": "https://www.uwo.ca/biology/people/faculty.html",
+    "selector": "strong[id]",
+    "container": "section"
+  },
+  {
+    "institution": "Western University",
+    "country": "CA",
+    "department": "Economics",
+    "url": "https://economics.uwo.ca/people/faculty/tenure.html",
+    "selector": ".name .h3",
+    "container": ".card"
+  },
+  {
+    "institution": "Western University",
+    "country": "CA",
+    "department": "Psychology",
+    "url": "https://psychology.uwo.ca/people/faculty/fulltime.html",
+    "selector": "a[href$=\".html\"]",
+    "container": "doctor"
+  },
+  {
+    "institution": "Western University",
+    "country": "CA",
+    "department": "Chemistry",
+    "url": "https://www.uwo.ca/chem/people/faculty/index.html",
+    "selector": ".grid_9 h4",
+    "container": "section"
+  },
+  {
+    "institution": "Western University",
+    "country": "CA",
+    "department": "History",
+    "url": "https://history.uwo.ca/people/faculty/full-time-faculty.html",
+    "selector": ".name .h3",
+    "container": ".card"
+  },
+  {
+    "institution": "Queen's University",
+    "country": "CA",
+    "department": "Biology",
+    "url": "https://biology.queensu.ca/meet-the-department/people/faculty-members",
+    "selector": "main article h3 a",
+    "container": "article"
+  },
+  {
+    "institution": "Queen's University",
+    "country": "CA",
+    "department": "Economics",
+    "url": "https://www.econ.queensu.ca/people/faculty",
+    "selector": "tr h2 a",
+    "container": "tr"
+  },
+  {
+    "institution": "Queen's University",
+    "country": "CA",
+    "department": "Psychology",
+    "url": "https://www.queensu.ca/psychology/graduate-program/prospective-students/faculty-available-supervise-2027-2028",
+    "selector": "a[href^=\"/psychology/people/\"], a[href^=\"/psychology/node/\"]",
+    "container": "doctor",
+    "facultyList": true,
+    "follow": true
+  },
+  {
+    "institution": "Queen's University",
+    "country": "CA",
+    "department": "Chemistry",
+    "url": "https://www.chem.queensu.ca/Faculty",
+    "selector": ".directory-listing a[href^=\"/people/\"]",
+    "container": ".directory-listing"
+  },
+  {
+    "institution": "Queen's University",
+    "country": "CA",
+    "department": "History",
+    "url": "https://www.queensu.ca/history/people/faculty",
+    "selector": "main article a[href*=\"/history/people/\"]",
+    "container": "article",
+    "facultyList": true
+  }
+]

@@ -40,7 +40,7 @@ export async function manualPreview(url: string, profile: StudentProfile, fixtur
   let professor = buildProfessorProfile(parsed.href, preview, profile);
   professor.retrievedAt = preview.retrievedAt;
   if (row) professor={...professor,id:'roster-'+encodeURIComponent([row.name,row.institution].join('|')),
-    fullName:row.name,institution:row.institution,department:row.grant?'':row.field,countryCode:row.country,directory:row,urls:{faculty:row.profileUrl}};
+    fullName:row.name,institution:row.institution,department:row.grant?'':row.field,countryCode:row.country,directory:row,publications:row.research?.publications??professor.publications,urls:{faculty:row.profileUrl}};
   const orcid=preview.sourceType==='ORCID' ? parsed.pathname.split('/')[1] : preview.linkedOrcid;
   if (enrich && !fixture && (row || orcid)) {
     const name=row?.name ?? (preview.sourceType==='ORCID'?preview.title:professor.fullName) ?? '';

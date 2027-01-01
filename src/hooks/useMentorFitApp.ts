@@ -357,7 +357,9 @@ export function useMentorFitApp() {
         const message=additions.length
           ? 'Checked '+additions.length+' researchers from publications. Related work may appear under additional leads.'
           : 'No additional publication matches. Your directory results are unchanged.';
-        if(payload.partial) toast.warning((payload.discoveryMeta?.sources.some(s=>s.detail.includes('cached OpenAlex'))
+        if(payload.partial) toast.warning((payload.discoveryMeta?.sources.some(s=>s.detail.includes('title matches only'))
+          ? 'Live search unavailable. Showing cached title matches only. '
+          : payload.discoveryMeta?.sources.some(s=>s.detail.includes('cached OpenAlex'))
           ? 'No usable live results. Using cached OpenAlex publications. '
           : 'Some publication sources did not respond. ')+message);
         else toast.info(message);
@@ -669,7 +671,7 @@ export function useMentorFitApp() {
     const records:Professor[]=rows.map(row=>row.candidate ?? ({
       id:'roster-'+encodeURIComponent([row.name,row.institution].join('|')), fullName:row.name,
       institution:row.institution, department:row.grant?'':row.field, countryCode:row.country, directory:row,
-      profileOrigin:'discovery',sourceType:row.grant?undefined:'Faculty Page',retrievedAt:row.checked,urls:{faculty:row.profileUrl},publications:[],
+      profileOrigin:'discovery',sourceType:row.grant?undefined:'Faculty Page',retrievedAt:row.checked,urls:{faculty:row.profileUrl},publications:row.research?.publications??[],
     }));
     search.current?.abort();
     setIsDiscoveringRecommendations(false);

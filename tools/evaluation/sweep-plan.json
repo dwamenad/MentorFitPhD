@@ -1,0 +1,7 @@
+{
+ "schools":{"wisc.edu":"University of Wisconsin-Madison","illinois.edu":"University of Illinois Urbana-Champaign","utexas.edu":"The University of Texas at Austin","colorado.edu":"University of Colorado Boulder","berkeley.edu":"University of California-Berkeley"},
+ "disciplines":["Economics","Psychology","Chemistry","Physics"],
+ "sampling":"Five distinct professors per field per school from university search results. No index consultation. Exclude previous benchmark names using first and last name. Prefer current professor titles on official academic pages.",
+ "primary":"Exact normalized name plus school returned by US faculty name search",
+ "secondary":"Roster presence and broad discipline searches with and without institution filters"
+}

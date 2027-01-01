@@ -269,7 +269,13 @@ export function Dashboard({
         return 0;
       }
 
-      if (activeTab==='ranked') {
+      if(activeTab==='ranked' && sortMode==='overall' && !studentProfile.directoryQuery){
+        // Preserve API order after filtering. Additional sources retain their own sections.
+        const rank=(p:Professor)=>p.retainedFromPreviousSearch?Infinity:p.directory?.discoveryRank??Number.MAX_SAFE_INTEGER;
+        const delta=rank(leftProfessor)-rank(rightProfessor);
+        if(delta)return delta;
+      }
+      if (activeTab==='ranked' && sortMode==='overall') {
         const difference=resultGroup(left,leftProfessor)-resultGroup(right,rightProfessor);
         if (difference) return difference;
       }
@@ -291,7 +297,7 @@ export function Dashboard({
   }, [recruiting,studentProfile,relatedOnly,includeWeak,doctoralOnly,stage, reading, filters, activeTab, deferredSearch, matches, professorMap, shortlistedIds, sortMode, sourceFilter]);
 
   const sections=activeTab==='shortlist' ? [{heading:'',description:'',rows:rankedMatches}] : [
-    {heading:'University faculty',description:'Listed by a university. Check supervision and recruiting separately.'},
+    {heading:'University listings',description:'Check identity, supervision and recruiting separately. Similar author names can refer to different people.'},
     {heading:'Publication candidates',description:'Matched through research publications. Current appointments are unverified.'},
     {heading:'OpenAlex authors',description:'Reported affiliations only. No papers indexed for these authors.'},
     {heading:'Project investigators',description:'Awards identify investigators but do not establish a faculty role.'},
@@ -299,7 +305,10 @@ export function Dashboard({
   ].map(section=>({...section,rows:[] as MatchResult[]}));
   if(activeTab!=='shortlist')for(const match of rankedMatches){
     const p=professorMap.get(match.professorId)!;
-    const group=verifiedFaculty(p)?0:p.directory?.grant?3:p.publications.length?1:p.candidateEvidence?2:4;
+    // Source and identity confidence are independent. A possible byline
+    // duplicate keeps its warning without moving the university listing.
+    const universitySource=!!p.directory?.discoveryRank && !p.directory.grant;
+    const group=universitySource || verifiedFaculty(p)?0:p.directory?.grant?3:p.publications.length?1:p.candidateEvidence?2:4;
     sections[group].rows.push(match);
   }
 
@@ -546,9 +555,22 @@ export function Dashboard({
                       {required?.evidence==='authors' && (doctoralOnly || required.department) && <p>OpenAlex candidates have no verified department or doctoral role. Remove one of these filters.</p>}
                       {required?.projects && (doctoralOnly || required.department) && <p>Project records cannot confirm a department or doctoral supervision. Remove one of these filters.</p>}
                       {relatedOnly && !professors.some(p=>!p.retainedFromPreviousSearch && p.publications.length) && <p className="w-full text-sm">No direct directory matches. Showing related fields to explore.</p>}
-                      <span aria-live="polite">{rankedMatches.length} {rankedMatches.length===1?'match':'matches'}</span>
-                      {sections.filter(s=>s.rows.length>0).length>1 && <nav aria-label="Jump to evidence" className="flex flex-wrap gap-x-4">
-                        {sections.map((s,i)=>s.rows.length>0 && <button key={s.heading} className="min-h-11 font-semibold text-accent underline"
+                      <strong aria-live="polite" className="text-sm text-foreground">
+                        {sections[0].rows.length} university {sections[0].rows.length===1?'listing':'listings'} · {rankedMatches.length-sections[0].rows.length} other {rankedMatches.length-sections[0].rows.length===1?'lead':'leads'}
+                      </strong>
+                      {doctoralOnly && !studentProfile.browseOnly && !studentProfile.directoryQuery && !isDiscoveringRecommendations &&
+                        discoveryState!=='error' && !rankedMatches.length && <div className="w-full">
+                          No matches with documented doctoral roles under these filters. Program coverage is incomplete.
+                          <button className="ml-2 min-h-11 font-semibold text-accent underline"
+                            onClick={()=>refine({doctoralOnly:false})}>Include unverified roles</button>
+                        </div>}
+                      {sections.filter(s=>s.rows.length>0).length>1 && <nav aria-label="Jump to evidence" className="flex max-w-full flex-wrap gap-x-4">
+                        <select className="min-h-11 max-w-full bg-background text-accent sm:hidden" aria-label="Jump to result type" value=""
+                          onChange={e=>{const heading=document.getElementById('evidence-'+e.target.value);heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'})}}>
+                          <option value="" disabled>Jump to results</option>
+                          {sections.map((s,i)=>s.rows.length>0 && <option value={i} key={s.heading}>{s.heading} ({s.rows.length})</option>)}
+                        </select>
+                        {sections.map((s,i)=>s.rows.length>0 && <button key={s.heading} className="hidden sm:inline-block min-h-11 font-semibold text-accent underline"
                           onClick={()=>{const heading=document.getElementById('evidence-'+i);heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'})}}>{s.heading} ({s.rows.length})</button>)}
                       </nav>}
                       {discoveryMeta?.queryCount!==undefined && !discoveryMeta.expanded &&
@@ -695,7 +717,7 @@ export function Dashboard({
       <Dialog open={briefOpen} onOpenChange={setBriefOpen}>
         <DialogContent className="max-h-[90dvh] grid-cols-1 overflow-auto sm:max-w-2xl">
           <DialogTitle>Help and sources</DialogTitle>
-          <DialogDescription>Recommendations require a current institutional listing and repeated recent research on your topic. Potential matches have limited evidence. Confirm supervision and openings separately.</DialogDescription>
+          <DialogDescription>Research interests come from university profiles. Publication evidence reflects related papers. A faculty listing alone cannot confirm doctoral supervision or an opening.</DialogDescription>
 
           <AdmissionsExamples />
           <ProfileSummaryHeader studentProfile={studentProfile} professors={professors} shortlistCount={shortlistIds.length}

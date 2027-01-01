@@ -1,0 +1,12 @@
+{
+ "schools": {"harvard.edu":"Harvard University","yale.edu":"Yale University","stanford.edu":"Stanford University","princeton.edu":"Princeton University","northwestern.edu":"Northwestern University"},
+ "topics": {
+   "Economics":["labor economics","macroeconomics","international trade","public economics","behavioral economics"],
+   "Psychology":["memory","decision making","developmental psychology","social psychology","cognitive neuroscience"],
+   "Chemistry":["organic synthesis","physical chemistry","chemical biology","inorganic chemistry","catalysis"],
+   "Physics":["astrophysics","particle physics","condensed matter physics","biophysics","quantum optics"]
+ },
+ "selection":"One current professor per school and topic from official university search results. Exclude previous evaluation names and duplicate people. Do not consult the application for selection. Keep unavailable cells visible until filled.",
+ "primary":"Direct faculty hit in first 40, US only, no school filter. Exact normalized name and institution. No authors or grants.",
+ "secondary":"Direct top 5 and 150, all faculty hits in first 40, name coverage, reciprocal rank in first 40. Do not change ranking or index after lock."
+}

@@ -24,7 +24,9 @@ export async function publicationSearch(profile:StudentProfile, lookup=discoverA
     if(!professors.length)return;
     return {professors,partial:true,discoveryMeta:{
       candidateCount:professors.length,resultCount:professors.length,generatedAt:new Date().toISOString(),
-      sources:[{source:'openAlex' as const,status:'degraded' as const,detail:'Showing unexpired cached OpenAlex publications.'}],
+      sources:[{source:'openAlex' as const,status:'degraded' as const,detail:professors.every(p=>p.candidateEvidence==='topic')
+        ?'Showing cached OpenAlex title matches only. Author profiles unavailable.'
+        :'Showing unexpired cached OpenAlex publications.'}],
     }};
   };
   let result;
